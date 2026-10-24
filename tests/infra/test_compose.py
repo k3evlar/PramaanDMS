@@ -45,9 +45,13 @@ def test_third_party_images_are_pinned(name: str) -> None:
 
 @pytest.mark.parametrize("dockerfile", ["docker/api.Dockerfile", "frontend/Dockerfile"])
 def test_dockerfile_base_images_are_pinned(dockerfile: str) -> None:
-    froms = re.findall(r"^FROM\s+(\S+)", (ROOT / dockerfile).read_text(encoding="utf-8"), re.M)
+    text = (ROOT / dockerfile).read_text(encoding="utf-8")
+    froms = re.findall(r"^FROM\s+(\S+)", text, re.M)
+    stages = set(re.findall(r"^FROM\s+\S+\s+AS\s+(\S+)", text, re.M | re.I))
     assert froms
     for f in froms:
+        if f in stages:
+            continue  # an earlier build stage of this file, not an image
         assert re.search(r":\d+\.\d+\.\d+", f), f
 
 

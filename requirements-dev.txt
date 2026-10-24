@@ -3,6 +3,8 @@
 # included: it pins Pillow 12.3.0 for byte-identical dataset rebuilds and is installed in its
 # own environment only for that (D98).
 -r requirements.txt
+# OCR packages of the worker image, so tests and pip-audit cover them (Phase 6).
+-r requirements-worker.txt
 reportlab==5.0.1
 opencv-python-headless==5.0.0.93
 numpy==2.5.4

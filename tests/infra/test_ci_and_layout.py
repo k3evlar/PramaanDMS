@@ -77,7 +77,7 @@ def test_frontend_dependencies_are_pinned_and_locked() -> None:
 
 
 def test_python_requirements_are_pinned() -> None:
-    for f in ("requirements.txt", "requirements-dev.txt", "ml/requirements-data.txt"):
+    for f in ("requirements.txt", "requirements-dev.txt", "requirements-worker.txt", "ml/requirements-data.txt"):
         for line in (ROOT / f).read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line or line.startswith(("#", "-r")):

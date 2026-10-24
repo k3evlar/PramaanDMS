@@ -137,6 +137,7 @@ services:
     build:
       context: .
       dockerfile: docker/api.Dockerfile
+      target: api
       args:
         BUILD_COMMIT: ${PRAMAAN_BUILD_COMMIT:-unknown}
     image: pramaan-api:dev
@@ -204,7 +205,14 @@ services:
     <<: *app-hardening
 
   worker:
-    image: pramaan-api:dev
+    # Own image with the OCR engines and pinned models (Phase 6, D102); the API image stays small.
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: worker
+      args:
+        BUILD_COMMIT: ${PRAMAAN_BUILD_COMMIT:-unknown}
+    image: pramaan-worker:dev
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--without-gossip", "--without-mingle"]
     environment: *app-env
     depends_on:
