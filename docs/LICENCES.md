@@ -75,9 +75,14 @@ The page is listed in the Source column. Nothing is taken from memory. Rows mark
 
 | Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
 |---|---|---|---|---|---|
-| PaddleOCR | Apache-2.0 | yes | OCR engine candidate (D59). TODO: verify each downloaded model's own licence in Phase 6 | Chosen | https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE |
-| PaddlePaddle | Apache-2.0 | yes | Runtime for PaddleOCR | Chosen | https://github.com/PaddlePaddle/Paddle/blob/develop/LICENSE |
-| Tesseract | Apache-2.0 | yes | OCR fallback and benchmark candidate | Chosen | https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE |
+| PaddleOCR | Apache-2.0 | yes | Source of the PP-OCRv5 models (listed below); the PaddleOCR library itself is not installed | Rejected: library not installed, only its PP-OCRv5 models are used through RapidOCR (D102) | https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE |
+| PaddlePaddle | Apache-2.0 | yes | Runtime for PaddleOCR | Rejected: inference failed on this machine's CPU in Phase 6, even with libgomp1, libgl1 and libglib2.0-0 added (D102) | https://github.com/PaddlePaddle/Paddle/blob/develop/LICENSE |
+| PP-OCRv5 model weights (PP-OCRv5_mobile_det, en_PP-OCRv5_mobile_rec, PP-OCRv5_server_det, PP-OCRv5_server_rec) | Apache-2.0 | yes | OCR models, run as ONNX through RapidOCR (Phase 6). Checked 24 Oct 2026 on PaddlePaddle's official Hugging Face model cards (licence field: apache-2.0 for all four) | Chosen | https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec |
+| PP-OCRv5 ONNX conversions (RapidAI/RapidOCR on ModelScope, v3.10.0) | Apache-2.0 | yes | The exact files we download, pinned by SHA-256 (`app/legalhash/ocr_models.py`). Repository licence on ModelScope: Apache License 2.0. Note: RapidOCR's `MODEL_LICENSES.md` lists only its default PP-OCRv6 and v2 classifier files, not these v5 conversions, so their licence rests on the repository licence plus the upstream model cards (see Open items) | Chosen | https://www.modelscope.cn/models/RapidAI/RapidOCR |
+| RapidOCR 3.10.0 | Apache-2.0 | yes | Runs the PP-OCRv5 ONNX models (D102). Worker image only | Chosen | https://github.com/RapidAI/RapidOCR/blob/main/LICENSE |
+| ONNX Runtime 1.31.0 | MIT | yes | Inference runtime for RapidOCR. It tries to set up telemetry at start-up; we call `disable_telemetry_events()`, the worker has no internet route, and the read-only file system stops it saving a device ID | Chosen | https://github.com/microsoft/onnxruntime/blob/main/LICENSE |
+| Tesseract 5.5.0 (Debian package tesseract-ocr 5.5.0-1+b1) | Apache-2.0 (some files MIT) | yes | OCR engine candidate and page-orientation detection (OSD). Checked in the Debian copyright file in the worker image | Chosen | https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE |
+| Tesseract trained data: eng and osd (Debian tesseract-ocr-eng and tesseract-ocr-osd 1:4.1.0-2, upstream tessdata_fast) | Apache-2.0 | yes | English recognition and orientation data. Checked in the Debian copyright files in the worker image | Chosen | https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE |
 | PyTorch | BSD-3-Clause (wheel bundles other permissive licences, including BSL-1.0 = Boost) | yes | Model training and inference | Chosen | https://raw.githubusercontent.com/pytorch/pytorch/main/LICENSE |
 | Hugging Face Transformers | Apache-2.0 | yes | Model loading | Chosen | https://github.com/huggingface/transformers/blob/main/LICENSE |
 | google/muril-base-cased | Apache-2.0 | yes | Narrative encoder candidate | Chosen (candidate) | https://huggingface.co/api/models/google/muril-base-cased |
@@ -93,6 +98,28 @@ The page is listed in the Source column. Nothing is taken from memory. Rows mark
 | imagehash | BSD-2-Clause | yes | Perceptual hashes | Chosen | https://github.com/JohannesBuchner/imagehash/blob/master/LICENSE |
 | NumPy | BSD-3-Clause | yes | Arrays | Chosen | https://raw.githubusercontent.com/numpy/numpy/main/LICENSE.txt |
 | Pillow | MIT-CMU | yes | Images | Chosen | https://raw.githubusercontent.com/python-pillow/Pillow/main/LICENSE |
+
+### OCR transitive dependencies (worker image, Phase 6)
+
+Read from the installed package metadata in the worker image on 24 October 2026. None is non-commercial.
+
+| Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
+|---|---|---|---|---|---|
+| pyclipper 1.4.0 | MIT | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/pyclipper/ |
+| shapely 2.2.0 | BSD-3-Clause | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/shapely/ |
+| omegaconf 2.4.0 | BSD-3-Clause | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/omegaconf/ |
+| PyYAML 6.0.3 | MIT | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/PyYAML/ |
+| colorlog 6.12.0 | MIT | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/colorlog/ |
+| tqdm 4.70.1 | MPL-2.0 AND MIT | yes | Dependency of rapidocr; MPL-2.0 is file-level copyleft, used unmodified (worker image) | Chosen | https://pypi.org/project/tqdm/ |
+| six 1.17.0 | MIT | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/six/ |
+| requests 2.34.2 | Apache-2.0 | yes | Dependency of rapidocr (worker image) | Chosen | https://pypi.org/project/requests/ |
+| urllib3 2.8.0 | MIT | yes | Dependency of requests (worker image) | Chosen | https://pypi.org/project/urllib3/ |
+| idna 3.20 | BSD-3-Clause | yes | Dependency of requests (worker image) | Chosen | https://pypi.org/project/idna/ |
+| charset-normalizer 3.5.2 | MIT | yes | Dependency of requests (worker image) | Chosen | https://pypi.org/project/charset-normalizer/ |
+| certifi 2026.10.23 | MPL-2.0 | yes | Dependency of requests; file-level copyleft, used unmodified (worker image) | Chosen | https://pypi.org/project/certifi/ |
+| flatbuffers 25.12.19 | Apache-2.0 | yes | Dependency of onnxruntime (worker image) | Chosen | https://pypi.org/project/flatbuffers/ |
+| protobuf 7.36.2 | BSD-3-Clause | yes | Dependency of onnxruntime (worker image) | Chosen | https://pypi.org/project/protobuf/ |
+| packaging 26.3 | Apache-2.0 OR BSD-2-Clause | yes | Dependency of onnxruntime (worker image) | Chosen | https://pypi.org/project/packaging/ |
 
 ## 4. Documents, PDF and QR
 
@@ -167,7 +194,7 @@ The page is listed in the Source column. Nothing is taken from memory. Rows mark
 
 ## Open items
 
-- PaddleOCR model files: confirm each downloaded model's licence in Phase 6. The repository is Apache-2.0, and no separate weights licence was found.
+- PP-OCRv5 ONNX files (Phase 6): the upstream weights are Apache-2.0 (official model cards) and the ModelScope repository we download from is Apache-2.0, but RapidOCR's per-file `MODEL_LICENSES.md` does not list these v5 conversions. **Needs a human decision:** accept on the repository licence plus the upstream model cards (recommended), or ask the RapidOCR maintainers to list them. If the worker image is ever given to others, Apache-2.0 section 4 applies: ship the licence text and keep attribution to PaddleOCR and RapidOCR.
 - ReportLab and ppdeep were confirmed from PyPI metadata only. Open their LICENSE files when they are installed.
 - pypdfium2 5.14.0 (installed in Phase 5): the wheel ships Apache-2.0, BSD-3-Clause and CC-BY-4.0 licence texts, plus build licences for the bundled libraries (PDFium, FreeType, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, zlib, Abseil and others). CC BY 4.0 allows commercial use with attribution. Which files the CC-BY-4.0 text covers is not stated in the package metadata (TODO: verify in the pypdfium2 repository).
 - boto3, botocore, s3transfer, jmespath, python-dateutil, six, urllib3 and python-multipart (Phase 5) were confirmed from installed package metadata only.
