@@ -212,3 +212,13 @@ def test_old_sentence_inside_a_new_sentence_is_not_a_failure(tmp_path: Path) -> 
     # Regression: "I know X" -> "I think I know X" keeps the old sentence as a substring.
     base, var, _, _ = _label("N_MODAL", "STATEMENT", "assault", seed=3)
     assert any(sentence_modals(s) for s in var.narrative)
+
+
+def test_stage2_same_seed_gives_identical_files(stage2_build: Path, tmp_path: Path) -> None:
+    # Phase 4 exit criterion for the v3 build mode (E-class plan and test_unseen). A full check
+    # with captures was run by hand on 24 Oct 2026: 1,402 files, 0 differences.
+    again = build(tmp_path / "again", 77, SEEN, content_per_doc=0, format_per_doc=8, captures=False, workers=1,
+                  eclass_plan=True, unseen_counts=UNSEEN)
+    manifest = json.loads((stage2_build / "manifest.json").read_text(encoding="utf-8"))
+    assert again["dataset_hash"] == manifest["dataset_hash"]
+    assert again["split_hashes"] == manifest["split_hashes"]

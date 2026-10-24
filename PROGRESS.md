@@ -6,10 +6,10 @@ Update this at the end of every phase.
 
 | Phase | Name | Status | Date done | Notes |
 |---|---|---|---|---|
-| 1 | Scope, tampering definition, literature, novelty | Partly done | | All 5 docs done and synced to the locked decisions (2026-10-16). Field list agreed via locked decisions (D55). Waiting on: 10-citation spot-check. Git skipped (D28) |
+| 1 | Scope, tampering definition, literature, novelty | Done, awaiting sign-off | 2026-10-24 | All 4 exit criteria met: 5 docs written and committed; citations real (79 checked against Crossref and arXiv: 57 match, 16 resolve, 6 government links block automated access, 0 not found; `docs/CITATION_CHECK.md`); gap in 3 sentences or fewer; field list agreed (D55). The Phase 1 test asks a team member to confirm the spot-check: sign `docs/CITATION_CHECK.md` |
 | 2 | Threat model, requirements, licences | Done | 2026-10-16 | All 4 exit criteria met and checked by 256 automated doc tests. Human items listed in the log |
-| 3 | Project setup | Partly done | | 3 of 4 exit criteria met (2026-10-24): `docker compose up` brings all 8 services to healthy; `/health` ok for all 5 dependencies; GitHub CI green (commit e28470f, 9 of 9 steps). Left: README run on a second, fresh machine (worked on this machine after the D99 fixes) |
-| 4 | FIR-Tamper dataset v1 | Partly done | | Tools done. dataset_v2 (teammate) audited: not usable for training. **v3 Stage 2 built 2026-10-18** (`dataset_v3/`, 230 bases, 19,680 samples, E0 to E19, held-out test_unseen split): validator PASS, QA PASS, audit 18 of 18, split hashes in `docs/DATASET.md`, 644 tests pass. Open: human 10% re-check, real and harder captures (Phase 10), 1,000-originals target (D95 sets 230) |
+| 3 | Project setup | Done | 2026-10-24 | All 4 exit criteria met: 8 of 8 services healthy; `/health` ok for all 5 dependencies; GitHub CI green (e28470f, 9 of 9); a fresh Windows clone with empty volumes runs by the README alone (after the D101 line-ending fix) |
+| 4 | FIR-Tamper dataset v1 | Done, human re-check open | 2026-10-24 | All 4 exit criteria met for v3: same seed gives byte-identical files (1,402 of 1,402, captures included; test added); 230 originals and 6,560 labelled versions against the adjusted target (D100); every class in every split; split hashes in `docs/DATASET.md`. Still required before research use: the human 10% re-check (1,968 rows) and the official text for 14 BNS section numbers (`docs/CITATION_CHECK.md`) |
 | 5 | Evidence intake (basic) | Done | 2026-10-24 | All 4 exit criteria met on real services: end-to-end upload stores SHA-256; a locked original cannot be overwritten or deleted (COMPLIANCE, even by the admin identity); a `document.uploaded` custody event is recorded; unit tests pass in CI. 9 of 9 integration tests pass locally (they need Docker, so CI does not run them). Fixes in D99 |
 | 6 | OCR pipeline | Not started | | |
 | 7 | Fact check (field fingerprint) | Not started | | |
@@ -440,6 +440,18 @@ Docker 29.8.2 and Compose v5.6.0 installed on this machine. Followed the README 
 **Note for teammates:** secrets made by `tools/setup_env.py` before 24 October lack the two S3 actions. Run `python tools/setup_env.py --force` and `docker compose down -v` once.
 
 **Still open:** Phase 3 README run on a second machine; integration tests are not in GitHub CI (they need Docker).
+
+### Closing Phases 1, 3 and 4 (2026-10-24)
+
+| Phase | Item | Result |
+|---|---|---|
+| 1 | Citation spot-check | `tools/check_citations.py` checked all 79 entries in `docs/LITERATURE.md` against Crossref (DOI) and the arXiv API: 57 match title and year, 15 non-DOI links return HTTP 200, 1 DOI resolves outside Crossref, 6 Indian government links return 403 to automated access (need a browser), 0 not found. A team member confirms and signs `docs/CITATION_CHECK.md` (owner choice: "I check, you confirm") |
+| 3 | Fresh clone by README | Cloned into a new folder on Windows git defaults, empty Docker volumes, system Python, README commands only. First try failed: `01-roles.sh` checked out with CRLF ("/bin/sh^M: bad interpreter"), so postgres never created its roles. Fixed with `.gitattributes` (D101) and a regression test; second try: 8 of 8 healthy, health report ok, `/api/health/live` ok. Also found: copies on one machine share volumes (fixed project name); README now explains it |
+| 4 | Same seed, identical files (v3 mode) | Small v3 build (12 seen + 3 held-out bases, captures on) built twice: 1,402 files, 0 differences, split hashes equal. Fast regression test added to `tests/ml/test_stage2.py` |
+| 4 | Size target | `BUILD_PLAN.md` now asks for 230 originals and 5,000 labelled pairs (D100); v3 has 230 and 6,560 |
+| 4 | Legal facts (D38) | BNS commencement 1 July 2024 except section 106(2) confirmed from secondary sources; sections 303, 304, 305, 351 confirmed from secondary sources; 14 others still need the official text (`docs/CITATION_CHECK.md`) |
+
+**Human items left:** sign `docs/CITATION_CHECK.md` (citations and legal facts); dataset teammate does the 10% re-check of `analysis/dataset_v3_build/recheck_10pct.csv`.
 
 ### Verify when Docker is on (running list)
 
