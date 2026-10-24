@@ -8,9 +8,9 @@ Update this at the end of every phase.
 |---|---|---|---|---|
 | 1 | Scope, tampering definition, literature, novelty | Partly done | | All 5 docs done and synced to the locked decisions (2026-10-16). Field list agreed via locked decisions (D55). Waiting on: 10-citation spot-check. Git skipped (D28) |
 | 2 | Threat model, requirements, licences | Done | 2026-10-16 | All 4 exit criteria met and checked by 256 automated doc tests. Human items listed in the log |
-| 3 | Project setup | Partly done | | Everything built and tested locally (384 tests, CI script 9 of 9 steps). Not met yet: Docker stack healthy, GitHub CI run, fresh-clone run (no Docker here; git paused) |
+| 3 | Project setup | Partly done | | 3 of 4 exit criteria met (2026-10-24): `docker compose up` brings all 8 services to healthy; `/health` ok for all 5 dependencies; GitHub CI green (commit e28470f, 9 of 9 steps). Left: README run on a second, fresh machine (worked on this machine after the D99 fixes) |
 | 4 | FIR-Tamper dataset v1 | Partly done | | Tools done. dataset_v2 (teammate) audited: not usable for training. **v3 Stage 2 built 2026-10-18** (`dataset_v3/`, 230 bases, 19,680 samples, E0 to E19, held-out test_unseen split): validator PASS, QA PASS, audit 18 of 18, split hashes in `docs/DATASET.md`, 644 tests pass. Open: human 10% re-check, real and harder captures (Phase 10), 1,000-originals target (D95 sets 230) |
-| 5 | Evidence intake (basic) | Partly done | | Built and tested without Docker (560 tests pass, 9 Docker tests skip; CI script 9 of 9). Exit criteria met on mocks; PostgreSQL, SeaweedFS Object Lock and the full upload are built, unverified until Docker. Phase 4 dataset items carried to the teammate |
+| 5 | Evidence intake (basic) | Done | 2026-10-24 | All 4 exit criteria met on real services: end-to-end upload stores SHA-256; a locked original cannot be overwritten or deleted (COMPLIANCE, even by the admin identity); a `document.uploaded` custody event is recorded; unit tests pass in CI. 9 of 9 integration tests pass locally (they need Docker, so CI does not run them). Fixes in D99 |
 | 6 | OCR pipeline | Not started | | |
 | 7 | Fact check (field fingerprint) | Not started | | |
 | 8 | Verify v1 | Not started | | |
@@ -421,6 +421,25 @@ Definition of done: tests, scanners, PROGRESS, DECISIONS and LICENCES done. Not 
 | Human re-check of `analysis/dataset_v3_build/recheck_10pct.csv` (1,968 rows) | Dataset teammate |
 | Harder and real captures (Stage 3) | Phase 10 |
 | Turn git back on and commit the generator, so datasets stay reproducible | Done 2026-10-18 (D97): first commit pushed to https://github.com/k3evlar/PramaanDMS |
+
+### Docker verification of Phases 3 and 5 (2026-10-24)
+
+Docker 29.8.2 and Compose v5.6.0 installed on this machine. Followed the README run steps.
+
+**Found and fixed (D99), each reproduced first:**
+
+| # | Failure | Cause | Fix | Test |
+|---|---|---|---|---|
+| 1 | `migrate` exited 1: No module named 'app' | The `alembic` console script does not put the working directory on sys.path | `prepend_sys_path = .` in `alembic.ini` | New `tests/app/test_alembic_cli.py` runs the console script (failed before the fix, passes after) |
+| 2 | `storage-init` could not connect to SeaweedFS under the integration overlay | SeaweedFS bound to one auto-detected address (the web network) | `-ip.bind=0.0.0.0` | Overlay start, integration tests |
+| 3 | Every upload of an original: AccessDenied | SeaweedFS needs `PutObjectRetention` for Object Lock headers; `Write` is not enough | Two actions added for the app identity in `tools/setup_env.py` (no Admin) | Probe of each PutObject feature; integration tests |
+| 4 | UI answered 502 after the api container was recreated | nginx resolved `api` once at start-up | `resolver 127.0.0.11` and a variable in `proxy_pass` | End-to-end upload test through nginx |
+
+**Results:** all 8 services healthy (normal stack and integration overlay); `docker compose exec api python -m app.health_cli` exit 0 with postgres, valkey, seaweedfs, openbao and clamav ok; UI on http://127.0.0.1:8080 returns 200 and `/api/health/live` ok, while the detailed `/api/health` stays blocked (404, ASVS V13.4.5); bucket `pramaan-originals` has versioning and Object Lock COMPLIANCE for 3,650 days; `PRAMAAN_IT=1 pytest tests/integration`: 9 passed; after the run PostgreSQL holds 1 document version and 1 `document.uploaded` custody event; `pytest tests`: 645 passed, 9 skipped.
+
+**Note for teammates:** secrets made by `tools/setup_env.py` before 24 October lack the two S3 actions. Run `python tools/setup_env.py --force` and `docker compose down -v` once.
+
+**Still open:** Phase 3 README run on a second machine; integration tests are not in GitHub CI (they need Docker).
 
 ### Verify when Docker is on (running list)
 

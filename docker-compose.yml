@@ -87,7 +87,10 @@ services:
     image: chrislusf/seaweedfs:4.48
     # Single-node master, volume, filer and S3 gateway. S3 identities come from the
     # generated config file. The Object Lock bucket is created by storage-init (D58, D85).
-    command: ["server", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
+    # -ip.bind=0.0.0.0: listen on every network the container joins. Without it SeaweedFS binds
+    # to one auto-detected address, and with two networks (the integration overlay) the backend
+    # address refused all connections. The backend network itself is internal (no host access).
+    command: ["server", "-ip.bind=0.0.0.0", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
     volumes:
       - ./docker/secrets/seaweedfs_s3.json:/etc/seaweedfs/s3.json:ro
       - seaweeddata:/data

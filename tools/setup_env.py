@@ -90,7 +90,10 @@ def build(root: Path, force: bool = False) -> dict[str, str]:
         {"name": "pramaan_app",
          "credentials": [{"accessKey": values["PRAMAAN_S3_APP_ACCESS_KEY"],
                           "secretKey": values["PRAMAAN_S3_APP_SECRET_KEY"]}],
-         "actions": ["Read", "List", "Tagging", "Write"]},
+         # Write alone does not allow Object Lock headers on PutObject in SeaweedFS 4.48:
+         # without PutObjectRetention every upload of an original failed with AccessDenied.
+         # The app still has no Admin action (cannot change bucket settings).
+         "actions": ["Read", "List", "Tagging", "Write", "PutObjectRetention", "GetObjectRetention"]},
     ]}
     _write_private(secrets_dir / "seaweedfs_s3.json", json.dumps(s3, indent=2) + "\n")
     return values
