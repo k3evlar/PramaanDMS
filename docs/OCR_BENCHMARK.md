@@ -130,6 +130,16 @@ Not measured yet; they do not block Phase 6 (owner choice). The capture set is r
 `real_capture_set/`: 10 printable pages, 2 phones x 2 conditions = 40 photos, named
 `RPxx_P1|P2_C1|C2_01.jpg` (see its README). Phase 10 reuses the same set.
 
+To score them once they are in `real_capture_set/photos/` (rows without a photo are skipped):
+
+    docker run --rm --read-only --tmpfs /tmp -e PYTHONPATH=/srv -v <dataset_v3>:/data:ro \
+        -v <real_capture_set>:/real:ro -v <analysis/ocr>:/bench pramaan-worker:dev \
+        python /bench/run_benchmark.py --group real --engines ppocrv5_mobile --modes clean
+    python analysis/ocr/evaluate.py --group real
+
+Results are reported by condition (`real_C1`, `real_C2`) against the same bar as section 6.
+The path was tested with one simulated photo standing in for a real one (removed afterwards).
+
 ## 8. Known limits of this benchmark
 
 - Simulated scans and photos only (section 1).
@@ -139,4 +149,8 @@ Not measured yet; they do not block Phase 6 (owner choice). The capture set is r
 - PP-OCRv5 confidence separates right from wrong words less well than Tesseract's (AUROC 0.714
   against 0.923): 93% of its words have confidence 0.95 or more, with a 1.1% error rate there.
   Later phases should not treat a high confidence as proof of a correct read.
+- When the page corners are not found on a photo (4 of 40 train/val photos), the page is not
+  flattened and is marked `low_quality_input`. Words are still read, but on a tilted page the
+  label and value of a row can land on different lines, so the reading-order text (and WER) is
+  much worse there.
 - English only (D39).

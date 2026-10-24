@@ -14,6 +14,7 @@ Metrics are on RAW OCR output (only whitespace collapsed); normalisation belongs
   confidence quality          error rate per confidence band; AUROC of confidence for "word correct"
 
 Usage: python analysis/ocr/evaluate.py --group trainval   (writes results/<group>/metrics.json)
+       --group real scores the real phone photos in real_capture_set/photos (real_items.py)
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ from rapidfuzz.distance import Levenshtein
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).parent))
 from ml.data.generator.check import _style, _tuple_fields, displays  # noqa: E402
 from ml.data.generator.model import FIELD_SPECS  # noqa: E402
 
@@ -135,8 +137,14 @@ def main() -> None:
     ap.add_argument("--group", required=True)
     ap.add_argument("--results", type=Path, default=HERE / "results")
     a = ap.parse_args()
-    sample = {(p["sample_id"], p["page"]): p for p in json.loads((HERE / "sample.json").read_text(encoding="utf-8"))["groups"][a.group]}
-    versions = {v["version_id"]: v for v in json.loads((DATA / "labels.json").read_text(encoding="utf-8"))["versions"]}
+    labels = json.loads((DATA / "labels.json").read_text(encoding="utf-8"))
+    if a.group == "real":
+        from real_items import real_items
+        group_items = real_items(ROOT / "real_capture_set", labels)
+    else:
+        group_items = json.loads((HERE / "sample.json").read_text(encoding="utf-8"))["groups"][a.group]
+    sample = {(p["sample_id"], p["page"]): p for p in group_items}
+    versions = {v["version_id"]: v for v in labels["versions"]}
     mem = {}  # peak memory per run, from the per-run summary files run_benchmark.py writes
     for f in (a.results / a.group).glob("*.summary.json"):
         info = json.loads(f.read_text(encoding="utf-8"))

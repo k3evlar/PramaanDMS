@@ -5,6 +5,8 @@ results go to <out>/<group>/<engine>__<mode>.jsonl.gz; evaluate.py scores them.
 
   docker run --rm --read-only --tmpfs /tmp -e PYTHONPATH=/srv -v <dataset_v3>:/data:ro -v <analysis/ocr>:/bench \
       pramaan-worker:dev python /bench/run_benchmark.py --group trainval
+
+Real phone photos: add `-v <real_capture_set>:/real:ro` and use `--group real --engines ppocrv5_mobile`.
 """
 from __future__ import annotations
 
@@ -39,11 +41,19 @@ def load_page(data_dir: Path, item: dict):
     return rgb, orient, "image", None
 
 
+def items_for(group: str, data_dir: Path, real_dir: Path) -> list[dict]:
+    if group == "real":
+        sys.path.insert(0, str(Path(__file__).parent))
+        from real_items import real_items
+        return real_items(real_dir, json.loads((data_dir / "labels.json").read_text(encoding="utf-8")))
+    return json.loads((Path(__file__).parent / "sample.json").read_text(encoding="utf-8"))["groups"][group]
+
+
 def child(engine_name: str, mode: str, group: str, data_dir: Path, out_dir: Path, limit: int | None,
-          max_side: int | None) -> None:
+          max_side: int | None, real_dir: Path) -> None:
     from app.legalhash.ocr import TesseractEngine, make_engine, ocr_page
     from app.legalhash.preprocess import PreprocessConfig
-    items = json.loads((Path(__file__).parent / "sample.json").read_text(encoding="utf-8"))["groups"][group][:limit]
+    items = items_for(group, data_dir, real_dir)[:limit]
     cfg = PreprocessConfig() if mode == "clean" else PreprocessConfig(
         exif=False, orientation=False, page=False, deskew=False, illumination=False, contrast=False,
         denoise=False, resize=False)
@@ -76,23 +86,24 @@ def child(engine_name: str, mode: str, group: str, data_dir: Path, out_dir: Path
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--group", required=True, choices=("trainval", "test_unseen"))
+    ap.add_argument("--group", required=True, choices=("trainval", "test_unseen", "real"))
     ap.add_argument("--engines", default=",".join(ENGINES))
     ap.add_argument("--modes", default=",".join(MODES))
     ap.add_argument("--data", type=Path, default=Path("/data"))
     ap.add_argument("--out", type=Path, default=Path(__file__).parent / "results")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--real", type=Path, default=Path("/real"), help="real_capture_set folder (group real)")
     ap.add_argument("--child", nargs=2, metavar=("ENGINE", "MODE"))
     ap.add_argument("--max-side", type=int, default=None, help="RapidOCR max_side_len (default: the adapter's)")
     a = ap.parse_args()
     if a.child:
-        child(a.child[0], a.child[1], a.group, a.data, a.out, a.limit, a.max_side)
+        child(a.child[0], a.child[1], a.group, a.data, a.out, a.limit, a.max_side, a.real)
         return
     summary = []
     for e in a.engines.split(","):
         for m in a.modes.split(","):
             t = time.perf_counter()
-            cmd = [sys.executable, __file__, "--group", a.group, "--data", str(a.data), "--out", str(a.out),
+            cmd = [sys.executable, __file__, "--group", a.group, "--data", str(a.data), "--out", str(a.out), "--real", str(a.real),
                    "--child", e, m] + (["--limit", str(a.limit)] if a.limit else [])                 + (["--max-side", str(a.max_side)] if a.max_side else [])
             p = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
             line = [ln for ln in p.stdout.splitlines() if ln.startswith("{")]
