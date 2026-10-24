@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import uuid
+from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
@@ -53,6 +54,7 @@ class Api:
     client: TestClient
     store: InMemoryObjectStore
     sf: sessionmaker[Session]
+    queued: list[uuid.UUID] = field(default_factory=list)  # job ids the API put on the OCR queue
 
     def as_user(self, user: str, role: str) -> dict[str, str]:
         return {"X-Pramaan-User": user, "X-Pramaan-Role": role}
@@ -83,7 +85,8 @@ def make_api(make_settings):  # type: ignore[no-untyped-def]
         overrides.setdefault("max_upload_bytes", 256 * 1024)
         overrides.setdefault("max_pages", 3)
         overrides.setdefault("max_image_pixels", 1_000_000)
-        store, sf = InMemoryObjectStore(), sqlite_sessions()
-        app = create_app(make_settings(**overrides), checks={}, session_factory=sf, object_store=store)
-        return Api(TestClient(app, raise_server_exceptions=False), store, sf)
+        store, sf, queued = InMemoryObjectStore(), sqlite_sessions(), []
+        app = create_app(make_settings(**overrides), checks={}, session_factory=sf, object_store=store,
+                         enqueue_ocr=queued.append)
+        return Api(TestClient(app, raise_server_exceptions=False), store, sf, queued)
     return _make

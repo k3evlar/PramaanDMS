@@ -1,13 +1,15 @@
 """Background worker (Celery with Valkey as the broker).
 
-OCR, Legal Hash and report jobs are added from Phase 6. Phase 3 provides the worker
-process, its safe configuration and a `ping` task used by health checks and tests.
+Phase 3 provides the worker process, its safe configuration and a `ping` task used by
+health checks and tests. Phase 6 adds `pramaan.ocr`. Legal Hash and report jobs follow.
 
 Only JSON is accepted for task messages and results, never pickle, so a forged message on
 the queue cannot run code (threat T24, ASVS V1.5.2, D60).
 """
 
 from __future__ import annotations
+
+from functools import lru_cache
 
 from celery import Celery
 
@@ -39,7 +41,35 @@ def make_celery(settings: Settings) -> Celery:
     def ping() -> str:
         return "pong"
 
+    @app.task(name="pramaan.ocr", bind=True, max_retries=3)
+    def ocr(self, job_id: str) -> str:  # type: ignore[no-untyped-def]
+        """OCR one stored version (Phase 6). Storage or database outages are retried with backoff."""
+        import uuid
+
+        from .legalhash.models import FAILED
+        from .legalhash.ocr_task import TRANSIENT, _set, run_job
+        sf, originals, derived = _resources(settings)
+        try:
+            return run_job(uuid.UUID(job_id), sf, originals, derived)
+        except TRANSIENT as e:
+            if self.request.retries >= self.max_retries:
+                from .db import utcnow
+                _set(sf, uuid.UUID(job_id), status=FAILED, finished_at=utcnow(),
+                     error="storage or database unavailable after retries")
+                return FAILED
+            raise self.retry(exc=e, countdown=5 * 2 ** self.request.retries) from e
+
     return app
+
+
+@lru_cache(maxsize=1)
+def _resources(settings: Settings):  # type: ignore[no-untyped-def]
+    """Database sessions and object stores, built once per worker process."""
+    from .db import get_engine, make_session_factory
+    from .evidence.storage import S3ObjectStore
+    from .legalhash.derived import S3DerivedStore
+    return (make_session_factory(get_engine(settings)), S3ObjectStore.from_settings(settings),
+            S3DerivedStore.from_settings(settings))
 
 
 def __getattr__(name: str) -> Celery:

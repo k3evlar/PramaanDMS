@@ -32,6 +32,8 @@ x-app-env: &app-env
   PRAMAAN_CLAMAV_HOST: clamav
   PRAMAAN_CLAMAV_PORT: "3310"
   PRAMAAN_S3_BUCKET: ${PRAMAAN_S3_BUCKET:-pramaan-originals}
+  PRAMAAN_DERIVED_BUCKET: ${PRAMAAN_DERIVED_BUCKET:-pramaan-derived}
+  PRAMAAN_OCR_ENGINE: ${PRAMAAN_OCR_ENGINE:-ppocrv5_mobile}
   PRAMAAN_RETENTION_DAYS: ${PRAMAAN_RETENTION_DAYS:-3650}
   # Header identity until Phase 16 login. The app refuses it outside dev and test (D82).
   PRAMAAN_DEV_IDENTITY: ${PRAMAAN_DEV_IDENTITY:-false}
@@ -165,6 +167,7 @@ services:
       PRAMAAN_S3_ADMIN_SECRET_KEY: ${PRAMAAN_S3_ADMIN_SECRET_KEY:?run tools/setup_env.py}
       PRAMAAN_S3_BUCKET: ${PRAMAAN_S3_BUCKET:-pramaan-originals}
       PRAMAAN_RETENTION_DAYS: ${PRAMAAN_RETENTION_DAYS:-3650}
+      PRAMAAN_DERIVED_BUCKET: ${PRAMAAN_DERIVED_BUCKET:-pramaan-derived}
     depends_on:
       migrate:
         condition: service_completed_successfully

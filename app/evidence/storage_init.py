@@ -1,4 +1,5 @@
-"""Create the originals bucket with Object Lock (one-shot `storage-init` service, D85).
+"""Create the originals bucket with Object Lock, and the derived bucket (one-shot `storage-init`
+service, D85; derived bucket added in Phase 6).
 
 Run with the S3 admin identity, never the app identity:
 
@@ -89,6 +90,27 @@ def ensure_bucket(s3, bucket: str, retention_days: int) -> None:  # type: ignore
                                     "days": rule.get("Days")})
 
 
+def ensure_derived_bucket(s3, bucket: str) -> None:  # type: ignore[no-untyped-def]
+    """Bucket for files rebuildable from the originals (cleaned OCR images): versioning on, no lock.
+
+    Phase 17 (access control) must cover it: its images show the same content as the originals.
+    """
+    from botocore.exceptions import ClientError
+
+    if not BUCKET_RE.match(bucket):
+        raise InitError("derived bucket name is not valid")
+    try:
+        s3.head_bucket(Bucket=bucket)
+    except ClientError as e:
+        if str(e.response.get("Error", {}).get("Code")) not in ("404", "NoSuchBucket", "NotFound"):
+            raise
+        s3.create_bucket(Bucket=bucket)
+    s3.put_bucket_versioning(Bucket=bucket, VersioningConfiguration={"Status": "Enabled"})
+    if s3.get_bucket_versioning(Bucket=bucket).get("Status") != "Enabled":
+        raise InitError(f"versioning did not stick on {bucket}")
+    log.info("derived bucket ready", extra={"bucket": bucket})
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     try:
@@ -96,11 +118,17 @@ def main() -> int:
         days = int(_env("PRAMAAN_RETENTION_DAYS", "3650"))
         if not 1 <= days <= 36500:
             raise InitError("PRAMAAN_RETENTION_DAYS must be between 1 and 36500")
-        ensure_bucket(make_client(), bucket, days)
+        derived = _env("PRAMAAN_DERIVED_BUCKET", "pramaan-derived")
+        if derived == bucket:
+            raise InitError("the derived bucket must not be the originals bucket")
+        client = make_client()
+        ensure_bucket(client, bucket, days)
+        ensure_derived_bucket(client, derived)
     except (InitError, ValueError) as e:
         print(f"storage-init: {e}", file=sys.stderr)
         return 1
-    print(f"storage-init: bucket {bucket} ready (versioning on, Object Lock {LOCK_MODE}, {days} days)")
+    print(f"storage-init: bucket {bucket} ready (versioning on, Object Lock {LOCK_MODE}, {days} days); "
+          f"derived bucket {derived} ready (versioning on, no lock)")
     return 0
 
 

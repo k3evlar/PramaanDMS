@@ -16,7 +16,7 @@ from sqlalchemy.exc import ProgrammingError
 def test_schema_is_at_the_latest_revision(app_url: str) -> None:
     engine = create_engine(app_url)
     with engine.connect() as conn:
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0002"
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
         assert conn.scalar(text("SELECT data_type FROM information_schema.columns WHERE table_name = "
                                 "'custody_events' AND column_name = 'details'")) == "jsonb"
     engine.dispose()
@@ -30,6 +30,20 @@ def test_app_role_has_no_update_or_delete_on_evidence_tables(app_url: str, table
             assert conn.scalar(text("SELECT has_table_privilege(current_user, :t, :p)"),
                                {"t": table, "p": priv}) is False, (table, priv)
         assert conn.scalar(text("SELECT has_table_privilege(current_user, :t, 'INSERT')"), {"t": table}) is True
+    engine.dispose()
+
+
+@pytest.mark.parametrize("table, denied, allowed", [
+    ("processing_jobs", ("DELETE", "TRUNCATE"), ("INSERT", "UPDATE", "SELECT")),  # status moves on, rows stay
+    ("ocr_results", ("UPDATE", "DELETE", "TRUNCATE"), ("INSERT", "SELECT")),     # a stored result never changes
+])
+def test_app_role_privileges_on_ocr_tables(app_url: str, table: str, denied: tuple[str, ...],
+                                           allowed: tuple[str, ...]) -> None:
+    engine = create_engine(app_url)
+    with engine.connect() as conn:
+        for priv in denied + allowed:
+            assert conn.scalar(text("SELECT has_table_privilege(current_user, :t, :p)"),
+                               {"t": table, "p": priv}) is (priv in allowed), (table, priv)
     engine.dispose()
 
 

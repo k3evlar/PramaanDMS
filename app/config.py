@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     max_upload_bytes: int = Field(25 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     max_pages: int = Field(30, ge=1, le=500)
     max_image_pixels: int = Field(40_000_000, ge=1_000_000, le=200_000_000)
+    # OCR (Phase 6). The derived bucket holds only cleaned images rebuildable from the originals.
+    derived_bucket: str = Field("pramaan-derived", pattern=r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
+    ocr_engine: str = Field("ppocrv5_mobile", pattern=r"^(tesseract|ppocrv5_mobile)$",
+                            description="Engine for OCR jobs, chosen by the Phase 6 benchmark (docs/OCR_BENCHMARK.md)")
     # Temporary identity from request headers until real login exists (Phase 16, D82).
     # Refused outside the dev and test environments.
     dev_identity: bool = False

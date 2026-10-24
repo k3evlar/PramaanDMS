@@ -19,7 +19,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from ..db import Base, JSONType, UTCDateTime, utcnow
 
 EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "document.version_added", "document.viewed",
-               "document.listed", "upload.rejected", "storage.orphaned")
+               "document.listed", "upload.rejected", "storage.orphaned",
+               "ocr.requested")  # Phase 6: a user asked for OCR of a stored version
 
 
 class CustodyEvent(Base):
