@@ -11,7 +11,7 @@ Update this at the end of every phase.
 | 3 | Project setup | Done | 2026-10-24 | All 4 exit criteria met: 8 of 8 services healthy; `/health` ok for all 5 dependencies; GitHub CI green (e28470f, 9 of 9); a fresh Windows clone with empty volumes runs by the README alone (after the D101 line-ending fix) |
 | 4 | FIR-Tamper dataset v1 | Done, human re-check open | 2026-10-24 | All 4 exit criteria met for v3: same seed gives byte-identical files (1,402 of 1,402, captures included; test added); 230 originals and 6,560 labelled versions against the adjusted target (D100); every class in every split; split hashes in `docs/DATASET.md`. Still required before research use: the human 10% re-check (1,968 rows) and the official text for 14 BNS section numbers (`docs/CITATION_CHECK.md`) |
 | 5 | Evidence intake (basic) | Done | 2026-10-24 | All 4 exit criteria met on real services: end-to-end upload stores SHA-256; a locked original cannot be overwritten or deleted (COMPLIANCE, even by the admin identity); a `document.uploaded` custody event is recorded; unit tests pass in CI. 9 of 9 integration tests pass locally (they need Docker, so CI does not run them). Fixes in D99 |
-| 6 | OCR pipeline | Not started | | |
+| 6 | OCR pipeline | Built, exit open | | 3 of 4 exit items met: engine chosen with a benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job and stores words, boxes and confidences (checked on the real stack); tests pass, licence note written, work committed locally. Not met: the simulated-photo bar (0.946 critical exact against 0.95, WER 0.141 against 0.10, amounts 0.846). `test_unseen` not run yet; owner decides next step |
 | 7 | Fact check (field fingerprint) | Not started | | |
 | 8 | Verify v1 | Not started | | |
 | 9 | Basic UI (working demo milestone) | Not started | | |
@@ -452,6 +452,35 @@ Docker 29.8.2 and Compose v5.6.0 installed on this machine. Followed the README 
 | 4 | Legal facts (D38) | BNS commencement 1 July 2024 except section 106(2) confirmed from secondary sources; sections 303, 304, 305, 351 confirmed from secondary sources; 14 others still need the official text (`docs/CITATION_CHECK.md`) |
 
 **Human items left:** sign `docs/CITATION_CHECK.md` (citations and legal facts); dataset teammate does the 10% re-check of `analysis/dataset_v3_build/recheck_10pct.csv`.
+
+### Phase 6: OCR pipeline (2026-10-25, built, exit open)
+
+Commits (local, not pushed): 7110de1 step 1, df92845 step 2, 49b0684 step 4, 65254d6 step 3, 07e6112 step 5, 81f30c1 step 6.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Cleanup | `app/legalhash/preprocess.py`: EXIF, orientation, page find and flatten, deskew, illumination, contrast, denoise, resize to 300 dpi. Every step is recorded, and a 3x3 transform maps boxes back to the original image. Photos whose page corners are not found are marked `low_quality_input` | `pytest tests/app/test_preprocess.py` |
+| 2 Engines | `app/legalhash/ocr.py`: PP-OCRv5 mobile through RapidOCR 3.10.0 and ONNX Runtime 1.31.0 (models pinned by SHA-256, D102), Tesseract 5.5.0. Words with text, box and corners in original-image pixels, confidence 0 to 1, line, block, page. Worker image only | `docker compose run --rm worker python -m app.legalhash.ocr --selfcheck` |
+| 3 Benchmark | Fixed sample (seed 20261024): 120 train/val pages, 60 test_unseen pages. `analysis/ocr/run_benchmark.py`, `evaluate.py`; raw results committed. Chosen: PP-OCRv5 mobile, cleanup, max side 2000 (0.966 against 0.942 for Tesseract; 3.4 to 4.0 s per page). OSD confidence threshold 5.0 (D103) | `docs/OCR_BENCHMARK.md` |
+| 4 Licences | Engines, models and transitive packages in `docs/LICENCES.md`; PaddleOCR and PaddlePaddle marked rejected | `pytest tests/docs` |
+| 5 Background job | `POST /documents/{id}/versions/{n}/ocr` (202), `GET /ocr-jobs/{id}`, `GET /ocr-jobs/{id}/result`. States queued, running, done, failed, low_quality_input. Idempotent by input key; retries on storage or database errors; original checked against its SHA-256; engines load once per worker process; job errors carry no document content. Migration 0003 (new tables only, reversible). Cleaned images in the unlocked `pramaan-derived` bucket (rebuildable from the originals; **Phase 17 must cover it**) | `pytest tests/app/test_ocr_jobs.py`; `PRAMAAN_IT=1 pytest tests/integration` |
+| 6 Phone photos | Simulated photos scored against the agreed bar (not met, below). `real_capture_set/`: 10 printable pages, 40-photo plan, naming scheme for Phase 10, scoring with `--group real` | `real_capture_set/README.md`, `docs/OCR_BENCHMARK.md` section 7 |
+
+Test results (2026-10-25): 723 passed, 9 skipped (the Docker-only integration tests) without Docker; with the stack up, 12 of 12 integration tests pass, including a real OCR job through nginx, the API, Valkey and the worker (first job 4.4 s, second 2.6 s). Migration 0003 verified up, down, up on SQLite and applied on PostgreSQL; the app role cannot delete jobs or change stored results.
+
+Photo bar (simulated photos, train/val, raw output): critical fields exact 0.946 (bar 0.95), WER 0.141 (bar 0.10), amounts 0.846 (below 0.90). Not met.
+
+Changes to earlier phases (additive): custody event type `ocr.requested`; test conftest records queued jobs; the migration-chain test and the PostgreSQL schema test now expect revision 0003; compose and `.env.example` name the derived bucket and the OCR engine.
+
+Known issues:
+- Photo bar not met (above). `test_unseen` has not been run, so that no tuning happens after it.
+- PP-OCRv5 word confidence separates right and wrong words poorly (AUROC 0.714; Tesseract 0.923).
+- A photo without found page corners is not flattened; its reading order is poor.
+- 45 of 120 photos turned by 90, 180 or 270 degrees are left unturned at the safer OSD threshold.
+- ONNX Runtime prints a telemetry warning at start ("Failed to persist telemetry device ID") even with telemetry turned off; the worker has no internet route.
+- The PP-OCRv5 server timing (about 150 to 230 s per page) comes from a short run whose raw output was not kept.
+- Licence gap: the PP-OCRv5 ONNX conversions are not listed in RapidOCR's MODEL_LICENSES.md (`docs/LICENCES.md`); needs an owner decision.
+- Real phone photos not shot yet (do not block the phase).
 
 ### Verify when Docker is on (running list)
 
