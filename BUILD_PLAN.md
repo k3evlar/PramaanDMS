@@ -342,7 +342,7 @@ Stage 2 builds a thin but complete slice: upload, seal, OCR, field check, verify
 **Exit criteria**
 
 - [ ] Same seed gives byte-identical dataset
-- [ ] At least 1,000 originals and 5,000 labelled pairs (adjust after first run)
+- [ ] At least 230 originals and 5,000 labelled pairs (adjusted after the first run from 1,000 originals; D95, D100)
 - [ ] Every tamper type and trap type present in every split
 - [ ] Split hashes recorded in `DATASET.md`
 

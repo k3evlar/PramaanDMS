@@ -19,6 +19,8 @@ Then open http://127.0.0.1:8080. The page says "The service is running." when th
 
 Stop with `docker compose down`. To delete all data as well (for example after `setup_env.py --force`), use `docker compose down -v`.
 
+The Compose project name is fixed (`pramaan`), so every copy of the repo on one machine shares the same Docker volumes. If Pramaan already ran on this machine, a new clone's freshly generated passwords will not match the old database (`password authentication failed` in the `migrate` log). Run `docker compose down -v` once in the old copy, or start the new copy with its own name: `COMPOSE_PROJECT_NAME=pramaan2 docker compose up -d --build --wait`.
+
 Services: `frontend` (React, served by unprivileged nginx on port 8080), `api` (FastAPI), `worker` (Celery), `postgres`, `seaweedfs` (S3 storage with Object Lock), `valkey` (job queue), `openbao` (keys, dev mode), `clamav` (virus scan). Two short jobs run before the API starts: `migrate` applies database migrations, and `storage-init` creates the write-once originals bucket. Only the frontend port is published, on 127.0.0.1 unless `PRAMAAN_HTTP_BIND` in `.env` says otherwise.
 
 ## Develop and test
