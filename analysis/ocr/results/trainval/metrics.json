@@ -1,0 +1,1782 @@
+{
+ "ppocrv5_mobile__clean__side2000": {
+  "engine": {
+   "name": "ppocrv5_mobile",
+   "version": "rapidocr 3.10.0, onnxruntime 1.31.0",
+   "models": {
+    "ch_PP-OCRv5_det_mobile.onnx": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+    "en_PP-OCRv5_rec_mobile.onnx": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8"
+   },
+   "config": {
+    "threads": 2,
+    "max_side_len": 2000,
+    "use_cls": false
+   }
+  },
+  "mode": "clean",
+  "peak_rss_mb": 818.2,
+  "by_capture": {
+   "digital": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0279,
+    "wer": 0.0635,
+    "critical_exact": 0.9722,
+    "critical_n": 504,
+    "by_type": {
+     "dates": {
+      "n": 113,
+      "exact": 0.9646
+     },
+     "times": {
+      "n": 33,
+      "exact": 0.9697
+     },
+     "amounts": {
+      "n": 24,
+      "exact": 0.9167
+     },
+     "ids": {
+      "n": 118,
+      "exact": 0.9492
+     },
+     "names": {
+      "n": 203,
+      "exact": 0.9951
+     },
+     "sections": {
+      "n": 13,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 152,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 3.78,
+    "s_per_page_p95": 5.12
+   },
+   "photo_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 4,
+    "cer": 0.0909,
+    "wer": 0.1414,
+    "critical_exact": 0.9459,
+    "critical_n": 536,
+    "by_type": {
+     "dates": {
+      "n": 115,
+      "exact": 0.9739
+     },
+     "times": {
+      "n": 37,
+      "exact": 0.9459
+     },
+     "amounts": {
+      "n": 26,
+      "exact": 0.8462
+     },
+     "ids": {
+      "n": 128,
+      "exact": 0.9141
+     },
+     "names": {
+      "n": 213,
+      "exact": 0.9624
+     },
+     "sections": {
+      "n": 17,
+      "exact": 0.9412
+     },
+     "other": {
+      "n": 188,
+      "exact": 0.984
+     }
+    },
+    "s_per_page_mean": 3.42,
+    "s_per_page_p95": 4.57
+   },
+   "scan_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0214,
+    "wer": 0.0538,
+    "critical_exact": 0.9823,
+    "critical_n": 509,
+    "by_type": {
+     "dates": {
+      "n": 111,
+      "exact": 0.982
+     },
+     "times": {
+      "n": 35,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 25,
+      "exact": 0.96
+     },
+     "ids": {
+      "n": 130,
+      "exact": 0.9538
+     },
+     "names": {
+      "n": 193,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 171,
+      "exact": 0.9883
+     }
+    },
+    "s_per_page_mean": 4.01,
+    "s_per_page_p95": 5.6
+   }
+  },
+  "critical_exact_all": 0.9664,
+  "critical_n_all": 1549,
+  "digits_dates_exact": 0.9531,
+  "confidence": {
+   "auroc": 0.714,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 28,
+     "error_rate": 0.2857
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 534,
+     "error_rate": 0.0693
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 356,
+     "error_rate": 0.0393
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 354,
+     "error_rate": 0.0226
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 17483,
+     "error_rate": 0.0107
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "FIR-0047-9266406700-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-22-TU-9216"
+   },
+   {
+    "sample_id": "FIR-0003-8762275edc-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "amounts",
+    "expected": "Rs 2,14,000/-"
+   },
+   {
+    "sample_id": "FIR-0030-a9bdf05ff2-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ08RS2593"
+   },
+   {
+    "sample_id": "CS-0020-21201c61bf-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ11XY7565"
+   },
+   {
+    "sample_id": "CS-0018-5dd04e1abd-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "23.11.2024"
+   },
+   {
+    "sample_id": "CS-0018-5dd04e1abd-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "23.11.2024"
+   },
+   {
+    "sample_id": "CS-0018-5dd04e1abd-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "27.11.2024"
+   },
+   {
+    "sample_id": "CS-0018-5dd04e1abd-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "27.11.2024"
+   },
+   {
+    "sample_id": "CS-0043-9e002875f3-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "amounts",
+    "expected": "Rs. 1,16,000.00"
+   },
+   {
+    "sample_id": "CS-0022-d1328ea4c2-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-39-CD-3161"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "SHRI PRAMOD SINGH"
+   },
+   {
+    "sample_id": "STM-0019-999898a561-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-26-RS-7944"
+   },
+   {
+    "sample_id": "STM-0019-618685fb98-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-26-RS-7944"
+   },
+   {
+    "sample_id": "STM-0006-fec1a396d6-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "times",
+    "expected": "11.20 hrs"
+   },
+   {
+    "sample_id": "FIR-0013-3a22bcd89d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs 61,000/-"
+   },
+   {
+    "sample_id": "FIR-0013-3a22bcd89d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 31 XY 9048"
+   },
+   {
+    "sample_id": "FIR-0072-fcce2cc659-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "16 January 2026"
+   },
+   {
+    "sample_id": "CS-0008-e2d21ada6d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 01 AB 4921"
+   },
+   {
+    "sample_id": "CS-0030-7df980b807-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 20 LM 5461"
+   },
+   {
+    "sample_id": "CS-0019-8b3fbcd22f-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-07-TU-5859"
+   },
+   {
+    "sample_id": "CS-0004-1ebf5e7ee4-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "28/11/2025"
+   },
+   {
+    "sample_id": "STM-0026-f62d3d1217-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 08 CD 4885"
+   },
+   {
+    "sample_id": "STM-0037-756810e753-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 10 GH 8935"
+   },
+   {
+    "sample_id": "FIR-0006-82cd47f10b-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "318(4) BNS, 319(2) BNS, 3(5) BNS"
+   },
+   {
+    "sample_id": "FIR-0050-90373207d1-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Pooja Deshmukh"
+   }
+  ],
+  "misses_n": 52
+ },
+ "ppocrv5_mobile__clean__side4000": {
+  "engine": {
+   "name": "ppocrv5_mobile",
+   "version": "rapidocr 3.10.0, onnxruntime 1.31.0",
+   "models": {
+    "ch_PP-OCRv5_det_mobile.onnx": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+    "en_PP-OCRv5_rec_mobile.onnx": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8"
+   },
+   "config": {
+    "threads": 2,
+    "max_side_len": 4000,
+    "use_cls": false
+   }
+  },
+  "mode": "clean",
+  "peak_rss_mb": 1914.2,
+  "by_capture": {
+   "digital": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0302,
+    "wer": 0.0641,
+    "critical_exact": 0.9762,
+    "critical_n": 504,
+    "by_type": {
+     "dates": {
+      "n": 113,
+      "exact": 0.9823
+     },
+     "times": {
+      "n": 33,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 24,
+      "exact": 0.9583
+     },
+     "ids": {
+      "n": 118,
+      "exact": 0.9492
+     },
+     "names": {
+      "n": 203,
+      "exact": 0.9852
+     },
+     "sections": {
+      "n": 13,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 152,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 7.2,
+    "s_per_page_p95": 9.31
+   },
+   "photo_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 4,
+    "cer": 0.1086,
+    "wer": 0.1688,
+    "critical_exact": 0.8974,
+    "critical_n": 536,
+    "by_type": {
+     "dates": {
+      "n": 115,
+      "exact": 0.9304
+     },
+     "times": {
+      "n": 37,
+      "exact": 0.9459
+     },
+     "amounts": {
+      "n": 26,
+      "exact": 0.8077
+     },
+     "ids": {
+      "n": 128,
+      "exact": 0.8594
+     },
+     "names": {
+      "n": 213,
+      "exact": 0.9061
+     },
+     "sections": {
+      "n": 17,
+      "exact": 0.8824
+     },
+     "other": {
+      "n": 188,
+      "exact": 0.9362
+     }
+    },
+    "s_per_page_mean": 5.61,
+    "s_per_page_p95": 7.24
+   },
+   "scan_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0244,
+    "wer": 0.0593,
+    "critical_exact": 0.9686,
+    "critical_n": 509,
+    "by_type": {
+     "dates": {
+      "n": 111,
+      "exact": 0.973
+     },
+     "times": {
+      "n": 35,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 25,
+      "exact": 0.92
+     },
+     "ids": {
+      "n": 130,
+      "exact": 0.9231
+     },
+     "names": {
+      "n": 193,
+      "exact": 0.9948
+     },
+     "sections": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 171,
+      "exact": 0.9883
+     }
+    },
+    "s_per_page_mean": 7.08,
+    "s_per_page_p95": 8.96
+   }
+  },
+  "critical_exact_all": 0.9464,
+  "critical_n_all": 1549,
+  "digits_dates_exact": 0.9363,
+  "confidence": {
+   "auroc": 0.783,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 70,
+     "error_rate": 0.8
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 472,
+     "error_rate": 0.1547
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 274,
+     "error_rate": 0.0985
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 243,
+     "error_rate": 0.0617
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 17601,
+     "error_rate": 0.0119
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "FIR-0030-a9bdf05ff2-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ08RS2593"
+   },
+   {
+    "sample_id": "CS-0020-21201c61bf-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ11XY7565"
+   },
+   {
+    "sample_id": "CS-0018-5dd04e1abd-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "23.11.2024"
+   },
+   {
+    "sample_id": "CS-0018-5dd04e1abd-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "23.11.2024"
+   },
+   {
+    "sample_id": "CS-0043-9e002875f3-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ 05 CD 9681"
+   },
+   {
+    "sample_id": "CS-0022-d1328ea4c2-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-39-CD-3161"
+   },
+   {
+    "sample_id": "CS-0023-1a8d2413e9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "amounts",
+    "expected": "Rs 1,39,591/-"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "SHRI PRAMOD SINGH"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "SHRI ROHIT MENON"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "MUKESH MEHTA"
+   },
+   {
+    "sample_id": "STM-0019-999898a561-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-26-RS-7944"
+   },
+   {
+    "sample_id": "STM-0019-618685fb98-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-26-RS-7944"
+   },
+   {
+    "sample_id": "FIR-0013-3a22bcd89d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs 61,000/-"
+   },
+   {
+    "sample_id": "FIR-0013-3a22bcd89d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 31 XY 9048"
+   },
+   {
+    "sample_id": "FIR-0072-fcce2cc659-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs. 30000"
+   },
+   {
+    "sample_id": "CS-0040-d96b807f91-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "EX/551/2025"
+   },
+   {
+    "sample_id": "CS-0034-c96962f990-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "EX/593/2025"
+   },
+   {
+    "sample_id": "CS-0008-e2d21ada6d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 01 AB 4921"
+   },
+   {
+    "sample_id": "CS-0018-28827c8b84-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Sandeep Joshi"
+   },
+   {
+    "sample_id": "CS-0034-775e58fb1b-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "EX/593/2025"
+   },
+   {
+    "sample_id": "CS-0001-2a150f694d-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "EX/573/2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "EX/223/2025"
+   },
+   {
+    "sample_id": "CS-0019-8b3fbcd22f-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-07-TU-5859"
+   },
+   {
+    "sample_id": "CS-0004-1ebf5e7ee4-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "25/11/2025"
+   },
+   {
+    "sample_id": "CS-0004-1ebf5e7ee4-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "25/11/2025"
+   }
+  ],
+  "misses_n": 83
+ },
+ "ppocrv5_mobile__raw__side4000": {
+  "engine": {
+   "name": "ppocrv5_mobile",
+   "version": "rapidocr 3.10.0, onnxruntime 1.31.0",
+   "models": {
+    "ch_PP-OCRv5_det_mobile.onnx": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+    "en_PP-OCRv5_rec_mobile.onnx": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8"
+   },
+   "config": {
+    "threads": 2,
+    "max_side_len": 4000,
+    "use_cls": false
+   }
+  },
+  "mode": "raw",
+  "peak_rss_mb": 1855.0,
+  "by_capture": {
+   "digital": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0274,
+    "wer": 0.0583,
+    "critical_exact": 0.9881,
+    "critical_n": 504,
+    "by_type": {
+     "dates": {
+      "n": 113,
+      "exact": 1.0
+     },
+     "times": {
+      "n": 33,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 24,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 118,
+      "exact": 0.9831
+     },
+     "names": {
+      "n": 203,
+      "exact": 0.9803
+     },
+     "sections": {
+      "n": 13,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 152,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 4.81,
+    "s_per_page_p95": 6.38
+   },
+   "photo_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.2527,
+    "wer": 0.3126,
+    "critical_exact": 0.8694,
+    "critical_n": 536,
+    "by_type": {
+     "dates": {
+      "n": 115,
+      "exact": 0.9652
+     },
+     "times": {
+      "n": 37,
+      "exact": 0.8649
+     },
+     "amounts": {
+      "n": 26,
+      "exact": 0.6154
+     },
+     "ids": {
+      "n": 128,
+      "exact": 0.9609
+     },
+     "names": {
+      "n": 213,
+      "exact": 0.8075
+     },
+     "sections": {
+      "n": 17,
+      "exact": 0.7059
+     },
+     "other": {
+      "n": 188,
+      "exact": 0.8032
+     }
+    },
+    "s_per_page_mean": 3.07,
+    "s_per_page_p95": 3.8
+   },
+   "scan_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0333,
+    "wer": 0.0671,
+    "critical_exact": 0.9862,
+    "critical_n": 509,
+    "by_type": {
+     "dates": {
+      "n": 111,
+      "exact": 0.991
+     },
+     "times": {
+      "n": 35,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 25,
+      "exact": 0.88
+     },
+     "ids": {
+      "n": 130,
+      "exact": 0.9923
+     },
+     "names": {
+      "n": 193,
+      "exact": 0.9896
+     },
+     "sections": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 171,
+      "exact": 0.9825
+     }
+    },
+    "s_per_page_mean": 4.62,
+    "s_per_page_p95": 6.2
+   }
+  },
+  "critical_exact_all": 0.9464,
+  "critical_n_all": 1549,
+  "digits_dates_exact": 0.9654,
+  "confidence": {
+   "auroc": 0.713,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 22,
+     "error_rate": 0.3182
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 531,
+     "error_rate": 0.0508
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 360,
+     "error_rate": 0.0389
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 344,
+     "error_rate": 0.0291
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 17477,
+     "error_rate": 0.0093
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "FIR-0030-a9bdf05ff2-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ08RS2593"
+   },
+   {
+    "sample_id": "CS-0020-21201c61bf-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ11XY7565"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "SHRI PRAMOD SINGH"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "SHRI ROHIT MENON"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "ANIL TIWARI"
+   },
+   {
+    "sample_id": "CS-0005-7b34d119a9-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "names",
+    "expected": "MUKESH MEHTA"
+   },
+   {
+    "sample_id": "FIR-0013-3a22bcd89d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs 61,000/-"
+   },
+   {
+    "sample_id": "FIR-0066-50809f35d5-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "23 December 2025"
+   },
+   {
+    "sample_id": "FIR-0066-50809f35d5-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs 4 lakh"
+   },
+   {
+    "sample_id": "CS-0008-e2d21ada6d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs 34,000/-"
+   },
+   {
+    "sample_id": "CS-0008-e2d21ada6d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 01 AB 4921"
+   },
+   {
+    "sample_id": "CS-0009-cdfeaf392d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Amit Gupta"
+   },
+   {
+    "sample_id": "STM-0045-e1698d60d7-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Smt Nisha Pillai"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "times",
+    "expected": "1:05 PM"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Alok Singh"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Amit Joshi"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Arun Menon"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "BNS Sec. 115(2), 351(2), 352"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "amounts",
+    "expected": "Rs. 24946"
+   },
+   {
+    "sample_id": "FIR-0006-82cd47f10b-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "318(4) BNS, 319(2) BNS, 3(5) BNS"
+   },
+   {
+    "sample_id": "FIR-0036-39665ea094-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "dates",
+    "expected": "22nd Feb 2026"
+   },
+   {
+    "sample_id": "FIR-0036-39665ea094-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "times",
+    "expected": "3:55 PM"
+   },
+   {
+    "sample_id": "FIR-0036-39665ea094-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Kiran Joshi"
+   },
+   {
+    "sample_id": "FIR-0036-39665ea094-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Kiran Joshi"
+   },
+   {
+    "sample_id": "FIR-0036-39665ea094-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "amounts",
+    "expected": "Rs. 1,00,000.00"
+   }
+  ],
+  "misses_n": 83
+ },
+ "tesseract__clean": {
+  "engine": {
+   "name": "tesseract",
+   "version": "tesseract 5.5.0",
+   "models": {
+    "eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "osd.traineddata": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+   },
+   "config": {
+    "lang": "eng",
+    "psm": 3,
+    "oem": 1
+   }
+  },
+  "mode": "clean",
+  "peak_rss_mb": 244.1,
+  "by_capture": {
+   "digital": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0404,
+    "wer": 0.0969,
+    "critical_exact": 0.9841,
+    "critical_n": 504,
+    "by_type": {
+     "dates": {
+      "n": 113,
+      "exact": 1.0
+     },
+     "times": {
+      "n": 33,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 24,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 118,
+      "exact": 0.9322
+     },
+     "names": {
+      "n": 203,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 13,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 152,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 2.45,
+    "s_per_page_p95": 3.2
+   },
+   "photo_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 1,
+    "low_quality": 4,
+    "cer": 0.164,
+    "wer": 0.2327,
+    "critical_exact": 0.8713,
+    "critical_n": 536,
+    "by_type": {
+     "dates": {
+      "n": 115,
+      "exact": 0.9304
+     },
+     "times": {
+      "n": 37,
+      "exact": 0.8919
+     },
+     "amounts": {
+      "n": 26,
+      "exact": 0.8462
+     },
+     "ids": {
+      "n": 128,
+      "exact": 0.7422
+     },
+     "names": {
+      "n": 213,
+      "exact": 0.9202
+     },
+     "sections": {
+      "n": 17,
+      "exact": 0.8235
+     },
+     "other": {
+      "n": 188,
+      "exact": 0.9202
+     }
+    },
+    "s_per_page_mean": 1.87,
+    "s_per_page_p95": 2.51
+   },
+   "scan_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0334,
+    "wer": 0.0795,
+    "critical_exact": 0.9745,
+    "critical_n": 509,
+    "by_type": {
+     "dates": {
+      "n": 111,
+      "exact": 0.955
+     },
+     "times": {
+      "n": 35,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 25,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 130,
+      "exact": 0.9538
+     },
+     "names": {
+      "n": 193,
+      "exact": 0.9948
+     },
+     "sections": {
+      "n": 15,
+      "exact": 0.9333
+     },
+     "other": {
+      "n": 171,
+      "exact": 0.9708
+     }
+    },
+    "s_per_page_mean": 2.34,
+    "s_per_page_p95": 3.54
+   }
+  },
+  "critical_exact_all": 0.9419,
+  "critical_n_all": 1549,
+  "digits_dates_exact": 0.924,
+  "confidence": {
+   "auroc": 0.923,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 265,
+     "error_rate": 0.8755
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 224,
+     "error_rate": 0.4866
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 446,
+     "error_rate": 0.278
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 2171,
+     "error_rate": 0.0617
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 14955,
+     "error_rate": 0.0066
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "FIR-0030-a9bdf05ff2-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ08RS2593"
+   },
+   {
+    "sample_id": "FIR-0053-be0ef6a820-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ28JK7578"
+   },
+   {
+    "sample_id": "FIR-0065-f81133f4c4-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "540/2025"
+   },
+   {
+    "sample_id": "CS-0008-96452c0d11-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ 01 AB 4921"
+   },
+   {
+    "sample_id": "CS-0026-8e33a3d722-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "770/2025"
+   },
+   {
+    "sample_id": "CS-0026-8e33a3d722-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ10XY1907"
+   },
+   {
+    "sample_id": "CS-0044-fd7bbd9744-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "360/2025"
+   },
+   {
+    "sample_id": "STM-0028-cf21716eb8-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ38XY1282"
+   },
+   {
+    "sample_id": "FIR-0066-50809f35d5-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ04EF7850"
+   },
+   {
+    "sample_id": "FIR-0072-fcce2cc659-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "781/2026"
+   },
+   {
+    "sample_id": "CS-0034-c96962f990-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "sections",
+    "expected": "BNS Sec. 318(4), 319(2), 3(5)"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "21.09.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "02.11.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "27.09.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "27.09.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "27.09.2025"
+   },
+   {
+    "sample_id": "CS-0009-cdfeaf392d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZP195260"
+   },
+   {
+    "sample_id": "CS-0004-1ebf5e7ee4-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZP126190"
+   },
+   {
+    "sample_id": "STM-0037-1a0145318b-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Amit Tiwari"
+   },
+   {
+    "sample_id": "STM-0037-1a0145318b-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZP630077"
+   },
+   {
+    "sample_id": "STM-0035-5f5492b852-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ21JK3805"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "BNS Sec. 115(2), 351(2), 352"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "amounts",
+    "expected": "Rs. 24946"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ-19-PQ-8466"
+   },
+   {
+    "sample_id": "FIR-0017-b908c3aeab-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ-15-EF-3346"
+   }
+  ],
+  "misses_n": 90
+ },
+ "tesseract__raw": {
+  "engine": {
+   "name": "tesseract",
+   "version": "tesseract 5.5.0",
+   "models": {
+    "eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "osd.traineddata": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+   },
+   "config": {
+    "lang": "eng",
+    "psm": 3,
+    "oem": 1
+   }
+  },
+  "mode": "raw",
+  "peak_rss_mb": 198.4,
+  "by_capture": {
+   "digital": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0375,
+    "wer": 0.0896,
+    "critical_exact": 0.9841,
+    "critical_n": 504,
+    "by_type": {
+     "dates": {
+      "n": 113,
+      "exact": 1.0
+     },
+     "times": {
+      "n": 33,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 24,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 118,
+      "exact": 0.9322
+     },
+     "names": {
+      "n": 203,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 13,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 152,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 0.78,
+    "s_per_page_p95": 1.38
+   },
+   "photo_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.3272,
+    "wer": 0.4161,
+    "critical_exact": 0.75,
+    "critical_n": 536,
+    "by_type": {
+     "dates": {
+      "n": 115,
+      "exact": 0.8
+     },
+     "times": {
+      "n": 37,
+      "exact": 0.8108
+     },
+     "amounts": {
+      "n": 26,
+      "exact": 0.6538
+     },
+     "ids": {
+      "n": 128,
+      "exact": 0.6875
+     },
+     "names": {
+      "n": 213,
+      "exact": 0.7606
+     },
+     "sections": {
+      "n": 17,
+      "exact": 0.7647
+     },
+     "other": {
+      "n": 188,
+      "exact": 0.7021
+     }
+    },
+    "s_per_page_mean": 0.71,
+    "s_per_page_p95": 1.13
+   },
+   "scan_sim": {
+    "pages": 40,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0607,
+    "wer": 0.114,
+    "critical_exact": 0.9627,
+    "critical_n": 509,
+    "by_type": {
+     "dates": {
+      "n": 111,
+      "exact": 0.9459
+     },
+     "times": {
+      "n": 35,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 25,
+      "exact": 0.96
+     },
+     "ids": {
+      "n": 130,
+      "exact": 0.9385
+     },
+     "names": {
+      "n": 193,
+      "exact": 0.9845
+     },
+     "sections": {
+      "n": 15,
+      "exact": 0.9333
+     },
+     "other": {
+      "n": 171,
+      "exact": 0.9532
+     }
+    },
+    "s_per_page_mean": 0.9,
+    "s_per_page_p95": 1.58
+   }
+  },
+  "critical_exact_all": 0.8961,
+  "critical_n_all": 1549,
+  "digits_dates_exact": 0.886,
+  "confidence": {
+   "auroc": 0.924,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 332,
+     "error_rate": 0.8735
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 382,
+     "error_rate": 0.5471
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 507,
+     "error_rate": 0.2702
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 2219,
+     "error_rate": 0.0694
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 14483,
+     "error_rate": 0.0084
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "FIR-0030-a9bdf05ff2-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ08RS2593"
+   },
+   {
+    "sample_id": "FIR-0053-be0ef6a820-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ28JK7578"
+   },
+   {
+    "sample_id": "CS-0008-96452c0d11-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ 01 AB 4921"
+   },
+   {
+    "sample_id": "CS-0026-8e33a3d722-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "770/2025"
+   },
+   {
+    "sample_id": "CS-0026-8e33a3d722-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ10XY1907"
+   },
+   {
+    "sample_id": "CS-0044-fd7bbd9744-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "360/2025"
+   },
+   {
+    "sample_id": "CS-0022-d1328ea4c2-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ-39-CD-3161"
+   },
+   {
+    "sample_id": "STM-0028-cf21716eb8-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ38XY1282"
+   },
+   {
+    "sample_id": "FIR-0050-bfb66cd904-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs. 1,64,959.00"
+   },
+   {
+    "sample_id": "FIR-0072-fcce2cc659-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "781/2026"
+   },
+   {
+    "sample_id": "CS-0018-28827c8b84-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Shri Raghav Pandey"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "21.09.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Shri Manoj Singh"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "sections",
+    "expected": "u/s 303(2), 3(5) BNS"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-39-CD-3161"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "02.11.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "27.09.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "27.09.2025"
+   },
+   {
+    "sample_id": "CS-0022-90bb6ff126-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "27.09.2025"
+   },
+   {
+    "sample_id": "CS-0030-7df980b807-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "names",
+    "expected": "Sandeep Menon"
+   },
+   {
+    "sample_id": "CS-0030-7df980b807-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ 20 LM 5461"
+   },
+   {
+    "sample_id": "CS-0009-cdfeaf392d-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZP195260"
+   },
+   {
+    "sample_id": "CS-0025-7776da58f9-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "dates",
+    "expected": "03-10-2025"
+   },
+   {
+    "sample_id": "CS-0019-8b3fbcd22f-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-07-TU-5859"
+   },
+   {
+    "sample_id": "CS-0019-8b3fbcd22f-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZP133876"
+   }
+  ],
+  "misses_n": 161
+ }
+}

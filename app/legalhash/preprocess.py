@@ -38,31 +38,11 @@ import cv2
 import numpy as np
 from PIL import Image
 
-PREPROCESS_VERSION = "1"
-A4_SHORT_IN, A4_LONG_IN = 8.27, 11.69
-OK, LOW_QUALITY = "ok", "low_quality_input"
+from .ocr_config import A4_LONG_IN, A4_SHORT_IN, LOW_QUALITY, OK, PREPROCESS_VERSION, PreprocessConfig  # noqa: F401
 
 # Returns k in {0, 1, 2, 3}: the number of 90-degree counter-clockwise turns that make the
 # text upright. Provided by the OCR engine adapter (step 2).
 OrientationClassifier = Callable[[np.ndarray], int]
-
-
-@dataclass(frozen=True)
-class PreprocessConfig:
-    exif: bool = True
-    orientation: bool = True
-    page: bool = True
-    deskew: bool = True
-    illumination: bool = True
-    contrast: bool = True
-    denoise: bool = True
-    resize: bool = True
-    target_dpi: int = 300
-    max_skew_deg: float = 10.0
-    min_page_area: float = 0.20  # a page quad must cover at least this share of the photo
-    page_aspect: float | None = A4_LONG_IN / A4_SHORT_IN  # long/short side after flattening (None: keep measured)
-    edge_margin: float = 0.005  # a corner this close to the frame edge means the page is cut off
-    paper_border_share: float = 0.90  # border this bright counts as "page fills the frame"
 
 
 @dataclass

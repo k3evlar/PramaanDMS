@@ -6,8 +6,8 @@ its line, block and page number. Boxes are found on the cleaned image (preproces
 mapped back with the stored transform, so Phase 9 can highlight them on the original page.
 
 Engines (D102):
-  ppocrv5_mobile, ppocrv5_server  PP-OCRv5 ONNX models through RapidOCR and ONNX Runtime
-  tesseract                       Tesseract 5 (LSTM), English
+  ppocrv5_mobile  PP-OCRv5 mobile ONNX models through RapidOCR and ONNX Runtime (the default, D103)
+  tesseract       Tesseract 5 (LSTM), English
 Page orientation (0, 90, 180, 270) comes from Tesseract OSD for every engine.
 
 Inputs: PDF (every page rendered at `PDF_DPI`), PNG, JPEG, TIFF (first frame). English only (D39).
@@ -27,14 +27,14 @@ import sys
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any, Protocol
 
 import cv2
 import numpy as np
 
-from .preprocess import LOW_QUALITY, OK, PreprocessConfig, load_image, preprocess
-
-OCR_SCHEMA_VERSION = "1"
+from .ocr_config import LOW_QUALITY, OCR_SCHEMA_VERSION, OK, RAPIDOCR_MAX_SIDE_LEN, PreprocessConfig
+from .preprocess import load_image, preprocess
 PDF_DPI = 300
 PDF = "application/pdf"
 TESSERACT_TIMEOUT_S = 120
@@ -77,6 +77,7 @@ class PageResult:
     preprocess: dict[str, Any]
     words: list[Word]
     ms: dict[str, float] = field(default_factory=dict)
+    cleaned_image_key: str | None = None  # where the job stored the cleaned page (derived bucket)
 
 
 class Engine(Protocol):
@@ -122,7 +123,7 @@ def parse_tesseract_tsv(tsv: str) -> list[RawWord]:
     return words
 
 
-def parse_tesseract_osd(out: str, min_confidence: float = 2.0) -> int:
+def parse_tesseract_osd(out: str, min_confidence: float = 5.0) -> int:
     """Quarter turns counter-clockwise that make the page upright (0 when OSD is unsure)."""
     rot = re.search(r"Rotate:\s*(\d+)", out)
     conf = re.search(r"Orientation confidence:\s*([\d.]+)", out)
@@ -148,9 +149,9 @@ class TesseractEngine:
         tsv = self._run(["-l", self.lang, "--oem", str(self.oem), "--psm", str(self.psm), "tsv"], _png(gray))
         return parse_tesseract_tsv(tsv)
 
-    def orientation(self, gray: np.ndarray) -> int:
+    def orientation(self, gray: np.ndarray, min_confidence: float = 5.0) -> int:
         try:
-            return parse_tesseract_osd(self._run(["--psm", "0"], _png(gray)))
+            return parse_tesseract_osd(self._run(["--psm", "0"], _png(gray)), min_confidence)
         except RuntimeError:  # too little text for OSD: leave the page as it is
             return 0
 
@@ -189,7 +190,8 @@ def _blocks_from_lines(line_boxes: list[tuple[float, float]]) -> list[int]:
 
 
 class RapidOcrEngine:
-    def __init__(self, variant: str, model_dir: str | Path, threads: int = 2, max_side_len: int = 4000) -> None:
+    def __init__(self, variant: str, model_dir: str | Path, threads: int = 2,
+                 max_side_len: int = RAPIDOCR_MAX_SIDE_LEN) -> None:
         from .ocr_models import VARIANTS, verify
         if variant not in VARIANTS:
             raise ValueError(f"unknown variant {variant}")
@@ -199,14 +201,13 @@ class RapidOcrEngine:
         import onnxruntime
         onnxruntime.disable_telemetry_events()  # evidence software sends nothing out (the worker has no internet either)
         from rapidocr import EngineType, LangDet, LangRec, ModelType, OCRVersion, RapidOCR
-        mt = ModelType.MOBILE if variant.endswith("mobile") else ModelType.SERVER
         params = {
             "Global.use_cls": False, "Global.log_level": "error", "Global.model_root_dir": str(self.model_dir),
             "Global.max_side_len": max_side_len,
-            "Det.engine_type": EngineType.ONNXRUNTIME, "Det.lang_type": LangDet.CH, "Det.model_type": mt,
+            "Det.engine_type": EngineType.ONNXRUNTIME, "Det.lang_type": LangDet.CH, "Det.model_type": ModelType.MOBILE,
             "Det.ocr_version": OCRVersion.PPOCRV5, "Det.model_path": str(self.model_dir / det),
-            "Rec.engine_type": EngineType.ONNXRUNTIME, "Rec.lang_type": LangRec.EN if mt == ModelType.MOBILE else LangRec.CH,
-            "Rec.model_type": mt, "Rec.ocr_version": OCRVersion.PPOCRV5, "Rec.model_path": str(self.model_dir / rec),
+            "Rec.engine_type": EngineType.ONNXRUNTIME, "Rec.lang_type": LangRec.EN,
+            "Rec.model_type": ModelType.MOBILE, "Rec.ocr_version": OCRVersion.PPOCRV5, "Rec.model_path": str(self.model_dir / rec),
             # A fixed thread count keeps results repeatable.
             "EngineConfig.onnxruntime.intra_op_num_threads": threads,
             "EngineConfig.onnxruntime.inter_op_num_threads": 1,
@@ -236,13 +237,14 @@ class RapidOcrEngine:
                 "config": {"threads": self.threads, "max_side_len": self.max_side_len, "use_cls": False}}
 
 
-def make_engine(name: str, model_dir: str | Path | None = None) -> Engine:
+def make_engine(name: str, model_dir: str | Path | None = None, **options: Any) -> Engine:
+    """Engine by name. Options go to the adapter (RapidOCR: threads, max_side_len)."""
     if name == "tesseract":
         return TesseractEngine()
     root = model_dir or os.environ.get("PRAMAAN_OCR_MODEL_DIR")
     if not root:
         raise ValueError("PRAMAAN_OCR_MODEL_DIR is not set (folder with the pinned PP-OCRv5 models)")
-    return RapidOcrEngine(name, root)
+    return RapidOcrEngine(name, root, **options)
 
 
 # ---------------------------------------------------------------------------
@@ -265,10 +267,13 @@ def load_pages(data: bytes, media_type: str) -> list[tuple[np.ndarray, int, str,
 
 def ocr_page(rgb: np.ndarray, page_no: int, engine: Engine, *, exif_orientation: int = 1,
              config: PreprocessConfig | None = None, orientation_engine: TesseractEngine | None = None,
-             source: str = "image", render_dpi: int | None = None) -> PageResult:
+             source: str = "image", render_dpi: int | None = None,
+             on_clean_image: Callable[[int, np.ndarray], str] | None = None) -> PageResult:
     t0 = time.perf_counter()
-    clean = preprocess(rgb, exif_orientation=exif_orientation, config=config,
-                       orientation_classifier=orientation_engine.orientation if orientation_engine else None)
+    cfg = config or PreprocessConfig()
+    classify = (lambda g: orientation_engine.orientation(g, cfg.min_orientation_confidence)) if orientation_engine else None
+    clean = preprocess(rgb, exif_orientation=exif_orientation, config=cfg, orientation_classifier=classify)
+    stored = on_clean_image(page_no, clean.image) if on_clean_image else None
     t1 = time.perf_counter()
     raw = engine.recognize(clean.image)
     t2 = time.perf_counter()
@@ -282,16 +287,17 @@ def ocr_page(rgb: np.ndarray, page_no: int, engine: Engine, *, exif_orientation:
                           [[round(float(a), 1), round(float(b), 1)] for a, b in q]))
     h, w = rgb.shape[:2]
     return PageResult(page_no, w, h, source, render_dpi, clean.quality, clean.quality_reasons, clean.record(), words,
-                      {"preprocess": round((t1 - t0) * 1000, 1), "ocr": round((t2 - t1) * 1000, 1)})
+                      {"preprocess": round((t1 - t0) * 1000, 1), "ocr": round((t2 - t1) * 1000, 1)}, stored)
 
 
 def run_ocr(data: bytes, media_type: str, engine: Engine, *, config: PreprocessConfig | None = None,
-            orientation_engine: TesseractEngine | None = None) -> dict[str, Any]:
+            orientation_engine: TesseractEngine | None = None,
+            on_clean_image: Callable[[int, np.ndarray], str] | None = None) -> dict[str, Any]:
     """OCR every page; returns the stored JSON result (schema version OCR_SCHEMA_VERSION)."""
     import hashlib
     t0 = time.perf_counter()
     pages = [ocr_page(rgb, i + 1, engine, exif_orientation=orient, config=config, orientation_engine=orientation_engine,
-                      source=src, render_dpi=dpi)
+                      source=src, render_dpi=dpi, on_clean_image=on_clean_image)
              for i, (rgb, orient, src, dpi) in enumerate(load_pages(data, media_type))]
     cfg = config or PreprocessConfig()
     low = [p.page for p in pages if p.quality == LOW_QUALITY]
@@ -328,7 +334,7 @@ def _selfcheck() -> int:
     im.save(buf, "PNG")
     osd = TesseractEngine()
     ok = True
-    for name in ("tesseract", "ppocrv5_mobile", "ppocrv5_server"):
+    for name in ("tesseract", "ppocrv5_mobile"):
         res = run_ocr(buf.getvalue(), "image/png", make_engine(name), orientation_engine=osd)
         text = page_text(res["pages"][0])
         good = "142/2026" in text and "12/03/2026" in text

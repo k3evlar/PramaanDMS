@@ -1,0 +1,9 @@
+{
+ "engine": "tesseract",
+ "mode": "raw",
+ "group": "trainval",
+ "peak_rss_mb": 198.4,
+ "load_s": 0.0,
+ "wall_s": 110.1,
+ "run": "tesseract__raw"
+}

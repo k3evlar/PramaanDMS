@@ -23,16 +23,13 @@ MODELS: dict[str, tuple[str, str]] = {
                                     "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"),
     "en_PP-OCRv5_rec_mobile.onnx": ("rec/en_PP-OCRv5_rec_mobile.onnx",
                                     "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8"),
-    "ch_PP-OCRv5_det_server.onnx": ("det/ch_PP-OCRv5_det_server.onnx",
-                                    "0f8846b1d4bba223a2a2f9d9b44022fbc22cc019051a602b41a7fda9667e4cad"),
-    "ch_PP-OCRv5_rec_server.onnx": ("rec/ch_PP-OCRv5_rec_server.onnx",
-                                    "e09385400eaaaef34ceff54aeb7c4f0f1fe014c27fa8b9905d4709b65746562a"),
 }
+# The PP-OCRv5 server models were benchmarked and excluded (150 to 230 s per page on CPU;
+# docs/OCR_BENCHMARK.md, D103), so they are not in the image.
 
 # Engine variant -> (detection model, recognition model)
 VARIANTS: dict[str, tuple[str, str]] = {
     "ppocrv5_mobile": ("ch_PP-OCRv5_det_mobile.onnx", "en_PP-OCRv5_rec_mobile.onnx"),
-    "ppocrv5_server": ("ch_PP-OCRv5_det_server.onnx", "ch_PP-OCRv5_rec_server.onnx"),
 }
 
 

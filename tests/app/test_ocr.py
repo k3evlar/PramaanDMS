@@ -185,3 +185,9 @@ def test_pinned_models_match_rapidocr_registry_names() -> None:
     assert set(ocr_models.MODELS) == {n for pair in ocr_models.VARIANTS.values() for n in pair}
     for name, (sub, digest) in ocr_models.MODELS.items():
         assert sub.endswith(name) and len(digest) == 64
+
+
+def test_osd_needs_confidence_five_by_default() -> None:
+    out = "Rotate: 180\nOrientation confidence: 2.55\n"  # a wrong turn seen on an upright photo (D103)
+    assert parse_tesseract_osd(out) == 0
+    assert parse_tesseract_osd(out, min_confidence=2.0) == 2
