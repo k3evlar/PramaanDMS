@@ -1,8 +1,8 @@
 # OCR benchmark (Phase 6)
 
-Status: train/val done, engine chosen. The single `test_unseen` run is **not done yet**. It waits
-for the owner's decision on the photo result (section 6), so that no tuning happens after the
-held-out pages have been seen.
+Status: done. Engine chosen on train/val; the single `test_unseen` run was made on 2026-10-25
+after all settings were fixed (section 6a). The owner accepted the photo result as a known weak
+spot (D104).
 
 ## 1. What was measured
 
@@ -121,8 +121,36 @@ WER is high even on digital pages (0.064) while their critical fields are 97% ex
 it may come from word splitting and reading order rather than wrong characters. TODO: verify how
 much.
 
-Phase 6 is not closed against this bar. The owner decides: more train/val-only tuning, or accept
-and record it as a known weak spot. The `test_unseen` run follows that decision.
+The owner accepted this as a known weak spot (D104). Photo work continues in Phase 10 (real
+capture set and augmentation).
+
+## 6a. Held-out result (test_unseen, run once)
+
+60 pages of template family B (20 per capture), run once on 2026-10-25 with the settings above.
+Nothing was changed after this run. Both engines were run so the comparison is complete; the
+choice was already fixed by the train/val rule.
+
+| Run | All (n=752) | Digital | Scan (sim) | Photo (sim) | WER digital / scan / photo | Seconds per page, mean | Peak memory | AUROC |
+|---|---|---|---|---|---|---|---|---|
+| **PP-OCRv5 mobile, cleanup, 2000** | 0.932 | 0.992 | 0.983 | **0.828** | 0.072 / 0.147 / 0.285 | 4.0 / 3.9 / 3.5 | 798 MB | 0.565 |
+| Tesseract, cleanup | 0.938 | 0.992 | 0.996 | 0.831 | 0.098 / 0.159 / 0.333 | 2.0 / 2.2 / 1.8 | 243 MB | 0.808 |
+
+Simulated photos by field type (PP-OCRv5 mobile): dates 0.881 (n=59), times 0.882 (17), amounts
+0.778 (9), IDs 0.787 (61), names 0.833 (108), sections 0.571 (7). Every type except none is below
+0.90.
+
+What this shows:
+
+- On held-out pages the two engines are within 1 point (Tesseract 0.6 points ahead overall).
+  On train/val PP-OCRv5 mobile led by 2.4 points. The choice stands because the rule was fixed
+  before this run, but the lead is not confirmed on unseen data.
+- Photos are much worse than on train/val (0.828 against 0.946). One photo (STM-0063, page 2)
+  was again turned upside down by OSD, now above the 5.0 threshold, and almost nothing on it was
+  read: 7 of the 45 photo misses. The other 38 misses on 254 fields (85% exact) are general
+  weakness on these photos. With 20 photo pages the sample is small.
+- PP-OCRv5 confidence is even less useful here (AUROC 0.565).
+
+Raw output: `analysis/ocr/results/test_unseen/`; scores in its `metrics.json`.
 
 ## 7. Real photos
 

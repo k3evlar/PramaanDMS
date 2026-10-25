@@ -1,0 +1,714 @@
+{
+ "ppocrv5_mobile__clean__side2000": {
+  "engine": {
+   "name": "ppocrv5_mobile",
+   "version": "rapidocr 3.10.0, onnxruntime 1.31.0",
+   "models": {
+    "ch_PP-OCRv5_det_mobile.onnx": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+    "en_PP-OCRv5_rec_mobile.onnx": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8"
+   },
+   "config": {
+    "threads": 2,
+    "max_side_len": 2000,
+    "use_cls": false
+   }
+  },
+  "mode": "clean",
+  "peak_rss_mb": 798.0,
+  "by_capture": {
+   "digital": {
+    "pages": 20,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0453,
+    "wer": 0.0715,
+    "critical_exact": 0.992,
+    "critical_n": 250,
+    "by_type": {
+     "dates": {
+      "n": 53,
+      "exact": 0.9811
+     },
+     "times": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 12,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 55,
+      "exact": 0.9818
+     },
+     "names": {
+      "n": 108,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 7,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 85,
+      "exact": 0.9882
+     }
+    },
+    "s_per_page_mean": 4.02,
+    "s_per_page_p95": 4.88
+   },
+   "photo_sim": {
+    "pages": 20,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 3,
+    "cer": 0.2229,
+    "wer": 0.2848,
+    "critical_exact": 0.8276,
+    "critical_n": 261,
+    "by_type": {
+     "dates": {
+      "n": 59,
+      "exact": 0.8814
+     },
+     "times": {
+      "n": 17,
+      "exact": 0.8824
+     },
+     "amounts": {
+      "n": 9,
+      "exact": 0.7778
+     },
+     "ids": {
+      "n": 61,
+      "exact": 0.7869
+     },
+     "names": {
+      "n": 108,
+      "exact": 0.8333
+     },
+     "sections": {
+      "n": 7,
+      "exact": 0.5714
+     },
+     "other": {
+      "n": 87,
+      "exact": 0.931
+     }
+    },
+    "s_per_page_mean": 3.49,
+    "s_per_page_p95": 4.45
+   },
+   "scan_sim": {
+    "pages": 20,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.1113,
+    "wer": 0.1467,
+    "critical_exact": 0.9834,
+    "critical_n": 241,
+    "by_type": {
+     "dates": {
+      "n": 53,
+      "exact": 1.0
+     },
+     "times": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 10,
+      "exact": 0.9
+     },
+     "ids": {
+      "n": 52,
+      "exact": 0.9423
+     },
+     "names": {
+      "n": 106,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 5,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 75,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 3.9,
+    "s_per_page_p95": 5.21
+   }
+  },
+  "critical_exact_all": 0.9322,
+  "critical_n_all": 752,
+  "digits_dates_exact": 0.927,
+  "confidence": {
+   "auroc": 0.565,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 18,
+     "error_rate": 0.5556
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 348,
+     "error_rate": 0.1293
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 193,
+     "error_rate": 0.057
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 195,
+     "error_rate": 0.0615
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 9543,
+     "error_rate": 0.0445
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "FIR-0089-d5862bee66-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "dates",
+    "expected": "31st Jul 2024"
+   },
+   {
+    "sample_id": "CS-0065-228d4f90df-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ 29 GH 7224"
+   },
+   {
+    "sample_id": "FIR-0084-69571737d0-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-11-PQ-4169"
+   },
+   {
+    "sample_id": "FIR-0092-53145937b2-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "amounts",
+    "expected": "Rs. 62000"
+   },
+   {
+    "sample_id": "CS-0067-d35a45f3cb-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-07-RS-1272"
+   },
+   {
+    "sample_id": "STM-0061-d0a5174f8c-scan_sim",
+    "page": 2,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-15-GH-9983"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Suresh Singh"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Mukesh Yadav"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Vinod Bose"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Suresh Chauhan"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Raghav Shukla"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Sandeep Gill"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Harish Reddy"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Suresh Singh"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "351(2) BNS, 329(3) BNS, 3(5) BNS"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "amounts",
+    "expected": "Rs. 62000"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ-40-PQ-7142"
+   },
+   {
+    "sample_id": "FIR-0091-181f629ad8-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ-02-XY-5530"
+   },
+   {
+    "sample_id": "FIR-0092-2519a34bed-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "351(2) BNS, 329(3) BNS, 3(5) BNS"
+   },
+   {
+    "sample_id": "FIR-0092-2519a34bed-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ-40-PQ-7142"
+   },
+   {
+    "sample_id": "CS-0066-d6d95d5a2f-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Ajay Patel"
+   },
+   {
+    "sample_id": "CS-0066-d6d95d5a2f-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Naresh Patel"
+   },
+   {
+    "sample_id": "CS-0069-1910191529-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZP795705"
+   },
+   {
+    "sample_id": "CS-0069-1910191529-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "dates",
+    "expected": "11th Mar 2025"
+   },
+   {
+    "sample_id": "CS-0069-1910191529-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "dates",
+    "expected": "11th Mar 2025"
+   }
+  ],
+  "misses_n": 51
+ },
+ "tesseract__clean": {
+  "engine": {
+   "name": "tesseract",
+   "version": "tesseract 5.5.0",
+   "models": {
+    "eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "osd.traineddata": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+   },
+   "config": {
+    "lang": "eng",
+    "psm": 3,
+    "oem": 1
+   }
+  },
+  "mode": "clean",
+  "peak_rss_mb": 243.1,
+  "by_capture": {
+   "digital": {
+    "pages": 20,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.0545,
+    "wer": 0.0976,
+    "critical_exact": 0.992,
+    "critical_n": 250,
+    "by_type": {
+     "dates": {
+      "n": 53,
+      "exact": 1.0
+     },
+     "times": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 12,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 55,
+      "exact": 0.9636
+     },
+     "names": {
+      "n": 108,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 7,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 85,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 1.97,
+    "s_per_page_p95": 2.27
+   },
+   "photo_sim": {
+    "pages": 20,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 3,
+    "cer": 0.2443,
+    "wer": 0.333,
+    "critical_exact": 0.8314,
+    "critical_n": 261,
+    "by_type": {
+     "dates": {
+      "n": 59,
+      "exact": 0.9153
+     },
+     "times": {
+      "n": 17,
+      "exact": 0.7647
+     },
+     "amounts": {
+      "n": 9,
+      "exact": 0.8889
+     },
+     "ids": {
+      "n": 61,
+      "exact": 0.7541
+     },
+     "names": {
+      "n": 108,
+      "exact": 0.8333
+     },
+     "sections": {
+      "n": 7,
+      "exact": 0.8571
+     },
+     "other": {
+      "n": 87,
+      "exact": 0.8391
+     }
+    },
+    "s_per_page_mean": 1.76,
+    "s_per_page_p95": 2.13
+   },
+   "scan_sim": {
+    "pages": 20,
+    "failures": 0,
+    "empty": 0,
+    "low_quality": 0,
+    "cer": 0.117,
+    "wer": 0.1591,
+    "critical_exact": 0.9959,
+    "critical_n": 241,
+    "by_type": {
+     "dates": {
+      "n": 53,
+      "exact": 1.0
+     },
+     "times": {
+      "n": 15,
+      "exact": 1.0
+     },
+     "amounts": {
+      "n": 10,
+      "exact": 1.0
+     },
+     "ids": {
+      "n": 52,
+      "exact": 0.9808
+     },
+     "names": {
+      "n": 106,
+      "exact": 1.0
+     },
+     "sections": {
+      "n": 5,
+      "exact": 1.0
+     },
+     "other": {
+      "n": 75,
+      "exact": 1.0
+     }
+    },
+    "s_per_page_mean": 2.16,
+    "s_per_page_p95": 2.51
+   }
+  },
+  "critical_exact_all": 0.9375,
+  "critical_n_all": 752,
+  "digits_dates_exact": 0.9319,
+  "confidence": {
+   "auroc": 0.808,
+   "bands": [
+    {
+     "band": "0.00-0.50",
+     "words": 335,
+     "error_rate": 0.9403
+    },
+    {
+     "band": "0.50-0.80",
+     "words": 198,
+     "error_rate": 0.7374
+    },
+    {
+     "band": "0.80-0.90",
+     "words": 242,
+     "error_rate": 0.314
+    },
+    {
+     "band": "0.90-0.95",
+     "words": 1233,
+     "error_rate": 0.0795
+    },
+    {
+     "band": "0.95-1.00",
+     "words": 8259,
+     "error_rate": 0.0454
+    }
+   ]
+  },
+  "misses_sample": [
+   {
+    "sample_id": "CS-0061-9126092c19-digital",
+    "page": 2,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZP871800"
+   },
+   {
+    "sample_id": "STM-0065-e456bb8c37-digital",
+    "page": 1,
+    "capture": "digital",
+    "type": "ids",
+    "expected": "ZZ17GH3474"
+   },
+   {
+    "sample_id": "CS-0067-d35a45f3cb-scan_sim",
+    "page": 1,
+    "capture": "scan_sim",
+    "type": "ids",
+    "expected": "ZZ-07-RS-1272"
+   },
+   {
+    "sample_id": "FIR-0090-80d33cfdf0-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "180/2024"
+   },
+   {
+    "sample_id": "FIR-0090-80d33cfdf0-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ 09 CD 7240"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "dates",
+    "expected": "05/09/2024"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "times",
+    "expected": "11:05"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "dates",
+    "expected": "05/09/2024"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "times",
+    "expected": "08:40"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Suresh Singh"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Alok Shukla"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Mukesh Yadav"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Vinod Bose"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Suresh Chauhan"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Raghav Shukla"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Sandeep Gill"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Harish Reddy"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Shri Suresh Singh"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "sections",
+    "expected": "351(2) BNS, 329(3) BNS, 3(5) BNS"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "amounts",
+    "expected": "Rs. 62000"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZ-40-PQ-7142"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "1019323402"
+   },
+   {
+    "sample_id": "FIR-0092-42853723da-photo_sim",
+    "page": 1,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "1061221602"
+   },
+   {
+    "sample_id": "FIR-0091-181f629ad8-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "names",
+    "expected": "Anil Shukla"
+   },
+   {
+    "sample_id": "FIR-0091-181f629ad8-photo_sim",
+    "page": 2,
+    "capture": "photo_sim",
+    "type": "ids",
+    "expected": "ZZP857703"
+   }
+  ],
+  "misses_n": 47
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "run": "tesseract__clean",
+ "engine": "tesseract",
+ "mode": "clean",
+ "group": "test_unseen",
+ "peak_rss_mb": 243.1,
+ "load_s": 0.0,
+ "wall_s": 123.6
+}

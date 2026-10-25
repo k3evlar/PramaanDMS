@@ -11,7 +11,7 @@ Update this at the end of every phase.
 | 3 | Project setup | Done | 2026-10-24 | All 4 exit criteria met: 8 of 8 services healthy; `/health` ok for all 5 dependencies; GitHub CI green (e28470f, 9 of 9); a fresh Windows clone with empty volumes runs by the README alone (after the D101 line-ending fix) |
 | 4 | FIR-Tamper dataset v1 | Done, human re-check open | 2026-10-24 | All 4 exit criteria met for v3: same seed gives byte-identical files (1,402 of 1,402, captures included; test added); 230 originals and 6,560 labelled versions against the adjusted target (D100); every class in every split; split hashes in `docs/DATASET.md`. Still required before research use: the human 10% re-check (1,968 rows) and the official text for 14 BNS section numbers (`docs/CITATION_CHECK.md`) |
 | 5 | Evidence intake (basic) | Done | 2026-10-24 | All 4 exit criteria met on real services: end-to-end upload stores SHA-256; a locked original cannot be overwritten or deleted (COMPLIANCE, even by the admin identity); a `document.uploaded` custody event is recorded; unit tests pass in CI. 9 of 9 integration tests pass locally (they need Docker, so CI does not run them). Fixes in D99 |
-| 6 | OCR pipeline | Built, exit open | | 3 of 4 exit items met: engine chosen with a benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job and stores words, boxes and confidences (checked on the real stack); tests pass, licence note written, work committed locally. Not met: the simulated-photo bar (0.946 critical exact against 0.95, WER 0.141 against 0.10, amounts 0.846). `test_unseen` not run yet; owner decides next step |
+| 6 | OCR pipeline | Done, photo weak spot accepted | 2026-10-25 | Engine chosen with benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job storing words, boxes and confidences (real stack); tests pass; licence note written; committed. Photo bar not met and accepted by the owner as a known weak spot (D104): train/val 0.946, held-out test_unseen 0.828 critical exact on simulated photos |
 | 7 | Fact check (field fingerprint) | Not started | | |
 | 8 | Verify v1 | Not started | | |
 | 9 | Basic UI (working demo milestone) | Not started | | |
@@ -453,7 +453,7 @@ Docker 29.8.2 and Compose v5.6.0 installed on this machine. Followed the README 
 
 **Human items left:** sign `docs/CITATION_CHECK.md` (citations and legal facts); dataset teammate does the 10% re-check of `analysis/dataset_v3_build/recheck_10pct.csv`.
 
-### Phase 6: OCR pipeline (2026-10-25, built, exit open)
+### Phase 6: OCR pipeline (2026-10-25, done, photo weak spot accepted)
 
 Commits (local, not pushed): 7110de1 step 1, df92845 step 2, 49b0684 step 4, 65254d6 step 3, 07e6112 step 5, 81f30c1 step 6.
 
@@ -473,7 +473,8 @@ Photo bar (simulated photos, train/val, raw output): critical fields exact 0.946
 Changes to earlier phases (additive): custody event type `ocr.requested`; test conftest records queued jobs; the migration-chain test and the PostgreSQL schema test now expect revision 0003; compose and `.env.example` name the derived bucket and the OCR engine.
 
 Known issues:
-- Photo bar not met (above). `test_unseen` has not been run, so that no tuning happens after it.
+- Photo bar not met; accepted by the owner as a known weak spot (D104).
+- Held-out test_unseen (run once, 2026-10-25): PP-OCRv5 mobile 0.932, Tesseract 0.938 critical exact; simulated photos 0.828. One held-out photo was turned upside down by OSD even at threshold 5.0. Details in `docs/OCR_BENCHMARK.md` section 6a.
 - PP-OCRv5 word confidence separates right and wrong words poorly (AUROC 0.714; Tesseract 0.923).
 - A photo without found page corners is not flattened; its reading order is poor.
 - 45 of 120 photos turned by 90, 180 or 270 degrees are left unturned at the safer OSD threshold.
