@@ -275,7 +275,9 @@ def ocr_run(group: str, run: str) -> dict[str, Any]:
                 for cap in (r["capture"], "all"):
                     acc[(cap, key)]["n"] += 1
                     acc[(cap, key)]["ok"] += ok
-                    acc[(cap, key)]["clean_ok"] += i < len(clean.get(key, [])) and clean[key][i] == e
+                    if v["group"] not in NO_TEXT_LAYER:  # blurred versions have no text layer to compare with
+                        acc[(cap, key)]["clean_n"] += 1
+                        acc[(cap, key)]["clean_ok"] += i < len(clean.get(key, [])) and clean[key][i] == e
                 if not ok and len(misses) < 80:
                     misses.append({"sample": r["sample_id"], "page": r["page"], "field": key, "expected": e,
                                    "got": have[i] if i < len(have) else None})
@@ -285,7 +287,8 @@ def ocr_run(group: str, run: str) -> dict[str, Any]:
         items = {k: c for (cp, k), c in acc.items() if cp == cap}
         n = sum(c["n"] for c in items.values())
         out["by_capture"][cap] = {"n": n, "exact": round(sum(c["ok"] for c in items.values()) / max(1, n), 4),
-                                  "same_pages_clean_text": round(sum(c["clean_ok"] for c in items.values()) / max(1, n), 4),
+                                  "same_pages_clean_text": round(sum(c["clean_ok"] for c in items.values())
+                                                                 / max(1, sum(c["clean_n"] for c in items.values())), 4),
                                   "by_field": {k: {"n": c["n"], "exact": round(c["ok"] / c["n"], 4)}
                                                for k, c in sorted(items.items())}}
     out["misses_sample"] = misses

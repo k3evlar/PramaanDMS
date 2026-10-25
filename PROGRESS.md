@@ -12,7 +12,7 @@ Update this at the end of every phase.
 | 4 | FIR-Tamper dataset v1 | Done, human re-check open | 2026-10-24 | All 4 exit criteria met for v3: same seed gives byte-identical files (1,402 of 1,402, captures included; test added); 230 originals and 6,560 labelled versions against the adjusted target (D100); every class in every split; split hashes in `docs/DATASET.md`. Still required before research use: the human 10% re-check (1,968 rows) and the official text for 14 BNS section numbers (`docs/CITATION_CHECK.md`) |
 | 5 | Evidence intake (basic) | Done | 2026-10-24 | All 4 exit criteria met on real services: end-to-end upload stores SHA-256; a locked original cannot be overwritten or deleted (COMPLIANCE, even by the admin identity); a `document.uploaded` custody event is recorded; unit tests pass in CI. 9 of 9 integration tests pass locally (they need Docker, so CI does not run them). Fixes in D99 |
 | 6 | OCR pipeline | Done, photo weak spot accepted | 2026-10-25 | Engine chosen with benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job storing words, boxes and confidences (real stack); tests pass; licence note written; committed. Photo bar not met and accepted by the owner as a known weak spot (D104): train/val 0.946, held-out test_unseen 0.828 critical exact on simulated photos |
-| 7 | Fact check (field fingerprint) | Not started | | |
+| 7 | Fact check (field fingerprint) | Done | 2026-10-25 | All 3 exit criteria met on clean input, each run once on the held-out splits: extraction accuracy measured and recorded (1.0 on clean text for train, val, test and test_unseen; through OCR 0.992 to 1.0 digital and scan, 0.922 photo on test_unseen pages); 0 of 1,860 equivalence traps changed; 1,175 of 1,175 single-character field edits caught. Through OCR, format-only copies often show false changes (`docs/FIELD_EXTRACTION.md` section 4): input for Phase 8 |
 | 8 | Verify v1 | Not started | | |
 | 9 | Basic UI (working demo milestone) | Not started | | |
 | 10 | Real capture set and augmentation | Not started | | |
@@ -482,6 +482,41 @@ Known issues:
 - The PP-OCRv5 server timing (about 150 to 230 s per page) comes from a short run whose raw output was not kept.
 - Licence gap: the PP-OCRv5 ONNX conversions are not listed in RapidOCR's MODEL_LICENSES.md (`docs/LICENCES.md`); needs an owner decision.
 - Real phone photos not shot yet (do not block the phase).
+
+### Phase 7: Fact check, field fingerprint (2026-10-25, done)
+
+Branch `phase-07` (local, not pushed, not merged). Owner choices: the recommended options (Phase 6 closed with the photo weak spot; gates on clean text, OCR numbers reported; val now, test once at the end; migration 0004 and a field-map step right after OCR).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Normalization | `app/legalhash/normalize.py`: every rule of `docs/CRITICAL_FIELDS.md` section 3; unparsed values become `raw:<text>`; homoglyphs flagged, never fixed; ASCII-only digits | `pytest tests/app/test_normalize.py` |
+| 2 Extraction and fingerprints | `app/legalhash/fields.py` (labels, rows, lists, narrative entities), `app/legalhash/fingerprint.py` (HMAC-SHA-256, comparison with the list rules) | `pytest tests/app/test_fields.py` |
+| 3 Storage | Migration 0004 `field_maps` (append-only); content-free `fingerprints` row kind `F`; built by the worker after every OCR job; `GET /ocr-jobs/{id}/fields`; worker-only key `PRAMAAN_FIELD_HMAC_KEY` | `pytest tests/app/test_ocr_jobs.py`; `PRAMAAN_IT=1 pytest tests/integration` |
+| 4 Measurement | `analysis/fields/` (clean text layer, OCR pages, whole-document OCR pairs); results in `analysis/fields/results/` | `docs/FIELD_EXTRACTION.md` |
+
+Exit criteria (numbers in `docs/FIELD_EXTRACTION.md`):
+
+| Criterion | Result |
+|---|---|
+| Field extraction accuracy measured and recorded | Clean text 1.0 on all four splits (over 160,000 field values). OCR, test_unseen pages: digital 0.992, scan 1.0, photo 0.922 |
+| 100% of equivalence traps pass | 0 changes on 1,140 (train), 240 (val), 240 (test), 240 (test_unseen) format-only versions; zero-width traps 228 of 228 |
+| 100% of single-character field edits caught on clean inputs | 714/714, 152/152, 154/154, 155/155; homoglyphs flagged 185 of 185 |
+
+Through OCR (whole documents, reported, not gated): single-character edits caught 33/33 (test) and 26/26 (test_unseen) in every capture; traps with no change on test 32, 25 and 8 of 48 (digital, scan, photo), on test_unseen 39, 27 and 14 of 48.
+
+Test results (2026-10-25): 883 passed, 13 skipped without Docker; 13 of 13 integration tests pass on the real stack (field map made by the worker; the API container has no field key). bandit, pip-audit and gitleaks clean. Semgrep: see known issues.
+
+Changes to earlier phases: `LEGAL_HASH_SPEC.md` section 6 (entity HMAC without position, D105) and `docs/CRITICAL_FIELDS.md` (two normalization notes, D107); bandit B310 fix in `app/legalhash/ocr_models.py` and `tools/check_citations.py`; migration-chain and schema tests expect 0004; `tools/setup_env.py --add-missing` (run it once on an existing `.env`); `analysis/ocr/run_benchmark.py --items`.
+
+Known issues:
+- Through OCR, format-only copies often give false changes (OCR misreads, often in the base); many have word confidence above 0.999, so Phase 8 needs more than a confidence threshold.
+- Rules cover our three templates only; other layouts wait for Phase 13.
+- Narrative names are found only through the document's own person fields.
+- A note over a field is attributed to the row its word lands on.
+- OCR can split one value into two word boxes with no gap; such values do not parse.
+- Field values are stored as read until Phase 18 (threat T15).
+- The Phase 7 card in BUILD_PLAN.md says "test split"; the measurement followed D108 (one final run).
+- Semgrep on this Windows machine exits with code 2 even when it reports "0 findings" (also on `migrations/`, unchanged by Phase 7). Verbose runs show 261 rules, 86 files, 0 findings. GitHub CI (Linux) is the deciding check and runs on the next push.
 
 ### Verify when Docker is on (running list)
 

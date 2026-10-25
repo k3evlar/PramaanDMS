@@ -1,0 +1,688 @@
+{
+ "group": "test_unseen",
+ "run": "ppocrv5_mobile__clean__side2000",
+ "by_capture": {
+  "all": {
+   "n": 707,
+   "exact": 0.9717,
+   "same_pages_clean_text": 1.0,
+   "by_field": {
+    "accused_ages": {
+     "n": 38,
+     "exact": 0.9211
+    },
+    "accused_names": {
+     "n": 48,
+     "exact": 0.9583
+    },
+    "accused_relative_names": {
+     "n": 38,
+     "exact": 0.9474
+    },
+    "charge_sheet_date": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "charge_sheet_number": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "complainant_address": {
+     "n": 9,
+     "exact": 0.8889
+    },
+    "complainant_name": {
+     "n": 17,
+     "exact": 1.0
+    },
+    "complainant_relative_name": {
+     "n": 9,
+     "exact": 1.0
+    },
+    "court_name": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "custody_dates": {
+     "n": 32,
+     "exact": 0.9688
+    },
+    "custody_holders": {
+     "n": 32,
+     "exact": 1.0
+    },
+    "date_of_incident": {
+     "n": 23,
+     "exact": 1.0
+    },
+    "date_of_report": {
+     "n": 17,
+     "exact": 0.9412
+    },
+    "date_of_statement": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "district": {
+     "n": 23,
+     "exact": 1.0
+    },
+    "exhibit_ids": {
+     "n": 19,
+     "exact": 1.0
+    },
+    "fir_number": {
+     "n": 23,
+     "exact": 0.9565
+    },
+    "law_sections": {
+     "n": 17,
+     "exact": 1.0
+    },
+    "officer_id": {
+     "n": 31,
+     "exact": 0.9355
+    },
+    "officer_name": {
+     "n": 31,
+     "exact": 0.9677
+    },
+    "officer_rank": {
+     "n": 31,
+     "exact": 0.9677
+    },
+    "phone_numbers": {
+     "n": 17,
+     "exact": 1.0
+    },
+    "place_of_incident": {
+     "n": 23,
+     "exact": 0.9565
+    },
+    "police_station": {
+     "n": 23,
+     "exact": 1.0
+    },
+    "property_items": {
+     "n": 40,
+     "exact": 1.0
+    },
+    "property_value": {
+     "n": 17,
+     "exact": 1.0
+    },
+    "seizure_date": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "time_of_incident": {
+     "n": 15,
+     "exact": 1.0
+    },
+    "time_of_report": {
+     "n": 9,
+     "exact": 1.0
+    },
+    "vehicle_numbers": {
+     "n": 28,
+     "exact": 0.8571
+    },
+    "victim_names": {
+     "n": 21,
+     "exact": 1.0
+    },
+    "witness_names": {
+     "n": 38,
+     "exact": 1.0
+    }
+   }
+  },
+  "digital": {
+   "n": 242,
+   "exact": 0.9917,
+   "same_pages_clean_text": 1.0,
+   "by_field": {
+    "accused_ages": {
+     "n": 13,
+     "exact": 1.0
+    },
+    "accused_names": {
+     "n": 17,
+     "exact": 1.0
+    },
+    "accused_relative_names": {
+     "n": 13,
+     "exact": 1.0
+    },
+    "charge_sheet_date": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "charge_sheet_number": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "complainant_address": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "complainant_name": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "complainant_relative_name": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "court_name": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "custody_dates": {
+     "n": 9,
+     "exact": 1.0
+    },
+    "custody_holders": {
+     "n": 9,
+     "exact": 1.0
+    },
+    "date_of_incident": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "date_of_report": {
+     "n": 6,
+     "exact": 0.8333
+    },
+    "date_of_statement": {
+     "n": 2,
+     "exact": 1.0
+    },
+    "district": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "exhibit_ids": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "fir_number": {
+     "n": 8,
+     "exact": 0.875
+    },
+    "law_sections": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "officer_id": {
+     "n": 10,
+     "exact": 1.0
+    },
+    "officer_name": {
+     "n": 10,
+     "exact": 1.0
+    },
+    "officer_rank": {
+     "n": 10,
+     "exact": 1.0
+    },
+    "phone_numbers": {
+     "n": 5,
+     "exact": 1.0
+    },
+    "place_of_incident": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "police_station": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "property_items": {
+     "n": 15,
+     "exact": 1.0
+    },
+    "property_value": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "seizure_date": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "time_of_incident": {
+     "n": 5,
+     "exact": 1.0
+    },
+    "time_of_report": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "vehicle_numbers": {
+     "n": 9,
+     "exact": 1.0
+    },
+    "victim_names": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "witness_names": {
+     "n": 16,
+     "exact": 1.0
+    }
+   }
+  },
+  "photo_sim": {
+   "n": 230,
+   "exact": 0.9217,
+   "same_pages_clean_text": 1.0,
+   "by_field": {
+    "accused_ages": {
+     "n": 14,
+     "exact": 0.7857
+    },
+    "accused_names": {
+     "n": 15,
+     "exact": 0.8667
+    },
+    "accused_relative_names": {
+     "n": 14,
+     "exact": 0.8571
+    },
+    "charge_sheet_date": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "charge_sheet_number": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "complainant_address": {
+     "n": 3,
+     "exact": 0.6667
+    },
+    "complainant_name": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "complainant_relative_name": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "court_name": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "custody_dates": {
+     "n": 10,
+     "exact": 0.9
+    },
+    "custody_holders": {
+     "n": 10,
+     "exact": 1.0
+    },
+    "date_of_incident": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "date_of_report": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "date_of_statement": {
+     "n": 1,
+     "exact": 1.0
+    },
+    "district": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "exhibit_ids": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "fir_number": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "law_sections": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "officer_id": {
+     "n": 10,
+     "exact": 0.8
+    },
+    "officer_name": {
+     "n": 10,
+     "exact": 0.9
+    },
+    "officer_rank": {
+     "n": 10,
+     "exact": 0.9
+    },
+    "phone_numbers": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "place_of_incident": {
+     "n": 7,
+     "exact": 0.8571
+    },
+    "police_station": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "property_items": {
+     "n": 13,
+     "exact": 1.0
+    },
+    "property_value": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "seizure_date": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "time_of_incident": {
+     "n": 4,
+     "exact": 1.0
+    },
+    "time_of_report": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "vehicle_numbers": {
+     "n": 9,
+     "exact": 0.5556
+    },
+    "victim_names": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "witness_names": {
+     "n": 9,
+     "exact": 1.0
+    }
+   }
+  },
+  "scan_sim": {
+   "n": 235,
+   "exact": 1.0,
+   "same_pages_clean_text": 1.0,
+   "by_field": {
+    "accused_ages": {
+     "n": 11,
+     "exact": 1.0
+    },
+    "accused_names": {
+     "n": 16,
+     "exact": 1.0
+    },
+    "accused_relative_names": {
+     "n": 11,
+     "exact": 1.0
+    },
+    "charge_sheet_date": {
+     "n": 2,
+     "exact": 1.0
+    },
+    "charge_sheet_number": {
+     "n": 2,
+     "exact": 1.0
+    },
+    "complainant_address": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "complainant_name": {
+     "n": 5,
+     "exact": 1.0
+    },
+    "complainant_relative_name": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "court_name": {
+     "n": 2,
+     "exact": 1.0
+    },
+    "custody_dates": {
+     "n": 13,
+     "exact": 1.0
+    },
+    "custody_holders": {
+     "n": 13,
+     "exact": 1.0
+    },
+    "date_of_incident": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "date_of_report": {
+     "n": 5,
+     "exact": 1.0
+    },
+    "date_of_statement": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "district": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "exhibit_ids": {
+     "n": 4,
+     "exact": 1.0
+    },
+    "fir_number": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "law_sections": {
+     "n": 5,
+     "exact": 1.0
+    },
+    "officer_id": {
+     "n": 11,
+     "exact": 1.0
+    },
+    "officer_name": {
+     "n": 11,
+     "exact": 1.0
+    },
+    "officer_rank": {
+     "n": 11,
+     "exact": 1.0
+    },
+    "phone_numbers": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "place_of_incident": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "police_station": {
+     "n": 8,
+     "exact": 1.0
+    },
+    "property_items": {
+     "n": 12,
+     "exact": 1.0
+    },
+    "property_value": {
+     "n": 5,
+     "exact": 1.0
+    },
+    "seizure_date": {
+     "n": 2,
+     "exact": 1.0
+    },
+    "time_of_incident": {
+     "n": 6,
+     "exact": 1.0
+    },
+    "time_of_report": {
+     "n": 3,
+     "exact": 1.0
+    },
+    "vehicle_numbers": {
+     "n": 10,
+     "exact": 1.0
+    },
+    "victim_names": {
+     "n": 7,
+     "exact": 1.0
+    },
+    "witness_names": {
+     "n": 13,
+     "exact": 1.0
+    }
+   }
+  }
+ },
+ "misses_sample": [
+  {
+   "sample": "FIR-0089-d5862bee66-digital",
+   "page": 1,
+   "field": "date_of_report",
+   "expected": "2024-07-31",
+   "got": "raw:31 st Jul 2024"
+  },
+  {
+   "sample": "STM-0064-3526234ec7-digital",
+   "page": 1,
+   "field": "fir_number",
+   "expected": "934/2025",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "place_of_incident",
+   "expected": "nehruparkextensionnearthevegetablemarket",
+   "got": "nehruparkextensionnearthe"
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_names",
+   "expected": "vinodbose",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_names",
+   "expected": "sureshchauhan",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_relative_names",
+   "expected": "sandeepgill",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_relative_names",
+   "expected": "harishreddy",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_ages",
+   "expected": "41",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_ages",
+   "expected": "52",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "accused_ages",
+   "expected": "28",
+   "got": null
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "vehicle_numbers",
+   "expected": "ZZ40PQ7142",
+   "got": "raw:22-40-PQ-7142"
+  },
+  {
+   "sample": "FIR-0092-42853723da-photo_sim",
+   "page": 1,
+   "field": "complainant_address",
+   "expected": "houseno126teacherscolonysitalpur",
+   "got": "houseno126teacherscolony"
+  },
+  {
+   "sample": "FIR-0092-2519a34bed-photo_sim",
+   "page": 1,
+   "field": "vehicle_numbers",
+   "expected": "ZZ40PQ7142",
+   "got": "raw:Z2-40-PQ-7142"
+  },
+  {
+   "sample": "CS-0069-1910191529-photo_sim",
+   "page": 2,
+   "field": "officer_id",
+   "expected": "ZZP795705",
+   "got": "Z2P795705"
+  },
+  {
+   "sample": "CS-0069-1910191529-photo_sim",
+   "page": 2,
+   "field": "custody_dates",
+   "expected": "2025-03-11",
+   "got": "raw:1lth Mar 2025"
+  },
+  {
+   "sample": "STM-0061-ab0fb4e3d5-photo_sim",
+   "page": 1,
+   "field": "vehicle_numbers",
+   "expected": "ZZ15GH9983",
+   "got": "raw:Z2-15-GH-9983"
+  },
+  {
+   "sample": "STM-0061-ab0fb4e3d5-photo_sim",
+   "page": 1,
+   "field": "vehicle_numbers",
+   "expected": "ZZ20CD1005",
+   "got": "raw:22-20-CD-1005"
+  },
+  {
+   "sample": "STM-0063-bbfdd5b9ad-photo_sim",
+   "page": 2,
+   "field": "officer_name",
+   "expected": "lalitdubey",
+   "got": null
+  },
+  {
+   "sample": "STM-0063-bbfdd5b9ad-photo_sim",
+   "page": 2,
+   "field": "officer_rank",
+   "expected": "SUB_INSPECTOR",
+   "got": null
+  },
+  {
+   "sample": "STM-0063-bbfdd5b9ad-photo_sim",
+   "page": 2,
+   "field": "officer_id",
+   "expected": "ZZP452044",
+   "got": null
+  }
+ ]
+}

@@ -1,0 +1,1265 @@
+{
+ "group": "pairs_test",
+ "run": "ppocrv5_mobile__clean__side2000",
+ "page_failures": {},
+ "by_capture": {
+  "digital": {
+   "traps": 48,
+   "traps_no_change": 32,
+   "single_char": 33,
+   "single_char_caught": 33,
+   "extraction_exact": 0.9962,
+   "extraction_n": 2387,
+   "trap_false_changes": [
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "custody_dates",
+     "kind": "field_changed",
+     "min_conf": 0.8722
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "custody_dates",
+     "kind": "field_changed",
+     "min_conf": 0.977
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "custody_dates",
+     "kind": "field_changed",
+     "min_conf": 0.9773
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "custody_dates",
+     "kind": "field_changed",
+     "min_conf": 0.9423
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "custody_dates",
+     "kind": "field_changed",
+     "min_conf": 0.9769
+    },
+    {
+     "version": "CS-0055-c356138094",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-3f2ce8a434",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-2ea254e9e0",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-5d7b01f73a",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-a2f2f4a420",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-a2f2f4a420",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-af09e8da89",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-096403795d",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-69511be653",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-e21ccb2f1a",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-e21ccb2f1a",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-e21ccb2f1a",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-e314750cc1",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    }
+   ],
+   "single_char_misses": []
+  },
+  "scan_sim": {
+   "traps": 48,
+   "traps_no_change": 25,
+   "single_char": 33,
+   "single_char_caught": 33,
+   "extraction_exact": 0.9908,
+   "extraction_n": 2387,
+   "trap_false_changes": [
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.9992
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.9765
+    },
+    {
+     "version": "CS-0055-9ad81a414b",
+     "class": "F_DATETIME_FORMAT",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.5301
+    },
+    {
+     "version": "CS-0055-c356138094",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-3f2ce8a434",
+     "class": "F_FONT",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-3f2ce8a434",
+     "class": "F_FONT",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-3f2ce8a434",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-692d314292",
+     "class": "F_SPACING",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.5465
+    },
+    {
+     "version": "FIR-0009-692d314292",
+     "class": "F_SPACING",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-692d314292",
+     "class": "F_SPACING",
+     "key": "property_items",
+     "kind": "field_changed",
+     "min_conf": 0.7704
+    },
+    {
+     "version": "FIR-0009-7fbebafa8c",
+     "class": "F_METADATA",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-7fbebafa8c",
+     "class": "F_METADATA",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-89843e6b0f",
+     "class": "F_NUMBER_FORMAT",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-89843e6b0f",
+     "class": "F_NUMBER_FORMAT",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-95e5cd2c73",
+     "class": "F_REFLOW",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-95e5cd2c73",
+     "class": "F_REFLOW",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-bb532c11d6",
+     "class": "F_DATETIME_FORMAT",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-bb532c11d6",
+     "class": "F_DATETIME_FORMAT",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-d77dec2193",
+     "class": "F_SECTION_FORMAT",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-d77dec2193",
+     "class": "F_SECTION_FORMAT",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0009-e8d0ca019e",
+     "class": "F_HONORIFIC",
+     "key": "accused_ages",
+     "kind": "field_changed",
+     "min_conf": 0.7781
+    },
+    {
+     "version": "FIR-0009-e8d0ca019e",
+     "class": "F_HONORIFIC",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.528
+    },
+    {
+     "version": "FIR-0048-221a47991e",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-2ea254e9e0",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-5d7b01f73a",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-a2f2f4a420",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-a2f2f4a420",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "time_of_incident",
+     "kind": "field_changed",
+     "min_conf": 0.9984
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-af09e8da89",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-cdc0ba3953",
+     "class": "F_NAME_CASE",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-e5ab3b6b28",
+     "class": "F_METADATA",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-e314750cc1",
+     "class": "F_SPACING",
+     "key": "date_of_incident",
+     "kind": "field_changed",
+     "min_conf": 0.9996
+    },
+    {
+     "version": "STM-0057-e314750cc1",
+     "class": "F_SPACING",
+     "key": "time_of_incident",
+     "kind": "field_removed",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "STM-0057-e314750cc1",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    }
+   ],
+   "single_char_misses": []
+  },
+  "photo_sim": {
+   "traps": 48,
+   "traps_no_change": 8,
+   "single_char": 33,
+   "single_char_caught": 33,
+   "extraction_exact": 0.9594,
+   "extraction_n": 2387,
+   "trap_false_changes": [
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.999
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9996
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 1.0
+    },
+    {
+     "version": "CS-0002-0d22f426f4",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.9994
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9977
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9492
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "vehicle_numbers",
+     "kind": "field_changed",
+     "min_conf": 0.5618
+    },
+    {
+     "version": "CS-0002-60ba928830",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "accused_ages",
+     "kind": "field_removed",
+     "min_conf": 0.9991
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.5794
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "accused_relative_names",
+     "kind": "field_changed",
+     "min_conf": 0.9996
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.7517
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.993
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9773
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9998
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "property_items",
+     "kind": "field_changed",
+     "min_conf": 0.5602
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "vehicle_numbers",
+     "kind": "field_changed",
+     "min_conf": 0.9489
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.8701
+    },
+    {
+     "version": "CS-0002-60f19a90ef",
+     "class": "F_METADATA",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.9994
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9992
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9951
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "vehicle_numbers",
+     "kind": "field_changed",
+     "min_conf": 0.9524
+    },
+    {
+     "version": "CS-0002-682d215305",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.5412
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9857
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9925
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9994
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "CS-0002-b33dd0ac6a",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-bf1779cc51",
+     "class": "F_SECTION_FORMAT",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.9993
+    },
+    {
+     "version": "CS-0002-bf1779cc51",
+     "class": "F_SECTION_FORMAT",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9926
+    },
+    {
+     "version": "CS-0002-bf1779cc51",
+     "class": "F_SECTION_FORMAT",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9591
+    },
+    {
+     "version": "CS-0002-bf1779cc51",
+     "class": "F_SECTION_FORMAT",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9998
+    },
+    {
+     "version": "CS-0002-bf1779cc51",
+     "class": "F_SECTION_FORMAT",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "CS-0002-bf1779cc51",
+     "class": "F_SECTION_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-e41c3c7d83",
+     "class": "F_HONORIFIC",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.9994
+    },
+    {
+     "version": "CS-0002-e41c3c7d83",
+     "class": "F_HONORIFIC",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9937
+    },
+    {
+     "version": "CS-0002-e41c3c7d83",
+     "class": "F_HONORIFIC",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9828
+    },
+    {
+     "version": "CS-0002-e41c3c7d83",
+     "class": "F_HONORIFIC",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9994
+    },
+    {
+     "version": "CS-0002-e41c3c7d83",
+     "class": "F_HONORIFIC",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "CS-0002-e41c3c7d83",
+     "class": "F_HONORIFIC",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "custody_dates",
+     "kind": "field_added",
+     "min_conf": 0.9991
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "custody_holders",
+     "kind": "field_added",
+     "min_conf": 0.9978
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "officer_id",
+     "kind": "field_added",
+     "min_conf": 0.9892
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "officer_name",
+     "kind": "field_added",
+     "min_conf": 0.9997
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "officer_rank",
+     "kind": "field_added",
+     "min_conf": 0.9998
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "property_items",
+     "kind": "field_changed",
+     "min_conf": 0.6315
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "seizure_date",
+     "kind": "field_changed",
+     "min_conf": 0.9982
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "vehicle_numbers",
+     "kind": "field_changed",
+     "min_conf": 0.9138
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.6336
+    },
+    {
+     "version": "CS-0002-f7b7f54b5e",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0055-755ce8d93e",
+     "class": "F_SPACING",
+     "key": "custody_dates",
+     "kind": "field_removed",
+     "min_conf": 0.8504
+    },
+    {
+     "version": "CS-0055-755ce8d93e",
+     "class": "F_SPACING",
+     "key": "custody_holders",
+     "kind": "field_removed",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0055-755ce8d93e",
+     "class": "F_SPACING",
+     "key": "officer_id",
+     "kind": "field_removed",
+     "min_conf": 0.9998
+    },
+    {
+     "version": "CS-0055-755ce8d93e",
+     "class": "F_SPACING",
+     "key": "officer_name",
+     "kind": "field_removed",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "CS-0055-755ce8d93e",
+     "class": "F_SPACING",
+     "key": "officer_rank",
+     "kind": "field_removed",
+     "min_conf": 1.0
+    },
+    {
+     "version": "CS-0055-755ce8d93e",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0055-c356138094",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "CS-0055-c3a6b57817",
+     "class": "F_SECTION_FORMAT",
+     "key": "custody_dates",
+     "kind": "field_changed",
+     "min_conf": 0.8504
+    },
+    {
+     "version": "CS-0055-c3a6b57817",
+     "class": "F_SECTION_FORMAT",
+     "key": "custody_holders",
+     "kind": "field_changed",
+     "min_conf": 0.9658
+    },
+    {
+     "version": "CS-0055-f7bff48086",
+     "class": "F_HONORIFIC",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.5746
+    },
+    {
+     "version": "FIR-0009-3f2ce8a434",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-692d314292",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-7fbebafa8c",
+     "class": "F_METADATA",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-89843e6b0f",
+     "class": "F_NUMBER_FORMAT",
+     "key": "accused_names",
+     "kind": "field_changed",
+     "min_conf": 0.7801
+    },
+    {
+     "version": "FIR-0009-89843e6b0f",
+     "class": "F_NUMBER_FORMAT",
+     "key": "property_items",
+     "kind": "field_changed",
+     "min_conf": 0.7965
+    },
+    {
+     "version": "FIR-0009-89843e6b0f",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-95e5cd2c73",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-bb532c11d6",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-d77dec2193",
+     "class": "F_SECTION_FORMAT",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0009-e8d0ca019e",
+     "class": "F_HONORIFIC",
+     "key": "narrative",
+     "kind": "entity_added",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-221a47991e",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-221a47991e",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-3b9be4aaea",
+     "class": "F_SECTION_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-4f952f59e2",
+     "class": "F_METADATA",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-7dd0a7ab3d",
+     "class": "F_SPACING",
+     "key": "property_items",
+     "kind": "field_changed",
+     "min_conf": 0.5337
+    },
+    {
+     "version": "FIR-0048-bcbe1a7071",
+     "class": "F_FONT",
+     "key": "property_items",
+     "kind": "field_changed",
+     "min_conf": 0.5109
+    },
+    {
+     "version": "FIR-0048-bcbe1a7071",
+     "class": "F_FONT",
+     "key": "property_value",
+     "kind": "field_changed",
+     "min_conf": 0.9999
+    },
+    {
+     "version": "FIR-0048-bcbe1a7071",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-c69187f465",
+     "class": "F_NAME_CASE",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "FIR-0048-f5de9dd33b",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-2ea254e9e0",
+     "class": "F_NUMBER_FORMAT",
+     "key": "vehicle_numbers",
+     "kind": "field_changed",
+     "min_conf": 0.4864
+    },
+    {
+     "version": "STM-0055-2ea254e9e0",
+     "class": "F_NUMBER_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-5d7b01f73a",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-6ba8f329d1",
+     "class": "F_HONORIFIC",
+     "key": "place_of_incident",
+     "kind": "field_changed",
+     "min_conf": 0.9983
+    },
+    {
+     "version": "STM-0055-6ba8f329d1",
+     "class": "F_HONORIFIC",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-6ba8f329d1",
+     "class": "F_HONORIFIC",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-a2f2f4a420",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "vehicle_numbers",
+     "kind": "field_changed",
+     "min_conf": 0.5372
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-aaf424986a",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-af09e8da89",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-af09e8da89",
+     "class": "F_FONT",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-cdc0ba3953",
+     "class": "F_NAME_CASE",
+     "key": "place_of_incident",
+     "kind": "field_changed",
+     "min_conf": 0.9992
+    },
+    {
+     "version": "STM-0055-cdc0ba3953",
+     "class": "F_NAME_CASE",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0055-e5ab3b6b28",
+     "class": "F_METADATA",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-096403795d",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-096403795d",
+     "class": "F_REFLOW",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-1b48666b3a",
+     "class": "F_DATETIME_FORMAT",
+     "key": "narrative",
+     "kind": "entity_removed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-56a5574e6a",
+     "class": "F_METADATA",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.9991
+    },
+    {
+     "version": "STM-0057-e21ccb2f1a",
+     "class": "F_NUMBER_FORMAT",
+     "key": "phone_numbers",
+     "kind": "field_removed",
+     "min_conf": 0.9994
+    },
+    {
+     "version": "STM-0057-e21ccb2f1a",
+     "class": "F_NUMBER_FORMAT",
+     "key": "vehicle_numbers",
+     "kind": "field_removed",
+     "min_conf": 0.999
+    },
+    {
+     "version": "STM-0057-e21ccb2f1a",
+     "class": "F_NUMBER_FORMAT",
+     "key": "witness_names",
+     "kind": "field_changed",
+     "min_conf": 0.9984
+    },
+    {
+     "version": "STM-0057-e314750cc1",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    },
+    {
+     "version": "STM-0057-e314750cc1",
+     "class": "F_SPACING",
+     "key": "narrative",
+     "kind": "entity_changed",
+     "min_conf": null
+    }
+   ],
+   "single_char_misses": []
+  }
+ }
+}
