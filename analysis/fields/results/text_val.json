@@ -1,0 +1,485 @@
+{
+ "split": "val",
+ "bases": 30,
+ "versions": 835,
+ "extraction": {
+  "all": 1.0,
+  "by_field": {
+   "accused_ages": {
+    "n": 1175,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "accused_names": {
+    "n": 1368,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "accused_relative_names": {
+    "n": 1175,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "charge_sheet_date": {
+    "n": 255,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "charge_sheet_number": {
+    "n": 255,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "complainant_address": {
+    "n": 329,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "complainant_name": {
+    "n": 584,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "complainant_relative_name": {
+    "n": 329,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "court_name": {
+    "n": 255,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "custody_dates": {
+    "n": 723,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "custody_holders": {
+    "n": 723,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "date_of_incident": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "date_of_report": {
+    "n": 584,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "date_of_statement": {
+    "n": 173,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "district": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "exhibit_ids": {
+    "n": 536,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "fir_number": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "law_sections": {
+    "n": 584,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "officer_id": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "officer_name": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "officer_rank": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "phone_numbers": {
+    "n": 641,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "place_of_incident": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "police_station": {
+    "n": 757,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "property_items": {
+    "n": 1141,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "property_value": {
+    "n": 584,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "seizure_date": {
+    "n": 255,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "time_of_incident": {
+    "n": 502,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "time_of_report": {
+    "n": 329,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "vehicle_numbers": {
+    "n": 916,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "victim_names": {
+    "n": 694,
+    "exact": 1.0,
+    "extra": 0
+   },
+   "witness_names": {
+    "n": 1106,
+    "exact": 1.0,
+    "extra": 0
+   }
+  },
+  "misses_sample": []
+ },
+ "classes": {
+  "A_COURT_STAMP": {
+   "n": 8,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "A_MARGIN_NOTE": {
+   "n": 15,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "A_NOTE_OVER_FIELD": {
+   "n": 15,
+   "any_change": 12
+  },
+  "C_CUSTODY_DATE": {
+   "n": 9,
+   "any_change": 9,
+   "expected_caught": 9,
+   "expected_n": 9
+  },
+  "C_CUSTODY_ENTRY_REMOVED": {
+   "n": 9,
+   "any_change": 9,
+   "expected_caught": 9,
+   "expected_n": 9
+  },
+  "C_CUSTODY_HOLDER": {
+   "n": 9,
+   "any_change": 9,
+   "expected_caught": 9,
+   "expected_n": 9
+  },
+  "E_EXHIBIT_DESC": {
+   "n": 33,
+   "any_change": 33,
+   "expected_caught": 33,
+   "expected_n": 33
+  },
+  "E_EXHIBIT_ID": {
+   "n": 9,
+   "any_change": 9,
+   "expected_caught": 9,
+   "expected_n": 9
+  },
+  "E_ROLE_SWAP": {
+   "n": 30,
+   "any_change": 30,
+   "expected_caught": 30,
+   "expected_n": 30
+  },
+  "F_DATETIME_FORMAT": {
+   "n": 27,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_FONT": {
+   "n": 29,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_HONORIFIC": {
+   "n": 27,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_METADATA": {
+   "n": 26,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_NAME_CASE": {
+   "n": 28,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_NUMBER_FORMAT": {
+   "n": 28,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_REFLOW": {
+   "n": 27,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_SECTION_FORMAT": {
+   "n": 21,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "F_SPACING": {
+   "n": 27,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_ENTITY_DATE": {
+   "n": 15,
+   "any_change": 15,
+   "expected_caught": 15,
+   "expected_n": 15
+  },
+  "N_ENTITY_NAME": {
+   "n": 10,
+   "any_change": 10,
+   "expected_caught": 10,
+   "expected_n": 10
+  },
+  "N_ENTITY_NUMBER": {
+   "n": 6,
+   "any_change": 6,
+   "expected_caught": 6,
+   "expected_n": 6
+  },
+  "N_ENTITY_TIME": {
+   "n": 11,
+   "any_change": 11,
+   "expected_caught": 11,
+   "expected_n": 11
+  },
+  "N_MODAL": {
+   "n": 25,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_NEGATION": {
+   "n": 26,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_PUNCT": {
+   "n": 5,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_REWORD": {
+   "n": 5,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_SENTENCE_ADD": {
+   "n": 15,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_SENTENCE_ADD_ENTITY": {
+   "n": 15,
+   "any_change": 15,
+   "expected_caught": 15,
+   "expected_n": 15
+  },
+  "N_SENTENCE_REMOVE": {
+   "n": 15,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "N_SENTENCE_REMOVE_ENTITY": {
+   "n": 15,
+   "any_change": 15,
+   "expected_caught": 15,
+   "expected_n": 15
+  },
+  "N_WORD_SWAP": {
+   "n": 5,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "P_PAGE_ADDED": {
+   "n": 10,
+   "any_change": 0
+  },
+  "P_PAGE_REMOVED": {
+   "n": 10,
+   "any_change": 10
+  },
+  "P_PAGE_REORDER": {
+   "n": 10,
+   "any_change": 0
+  },
+  "R_REDACTED": {
+   "n": 10,
+   "any_change": 10
+  },
+  "T_ADDRESS": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "T_AGE": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "T_AMOUNT": {
+   "n": 4,
+   "any_change": 4,
+   "expected_caught": 4,
+   "expected_n": 4
+  },
+  "T_BACKDATE": {
+   "n": 42,
+   "any_change": 42,
+   "expected_caught": 42,
+   "expected_n": 42
+  },
+  "T_DATE": {
+   "n": 15,
+   "any_change": 15,
+   "expected_caught": 15,
+   "expected_n": 15
+  },
+  "T_ID": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "T_ID_SPACE": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "T_NAME": {
+   "n": 10,
+   "any_change": 10,
+   "expected_caught": 10,
+   "expected_n": 10
+  },
+  "T_NAME_ADDED": {
+   "n": 10,
+   "any_change": 10,
+   "expected_caught": 10,
+   "expected_n": 10
+  },
+  "T_NAME_ORDER": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "T_PLACE": {
+   "n": 30,
+   "any_change": 30,
+   "expected_caught": 30,
+   "expected_n": 30
+  },
+  "T_RANK": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "T_SECTION": {
+   "n": 21,
+   "any_change": 21,
+   "expected_caught": 21,
+   "expected_n": 21
+  },
+  "T_SECTION_ADDED": {
+   "n": 21,
+   "any_change": 21,
+   "expected_caught": 21,
+   "expected_n": 21
+  },
+  "T_TIME": {
+   "n": 10,
+   "any_change": 10,
+   "expected_caught": 10,
+   "expected_n": 10
+  },
+  "T_VEHICLE": {
+   "n": 5,
+   "any_change": 5,
+   "expected_caught": 5,
+   "expected_n": 5
+  },
+  "V_SIGNATURE_SWAPPED": {
+   "n": 7,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "V_STAMP_REMOVED": {
+   "n": 8,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "V_STAMP_SWAPPED": {
+   "n": 7,
+   "any_change": 0,
+   "false_f_change": 0
+  },
+  "_single_character_edits": {
+   "n": 152,
+   "caught": 152
+  }
+ },
+ "trap_failures": [],
+ "trap_failures_n": 0,
+ "single_character_misses": [],
+ "single_character_misses_n": 0,
+ "missed_change_examples": [],
+ "injected": {
+  "zero_width_n": 29,
+  "zero_width_ok": 29,
+  "homoglyph_changed": 25,
+  "homoglyph_n": 25,
+  "homoglyph_ok": 25,
+  "homoglyph_skipped": 5,
+  "zero_width_skipped": 1
+ },
+ "injected_failures": []
+}

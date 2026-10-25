@@ -41,7 +41,9 @@ def load_page(data_dir: Path, item: dict):
     return rgb, orient, "image", None
 
 
-def items_for(group: str, data_dir: Path, real_dir: Path) -> list[dict]:
+def items_for(group: str, data_dir: Path, real_dir: Path, items: Path | None = None) -> list[dict]:
+    if items is not None:  # a list made elsewhere, for example analysis/fields/make_pairs.py (Phase 7)
+        return json.loads(items.read_text(encoding="utf-8"))["items"]
     if group == "real":
         sys.path.insert(0, str(Path(__file__).parent))
         from real_items import real_items
@@ -50,10 +52,10 @@ def items_for(group: str, data_dir: Path, real_dir: Path) -> list[dict]:
 
 
 def child(engine_name: str, mode: str, group: str, data_dir: Path, out_dir: Path, limit: int | None,
-          max_side: int | None, real_dir: Path) -> None:
+          max_side: int | None, real_dir: Path, items_path: Path | None = None) -> None:
     from app.legalhash.ocr import TesseractEngine, make_engine, ocr_page
     from app.legalhash.preprocess import PreprocessConfig
-    items = items_for(group, data_dir, real_dir)[:limit]
+    items = items_for(group, data_dir, real_dir, items_path)[:limit]
     cfg = PreprocessConfig() if mode == "clean" else PreprocessConfig(
         exif=False, orientation=False, page=False, deskew=False, illumination=False, contrast=False,
         denoise=False, resize=False)
@@ -86,7 +88,8 @@ def child(engine_name: str, mode: str, group: str, data_dir: Path, out_dir: Path
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--group", required=True, choices=("trainval", "test_unseen", "real"))
+    ap.add_argument("--group", required=True, help="trainval, test_unseen, real, or any name with --items")
+    ap.add_argument("--items", type=Path, default=None, help="JSON file with an 'items' list of pages")
     ap.add_argument("--engines", default=",".join(ENGINES))
     ap.add_argument("--modes", default=",".join(MODES))
     ap.add_argument("--data", type=Path, default=Path("/data"))
@@ -97,14 +100,14 @@ def main() -> None:
     ap.add_argument("--max-side", type=int, default=None, help="RapidOCR max_side_len (default: the adapter's)")
     a = ap.parse_args()
     if a.child:
-        child(a.child[0], a.child[1], a.group, a.data, a.out, a.limit, a.max_side, a.real)
+        child(a.child[0], a.child[1], a.group, a.data, a.out, a.limit, a.max_side, a.real, a.items)
         return
     summary = []
     for e in a.engines.split(","):
         for m in a.modes.split(","):
             t = time.perf_counter()
             cmd = [sys.executable, __file__, "--group", a.group, "--data", str(a.data), "--out", str(a.out), "--real", str(a.real),
-                   "--child", e, m] + (["--limit", str(a.limit)] if a.limit else [])                 + (["--max-side", str(a.max_side)] if a.max_side else [])
+                   "--child", e, m] + (["--items", str(a.items)] if a.items else []) + (["--limit", str(a.limit)] if a.limit else [])                 + (["--max-side", str(a.max_side)] if a.max_side else [])
             p = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
             line = [ln for ln in p.stdout.splitlines() if ln.startswith("{")]
             info = json.loads(line[-1]) if line else {"engine": e, "mode": m, "error": p.stderr[-500:]}
