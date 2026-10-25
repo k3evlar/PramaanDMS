@@ -63,7 +63,7 @@ Normalization must be tested with an "equivalence traps" test set. These must ne
 
 ## 6. Field fingerprint (F)
 
-- `F_i = HMAC-SHA-256(k_field, field_name || ":" || normalized_value)` for each field, and the same for each narrative entity, with `field_name` set to `narr:<type>:<position>`
+- `F_i = HMAC-SHA-256(k_field, field_name || ":" || normalized_value)` for each field, and the same for each narrative entity, with `field_name` set to `narr:<type>`. The entity's sentence position is stored next to its fingerprint, not inside it, so a sentence added or removed elsewhere does not change every later entity (D105, changed in Phase 7 from `narr:<type>:<position>`). List items use the field's name, so lists compare as sets or multisets
 - Key `k_field` is held in OpenBao (D57). HMAC (not plain hash) stops guessing attacks on short values like dates.
 - Stored per document as an ordered map of field name to fingerprint, plus the field's page and bounding box.
 - The QR contains a compact signed form (see section 10).
