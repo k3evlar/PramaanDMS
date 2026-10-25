@@ -136,7 +136,7 @@ choice was already fixed by the train/val rule.
 | Tesseract, cleanup | 0.938 | 0.992 | 0.996 | 0.831 | 0.098 / 0.159 / 0.333 | 2.0 / 2.2 / 1.8 | 243 MB | 0.808 |
 
 Simulated photos by field type (PP-OCRv5 mobile): dates 0.881 (n=59), times 0.882 (17), amounts
-0.778 (9), IDs 0.787 (61), names 0.833 (108), sections 0.571 (7). Every type except none is below
+0.778 (9), IDs 0.787 (61), names 0.833 (108), sections 0.571 (7). All six types are below
 0.90.
 
 What this shows:
