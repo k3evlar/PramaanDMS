@@ -26,9 +26,12 @@ UA = {"User-Agent": "PramaanDMS-citation-check/1.0 (academic project; mailto:dev
 
 
 def get(url: str, timeout: int = 20) -> tuple[int, bytes]:
+    if not url.startswith(("https://", "http://")):
+        raise ValueError(f"only web links are checked, not {url[:20]!r}")  # no file: or other schemes
     req = urllib.request.Request(url, headers=UA)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - fixed https hosts
+        # The scheme is checked above, so urlopen cannot read local files.
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310  # nosec B310
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, b""

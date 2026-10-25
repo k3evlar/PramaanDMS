@@ -62,7 +62,11 @@ def fetch(root: Path) -> None:
         path = root / name
         if not path.is_file():
             tmp = path.with_suffix(".part")
-            with urllib.request.urlopen(f"{BASE}/{sub}", timeout=600) as r, open(tmp, "wb") as f:  # noqa: S310
+            url = f"{BASE}/{sub}"
+            if not url.startswith("https://"):
+                raise ValueError("model downloads must use https")
+            # Fixed https URL from this file; the bytes are checked against the pinned SHA-256 below.
+            with urllib.request.urlopen(url, timeout=600) as r, open(tmp, "wb") as f:  # noqa: S310  # nosec B310
                 while chunk := r.read(1 << 20):
                     f.write(chunk)
             tmp.replace(path)
