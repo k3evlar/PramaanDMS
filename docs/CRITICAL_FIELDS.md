@@ -88,10 +88,10 @@ Then the rule for the value's type:
 
 | Type | Rule | Example (input -> normalized) |
 |---|---|---|
-| **date** | Parse DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, "12 March 2026", "12th Mar 2026". Assume day before month. Output ISO `YYYY-MM-DD`. Two-digit years and unclear formats lower the confidence. | `05-03-2026` -> `2026-03-05` |
+| **date** | Parse DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, "12 March 2026", "12th Mar 2026". Assume day before month. The spaces around a month name may be missing ("16 January2026", common in OCR); a space inside the digits is content (D40). Output ISO `YYYY-MM-DD`. Two-digit years and unclear formats lower the confidence. | `05-03-2026` -> `2026-03-05` |
 | **time** | Parse 24-hour and 12-hour forms, "hrs", "AM/PM". Output `HH:MM` in 24-hour form. | `2:30 PM` -> `14:30`; `14.30 hrs` -> `14:30` |
 | **number** | Remove currency marks (Rs, Rs., `/-`) and standard digit-group commas. Convert lakh and crore words when the number is clear ("5 lakh" -> 500000). Drop `.00`. Output a canonical integer. | `Rs 5,00,000/-` -> `500000` |
-| **name** | Common steps, then case fold. Remove honorifics (Shri, Smt, Sri, Shrimati, Kumari, Mr, Mrs, Ms, Dr) for matching; the raw text, honorific included, is stored as well (D48). | `Shri RAMESH  KUMAR` -> `ramesh kumar` (raw text kept) |
+| **name** | Common steps, then case fold. Remove honorifics (Shri, Smt, Sri, Shrimati, Kumari, Mr, Mrs, Ms, Dr) for matching; the raw text, honorific included, is stored as well (D48). A full stop, comma, colon or semicolon at the very end is dropped (Phase 7). | `Shri RAMESH  KUMAR` -> `ramesh kumar` (raw text kept) |
 | **place** | Same as name, without honorific removal. No synonym or abbreviation expansion in v1 (for example "Rd" is not expanded to "Road"). | `P.S.  Station A` -> `p.s. station a` |
 | **section** | Find the act and section number in any written form. Map act names and abbreviations to a code (BNS, BNSS, BSA, IPC, CrPC and others listed in Phase 7). Output `ACT:NUMBER(SUB)(CLAUSE)`. A list of sections is stored as a sorted set. | `u/s 303(2) BNS` -> `BNS:303(2)`; `Section 303 (2) of BNS` -> `BNS:303(2)` |
 | **id** | Uppercase Latin letters. Remove only the standard separators for that ID type. For FIR and charge sheet numbers, output `NUMBER/YEAR` with leading zeros removed from the number. | `ZZ-01-AB-1234` -> `ZZ01AB1234`; `FIR No. 0142/2026` -> `142/2026`; `14 2/2026` -> no match with `142/2026` |
