@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     derived_bucket: str = Field("pramaan-derived", pattern=r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
     ocr_engine: str = Field("ppocrv5_mobile", pattern=r"^(tesseract|ppocrv5_mobile)$",
                             description="Engine for OCR jobs, chosen by the Phase 6 benchmark (docs/OCR_BENCHMARK.md)")
+    # Key for the HMAC field fingerprints (Phase 7, LEGAL_HASH_SPEC.md section 6). Only the
+    # worker gets it; the API never fingerprints. Moves to OpenBao in Phase 18 (D57).
+    field_hmac_key: SecretStr | None = None
     # Temporary identity from request headers until real login exists (Phase 16, D82).
     # Refused outside the dev and test environments.
     dev_identity: bool = False
@@ -77,6 +80,19 @@ class Settings(BaseSettings):
     @classmethod
     def _strong_secret(cls, v: SecretStr, info) -> SecretStr:  # type: ignore[no-untyped-def]
         return _check_secret(v, f"PRAMAAN_{info.field_name.upper()}")
+
+    @field_validator("field_hmac_key")
+    @classmethod
+    def _field_key(cls, v: SecretStr | None) -> SecretStr | None:
+        if v is None:
+            return v
+        _check_secret(v, "PRAMAAN_FIELD_HMAC_KEY")
+        if len(v.get_secret_value()) < 32:
+            raise ValueError("PRAMAAN_FIELD_HMAC_KEY must be at least 32 characters (run tools/setup_env.py)")
+        return v
+
+    def field_key(self) -> bytes | None:
+        return self.field_hmac_key.get_secret_value().encode() if self.field_hmac_key else None
 
     @field_validator("database_url", "valkey_url", "migration_database_url")
     @classmethod

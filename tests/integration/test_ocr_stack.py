@@ -26,7 +26,7 @@ def page_png() -> bytes:
     im = Image.new("RGB", (1240, 900), "white")
     d = ImageDraw.Draw(im)
     font = ImageFont.load_default(size=40)
-    d.text((80, 120), "FIR No. 142/2026 dated 12.03.2026", fill="black", font=font)
+    d.text((80, 120), "FIR No.: 142/2026 dated 12.03.2026", fill="black", font=font)
     d.text((80, 260), "Property value Rs 45,000/-", fill="black", font=font)
     buf = io.BytesIO()
     im.save(buf, "PNG")
@@ -57,6 +57,12 @@ def test_ocr_job_runs_in_the_worker_and_stores_words_boxes_and_the_cleaned_image
             time.sleep(1)
         assert st["status"] == "done", st
         res = http.get(f"/ocr-jobs/{job['job_id']}/result").json()
+        # Phase 7: the worker made the field map right after OCR, with the worker-only key.
+        assert st["result"]["field_map"] is not None, st
+        fields = http.get(f"/ocr-jobs/{job['job_id']}/fields").json()
+        assert fields["key_id"].startswith("hk1:") and fields["doc_type"] == "FIR"
+        fir = next(f for f in fields["fields"] if f["field"] == "fir_number")
+        assert len(fir["fp"]) == 64 and fir["page"] == 1
 
     words = res["pages"][0]["words"]
     text = " ".join(w["text"] for w in words)

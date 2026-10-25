@@ -86,3 +86,29 @@ def test_bad_template_line_is_reported(tmp_path: Path) -> None:
     (tmp_path / ".env.example").write_text("THIS LINE IS BROKEN\n", encoding="utf-8")
     with pytest.raises(ValueError, match="bad line"):
         setup_env.build(tmp_path)
+
+
+def test_field_hmac_key_is_generated(root: Path) -> None:
+    setup_env.build(root)
+    key = _env(root / ".env")["PRAMAAN_FIELD_HMAC_KEY"]
+    assert key != "change-me" and len(key) >= 40
+
+
+def test_add_missing_appends_new_settings_and_keeps_existing_values(root: Path) -> None:
+    setup_env.build(root)
+    env_path = root / ".env"
+    before = _env(env_path)
+    # An .env made before Phase 7 has no field key.
+    env_path.write_text("\n".join(f"{k}={v}" for k, v in before.items() if k != "PRAMAAN_FIELD_HMAC_KEY") + "\n",
+                        encoding="utf-8")
+    assert setup_env.add_missing(root) == ["PRAMAAN_FIELD_HMAC_KEY"]
+    after = _env(env_path)
+    assert {k: v for k, v in after.items() if k != "PRAMAAN_FIELD_HMAC_KEY"} == \
+        {k: v for k, v in before.items() if k != "PRAMAAN_FIELD_HMAC_KEY"}
+    assert len(after["PRAMAAN_FIELD_HMAC_KEY"]) >= 40
+    assert setup_env.add_missing(root) == []  # nothing new the second time
+
+
+def test_add_missing_needs_an_existing_env(root: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        setup_env.add_missing(root)

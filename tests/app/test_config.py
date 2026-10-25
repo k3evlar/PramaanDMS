@@ -73,3 +73,14 @@ def test_environment_variables_are_read(monkeypatch: pytest.MonkeyPatch) -> None
         monkeypatch.setenv(f"PRAMAAN_{k.upper()}", str(v))
     s = load_settings()
     assert s.env == "demo" and s.log_level == "WARNING"
+
+
+@pytest.mark.parametrize("value", ["change-me", "short-key-1234567", "x" * 31])
+def test_weak_field_hmac_key_is_rejected(make_settings, value: str) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(ValidationError):
+        make_settings(field_hmac_key=value)
+
+
+def test_field_key_is_optional_and_returned_as_bytes(make_settings) -> None:  # type: ignore[no-untyped-def]
+    assert make_settings().field_key() is None
+    assert make_settings(field_hmac_key="k" * 43).field_key() == b"k" * 43

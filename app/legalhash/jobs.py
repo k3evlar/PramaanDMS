@@ -23,7 +23,7 @@ from ..cases.service import require_member
 from ..custody.events import record
 from ..errors import ApiError
 from ..evidence.models import Document, DocumentVersion
-from .models import FAILED, QUEUED, OcrResult, ProcessingJob
+from .models import FAILED, QUEUED, FieldMap, OcrResult, ProcessingJob
 from .ocr_config import PreprocessConfig, ocr_input_key
 
 Enqueue = Callable[[uuid.UUID], None]
@@ -108,12 +108,26 @@ def get_job(sf: sessionmaker[Session], actor: Actor, job_id: uuid.UUID) -> tuple
     with sf() as s:
         job = _job_for_reader(s, actor, job_id)
         res = s.scalar(select(OcrResult).where(OcrResult.job_id == job.id))
+        fm = s.scalar(select(FieldMap).where(FieldMap.job_id == job.id))
         summary = None if res is None else {
             "engine": res.engine, "engine_version": res.engine_version, "schema_version": res.schema_version,
             "status": res.status, "page_count": res.page_count, "word_count": res.word_count,
             "low_quality_pages": res.record.get("low_quality_pages", []),
+            "field_map": None if fm is None else {
+                "doc_type": fm.doc_type, "field_count": fm.field_count, "entity_count": fm.entity_count,
+                "flags": fm.flags, "extractor_version": fm.extractor_version, "rules_version": fm.rules_version},
         }
         return JobView.of(job), summary
+
+
+def get_fields(sf: sessionmaker[Session], actor: Actor, job_id: uuid.UUID) -> dict[str, Any]:
+    """The field map of a finished job (Phase 7): values, boxes, flags and fingerprints."""
+    with sf() as s:
+        job = _job_for_reader(s, actor, job_id)
+        fm = s.scalar(select(FieldMap).where(FieldMap.job_id == job.id))
+        if fm is None:
+            raise ApiError(409, "fields_not_ready", f"The job is {job.status}; no field map yet.")
+        return fm.record
 
 
 def get_result(sf: sessionmaker[Session], actor: Actor, job_id: uuid.UUID) -> dict[str, Any]:

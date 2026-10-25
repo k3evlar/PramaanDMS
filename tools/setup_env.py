@@ -99,11 +99,42 @@ def build(root: Path, force: bool = False) -> dict[str, str]:
     return values
 
 
+def add_missing(root: Path) -> list[str]:
+    """Append settings that are in .env.example but not yet in .env (new in a later phase).
+    Existing values are never changed, so volumes and stored data keep working."""
+    env_path = root / ".env"
+    if not env_path.exists():
+        raise FileNotFoundError(".env does not exist yet; run without --add-missing first")
+    have = {e[0] for e in parse_env(env_path.read_text(encoding="utf-8")) if not isinstance(e, str)}
+    added = []
+    lines = []
+    for e in parse_env((root / ".env.example").read_text(encoding="utf-8")):
+        if isinstance(e, str) or e[0] in have:
+            continue
+        key, value = e
+        lines.append(f"{key}={new_value(key) if value == PLACEHOLDER else value}")
+        added.append(key)
+    if lines:
+        text = env_path.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(lines) + "\n"
+        _write_private(env_path, text)
+    return added
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Generate .env and service secrets for the Docker stack.")
     ap.add_argument("--force", action="store_true", help="replace existing secrets")
+    ap.add_argument("--add-missing", action="store_true",
+                    help="only add settings that are new in .env.example; keep every existing value")
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = ap.parse_args(argv)
+    if args.add_missing:
+        try:
+            added = add_missing(args.root)
+        except FileNotFoundError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        print(f"added {len(added)} new settings to .env: {', '.join(added) or 'none'} (values not shown)")
+        return 0
     try:
         values = build(args.root, args.force)
     except (FileExistsError, ValueError, KeyError) as e:

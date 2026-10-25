@@ -217,7 +217,10 @@ services:
         BUILD_COMMIT: ${PRAMAAN_BUILD_COMMIT:-unknown}
     image: pramaan-worker:dev
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--without-gossip", "--without-mingle"]
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Only the worker fingerprints fields (Phase 7); the API does not get this key.
+      PRAMAAN_FIELD_HMAC_KEY: ${PRAMAAN_FIELD_HMAC_KEY:?run tools/setup_env.py --add-missing}
     depends_on:
       migrate:
         condition: service_completed_successfully

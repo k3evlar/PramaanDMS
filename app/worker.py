@@ -50,7 +50,7 @@ def make_celery(settings: Settings) -> Celery:
         from .legalhash.ocr_task import TRANSIENT, _set, run_job
         sf, originals, derived = _resources(settings)
         try:
-            return run_job(uuid.UUID(job_id), sf, originals, derived)
+            return run_job(uuid.UUID(job_id), sf, originals, derived, field_key=settings.field_key())
         except TRANSIENT as e:
             if self.request.retries >= self.max_retries:
                 from .db import utcnow

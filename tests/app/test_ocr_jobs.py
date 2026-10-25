@@ -188,3 +188,104 @@ def test_low_quality_photo_finishes_as_low_quality_input(api: Api) -> None:
     assert run(api, job) == LOW_QUALITY_INPUT
     st = api.client.get(f"/ocr-jobs/{job}", headers=api.as_user(*IO)).json()
     assert st["status"] == LOW_QUALITY_INPUT and st["result"]["low_quality_pages"] == [1]
+
+
+# ---- Phase 7: the field map made after OCR ---------------------------------------------
+
+FIELD_KEY = b"f" * 32
+FIR_LINES = [("FIRST INFORMATION REPORT", 300, 60), ("1. District:", 60, 120), ("Chandoli", 400, 120),
+             ("3. FIR No.:", 60, 150), ("0142/2026", 400, 150), ("12. Total value of property:", 60, 180),
+             ("Rs 45,000/-", 400, 180)]
+
+
+class FirEngine(DotEngine):
+    """Reads a fixed small FIR page (one RawWord per word, 10 px per character)."""
+
+    name = "fir"
+
+    def recognize(self, gray):  # type: ignore[no-untyped-def]
+        from app.legalhash.ocr import RawWord
+        out = []
+        for line_no, (text, x, y) in enumerate(FIR_LINES):
+            for part in text.split(" "):
+                w = 10.0 * len(part)
+                out.append(RawWord(part, 0.97, ((x, y), (x + w, y), (x + w, y + 18), (x, y + 18)), line_no, 0))
+                x += w + 10
+        return out
+
+
+def run_with_key(api: Api, job_id: str, key: bytes | None = FIELD_KEY, engine=None) -> str:  # type: ignore[no-untyped-def]
+    return run_job(uuid.UUID(job_id), api.sf, api.store, InMemoryDerivedStore(),
+                   get_engine=lambda name: engine or FirEngine(), get_orientation=None, field_key=key)
+
+
+def test_field_map_is_made_after_ocr_and_served(api: Api) -> None:
+    from app.evidence.models import Fingerprint
+    from app.legalhash.fingerprint import fingerprint
+    from app.legalhash.models import FieldMap
+
+    _, doc = uploaded(api)
+    job = ask(api, doc).json()["job_id"]
+    assert run_with_key(api, job) == DONE
+    st = api.client.get(f"/ocr-jobs/{job}", headers=api.as_user(*IO)).json()
+    assert st["result"]["field_map"]["doc_type"] == "FIR" and st["result"]["field_map"]["field_count"] == 3
+    rec = api.client.get(f"/ocr-jobs/{job}/fields", headers=api.as_user(*IO)).json()
+    got = {f["field"]: f["value"] for f in rec["fields"]}
+    assert got == {"district": "chandoli", "fir_number": "142/2026", "property_value": "45000"}
+    fir = next(f for f in rec["fields"] if f["field"] == "fir_number")
+    assert fir["fp"] == fingerprint(FIELD_KEY, "fir_number", "142/2026") and fir["page"] == 1 and fir["conf"] == 0.97
+    with api.sf() as s:
+        fp = s.scalar(select(Fingerprint))
+        assert fp.kind == "F" and fp.record["part"] == "F" and fp.record["key_id"] == rec["key_id"]
+        # The fingerprint record holds no document content: no raw text and no values.
+        assert all("raw" not in f and "value" not in f for f in fp.record["fields"])
+        assert "chandoli" not in str(fp.record).lower() and "142/2026" not in str(fp.record)
+        assert s.scalar(select(func.count()).select_from(FieldMap)) == 1
+
+
+def test_clerk_can_read_the_field_map_and_a_stranger_cannot(api: Api) -> None:
+    case_id, doc = uploaded(api)
+    add(api, case_id, *CLERK)
+    job = ask(api, doc).json()["job_id"]
+    run_with_key(api, job)
+    assert api.client.get(f"/ocr-jobs/{job}/fields", headers=api.as_user(*CLERK)).status_code == 200
+    assert api.client.get(f"/ocr-jobs/{job}/fields", headers=api.as_user("io.other", "IO")).status_code == 403
+
+
+def test_without_a_key_there_is_no_field_map_and_a_later_run_makes_it(api: Api) -> None:
+    _, doc = uploaded(api)
+    job = ask(api, doc).json()["job_id"]
+    assert run_with_key(api, job, key=None) == DONE
+    assert api.client.get(f"/ocr-jobs/{job}/fields", headers=api.as_user(*IO)).status_code == 409
+    assert run_with_key(api, job) == DONE  # OCR is not run again; the missing map is made
+    assert api.client.get(f"/ocr-jobs/{job}/fields", headers=api.as_user(*IO)).status_code == 200
+    with api.sf() as s:
+        assert s.get(ProcessingJob, uuid.UUID(job)).attempts == 1
+
+
+def test_running_again_does_not_make_a_second_field_map(api: Api) -> None:
+    from app.evidence.models import Fingerprint
+    from app.legalhash.models import FieldMap
+
+    _, doc = uploaded(api)
+    job = ask(api, doc).json()["job_id"]
+    run_with_key(api, job)
+    run_with_key(api, job)
+    with api.sf() as s:
+        assert s.scalar(select(func.count()).select_from(FieldMap)) == 1
+        assert s.scalar(select(func.count()).select_from(Fingerprint)) == 1
+
+
+def test_a_field_map_failure_keeps_the_ocr_result(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.legalhash.fields as fields
+
+    def boom(*a, **k):  # type: ignore[no-untyped-def]
+        raise RuntimeError("Suresh Yadav 142/2026")
+
+    monkeypatch.setattr(fields, "extract", boom)
+    _, doc = uploaded(api)
+    job = ask(api, doc).json()["job_id"]
+    assert run_with_key(api, job) == DONE
+    st = api.client.get(f"/ocr-jobs/{job}", headers=api.as_user(*IO)).json()
+    assert st["status"] == DONE and st["error"] == "field map failed (RuntimeError)" and st["result"]["field_map"] is None
+    assert api.client.get(f"/ocr-jobs/{job}/result", headers=api.as_user(*IO)).status_code == 200

@@ -7,6 +7,10 @@ the wrong file. Cleaned page images go to the derived bucket under a key made fr
 and the job's input key, so a retry writes the same keys with the same bytes.
 
 Errors stored on the job are short fixed messages; they never contain document content.
+
+After OCR the same task builds the field map (Phase 7): fields and narrative entities,
+normalized and fingerprinted with the field key. The full map goes to `field_maps`; its
+content-free fingerprint part goes to `fingerprints` (kind "F") for verification in Phase 8.
 """
 
 from __future__ import annotations
@@ -18,14 +22,16 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
-from sqlalchemy.exc import OperationalError
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..db import utcnow
-from ..evidence.models import DocumentVersion, StorageObject
+from ..evidence.models import Document, DocumentVersion, Fingerprint, StorageObject
 from ..evidence.storage import ObjectStore, StorageError
 from .derived import DerivedStore
-from .models import DONE, FAILED, FINISHED, LOW_QUALITY_INPUT, QUEUED, RUNNING, OcrResult, ProcessingJob
+from .models import (DONE, FAILED, FINISHED, LOW_QUALITY_INPUT, QUEUED, RUNNING, FieldMap, OcrResult,
+                     ProcessingJob)
 from .ocr_config import LOW_QUALITY, PreprocessConfig
 
 log = logging.getLogger("pramaan.ocr")
@@ -58,8 +64,10 @@ def _set(sf: sessionmaker[Session], job_id: uuid.UUID, **values: Any) -> None:
 
 def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore, derived: DerivedStore,
             get_engine: Callable[[str], Any] = engine_for,
-            get_orientation: Callable[[], Any] | None = orientation_engine) -> str:
-    """Run one OCR job; returns its final status. Raises a TRANSIENT error to ask for a retry."""
+            get_orientation: Callable[[], Any] | None = orientation_engine,
+            field_key: bytes | None = None) -> str:
+    """Run one OCR job, then its field map (when a field key is given); returns the job status.
+    Raises a TRANSIENT error to ask for a retry."""
     from .ocr import run_ocr
     from .preprocess import encode_png
 
@@ -67,8 +75,15 @@ def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore
         job = s.get(ProcessingJob, job_id)
         if job is None:
             raise JobFailed("job not found")
-        if job.status in FINISHED:
-            return job.status  # already done: running again changes nothing
+        finished = job.status if job.status in FINISHED else None
+    if finished:
+        if field_key is not None:
+            build_field_map(job_id, sf, field_key)  # a field map missing from an earlier run is made now
+        return finished  # already done: the OCR is not run again
+    with sf() as s, s.begin():
+        job = s.get(ProcessingJob, job_id)
+        if job.status in FINISHED:  # type: ignore[union-attr]
+            return job.status  # type: ignore[union-attr]
         job.status, job.started_at, job.attempts = RUNNING, utcnow(), job.attempts + 1
         v = s.get(DocumentVersion, job.document_version_id)
         obj = s.get(StorageObject, v.storage_object_id)  # type: ignore[union-attr]
@@ -110,4 +125,55 @@ def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore
                         record=result))
         job = s.get(ProcessingJob, job_id)
         job.status, job.error, job.finished_at = status, None, utcnow()  # type: ignore[union-attr]
+    if field_key is not None:
+        build_field_map(job_id, sf, field_key)
     return status
+
+
+def fingerprint_record(job_id: uuid.UUID, engine: str, rec: dict[str, Any]) -> dict[str, Any]:
+    """The content-free F part of the Legal Hash record (LEGAL_HASH_SPEC.md sections 6 and 10):
+    field and entity fingerprints with page and boxes, no values. Phase 8 verifies with it."""
+    return {"part": "F", "job_id": str(job_id), "ocr_engine": engine,
+            **{k: rec[k] for k in ("extractor_version", "rules_version", "fingerprint_version", "key_id", "doc_type")},
+            "fields": [{k: f[k] for k in ("field", "index", "fp", "page", "boxes", "conf", "parsed")} for f in rec["fields"]],
+            "entities": [{k: e[k] for k in ("type", "sentence", "fp", "page", "boxes", "conf", "parsed")}
+                         for e in rec["entities"]],
+            "name_index": rec["name_index"], "flags": rec["flags"]}
+
+
+def build_field_map(job_id: uuid.UUID, sf: sessionmaker[Session], key: bytes) -> bool:
+    """Extract, normalize and fingerprint the fields of a finished OCR job (Phase 7).
+
+    Runs right after OCR, and again when a finished job is run again but has no field map yet.
+    A failure here never undoes the OCR result: it is logged with a data-free message and the
+    job keeps its status. Returns True when a field map exists afterwards.
+    """
+    from .fields import extract, pages_from_ocr
+
+    with sf() as s:
+        if s.scalar(select(FieldMap.id).where(FieldMap.job_id == job_id)) is not None:
+            return True
+        res = s.scalar(select(OcrResult).where(OcrResult.job_id == job_id))
+        if res is None:
+            return False
+        v = s.get(DocumentVersion, res.document_version_id)
+        doc_type = s.get(Document, v.document_id).doc_type  # type: ignore[union-attr]
+        version_id, engine, ocr = res.document_version_id, res.engine, res.record
+    try:
+        rec = extract(pages_from_ocr(ocr), key, doc_type)
+    except Exception as e:  # noqa: BLE001 - the OCR result stays; the error carries no document data
+        log.exception("field map failed", extra={"job_id": str(job_id)})
+        _set(sf, job_id, error=f"field map failed ({type(e).__name__})")
+        return False
+    try:
+        with sf() as s, s.begin():
+            s.add(FieldMap(job_id=job_id, document_version_id=version_id, doc_type=rec["doc_type"],
+                           extractor_version=rec["extractor_version"], rules_version=rec["rules_version"],
+                           fingerprint_version=rec["fingerprint_version"], key_id=rec["key_id"],
+                           field_count=len(rec["fields"]), entity_count=len(rec["entities"]), flags=rec["flags"],
+                           record=rec))
+            s.add(Fingerprint(document_version_id=version_id, kind="F",
+                              record=fingerprint_record(job_id, engine, rec)))
+    except IntegrityError:
+        return True  # another run stored it first
+    return True

@@ -3,6 +3,7 @@
 POST /documents/{document_id}/versions/{version_no}/ocr   202 with the job (new or existing)
 GET  /ocr-jobs/{job_id}                                    status, error, result summary
 GET  /ocr-jobs/{job_id}/result                             full OCR output (409 until finished)
+GET  /ocr-jobs/{job_id}/fields                             field map, Phase 7 (409 until made)
 """
 
 from __future__ import annotations
@@ -61,3 +62,8 @@ def get_job(job_id: uuid.UUID, actor: ActorDep, sf: SessionsDep) -> JobOut:
 @router.get("/ocr-jobs/{job_id}/result")
 def get_result(job_id: uuid.UUID, actor: ActorDep, sf: SessionsDep) -> dict[str, Any]:
     return jobs.get_result(sf, actor, job_id)
+
+
+@router.get("/ocr-jobs/{job_id}/fields")
+def get_fields(job_id: uuid.UUID, actor: ActorDep, sf: SessionsDep) -> dict[str, Any]:
+    return jobs.get_fields(sf, actor, job_id)
