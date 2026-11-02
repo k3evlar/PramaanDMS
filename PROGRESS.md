@@ -541,6 +541,12 @@ Known issues:
 - 16 moderate npm advisories in ESLint 8's dev-only dependencies (D111).
 - A case's FIR number, station and status are not shown: the backend case has a number and title only.
 
+### Dataset repeats (2026-11-02, D112)
+
+A full check of `dataset_v3` (validator and generator QA pass; all 19,680 files open) found 110 groups of two versions of the same original with byte-identical digital PDFs: 101 E7 role swaps (train 63, val 15, test 13, test_unseen 10) and 9 E9 exhibit descriptions (train 7, val 1, test 1). Labels and split agree inside every pair and no version equals its original, so no label is wrong. The dataset is not changed; `ml/data/eval_exclude_v3.csv` lists the 110 repeated versions for evaluation to skip (from Phase 8 on). Run: `.venv/Scripts/python -m ml.data.eval_exclusions --data dataset_v3 --out ml/data/eval_exclude_v3.csv`. Tests: 4 of 4.
+
+Known issue: Phase 7's reported numbers were measured with the repeats included. They are not re-run.
+
 ### Verify when Docker is on (running list)
 
 One session with Docker clears these. Phase 4 adds nothing to this list. Phase 5 adds five rows.
