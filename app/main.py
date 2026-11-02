@@ -28,6 +28,7 @@ from .evidence.api import router as evidence_router
 from .evidence.storage import ObjectStore, S3ObjectStore
 from .health import DEFAULT_CHECKS, Check, run_checks
 from .legalhash.api import router as ocr_router
+from .verify.api import router as verify_router
 from .limits import FORM_OVERHEAD, BodySizeLimit
 from .logs import configure_logging, request_id_var
 from .version import APP_VERSION
@@ -39,22 +40,23 @@ log = logging.getLogger("pramaan.api")
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 
 
-def _celery_enqueue(s: Settings) -> Callable[[uuid.UUID], None]:
-    """Send `pramaan.ocr` by name, so the API image needs no OCR code (built on first use)."""
+def _celery_enqueue(s: Settings, task: str = "pramaan.ocr") -> Callable[[uuid.UUID], None]:
+    """Send a worker task by name, so the API image needs no OCR code (built on first use)."""
     holder: dict[str, object] = {}
 
     def enqueue(job_id: uuid.UUID) -> None:
         if "app" not in holder:
             from .worker import make_celery
             holder["app"] = make_celery(s)
-        holder["app"].send_task("pramaan.ocr", args=[str(job_id)])  # type: ignore[attr-defined]
+        holder["app"].send_task(task, args=[str(job_id)])  # type: ignore[attr-defined]
     return enqueue
 
 
 def create_app(settings: Settings | None = None, checks: dict[str, Check] | None = None,
                session_factory: sessionmaker[Session] | None = None,
                object_store: ObjectStore | None = None,
-               enqueue_ocr: Callable[[uuid.UUID], None] | None = None) -> FastAPI:
+               enqueue_ocr: Callable[[uuid.UUID], None] | None = None,
+               enqueue_verify: Callable[[uuid.UUID], None] | None = None) -> FastAPI:
     s = settings or get_settings()
     configure_logging(s.log_level)
     app = FastAPI(
@@ -71,6 +73,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.state.object_store = object_store or S3ObjectStore.from_settings(s)
     # OCR runs in the worker; the API only puts the job id on the queue (Phase 6).
     app.state.enqueue_ocr = enqueue_ocr or _celery_enqueue(s)
+    app.state.enqueue_verify = enqueue_verify or _celery_enqueue(s, "pramaan.verify")  # Phase 8
     errors.install(app)
     # Added first, so it runs inside the request-ID middleware below.
     app.add_middleware(BodySizeLimit, max_body=s.max_upload_bytes + FORM_OVERHEAD)
@@ -112,6 +115,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(cases_router)
     app.include_router(evidence_router)
     app.include_router(ocr_router)
+    app.include_router(verify_router)
 
     log.info("api started", extra={"version": APP_VERSION, "commit": s.build_commit, "env": s.env})
     return app

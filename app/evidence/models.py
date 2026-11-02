@@ -108,3 +108,9 @@ class Verdict(Base):
     record: Mapped[dict[str, Any]] = mapped_column(JSONType)
     created_by: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # Phase 8 (migration 0005): the copy checked, the job that checked it, and for a re-run the
+    # first verdict of the same copy. An Identical verdict has no stored candidate (its bytes are
+    # the original's) and no job.
+    candidate_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("candidates.id"), nullable=True, index=True)
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("processing_jobs.id"), nullable=True, unique=True)
+    rerun_of: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("verdicts.id"), nullable=True, index=True)

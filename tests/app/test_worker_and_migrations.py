@@ -41,9 +41,9 @@ def _alembic() -> Config:
 def test_revisions_form_one_line() -> None:
     script = ScriptDirectory.from_config(_alembic())
     revs = list(script.walk_revisions())
-    assert [r.revision for r in revs] == ["0004", "0003", "0002", "0001"]
-    assert [r.down_revision for r in revs] == ["0003", "0002", "0001", None]
-    assert script.get_heads() == ["0004"]
+    assert [r.revision for r in revs] == ["0005", "0004", "0003", "0002", "0001"]
+    assert [r.down_revision for r in revs] == ["0004", "0003", "0002", "0001", None]
+    assert script.get_heads() == ["0005"]
 
 
 def test_migrations_match_the_models_and_downgrade_cleanly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -93,6 +93,7 @@ def test_postgres_migration_makes_evidence_rows_append_only(monkeypatch: pytest.
     assert "REVOKE UPDATE, DELETE, TRUNCATE ON custody_events, document_versions, storage_objects FROM pramaan_app" in sql
     assert "CHECK ((verdict = 'Tampered') = (severity <> 'None'))" in sql
     assert "JSONB" in sql
+    assert "REVOKE UPDATE, DELETE, TRUNCATE ON candidates, verdicts FROM pramaan_app" in sql  # Phase 8
 
 
 @pytest.mark.parametrize("url, message", [("", "not set"), ("postgresql+psycopg://o:change-me@db/p", "change-me")])

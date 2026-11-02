@@ -5,6 +5,7 @@ from .custody.models import CustodyEvent
 from .db import Base
 from .evidence.models import Document, DocumentVersion, Fingerprint, StorageObject, Verdict
 from .legalhash.models import FieldMap, OcrResult, ProcessingJob
+from .verify.models import Candidate
 
-__all__ = ["Base", "Case", "CaseMember", "CustodyEvent", "Document", "DocumentVersion", "Fingerprint",
-           "OcrResult", "ProcessingJob", "StorageObject", "Verdict"]
+__all__ = ["Base", "Candidate", "Case", "CaseMember", "CustodyEvent", "Document", "DocumentVersion", "FieldMap",
+           "Fingerprint", "OcrResult", "ProcessingJob", "StorageObject", "Verdict"]

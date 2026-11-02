@@ -18,7 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base, JSONType, UTCDateTime, utcnow
 
-JOB_KINDS = ("ocr",)
+JOB_KINDS = ("ocr", "verify")
 QUEUED, RUNNING, DONE, FAILED, LOW_QUALITY_INPUT = "queued", "running", "done", "failed", "low_quality_input"
 JOB_STATES = (QUEUED, RUNNING, DONE, FAILED, LOW_QUALITY_INPUT)
 FINISHED = (DONE, LOW_QUALITY_INPUT)
@@ -29,12 +29,14 @@ class ProcessingJob(Base):
     # One job per document version and content key: the same bytes uploaded as two versions get
     # two jobs, so each version finds its own result.
     __table_args__ = (UniqueConstraint("kind", "document_version_id", "input_key", name="job_input"),
-                      CheckConstraint("kind = 'ocr'", name="kind"),  # widen with JOB_KINDS when more kinds come
+                      CheckConstraint(f"kind IN {JOB_KINDS}", name="kind"),
                       CheckConstraint(f"status IN {JOB_STATES}", name="status"))
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     kind: Mapped[str] = mapped_column(String(16))
     document_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document_versions.id"), index=True)
+    # Verify jobs (Phase 8): the copy being checked against document_version_id.
+    candidate_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("candidates.id"), nullable=True, index=True)
     input_key: Mapped[str] = mapped_column(String(64))  # sha256 of file, engine, settings and versions
     engine: Mapped[str] = mapped_column(String(32))
     status: Mapped[str] = mapped_column(String(24), default=QUEUED)
