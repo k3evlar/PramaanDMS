@@ -533,8 +533,9 @@ Tests: backend 896 passed, 13 skipped (7 new); frontend 54 of 54 (12 new live te
 
 Changes to earlier phases: custody event type `document.page_viewed`; `ApiError` in the app takes any status; local `.env` now has `PRAMAAN_DEV_IDENTITY=true` (dev only).
 
+Docker check (2026-11-02): `docker compose up -d --build --wait` built the frontend image; all 8 services healthy, migrate and storage-init exited 0. With the integration overlay, 14 of 14 integration tests pass in 14.5 s, including the members list, OCR jobs list and page preview on the real stack, and nginx serving the app shell on a client-side route. The bundle nginx serves is the live build (it sends the development identity headers).
+
 Known issues:
-- Not yet checked in Docker (Docker Desktop was not running): the frontend image build and an end-to-end run through nginx.
 - Demo screens are not connected to the server data; Verify is a demo until Phase 8.
 - The page preview does not apply EXIF rotation (it keeps the same pixel grid as the OCR boxes), so a phone photo stored sideways shows sideways.
 - 16 moderate npm advisories in ESLint 8's dev-only dependencies (D111).
