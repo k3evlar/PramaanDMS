@@ -96,11 +96,29 @@ def test_a_different_page_count_is_tampered_major() -> None:
     assert (out.verdict, out.severity) == ("Tampered", "Major") and out.changes[0]["kind"] == "page_count"
 
 
-def test_a_removed_field_is_clear_unless_its_page_was_low_quality() -> None:
-    gone = edit(lambda c: c["fields"].pop(1))
-    assert run(gone).verdict == "Tampered"
-    out = run(gone, candidate_low_pages=frozenset({1}))
+def test_a_field_found_on_one_side_only_is_not_a_clear_change() -> None:
+    out = run(edit(lambda c: c["fields"].pop(1)))  # label not read on the copy
     assert out.verdict == "Inconclusive" and out.could_not_verify[0]["kind"] == "field_removed"
+    out = run(edit(lambda c: c["fields"].append(field("officer_id", "o1"))))
+    assert out.verdict == "Inconclusive" and out.could_not_verify[0]["kind"] == "field_added"
+
+
+def test_a_missing_narrative_is_not_a_clear_change() -> None:
+    out = run(edit(lambda c: c.update(entities=[])))
+    assert out.verdict == "Inconclusive" and out.could_not_verify[0]["detail"] == "narrative not found"
+
+
+def test_an_entity_read_as_split_numbers_is_not_a_clear_change() -> None:
+    def split(c: dict[str, Any]) -> None:
+        c["entities"][1:2] = [entity("number", "x1", 1), entity("number", "x2", 1)]  # amount read as two numbers
+    assert run(edit(split)).verdict == "Inconclusive"
+    assert run(edit(lambda c: c["entities"].append(entity("number", "x3", 2)))).verdict == "Inconclusive"
+
+
+def test_an_entity_removed_on_a_low_quality_page_is_not_clear() -> None:
+    gone = edit(lambda c: c["entities"].pop(1))
+    assert run(gone).verdict == "Tampered"
+    assert run(gone, candidate_low_pages=frozenset({2})).verdict == "Inconclusive"
 
 
 def test_a_narrative_entity_change_is_major_with_its_location() -> None:
