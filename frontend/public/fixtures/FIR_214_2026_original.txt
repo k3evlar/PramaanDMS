@@ -1,0 +1,10 @@
+fir_number: 214/2026
+police_station: Central Police Station, Dist. South
+incident_datetime: 12/08/2026 21:30 IST
+place_of_occurrence: Opposite Sector 4 Market, Near Gate 2
+complainant: Suresh Kumar Verma
+accused: Unknown persons (approx. 2)
+penal_sections: BNS 303, BNS 317(2)
+property_details: Hero Splendor Motorcycle, DL-04-AB-9821
+investigating_officer: Insp. K. Rao (POL-4491)
+crime_narrative: Complainant reported theft of motorcycle (Hero Splendor, DL-04-AB-9821) parked near Gate 2 of the Sector 4 market while visiting commercial area.

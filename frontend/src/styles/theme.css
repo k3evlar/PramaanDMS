@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0B2545;
+  --color-navy-hover: #1B2430;
+  --color-teal: #13828A;
+  --color-teal-ring: rgba(19, 130, 138, 0.15);
+  --color-canvas: #F6F8FA;
+  --color-surface: #FFFFFF;
+  --color-border: #E1E6EB;
+  --color-border-subtle: #F0F3F6;
+  --color-text: #1B2430;
+  --color-text-secondary: #5B6776;
+  --color-text-muted: #7B8794;
+
+  /* Evidentiary & Verdict Semantics */
+  --color-identical: #1E8E4E;
+  --color-identical-bg: #EAF5ED;
+  --color-identical-text: #146838; /* WCAG AA contrast adjustment (5.5:1) */
+
+  --color-equivalent: #2B6CB0;
+  --color-equivalent-bg: #EBF3FA;
+  --color-equivalent-text: #2B6CB0;
+
+  --color-altered: #C62828;
+  --color-altered-bg: #FDECEB;
+  --color-altered-text: #C62828;
+
+  --color-inconclusive: #B7791F;
+  --color-inconclusive-bg: #FEF6E9;
+  --color-inconclusive-text: #8C5300; /* WCAG AA contrast adjustment (5.6:1) */
+
+  /* Radius Scale */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* Font Families */
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+
+  /* Shadows */
+  --shadow-tier-0: none;
+  --shadow-tier-2: 0px 2px 4px rgba(11, 37, 69, 0.04), 0px 1px 2px rgba(11, 37, 69, 0.06);
+  --shadow-tier-3: 0px 12px 24px -4px rgba(11, 37, 69, 0.12), 0px 4px 8px -2px rgba(11, 37, 69, 0.04);
+}
+
+/* Custom Typography Utilities matching spec */
+@layer utilities {
+  .text-display {
+    font-family: var(--font-sans);
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .text-headline-lg {
+    font-family: var(--font-sans);
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .text-headline-lg-mobile {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .text-headline-md {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .text-headline-sm {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+    letter-spacing: 0em;
+  }
+  .text-body-lg {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 24px;
+    font-weight: 400;
+    letter-spacing: 0em;
+  }
+  .text-body-md {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 400;
+    letter-spacing: 0em;
+  }
+  .text-body-sm {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+  .text-code-lg {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .text-code-md {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .text-code-sm {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 400;
+    letter-spacing: 0em;
+  }
+  .text-label-caps {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  
+  /* Spec focus ring */
+  .focus-ring-spec {
+    outline: none;
+    box-shadow: 0 0 0 1px var(--color-teal), 0 0 0 3px var(--color-teal-ring);
+  }
+}
+
+/* Base resets & accessible defaults */
+html {
+  scroll-padding-top: 5rem; /* keep anchors clear of the sticky top bar */
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Spec focus ring: 1px teal + 2px rgba(19,130,138,0.15). A 2px outline backs it up in forced-colors mode. */
+:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px var(--color-teal), 0 0 0 3px var(--color-teal-ring);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-teal-ring);
+  border-color: var(--color-teal);
+}
+
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+/* Respect reduced-motion: no spinners, pulses or slide transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: drop app chrome, keep the document content and verdict colours. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body,
+  main {
+    background: #ffffff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  table.print-only {
+    display: table !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}
+.print-only {
+  display: none;
+}
