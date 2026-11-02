@@ -38,3 +38,6 @@ dataset_v2/captures/
 
 # Separate environment for exact dataset rebuilds (ml/requirements-data.txt, D98)
 .venv-data/
+
+# Demo screen recordings (Phase 9): large; names, lengths and SHA-256 are listed in PROGRESS.md
+demo_recordings/

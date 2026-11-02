@@ -14,7 +14,7 @@ Update this at the end of every phase.
 | 6 | OCR pipeline | Done, photo weak spot accepted | 2026-10-25 | Engine chosen with benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job storing words, boxes and confidences (real stack); tests pass; licence note written; committed. Photo bar not met and accepted by the owner as a known weak spot (D104): train/val 0.946, held-out test_unseen 0.828 critical exact on simulated photos |
 | 7 | Fact check (field fingerprint) | Done | 2026-10-25 | All 3 exit criteria met on clean input, each run once on the held-out splits: extraction accuracy measured and recorded (1.0 on clean text for train, val, test and test_unseen; through OCR 0.992 to 1.0 digital and scan, 0.922 photo on test_unseen pages); 0 of 1,860 equivalence traps changed; 1,175 of 1,175 single-character field edits caught. Through OCR, format-only copies often show false changes (`docs/FIELD_EXTRACTION.md` section 4): input for Phase 8 |
 | 8 | Verify v1 | Done | 2026-11-02 | All 3 exit criteria met: all four verdicts (and Not supported) reached on dataset copies, in the val evaluation and through the real stack; all 211 Tampered results on val name the field and its page and box; 12 of 12 re-runs on the stack and every re-run test match. Val at min_conf 0.80: Tampered caught 0.57 / 0.64 / 0.62, false alarm on honest copies 0.02 / 0.09 / 0.13, Inconclusive on honest copies 0.29 / 0.37 / 0.46 (digital / scan / photo, `docs/VERIFY_RESULTS.md`). Narrative wording, stamps and annotations are not compared yet |
-| 9 | Basic UI (working demo milestone) | Partly built (ahead of Phase 8) | | Frontend integrated on branch `frontend-integration` (D109, D110): sign-in, cases, upload, document view with OCR field boxes use the API; other screens are labelled demo data. Exit (verify a photo in the browser) waits for Phase 8 |
+| 9 | Basic UI (working demo milestone) | Built, exit open: owner's phone run and recording | | Live Verify screen, result page and change view on the real API (D116 to D118). Checked on the real stack in a headless browser at phone width (390 px, no sideways scroll) and laptop width with dataset copies, including a simulated photo set: Tampered (Major) on the date of report, boxed on both pages. Still to do by the owner: verify a real phone photo on a real phone (`docs/DEMO_SCRIPT.md`) and save the recording |
 | 10 | Real capture set and augmentation | Not started | | |
 | 11 | Baselines | Not started | | |
 | 12 | Narrative hash model | Not started | | |
@@ -577,6 +577,40 @@ Known issues:
 - 2 of 10 redacted photo copies on val were not found; white-out is not detected as redaction.
 - The tuning sample has six base documents; numbers are first estimates. Test and test_unseen are untouched until Phase 27.
 - No rate limit on verify yet (Phase 22).
+
+### Phase 9: Basic UI, working demo (2026-11-03, built, exit open)
+
+Branch `phase-09` (from `phase-08`; local, not pushed). Owner choices: the recommended options (store the copy's field map for old and new values; an opt-in Wi-Fi overlay for the phone test; the owner records the demo from a script).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Backend | Copy's field map kept with each compared verdict (`candidate_field_maps`, migration 0006, append-only); `GET /verifications/{id}/values` (old and new text, by key, page and boxes); `GET /verifications/{id}/pages/{p}` (copy page, SHA-256 checked); photo previews turned upright with `X-Pramaan-Orientation`; custody events `verdict.values_viewed`, `candidate.page_viewed` (D116, D117) | `pytest tests/app/test_change_view_api.py`; `docs/VERIFY_API.md` |
+| 2 Frontend | Live Verify page (pick case and document, take a photo per page or choose files, redaction checkbox); result page (verdict in plain words, change list with old and new text and the reason for each "could not verify", boxes on the original's and the copy's pages side by side, Run again with match shown, versions and hashes); "Copies checked" on the document page; shared `BoxedPage` with EXIF box turning (`lib/orient.ts`) | `cd frontend; npx vitest run src/pages/live` |
+| 3 Phone and stack | `docker/compose.phone.yml` (Wi-Fi address only, warning, D118); stack tests for values, copy pages and a sideways phone photo (EXIF 6); fixes from phone-width screenshots of the real stack (below) | `PRAMAAN_IT=1 pytest tests/integration`; `docs/DEMO_SCRIPT.md` |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Upload, then verify a phone photo, then see the verdict and highlighted change, all in the browser | Partly met. On the real stack (nginx, API, worker, real OCR), dataset FIR-0038 was uploaded and read, then its date-changed version was checked as a 2-image simulated photo set: Tampered (Major), Date of report, original 08-10-2025, copy 09-10-2025, page 1, 27.6 s; as the digital PDF the same result in 18.8 s; the same file Identical in 0.2 s; the redacted version Not supported. Headless Chrome showed these results in the live app with the change boxed on both pages. Upload here was through the API, not the browser form (the browser upload was checked in the frontend integration). **Open: a real phone photo of a printed copy, taken and sent from the phone's browser** |
+| Works on a phone screen | Partly met. Headless Chrome at 390 x 844 (touch, scale 2) on the real stack: sign-in, Verify form, Tampered result, Not supported result and document page all fit with no sideways scroll; touch targets at least 44 px. **Open: the owner's check on a real phone** |
+| Demo recording saved | **Open**: the owner records from `docs/DEMO_SCRIPT.md` into `demo_recordings/` (git-ignored); add the file names, lengths and SHA-256 here |
+
+Found on the phone-width screenshots and fixed, each with a test that fails before the fix:
+- Verify jobs (Phase 8) were listed by `/documents/{id}/ocr-jobs`, so the document page took the newest job, a verify job, as its reading. `/ocr-jobs` now serves OCR jobs only.
+- The document page read the field map summary from the job list, which never carries it (since the frontend integration), so on the real server the critical-field list was always empty. The fake backend in the tests had returned it; the test now matches the real API.
+- Button icons sat above their labels; the redaction outline was invisible on a black bar.
+
+Test results (2026-11-03): backend 969 passed, 19 skipped without Docker (14 new); frontend 72 of 72 (18 new), lint and build clean; doc tests 320; integration 19 of 19 (one earlier run had 1 failure that did not repeat in three later runs; its output was not kept); bandit clean.
+
+Changes to earlier phases: `app/evidence/pages.py` previews turn photos upright and report the orientation (frontend integration); `/ocr-jobs` endpoints serve OCR jobs only (Phase 6 and 8); the document page's job summary and preview (frontend integration); the Verify demo screens are used only in demo mode; ASVS V1.1.2 Done (checked: no raw HTML insertion in the frontend); the ASVS doc test now accepts Done items from Phases 6 to 9.
+
+Known issues:
+- The two open exit items above need the owner and a phone.
+- Verify of a 2-page copy took 19 to 28 s on this laptop right after a rebuild (Phase 8 measured 6.2 to 14.3 s on warm workers). Latency is measured properly in Phase 27.
+- Real phone photos are untested by the system so far; on simulated val photos about half of honest copies are Inconclusive and 13% show a false change (Phase 8). The demo script says how to report that honestly.
+- The demo-mode upload wizard test once ran 0.5 s over its 5 s limit while Docker was building; it passes when the laptop is idle.
+- While `docker/compose.phone.yml` runs, anyone on the same Wi-Fi can use the dev identity. Demo data only, stop it after use; real sign-in is Phase 16.
 
 ### Verify when Docker is on (running list)
 

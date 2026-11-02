@@ -711,9 +711,10 @@
       "note": "Form and JSON input is decoded once by FastAPI; free text is NFC-normalised before it is validated, never after."
     },
     "V1.1.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "9",
-      "note": "JSON is encoded by the framework serializer and SQL values are bound by the ORM (Phase 5); React escapes output when the UI shows document data."
+      "ref": "frontend/src/pages/live/LiveVerificationPage.tsx",
+      "note": "JSON is encoded by the framework serializer and SQL values are bound by the ORM (Phase 5). The web UI shows document data (field values, OCR text, file names) only through React text nodes and attributes, which React escapes; the frontend has no dangerouslySetInnerHTML, innerHTML or eval (checked 2026-11-03, Phase 9)."
     },
     "V1.2.4": {
       "status": "Done",

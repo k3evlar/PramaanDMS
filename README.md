@@ -69,6 +69,10 @@ docker compose -f docker-compose.yml -f docker/compose.integration.yml up -d --b
 PRAMAAN_IT=1 .venv/Scripts/python -m pytest tests/integration -v
 ```
 
+### Demo (Phase 9)
+
+`docs/DEMO_SCRIPT.md` walks through the working demo: upload in the browser, then verify a phone photo of a printed copy and see the change boxed on both pages. To open the app on a phone on the same Wi-Fi, `docker/compose.phone.yml` publishes it on the laptop's Wi-Fi address (opt in, dev only; read the warning in the file first, because the development identity is on).
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack
