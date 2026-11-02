@@ -15,7 +15,19 @@ docker compose ps                         # all 8 services should show "healthy"
 docker compose exec api python -m app.health_cli    # full dependency report, exit code 0 when all pass
 ```
 
-Then open http://127.0.0.1:8080. The page says "The service is running." when the API is reachable.
+Then open http://127.0.0.1:8080 and pick a role on the sign-in screen. Sign-in uses a development identity until real login exists (Phase 16), so `.env` must have `PRAMAAN_DEV_IDENTITY=true` (allowed only when `PRAMAAN_ENV=dev`, D82). On an `.env` made before Phase 7, run `python tools/setup_env.py --add-missing` once.
+
+### Web UI
+
+The Docker build runs the UI in **live mode**: these screens use the API and the real stored documents:
+
+- **Cases**: your cases (a case is visible only to its members), create a case (Investigating Officer), add members.
+- **Upload**: an original is checked, stored write-once (COMPLIANCE lock) with its SHA-256, and read by OCR in the background.
+- **Document**: versions, SHA-256 and lock; reading progress; the page with each critical field boxed (amber: low confidence, red: a flag such as a look-alike character); the fields as read and as compared.
+
+Dashboard, Verify, Audit log, Access requests, Investigation tools, Reports and Settings still show **demo data** from the browser, marked "Demo" in the sidebar and with a banner naming the phase that makes each one real (Verify is Phase 8). Demo flow: sign in as Investigating Officer, create a case, add the Court Clerk, upload a FIR PDF, open it and watch the fields appear; then switch to Court Clerk and open the same case.
+
+`cd frontend && npm run dev` runs the UI on http://127.0.0.1:5173 with demo data only; `VITE_DATA_MODE=live npm run dev` uses the running stack through nginx on port 8080.
 
 Stop with `docker compose down`. To delete all data as well (for example after `setup_env.py --force`), use `docker compose down -v`.
 
@@ -42,7 +54,7 @@ Dataset tools (the dataset itself is built by the dataset owner):
 
 ### Evidence intake (Phase 5)
 
-API routes (behind nginx at `/api/`): `POST /cases`, `GET /cases`, `POST /cases/{id}/members`, `POST /cases/{id}/documents` (multipart: `file`, `doc_type`, `title`), `POST /documents/{id}/versions` (multipart: `file`, `reason`), `GET /cases/{id}/documents`, `GET /documents/{id}`. Until login exists (Phase 16), the caller is named by the `X-Pramaan-User` and `X-Pramaan-Role` headers, and only when `PRAMAAN_DEV_IDENTITY=true` in a dev or test environment (D82).
+API routes (behind nginx at `/api/`): `POST /cases`, `GET /cases`, `GET /cases/{id}/members`, `POST /cases/{id}/members`, `POST /cases/{id}/documents` (multipart: `file`, `doc_type`, `title`), `POST /documents/{id}/versions` (multipart: `file`, `reason`), `GET /cases/{id}/documents`, `GET /documents/{id}`, `GET /documents/{id}/versions/{n}/pages/{p}` (PNG preview), and for OCR (Phases 6 and 7) `POST /documents/{id}/versions/{n}/ocr`, `GET /documents/{id}/ocr-jobs`, `GET /ocr-jobs/{id}`, `/result` and `/fields`. Until login exists (Phase 16), the caller is named by the `X-Pramaan-User` and `X-Pramaan-Role` headers, and only when `PRAMAAN_DEV_IDENTITY=true` in a dev or test environment (D82).
 
 Status: the app logic is tested without Docker (SQLite and an in-memory write-once store). These parts are **built, unverified until Docker**:
 

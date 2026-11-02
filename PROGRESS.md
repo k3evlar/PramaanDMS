@@ -14,7 +14,7 @@ Update this at the end of every phase.
 | 6 | OCR pipeline | Done, photo weak spot accepted | 2026-10-25 | Engine chosen with benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job storing words, boxes and confidences (real stack); tests pass; licence note written; committed. Photo bar not met and accepted by the owner as a known weak spot (D104): train/val 0.946, held-out test_unseen 0.828 critical exact on simulated photos |
 | 7 | Fact check (field fingerprint) | Done | 2026-10-25 | All 3 exit criteria met on clean input, each run once on the held-out splits: extraction accuracy measured and recorded (1.0 on clean text for train, val, test and test_unseen; through OCR 0.992 to 1.0 digital and scan, 0.922 photo on test_unseen pages); 0 of 1,860 equivalence traps changed; 1,175 of 1,175 single-character field edits caught. Through OCR, format-only copies often show false changes (`docs/FIELD_EXTRACTION.md` section 4): input for Phase 8 |
 | 8 | Verify v1 | Not started | | |
-| 9 | Basic UI (working demo milestone) | Not started | | |
+| 9 | Basic UI (working demo milestone) | Partly built (ahead of Phase 8) | | Frontend integrated on branch `frontend-integration` (D109, D110): sign-in, cases, upload, document view with OCR field boxes use the API; other screens are labelled demo data. Exit (verify a photo in the browser) waits for Phase 8 |
 | 10 | Real capture set and augmentation | Not started | | |
 | 11 | Baselines | Not started | | |
 | 12 | Narrative hash model | Not started | | |
@@ -517,6 +517,28 @@ Known issues:
 - Field values are stored as read until Phase 18 (threat T15).
 - The Phase 7 card in BUILD_PLAN.md says "test split"; the measurement followed D108 (one final run).
 - Semgrep on this Windows machine exits with code 2 even when it reports "0 findings" (also on `migrations/`, unchanged by Phase 7). Verbose runs show 261 rules, 86 files, 0 findings. GitHub CI (Linux) is the deciding check and runs on the next push.
+
+### Frontend integration (2026-11-02, ahead of Phase 8 and 9)
+
+Branch `frontend-integration` (from `phase-07`; local, not pushed). The app from the frontend brief (Antigravity, finished in an earlier session) now lives in `frontend/`; the empty template `pramaan_ui/` is gone.
+
+| Part | What was done |
+|---|---|
+| Import | App copied in (source commit ca16dca); npm audit fixes (D111); exact versions; "certified" and the unverified "BSA section 63" citation replaced with the brief's own wording |
+| Live mode (Docker build) | Sign-in with the development identity and role mapping; cases (list, create, members); upload (write-once storage, then OCR); document page (versions, SHA-256, lock, OCR progress, page preview with field boxes, field list, narrative entities) |
+| Demo screens | Dashboard, verify, audit log, access requests, investigation tools, reports, settings: demo data with a banner and a "Demo" sidebar mark |
+| API | `GET /cases/{id}/members`, `GET /documents/{id}/ocr-jobs`, `GET /documents/{id}/versions/{n}/pages/{p}` (PNG, SHA-256 checked, custody event) |
+
+Tests: backend 896 passed, 13 skipped (7 new); frontend 54 of 54 (12 new live tests on a fake backend); lint, both builds, bandit and npm audit at high clean.
+
+Changes to earlier phases: custody event type `document.page_viewed`; `ApiError` in the app takes any status; local `.env` now has `PRAMAAN_DEV_IDENTITY=true` (dev only).
+
+Known issues:
+- Not yet checked in Docker (Docker Desktop was not running): the frontend image build and an end-to-end run through nginx.
+- Demo screens are not connected to the server data; Verify is a demo until Phase 8.
+- The page preview does not apply EXIF rotation (it keeps the same pixel grid as the OCR boxes), so a phone photo stored sideways shows sideways.
+- 16 moderate npm advisories in ESLint 8's dev-only dependencies (D111).
+- A case's FIR number, station and status are not shown: the backend case has a number and title only.
 
 ### Verify when Docker is on (running list)
 
