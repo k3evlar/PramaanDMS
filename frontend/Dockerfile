@@ -7,6 +7,9 @@ RUN npm ci --no-audit --no-fund
 COPY tsconfig.json vite.config.ts index.html ./
 COPY public ./public
 COPY src ./src
+# The Docker build talks to the FastAPI backend; npm run dev and the tests use demo data.
+ARG VITE_DATA_MODE=live
+ENV VITE_DATA_MODE=${VITE_DATA_MODE}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24

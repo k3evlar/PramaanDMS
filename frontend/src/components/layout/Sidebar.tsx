@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { useSessionStore, hasPermission, canSeeAccessRequests, type Permission } from '../../store/sessionStore';
 import type { Role } from '../../types';
+import { LIVE } from '../../api/mode';
+import { DEMO_SCREENS } from '../../pages/live/DemoNotice';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -33,8 +35,10 @@ const can = (permission: Permission) => (role: Role) => hasPermission(role, perm
 
 const NAV_ITEMS: NavItemDef[] = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, visible: () => true },
-  { label: 'Cases', path: '/cases', icon: FolderArchive, visible: can('cases') },
-  { label: 'Upload & Seal', path: '/upload', icon: UploadCloud, visible: can('upload') },
+  // Live mode: every role may open its cases; the server shows each user only the cases they are in.
+  { label: 'Cases', path: '/cases', icon: FolderArchive, visible: LIVE ? () => true : can('cases') },
+  // Live mode: an upload is stored write-once; signing and timestamping ("sealing") is Phase 19.
+  { label: LIVE ? 'Upload' : 'Upload & Seal', path: '/upload', icon: UploadCloud, visible: can('upload') },
   { label: 'Verify Document', path: '/verify', icon: Fingerprint, visible: can('verify') },
   { label: 'Audit Log', path: '/audit', icon: ScrollText, visible: can('audit') },
   { label: 'Investigation Tools', path: '/investigation-tools', icon: Wrench, visible: can('tools') },
@@ -94,7 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
               <NavLink
                 to={item.path}
                 onClick={onCloseMobile}
-                aria-label={variant === 'rail' ? item.label : undefined}
+                aria-label={variant === 'rail' ? item.label + (LIVE && item.path in DEMO_SCREENS ? ' (demo data)' : '') : undefined}
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-md transition-colors text-body-md ${
                     variant === 'rail' ? 'justify-center h-10 w-12 mx-auto' : 'px-3 py-2'
@@ -105,6 +109,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
                   <>
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-surface' : 'text-text-secondary'}`} aria-hidden="true" />
                     {variant === 'full' && <span className="truncate">{item.label}</span>}
+                    {variant === 'full' && LIVE && item.path in DEMO_SCREENS && (
+                      <span className={`ml-auto text-body-sm ${isActive ? 'text-surface' : 'text-text-muted'}`}>Demo</span>
+                    )}
                   </>
                 )}
               </NavLink>

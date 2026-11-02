@@ -8,7 +8,10 @@ import { useSessionStore } from '../store/sessionStore';
 export class ApiError extends Error {
   constructor(
     message: string,
-    public readonly status: 400 | 403 | 404 | 409 = 400
+    /** HTTP status: the mock uses 400, 403, 404 and 409; the live backend can answer any. */
+    public readonly status: number = 400,
+    /** The backend's error code, for example "not_a_member" (live mode only). */
+    public readonly code: string = ''
   ) {
     super(message);
     this.name = 'ApiError';

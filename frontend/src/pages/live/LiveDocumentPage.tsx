@@ -1,0 +1,402 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { AlertTriangle, ChevronLeft, ChevronRight, FileQuestion, Lock, ScanText } from 'lucide-react';
+import {
+  DOC_TYPE_LABELS,
+  FIELD_LABELS,
+  FLAG_LABELS,
+  getDocument,
+  getFieldMap,
+  getOcrResult,
+  getPageImage,
+  isFinished,
+  listOcrJobs,
+  requestOcr,
+  UPLOAD_ROLES,
+  type Box,
+  type FieldEntry,
+  type FieldMap,
+  type LiveJob,
+  type OcrResult,
+} from '../../api/live';
+import { BACKEND_ROLE } from '../../api/http';
+import { useSession } from '../../api/session';
+import { errorMessage, isForbidden, isNotFound, useApi } from '../../api/useApi';
+import { formatBytes, formatDateTimeIST } from '../../lib/format';
+import { PageHeader } from '../../components/domain/PageHeader';
+import { HashDisplay } from '../../components/domain/HashDisplay';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { toast } from '../../components/ui/Toast';
+
+/** Fields read with a word confidence below this are marked for a person to check. */
+const LOW_CONFIDENCE = 0.9;
+const POLL_MS = 2000;
+
+const JOB_TEXT: Record<LiveJob['status'], string> = {
+  queued: 'Waiting for the reader',
+  running: 'Reading the document',
+  done: 'Read',
+  low_quality_input: 'Read, but some pages are low quality',
+  failed: 'Reading failed',
+};
+
+export const LiveDocumentPage: React.FC = () => {
+  const { documentId = '' } = useParams();
+  const { user } = useSession();
+  const doc = useApi(() => getDocument(documentId), [documentId]);
+  const jobs = useApi(() => listOcrJobs(documentId), [documentId]);
+  const [versionNo, setVersionNo] = useState<number | null>(null);
+  const [starting, setStarting] = useState(false);
+  const versions = doc.data?.versions ?? [];
+  const version = versions.find((v) => v.version_no === versionNo) ?? versions[versions.length - 1];
+  const job = jobs.data?.find((j) => j.version_no === version?.version_no);
+  const canRun = UPLOAD_ROLES.includes(BACKEND_ROLE[user.role]);
+
+  // Ask again every 2 s while the job is waiting or running.
+  const reloadJobs = jobs.reload;
+  useEffect(() => {
+    if (!job || isFinished(job.status)) return;
+    const t = setTimeout(reloadJobs, POLL_MS);
+    return () => clearTimeout(t);
+  }, [job, reloadJobs]);
+
+  if (doc.error) {
+    if (isForbidden(doc.error) || isNotFound(doc.error)) {
+      return (
+        <EmptyState
+          icon={<FileQuestion className="w-6 h-6" aria-hidden="true" />}
+          title={isForbidden(doc.error) ? 'You cannot open this document' : 'Document not found'}
+          description={errorMessage(doc.error)}
+          action={<Link to="/cases" className="text-navy underline">Back to cases</Link>}
+        />
+      );
+    }
+    return <ErrorState title="Could not load the document" message={errorMessage(doc.error)} onRetry={doc.reload} />;
+  }
+  if (!doc.data || !version) {
+    return (
+      <div aria-busy="true" aria-label="Loading document" className="space-y-4">
+        <Skeleton height={64} />
+        <Skeleton height={320} />
+      </div>
+    );
+  }
+
+  const start = async () => {
+    setStarting(true);
+    try {
+      await requestOcr(doc.data!.id, version.version_no);
+      jobs.reload();
+    } catch (err) {
+      toast.error(errorMessage(err), 'Could not start reading');
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const d = doc.data;
+  return (
+    <>
+      <PageHeader
+        title={d.title}
+        description={DOC_TYPE_LABELS[d.doc_type]}
+        breadcrumbs={[{ label: 'Cases', to: '/cases' }, { label: 'Case', to: `/cases/${d.case_id}` }, { label: d.title }]}
+      />
+
+      <section aria-label="Stored original" className="bg-surface border border-border rounded-lg p-4 mb-6">
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          {versions.length > 1 && (
+            <>
+              <label htmlFor="version" className="text-body-sm text-text-secondary">Version</label>
+              <select
+                id="version"
+                className="h-9 rounded-md border border-border bg-surface px-2 text-body-md"
+                value={version.version_no}
+                onChange={(e) => setVersionNo(Number(e.target.value))}
+              >
+                {versions.map((v) => (
+                  <option key={v.version_no} value={v.version_no}>v{v.version_no}{v.reason ? `: ${v.reason}` : ''}</option>
+                ))}
+              </select>
+            </>
+          )}
+          <Badge variant="identical" icon={<Lock className="w-3 h-3" aria-hidden="true" />}>
+            Write-once · {version.lock_mode} lock until {formatDateTimeIST(version.retain_until)}
+          </Badge>
+        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-3">
+          <Fact label="SHA-256"><HashDisplay hash={version.sha256} compact keep={8} label="SHA-256 of the stored original" /></Fact>
+          <Fact label="File"><span className="font-mono text-code-md break-all">{version.original_name}</span></Fact>
+          <Fact label="Size and pages">{formatBytes(version.size_bytes)} · {version.page_count} {version.page_count === 1 ? 'page' : 'pages'}</Fact>
+          <Fact label="Uploaded">
+            <time dateTime={version.uploaded_at} className="font-mono text-code-md">{formatDateTimeIST(version.uploaded_at)}</time>
+            <span className="block text-body-sm text-text-secondary">{version.uploaded_by}</span>
+          </Fact>
+        </dl>
+      </section>
+
+      {jobs.error ? (
+        <ErrorState title="Could not load the reading status" message={errorMessage(jobs.error)} onRetry={jobs.reload} />
+      ) : !job ? (
+        <EmptyState
+          icon={<ScanText className="w-6 h-6" aria-hidden="true" />}
+          title="The text has not been read yet"
+          description="Reading finds the words, the critical fields and their places on the page."
+          action={canRun ? <Button onClick={start} isLoading={starting}>Read the document</Button> : undefined}
+        />
+      ) : (
+        <Reading documentId={d.id} versionNo={version.version_no} pageCount={version.page_count} job={job} canRetry={canRun} onRetry={start} />
+      )}
+    </>
+  );
+};
+
+const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="min-w-0">
+    <dt className="text-label-caps text-text-secondary">{label}</dt>
+    <dd className="text-body-md text-text mt-0.5">{children}</dd>
+  </div>
+);
+
+const Reading: React.FC<{ documentId: string; versionNo: number; pageCount: number; job: LiveJob; canRetry: boolean; onRetry: () => void }> = ({
+  documentId,
+  versionNo,
+  pageCount,
+  job,
+  canRetry,
+  onRetry,
+}) => {
+  const finished = job.status === 'done' || job.status === 'low_quality_input';
+  const hasMap = Boolean(job.result?.field_map);
+  const result = useApi(() => (finished ? getOcrResult(job.job_id) : Promise.resolve(null)), [job.job_id, finished]);
+  const fields = useApi(() => (finished && hasMap ? getFieldMap(job.job_id) : Promise.resolve(null)), [job.job_id, finished, hasMap]);
+
+  if (job.status === 'failed') {
+    return (
+      <ErrorState
+        title="Reading failed"
+        message={job.error ?? 'The reader could not finish.'}
+        onRetry={canRetry ? onRetry : undefined}
+      />
+    );
+  }
+  if (!finished) {
+    return (
+      <p role="status" aria-live="polite" className="bg-surface border border-border rounded-lg p-4 text-body-md text-text">
+        {JOB_TEXT[job.status]}. This takes a few seconds per page.
+      </p>
+    );
+  }
+  return (
+    <>
+      <p role="status" className="text-body-md text-text-secondary mb-3">
+        {JOB_TEXT[job.status]} with {job.engine}
+        {job.result ? ` · ${job.result.word_count} words` : ''}
+        {fields.data ? ` · ${fields.data.fields.length} fields and ${fields.data.entities.length} narrative entities fingerprinted` : ''}.
+      </p>
+      {job.result && job.result.low_quality_pages.length > 0 && (
+        <p role="alert" className="flex gap-2 items-start bg-inconclusive-bg text-inconclusive-text rounded-lg p-3 mb-3 text-body-md">
+          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+          Page {job.result.low_quality_pages.join(', ')} could not be straightened. Results there may be incomplete; a better scan helps.
+        </p>
+      )}
+      {!hasMap && (
+        <p className="bg-surface border border-border rounded-lg p-4 mb-3 text-body-md text-text-secondary">
+          The text was read, but the field map was not made (the worker has no field key, or the step failed). Ask an administrator.
+        </p>
+      )}
+      {result.error ? (
+        <ErrorState title="Could not load the reading" message={errorMessage(result.error)} onRetry={result.reload} />
+      ) : (
+        <FieldsView documentId={documentId} versionNo={versionNo} pageCount={pageCount} ocr={result.data ?? null} map={fields.data ?? null} />
+      )}
+    </>
+  );
+};
+
+const FieldsView: React.FC<{ documentId: string; versionNo: number; pageCount: number; ocr: OcrResult | null; map: FieldMap | null }> = ({
+  documentId,
+  versionNo,
+  pageCount,
+  ocr,
+  map,
+}) => {
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<string | null>(null);
+  const ocrPage = ocr?.pages.find((p) => p.page === page);
+  const onPage = useMemo(() => (map?.fields ?? []).filter((f) => f.boxes.some((b) => b[0] === page)), [map, page]);
+
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+      <section aria-label="Page preview" className="xl:col-span-3 min-w-0">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-headline-md text-navy">Page {page} of {pageCount}</h2>
+          <div className="flex gap-1">
+            <Button variant="secondary" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page <= 1} aria-label="Previous page">
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setPage((p) => p + 1)} disabled={page >= pageCount} aria-label="Next page">
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+        <PagePreview
+          documentId={documentId}
+          versionNo={versionNo}
+          page={page}
+          width={ocrPage?.width}
+          height={ocrPage?.height}
+          fields={onPage}
+          selected={selected}
+          onSelect={setSelected}
+        />
+        <p className="text-body-sm text-text-secondary mt-2">
+          Boxes show where each field was read. Amber: low reading confidence, check it on the page. Red: a flag such as a look-alike character.
+        </p>
+      </section>
+      <section aria-labelledby="fields-title" className="xl:col-span-2 min-w-0">
+        <h2 id="fields-title" className="text-headline-md text-navy mb-2">Critical fields</h2>
+        {!map ? (
+          <p className="text-body-md text-text-secondary">No field map.</p>
+        ) : (
+          <FieldList map={map} page={page} selected={selected} onSelect={(k, p) => { setSelected(k); if (p) setPage(p); }} />
+        )}
+      </section>
+    </div>
+  );
+};
+
+const keyOf = (f: FieldEntry) => `${f.field}#${f.index}`;
+const tone = (f: { conf: number | null; flags: string[] }) =>
+  f.flags.length > 0 ? 'flag' : f.conf !== null && f.conf < LOW_CONFIDENCE ? 'low' : 'ok';
+
+const PagePreview: React.FC<{
+  documentId: string;
+  versionNo: number;
+  page: number;
+  width?: number;
+  height?: number;
+  fields: FieldEntry[];
+  selected: string | null;
+  onSelect: (key: string) => void;
+}> = ({ documentId, versionNo, page, width, height, fields, selected, onSelect }) => {
+  const [url, setUrl] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  // The preview needs the identity headers, so it is fetched as a blob, not loaded by <img src>.
+  useEffect(() => {
+    let alive = true;
+    let objectUrl: string | null = null;
+    setUrl(null);
+    setProblem(null);
+    getPageImage(documentId, versionNo, page).then(
+      (blob) => {
+        if (!alive) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      },
+      (err: unknown) => alive && setProblem(errorMessage(err))
+    );
+    return () => {
+      alive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [documentId, versionNo, page]);
+
+  if (problem) return <ErrorState title="Could not show the page" message={problem} />;
+  if (!url) return <Skeleton height={480} aria-label="Loading page" />;
+  // Boxes are in pixels of the page as OCR saw it; as percentages they fit any preview size.
+  const pct = (b: Box) =>
+    width && height
+      ? { left: `${(b[1] / width) * 100}%`, top: `${(b[2] / height) * 100}%`, width: `${((b[3] - b[1]) / width) * 100}%`, height: `${((b[4] - b[2]) / height) * 100}%` }
+      : null;
+  return (
+    <div className="relative border border-border rounded-lg overflow-hidden bg-surface">
+      <img src={url} alt={`Page ${page} of the stored original`} className="block w-full h-auto" />
+      {fields.flatMap((f) =>
+        f.boxes
+          .filter((b) => b[0] === page)
+          .map((b, i) => {
+            const style = pct(b);
+            if (!style) return null;
+            const t = tone(f);
+            const colour = t === 'flag' ? 'border-altered bg-altered/10' : t === 'low' ? 'border-inconclusive bg-inconclusive/15' : 'border-teal bg-teal/10';
+            const isSel = selected === keyOf(f);
+            return (
+              <button
+                key={`${keyOf(f)}-${i}`}
+                type="button"
+                title={`${FIELD_LABELS[f.field] ?? f.field}: ${f.raw}`}
+                aria-label={`${FIELD_LABELS[f.field] ?? f.field}: ${f.raw}`}
+                onClick={() => onSelect(keyOf(f))}
+                style={style}
+                className={`absolute border-2 rounded-sm ${colour} ${isSel ? 'ring-2 ring-navy ring-offset-1' : ''}`}
+              />
+            );
+          })
+      )}
+    </div>
+  );
+};
+
+const FieldList: React.FC<{ map: FieldMap; page: number; selected: string | null; onSelect: (key: string, page: number | null) => void }> = ({
+  map,
+  page,
+  selected,
+  onSelect,
+}) => (
+  <>
+    {map.warnings.length > 0 && (
+      <ul className="mb-3 text-body-sm text-inconclusive-text">{map.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+    )}
+    <ul className="divide-y divide-border border border-border rounded-lg bg-surface">
+      {map.fields.map((f) => {
+        const t = tone(f);
+        const isSel = selected === keyOf(f);
+        return (
+          <li key={keyOf(f)}>
+            <button
+              type="button"
+              onClick={() => onSelect(keyOf(f), f.page)}
+              aria-pressed={isSel}
+              className={`w-full text-left px-3 py-2 hover:bg-canvas ${isSel ? 'bg-canvas' : ''} ${f.page === page ? '' : 'opacity-80'}`}
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-body-sm text-text-secondary">{FIELD_LABELS[f.field] ?? f.field}{f.index > 0 ? ` ${f.index + 1}` : ''}</span>
+                <span className="flex gap-1">
+                  {t === 'low' && <Badge variant="inconclusive">Check: {Math.round((f.conf ?? 0) * 100)}%</Badge>}
+                  {f.flags.map((fl) => <Badge key={fl} variant="altered">{FLAG_LABELS[fl] ?? fl}</Badge>)}
+                  {!f.parsed && <Badge variant="outline">Not in a known format</Badge>}
+                </span>
+              </span>
+              <span className="block font-mono text-code-md text-text break-words">{f.raw}</span>
+              {f.parsed && f.value !== f.raw.toLowerCase() && (
+                <span className="block font-mono text-code-sm text-text-secondary break-words">Compared as {f.value}</span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+    {map.entities.length > 0 && (
+      <details className="mt-3">
+        <summary className="cursor-pointer text-body-md text-navy">Narrative entities ({map.entities.length})</summary>
+        <ul className="mt-2 text-body-sm space-y-1">
+          {map.entities.map((e, i) => (
+            <li key={i} className="font-mono">
+              <span className="text-text-secondary">{e.type}</span> {e.raw}
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+    <p className="mt-3 text-body-sm text-text-secondary">
+      Each value is fingerprinted with HMAC-SHA-256 (key <span className="font-mono">{map.key_id}</span>, rules v{map.rules_version}). The
+      fingerprints, not the values, are used to check copies later.
+    </p>
+  </>
+);

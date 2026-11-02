@@ -1,0 +1,216 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import type { Role } from '../../types';
+import { useSessionStore } from '../../store/sessionStore';
+import { ApiError } from '../../api/client';
+import { http } from '../../api/http';
+import { LiveCasesPage } from './LiveCasesPage';
+import { LiveCaseDetailPage } from './LiveCaseDetailPage';
+import { LiveDocumentPage } from './LiveDocumentPage';
+import { LiveUploadPage } from './LiveUploadPage';
+
+// ---- a tiny fake backend ---------------------------------------------------------------
+
+type Handler = (init: RequestInit & { url: string }) => { status?: number; body?: unknown; blob?: Blob };
+let routes: Record<string, Handler> = {};
+let calls: Array<{ method: string; url: string; headers: Record<string, string>; body: unknown }> = [];
+
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+beforeEach(() => {
+  routes = {};
+  calls = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
+    const method = init.method ?? 'GET';
+    calls.push({ method, url, headers: init.headers as Record<string, string>, body: init.body });
+    const h = routes[`${method} ${url}`];
+    if (!h) return json(404, { error: 'not_found', message: `No fake route for ${method} ${url}` });
+    const r = h({ ...init, url });
+    if (r.blob) return new Response(r.blob, { status: 200, headers: { 'Content-Type': 'image/png' } });
+    return json(r.status ?? 200, r.body);
+  }));
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:page', revokeObjectURL: () => undefined }));
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+function renderAt(path: string, pattern: string, element: React.ReactNode, role: Role = 'IO') {
+  useSessionStore.getState().signIn(role);
+  const router = createMemoryRouter(
+    [
+      { path: pattern, element },
+      { path: '*', element: <p>Elsewhere</p> },
+    ],
+    { initialEntries: [path] }
+  );
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+const CASE = { id: 'c1', case_number: 'PRM-2026-1A2B3C4D', title: 'Theft at Hill Road', created_at: '2026-10-29T10:00:00Z', your_role: 'IO' };
+const VERSION = {
+  id: 'v1', version_no: 1, sha256: 'a'.repeat(64), size_bytes: 120_000, media_type: 'application/pdf', page_count: 2,
+  original_name: 'fir.pdf', reason: null, uploaded_by: 'USR-IO-4491', uploaded_at: '2026-10-29T10:05:00Z',
+  lock_mode: 'COMPLIANCE', retain_until: '2036-10-29T10:05:00Z',
+};
+const DOC = { id: 'd1', case_id: 'c1', doc_type: 'FIR', title: 'FIR 142/2026', created_by: 'USR-IO-4491', created_at: '2026-10-29T10:05:00Z', versions: [VERSION] };
+
+// ---- http ------------------------------------------------------------------------------
+
+describe('http client', () => {
+  it('sends the development identity with the backend role', async () => {
+    routes['GET /api/cases'] = () => ({ body: [] });
+    useSessionStore.getState().signIn('SHO');
+    await http('/cases');
+    expect(calls[0].headers).toMatchObject({ 'X-Pramaan-User': 'USR-SHO-1002', 'X-Pramaan-Role': 'SUPERVISOR' });
+  });
+
+  it('turns the backend error body into an ApiError', async () => {
+    routes['GET /api/cases'] = () => ({ status: 403, body: { error: 'not_a_member', message: 'You are not a member of this case.' } });
+    const err = await http('/cases').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status: 403, code: 'not_a_member', message: 'You are not a member of this case.' });
+  });
+
+  it('explains how to switch sign-in on when the server refuses the identity', async () => {
+    routes['GET /api/cases'] = () => ({ status: 401, body: { error: 'login_unavailable', message: 'Sign-in is not available in this build yet.' } });
+    await expect(http('/cases')).rejects.toThrow(/PRAMAAN_DEV_IDENTITY=true/);
+  });
+});
+
+// ---- cases -----------------------------------------------------------------------------
+
+describe('Live cases', () => {
+  it('lists the cases from the server and lets an IO create one', async () => {
+    routes['GET /api/cases'] = () => ({ body: [CASE] });
+    routes['POST /api/cases'] = (r) => ({ status: 201, body: { ...CASE, id: 'c2', case_number: 'PRM-2026-NEW00001', title: JSON.parse(String(r.body)).title } });
+    const user = userEvent.setup();
+    const router = renderAt('/cases', '/cases', <LiveCasesPage />);
+    expect((await screen.findAllByText('PRM-2026-1A2B3C4D')).length).toBeGreaterThan(0);
+    await user.type(screen.getByLabelText(/new case title/i), 'Cheating case, Kotwali');
+    await user.click(screen.getByRole('button', { name: /create case/i }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/cases/c2'));
+    expect(calls.find((c) => c.method === 'POST')?.body).toBe(JSON.stringify({ title: 'Cheating case, Kotwali' }));
+  });
+
+  it('does not offer case creation to a court clerk', async () => {
+    routes['GET /api/cases'] = () => ({ body: [] });
+    renderAt('/cases', '/cases', <LiveCasesPage />, 'COURT_CLERK');
+    expect((await screen.findAllByText(/an investigating officer can add you/i)).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /create case/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('Live case detail', () => {
+  beforeEach(() => {
+    routes['GET /api/cases'] = () => ({ body: [CASE] });
+    routes['GET /api/cases/c1/members'] = () => ({ body: [{ case_id: 'c1', user_id: 'USR-IO-4491', role: 'IO' }] });
+    routes['GET /api/cases/c1/documents'] = () => ({ body: [DOC] });
+  });
+
+  it('shows the documents with their write-once lock and lets the IO add a member', async () => {
+    routes['POST /api/cases/c1/members'] = (r) => ({ status: 201, body: { case_id: 'c1', ...JSON.parse(String(r.body)) } });
+    const user = userEvent.setup();
+    renderAt('/cases/c1', '/cases/:caseId', <LiveCaseDetailPage />);
+    expect((await screen.findAllByText('FIR 142/2026')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Write-once').length).toBeGreaterThan(0);
+    await user.selectOptions(screen.getByLabelText(/add a member/i), 'USR-CLK-8821');
+    await user.click(screen.getByRole('button', { name: /add to case/i }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url === '/api/cases/c1/members')).toBe(true));
+    expect(JSON.parse(String(calls.find((c) => c.method === 'POST')!.body))).toEqual({ user_id: 'USR-CLK-8821', role: 'CLERK' });
+  });
+
+  it('does not ask for documents as an auditor', async () => {
+    routes['GET /api/cases'] = () => ({ body: [{ ...CASE, your_role: 'AUDITOR' }] });
+    renderAt('/cases/c1', '/cases/:caseId', <LiveCaseDetailPage />, 'AUDITOR');
+    expect(await screen.findByText(/auditors see who is in a case/i)).toBeInTheDocument();
+    expect(calls.some((c) => c.url.endsWith('/documents'))).toBe(false);
+  });
+
+  it('explains when the user is not a member', async () => {
+    routes['GET /api/cases/c1/members'] = () => ({ status: 403, body: { error: 'not_a_member', message: 'You are not a member of this case.' } });
+    renderAt('/cases/c1', '/cases/:caseId', <LiveCaseDetailPage />);
+    expect(await screen.findByRole('heading', { name: /you are not a member of this case/i })).toBeInTheDocument();
+  });
+});
+
+// ---- upload ------------------------------------------------------------------------------
+
+describe('Live upload', () => {
+  it('uploads the original, starts reading it and opens the document', async () => {
+    routes['GET /api/cases'] = () => ({ body: [CASE] });
+    routes['POST /api/cases/c1/documents'] = () => ({ status: 201, body: { document_id: 'd1', version_id: 'v1', version_no: 1, sha256: 'a'.repeat(64), size_bytes: 3, media_type: 'application/pdf', page_count: 1 } });
+    routes['POST /api/documents/d1/versions/1/ocr'] = () => ({ status: 202, body: { job_id: 'j1', status: 'queued' } });
+    const user = userEvent.setup();
+    const router = renderAt('/upload?case=c1', '/upload', <LiveUploadPage />);
+    await screen.findByRole('option', { name: /PRM-2026-1A2B3C4D/ });
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(input, new File(['%PDF'], 'FIR_142_2026.pdf', { type: 'application/pdf' }));
+    await user.click(screen.getByRole('button', { name: /upload and read/i }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/documents/d1'));
+    const up = calls.find((c) => c.url === '/api/cases/c1/documents')!;
+    const form = up.body as FormData;
+    expect([form.get('doc_type'), form.get('title'), (form.get('file') as File).name]).toEqual(['FIR', 'FIR_142_2026', 'FIR_142_2026.pdf']);
+    expect(calls.some((c) => c.url === '/api/documents/d1/versions/1/ocr')).toBe(true);
+  });
+});
+
+// ---- document ------------------------------------------------------------------------------
+
+describe('Live document', () => {
+  const FIELD = (over: object) => ({ field: 'fir_number', index: 0, type: 'id', page: 1, boxes: [[1, 750, 300, 990, 340]], conf: 0.98, raw: '0142/2026', value: '142/2026', parsed: true, flags: [], fp: 'f'.repeat(64), ...over });
+
+  beforeEach(() => {
+    routes['GET /api/documents/d1'] = () => ({ body: DOC });
+    routes['GET /api/documents/d1/ocr-jobs'] = () => ({
+      body: [{ job_id: 'j1', document_version_id: 'v1', engine: 'ppocrv5_mobile', status: 'done', attempts: 1, error: null, created_at: '', started_at: null, finished_at: null, version_no: 1,
+        result: { page_count: 2, word_count: 300, low_quality_pages: [], field_map: { doc_type: 'FIR', field_count: 3, entity_count: 1, flags: ['homoglyph'] } } }],
+    });
+    routes['GET /api/ocr-jobs/j1/result'] = () => ({ body: { status: 'ok', low_quality_pages: [], engine: { name: 'ppocrv5_mobile', version: 'x' }, pages: [{ page: 1, width: 2481, height: 3508, quality: 'ok', quality_reasons: [] }, { page: 2, width: 2481, height: 3508, quality: 'ok', quality_reasons: [] }] } });
+    routes['GET /api/ocr-jobs/j1/fields'] = () => ({
+      body: {
+        doc_type: 'FIR', doc_type_source: 'title', key_id: 'hk1:abc', extractor_version: '1', rules_version: '1', warnings: [], flags: ['homoglyph'],
+        fields: [FIELD({}), FIELD({ field: 'district', raw: 'Chand0li', value: 'chand0li', conf: 0.62, boxes: [[1, 750, 200, 950, 240]] }),
+          FIELD({ field: 'complainant_name', raw: 'Bhаrat Rawat', value: 'bhаrat rawat', flags: ['homoglyph'], boxes: [[2, 750, 900, 1100, 940]], page: 2 })],
+        entities: [{ type: 'date', sentence: 1, page: 2, boxes: [], conf: 0.99, raw: '30th Apr 2025', value: '2025-04-30', parsed: true, flags: [], fp: 'e'.repeat(64) }],
+      },
+    });
+    routes['GET /api/documents/d1/versions/1/pages/1'] = () => ({ blob: new Blob(['png'], { type: 'image/png' }) });
+    routes['GET /api/documents/d1/versions/1/pages/2'] = () => ({ blob: new Blob(['png'], { type: 'image/png' }) });
+  });
+
+  it('shows the stored original, the fields and their boxes on the page', async () => {
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'FIR 142/2026' })).toBeInTheDocument();
+    expect(screen.getByText(/COMPLIANCE lock until/)).toBeInTheDocument();
+    expect(await screen.findByText('0142/2026')).toBeInTheDocument();
+    expect(screen.getByText('Compared as 142/2026')).toBeInTheDocument();
+    expect(screen.getByText(/check: 62%/i)).toBeInTheDocument(); // low confidence
+    expect(screen.getByText('Look-alike character')).toBeInTheDocument();
+    const preview = await screen.findByRole('img', { name: /page 1 of the stored original/i });
+    const box = within(preview.parentElement!).getByRole('button', { name: 'FIR number: 0142/2026' });
+    expect(box.style.left).toBe(`${(750 / 2481) * 100}%`);
+    // Only page 1 fields are drawn on page 1.
+    expect(within(preview.parentElement!).queryByRole('button', { name: /complainant/i })).not.toBeInTheDocument();
+  });
+
+  it('jumps to the page of a field picked from the list', async () => {
+    const user = userEvent.setup();
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    await user.click(await screen.findByRole('button', { name: /complainant/i }));
+    expect(await screen.findByRole('heading', { name: 'Page 2 of 2' })).toBeInTheDocument();
+  });
+
+  it('offers reading when the document has not been read', async () => {
+    routes['GET /api/documents/d1/ocr-jobs'] = () => ({ body: [] });
+    routes['POST /api/documents/d1/versions/1/ocr'] = () => ({ status: 202, body: { job_id: 'j2', status: 'queued' } });
+    const user = userEvent.setup();
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    await user.click(await screen.findByRole('button', { name: /read the document/i }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url === '/api/documents/d1/versions/1/ocr')).toBe(true));
+  });
+});

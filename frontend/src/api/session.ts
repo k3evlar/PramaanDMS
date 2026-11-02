@@ -1,6 +1,8 @@
 import type { Role, UserSession } from '../types';
 import { PRESET_USERS, useSessionStore } from '../store/sessionStore';
-import { getDb, latency } from './client';
+import { ApiError, getDb, latency } from './client';
+import { LIVE } from './mode';
+import { http } from './http';
 
 /** Demo identities offered on the role picker. */
 export function listDemoUsers(): UserSession[] {
@@ -12,6 +14,15 @@ export async function signIn(role: Role): Promise<UserSession> {
   await latency();
   await getDb();
   useSessionStore.getState().signIn(role);
+  if (LIVE) {
+    // The server must accept the development identity (PRAMAAN_DEV_IDENTITY, D82).
+    try {
+      await http('/cases');
+    } catch (err) {
+      useSessionStore.getState().signOut();
+      throw err instanceof ApiError ? err : new ApiError('The server could not be reached.', 503);
+    }
+  }
   return PRESET_USERS[role];
 }
 

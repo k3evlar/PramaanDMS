@@ -149,6 +149,20 @@ Read from the installed package metadata in the worker image on 24 October 2026.
 | @testing-library/react | MIT | yes | Frontend tests | Dev/test only | https://www.npmjs.com/package/@testing-library/react |
 | @vitejs/plugin-react | MIT | yes | Vite plugin for React | Dev/test only | https://www.npmjs.com/package/@vitejs/plugin-react |
 | @types/react, @types/react-dom | MIT | yes | TypeScript types | Dev/test only | https://www.npmjs.com/package/@types/react |
+| React Router (react-router-dom) | MIT | yes | Page routing | Chosen | https://www.npmjs.com/package/react-router-dom |
+| Zustand | MIT | yes | Session and demo-data state | Chosen | https://www.npmjs.com/package/zustand |
+| React Hook Form | MIT | yes | Forms | Chosen | https://www.npmjs.com/package/react-hook-form |
+| @hookform/resolvers | MIT | yes | Connects forms to Zod checks | Chosen | https://www.npmjs.com/package/@hookform/resolvers |
+| Zod | MIT | yes | Form validation | Chosen | https://www.npmjs.com/package/zod |
+| Lucide (lucide-react) | ISC | yes | Icons | Chosen | https://www.npmjs.com/package/lucide-react |
+| qrcode | MIT | yes | QR images in the demo screens | Chosen | https://www.npmjs.com/package/qrcode |
+| Inter (@fontsource-variable/inter) | OFL-1.1 | yes | UI font, bundled with the app (no font host contacted) | Chosen | https://www.npmjs.com/package/@fontsource-variable/inter |
+| JetBrains Mono (@fontsource/jetbrains-mono) | OFL-1.1 | yes | Font for hashes and IDs, bundled with the app | Chosen | https://www.npmjs.com/package/@fontsource/jetbrains-mono |
+| @tailwindcss/vite | MIT | yes | Tailwind build step | Dev/test only | https://www.npmjs.com/package/@tailwindcss/vite |
+| @testing-library/jest-dom, @testing-library/user-event | MIT | yes | Frontend tests | Dev/test only | https://www.npmjs.com/package/@testing-library/jest-dom |
+| ESLint 8, typescript-eslint, eslint-plugin-react, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y | MIT | yes | Frontend lint (accessibility rules included) | Dev/test only | https://www.npmjs.com/package/eslint |
+| Prettier | MIT | yes | Code formatting | Dev/test only | https://www.npmjs.com/package/prettier |
+| @types/node, @types/qrcode | MIT | yes | TypeScript types | Dev/test only | https://www.npmjs.com/package/@types/node |
 
 ## 6. Baselines (research only)
 
