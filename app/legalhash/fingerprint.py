@@ -102,6 +102,14 @@ def compare_fields(old: list[dict[str, Any]], new: list[dict[str, Any]]) -> list
     return changes
 
 
+def compared_entities(old: list[dict[str, Any]], new: list[dict[str, Any]], old_names: frozenset[str],
+                      new_names: frozenset[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The entity sequences `compare_entities` diffs; its change indices point into these lists."""
+    fps_old, fps_new = {e["fp"] for e in old}, {e["fp"] for e in new}
+    return ([e for e in old if not (e["type"] == "name" and e["fp"] not in fps_new and e["fp"] in new_names)],
+            [e for e in new if not (e["type"] == "name" and e["fp"] not in fps_old and e["fp"] in old_names)])
+
+
 def compare_entities(old: list[dict[str, Any]], new: list[dict[str, Any]],
                      old_names: frozenset[str] = frozenset(), new_names: frozenset[str] = frozenset()) -> list[Change]:
     """Narrative entities as an ordered sequence of fingerprints; any difference is Major (D45).
@@ -112,9 +120,7 @@ def compare_entities(old: list[dict[str, Any]], new: list[dict[str, Any]],
     is still in the other narrative is not a narrative change (the header change is reported
     on its own field).
     """
-    fps_old, fps_new = {e["fp"] for e in old}, {e["fp"] for e in new}
-    old = [e for e in old if not (e["type"] == "name" and e["fp"] not in fps_new and e["fp"] in new_names)]
-    new = [e for e in new if not (e["type"] == "name" and e["fp"] not in fps_old and e["fp"] in old_names)]
+    old, new = compared_entities(old, new, old_names, new_names)
     x, y = [e["fp"] for e in old], [e["fp"] for e in new]
     changes: list[Change] = []
     for op, i1, i2, j1, j2 in SequenceMatcher(a=x, b=y, autojunk=False).get_opcodes():
