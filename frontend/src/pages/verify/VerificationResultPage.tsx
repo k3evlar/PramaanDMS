@@ -283,7 +283,7 @@ const ResultView: React.FC<ResultViewProps> = ({ detail, canVerify, breadcrumbs 
             <div>
               <dt className="text-text-secondary">SHA-256 (both files)</dt>
               <dd className="mt-0.5">
-                <HashDisplay hash={v.sealedSha256} label="Certified SHA-256" />
+                <HashDisplay hash={v.sealedSha256} label="Sealed SHA-256" />
               </dd>
             </div>
             <div>

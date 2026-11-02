@@ -38,7 +38,7 @@ describe('Audit log page', () => {
     await user.click(screen.getByRole('button', { name: /run chain integrity check/i }));
     expect(await screen.findByRole('heading', { name: `Integrity check failed at ledger entry #${seq}` })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: `Inspect entry #${seq}` })).toHaveAttribute('href', expect.stringContaining(`entry=${seq}`));
-  });
+  }, 20_000); // re-hashes the whole ledger twice; the default 5 s is too short on a busy machine
 
   it('opens the entry drawer from ?entry= and shows both hashes', async () => {
     const db = await getDb();

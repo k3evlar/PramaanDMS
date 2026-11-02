@@ -87,7 +87,7 @@ describe('Upload & Seal wizard', () => {
     await screen.findByRole('heading', { name: /review and seal/i });
     const sealButton = screen.getByRole('button', { name: /seal document/i });
     expect(sealButton).toBeDisabled();
-    await user.click(screen.getByRole('checkbox', { name: /i certify this is the original record/i }));
+    await user.click(screen.getByRole('checkbox', { name: /i confirm this is the original record/i }));
     await user.click(sealButton);
 
     await screen.findByRole('heading', { name: /document sealed/i });

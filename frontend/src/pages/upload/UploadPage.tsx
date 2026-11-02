@@ -81,7 +81,7 @@ export const UploadPage: React.FC = () => {
   const [pendingDraft, setPendingDraft] = useState<UploadDraft | null>(null);
   const [draftMismatch, setDraftMismatch] = useState<string | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
-  const [certified, setCertified] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const [sealing, setSealing] = useState(false);
   const [sealError, setSealError] = useState<string | null>(null);
   const [sealed, setSealed] = useState<SealedDocument | null>(null);
@@ -177,7 +177,7 @@ export const UploadPage: React.FC = () => {
     setHashing(true);
     setProgress(0);
     setDuplicates([]);
-    setCertified(false);
+    setConfirmed(false);
     try {
       const { sha256 } = await hashFile(file, setProgress);
       const type = mimeFor(file);
@@ -306,7 +306,7 @@ export const UploadPage: React.FC = () => {
     setProgress(undefined);
     setDuplicates([]);
     setSealed(null);
-    setCertified(false);
+    setConfirmed(false);
     setSealError(null);
     setFileError(null);
     setDraftMismatch(null);
@@ -440,8 +440,8 @@ export const UploadPage: React.FC = () => {
             values={values}
             caseOption={cases.find((c) => c.id === values.caseId)}
             user={user}
-            certified={certified}
-            onCertifiedChange={setCertified}
+            confirmed={confirmed}
+            onConfirmedChange={setConfirmed}
             error={sealError}
           />
         )}
@@ -484,7 +484,7 @@ export const UploadPage: React.FC = () => {
                 </Button>
               )}
               {step === 2 && (
-                <Button variant="primary" leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />} disabled={!certified} isLoading={sealing} onClick={seal}>
+                <Button variant="primary" leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />} disabled={!confirmed} isLoading={sealing} onClick={seal}>
                   Seal document
                 </Button>
               )}

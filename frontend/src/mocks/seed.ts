@@ -417,9 +417,9 @@ export async function buildSeed(loadFixture: FixtureLoader, now: Date = new Date
   const same = (i: number) => docBytes[i];
   const verSpecs: VerSpec[] = [
     { docIndex: charge198, at: ago(29, 2), by: 'COURT_CLERK', fileName: 'Chargesheet_198_2026.txt', bytes: same(charge198), mimeType: 'text/plain', certificate: true },
-    { docIndex: fir198, at: ago(27, 5), by: 'COURT_CLERK', fileName: 'FIR_198_2026_certified_copy.txt', bytes: same(fir198), mimeType: 'text/plain' },
+    { docIndex: fir198, at: ago(27, 5), by: 'COURT_CLERK', fileName: 'FIR_198_2026_court_copy.txt', bytes: same(fir198), mimeType: 'text/plain' },
     { docIndex: seizure198, at: ago(25, 1), by: 'COURT_CLERK', fileName: 'Seizure_memo_198_retyped.txt', bytes: enc(reformat(dec(same(seizure198)))), mimeType: 'text/plain' },
-    { docIndex: fir115, at: ago(20, 2), by: 'COURT_CLERK', fileName: 'FIR_115_2026_certified_copy.txt', bytes: same(fir115), mimeType: 'text/plain', certificate: true },
+    { docIndex: fir115, at: ago(20, 2), by: 'COURT_CLERK', fileName: 'FIR_115_2026_court_copy.txt', bytes: same(fir115), mimeType: 'text/plain', certificate: true },
     { docIndex: lab142, at: ago(22, 6), by: 'FORENSIC_ANALYST', fileName: 'SFSL_DF_0613_report.txt', bytes: same(lab142), mimeType: 'text/plain' },
     { docIndex: fir142, at: ago(19, 3), by: 'COURT_CLERK', fileName: 'FIR_142_2026_court_bundle.txt', bytes: same(fir142), mimeType: 'text/plain', certificate: true },
     { docIndex: fir198, at: ago(16, 4), by: 'COURT_CLERK', fileName: 'FIR_198_2026_scan.pdf', bytes: fakeBinary('pdf', 'FIR 198/2026 scan'), mimeType: 'application/pdf' },
@@ -501,7 +501,7 @@ export async function buildSeed(loadFixture: FixtureLoader, now: Date = new Date
       status: 'DENIED',
       decisionBy: PRESET_USERS.SHO.name,
       decisionAt: ago(13, 20),
-      decisionReason: 'Case is disposed. Request certified copies through the court instead.',
+      decisionReason: 'Case is disposed. Request copies through the court instead.',
     },
     {
       id: 'REQ-0003',

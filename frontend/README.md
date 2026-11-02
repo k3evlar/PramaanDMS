@@ -7,8 +7,7 @@ copy can later verify it against the sealed original and see whether it is **ide
 
 Every action is appended to a hash-chained audit ledger that can be re-verified in the browser.
 
-> Verification results are an automated aid to investigation under BSA §63 (formerly IEA §65B),
-> not a judicial finding.
+> Verification results are an aid to investigation, not a legal ruling.
 
 This build has no backend. A mock API persists to `localStorage` and is shaped so a real server can replace it.
 

@@ -6,7 +6,7 @@ import { HashDisplay } from './HashDisplay';
 import { VERDICT_META } from './verdictMeta';
 
 export const STATUTORY_NOTICE =
-  'This is an automated aid to investigation under BSA §63 (formerly IEA §65B), not a judicial finding.';
+  'Result is an aid to investigation, not a legal ruling.';
 
 export interface VerdictBannerProps {
   verdict: Verdict;

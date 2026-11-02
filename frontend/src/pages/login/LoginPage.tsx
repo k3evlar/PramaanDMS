@@ -109,8 +109,7 @@ export const LoginPage: React.FC = () => {
       </main>
 
       <footer className="border-t border-border py-6 px-4 text-center text-body-sm text-text-secondary">
-        Verification results are an automated aid to investigation under the Bharatiya Sakshya Adhiniyam (BSA) §63
-        (formerly IEA §65B), not a judicial finding.
+        Verification results are an aid to investigation, not a legal ruling.
       </footer>
     </div>
   );

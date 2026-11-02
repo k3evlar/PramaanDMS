@@ -47,7 +47,7 @@ describe('VerificationResultPage', () => {
     expect(within(panel).getAllByText('Incident date & time').length).toBeGreaterThan(0);
 
     // Shown in the verdict banner and in the print-only report header.
-    expect(screen.getAllByText(/automated aid to investigation under BSA §63 \(formerly IEA §65B\), not a judicial finding/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/aid to investigation, not a legal ruling/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: /flag for formal inquiry/i })).toBeInTheDocument();
   });
 

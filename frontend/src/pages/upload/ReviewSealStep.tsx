@@ -12,12 +12,12 @@ interface ReviewSealStepProps {
   values: WizardValues;
   caseOption: CaseOption | undefined;
   user: UserSession;
-  certified: boolean;
-  onCertifiedChange: (value: boolean) => void;
+  confirmed: boolean;
+  onConfirmedChange: (value: boolean) => void;
   error: string | null;
 }
 
-export const ReviewSealStep: React.FC<ReviewSealStepProps> = ({ selected, values, caseOption, user, certified, onCertifiedChange, error }) => (
+export const ReviewSealStep: React.FC<ReviewSealStepProps> = ({ selected, values, caseOption, user, confirmed, onConfirmedChange, error }) => (
   <div className="space-y-5">
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <section aria-labelledby="summary-doc" className="border border-border rounded-lg bg-surface p-4">
@@ -83,10 +83,10 @@ export const ReviewSealStep: React.FC<ReviewSealStepProps> = ({ selected, values
 
     <div className="border border-border rounded-lg bg-surface p-4">
       <Checkbox
-        label="I certify this is the original record, received and uploaded by me, and that its contents have not been altered."
+        label="I confirm this is the original record, received and uploaded by me, and that its contents have not been altered."
         description="Sealing records the SHA-256 and these fields in the audit ledger under your name. It cannot be undone."
-        checked={certified}
-        onChange={(e) => onCertifiedChange(e.target.checked)}
+        checked={confirmed}
+        onChange={(e) => onConfirmedChange(e.target.checked)}
       />
     </div>
 
