@@ -77,3 +77,37 @@ def test_verify_end_to_end_on_the_stack(base: str) -> None:
         [again] = http.get(f"/verifications/{vid}").json()["reruns"]
         assert again["matches_first"] is True, again["differs_in"]
         assert [x["verification_id"] for x in http.get(f"/documents/{doc}/verifications").json()] == [vid, same.json()["verification_id"]]
+        vals = http.get(f"/verifications/{vid}/values").json()  # Phase 9 change view
+        assert vals["available"] is True and vals["changes"][0]["original"][0].endswith("142/2026"), vals
+        assert vals["changes"][0]["candidate"][0].endswith("143/2026"), vals
+        page = http.get(f"/verifications/{vid}/pages/1")
+        assert page.status_code == 200 and page.headers["content-type"] == "image/png"
+        assert page.headers["x-pramaan-orientation"] == "1"  # nginx passes the header through
+
+
+def test_a_sideways_phone_photo_is_shown_upright_and_its_change_is_found(base: str) -> None:
+    """Phase 9: a photo stored landscape with EXIF orientation 6 (as phones save them)."""
+    with httpx.Client(base_url=base, headers=HEADERS, timeout=30) as http:
+        case = http.post("/cases", json={"title": "Integration test (phone photo)"}).json()
+        up = http.post(f"/cases/{case['id']}/documents", data={"doc_type": "FIR", "title": "Photo test"},
+                       files={"file": ("page.png", page_png(), "image/png")})
+        doc = up.json()["document_id"]
+        job = http.post(f"/documents/{doc}/versions/1/ocr").json()
+        assert wait(http, f"/ocr-jobs/{job['job_id']}")["status"] == "done"
+
+        upright = Image.open(io.BytesIO(page_png("143/2026"))).convert("RGB")
+        stored = upright.transpose(Image.Transpose.ROTATE_90)  # what the sensor saved; EXIF 6 turns it back
+        exif = stored.getexif()
+        exif[0x0112] = 6
+        buf = io.BytesIO()
+        stored.save(buf, "JPEG", quality=95, exif=exif.tobytes())
+        sent = http.post(f"/documents/{doc}/versions/1/verify", files={"files": ("IMG_0001.jpg", buf.getvalue(), "image/jpeg")})
+        assert sent.status_code == 202, sent.text
+        vid = sent.json()["verification_id"]
+        v = wait(http, f"/verifications/{vid}")["verdict"]
+        assert (v["verdict"], [c["key"] for c in v["record"]["changes"]]) == ("Tampered", ["fir_number"]), v["record"]
+        assert v["record"]["candidate"]["pages"][0]["width"] == stored.width  # boxes stay in stored pixels
+
+        page = http.get(f"/verifications/{vid}/pages/1")
+        assert page.headers["x-pramaan-orientation"] == "6"
+        assert Image.open(io.BytesIO(page.content)).size == upright.size  # shown upright

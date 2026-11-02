@@ -162,3 +162,16 @@ def test_a_photo_with_exif_rotation_is_previewed_upright_and_says_so() -> None:
     img.save(plain, "PNG")
     p = to_png(plain.getvalue(), "image/png", 1)
     assert p.orientation == 1 and png_size(p.png) == (400, 300)
+
+
+def test_verify_jobs_are_not_listed_or_served_as_ocr_jobs(api: Api) -> None:
+    """Found on the Phase 9 phone screenshots: the document page took the newest job of the
+    version, a verify job, as its reading and said the field map was missing."""
+    _, doc = stored_original(api)
+    verify(api, doc, FIR_CHANGED)
+    jobs = get(api, f"/documents/{doc}/ocr-jobs").json()
+    assert [j["status"] for j in jobs] == ["done"]  # the OCR job only (before the fix: two)
+    with api.sf() as s:
+        from app.legalhash.models import ProcessingJob
+        vjob = s.scalar(select(ProcessingJob).where(ProcessingJob.kind == "verify"))
+    assert get(api, f"/ocr-jobs/{vjob.id}").status_code == 404

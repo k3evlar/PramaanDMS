@@ -174,11 +174,13 @@ const CopyForm: React.FC<{ documentId: string; onChangeDocument: () => void }> =
           One PDF or TIFF, or one photo per page in page order. Photograph each page flat, in good light, with all four edges in view.
         </p>
         <div className="flex flex-col sm:flex-row gap-2 mt-3">
-          <Button type="button" size="lg" variant="teal" onClick={() => cameraInput.current?.click()} className="w-full sm:w-auto justify-center">
-            <Camera className="w-5 h-5" aria-hidden="true" /> Take a photo of a page
+          <Button type="button" size="lg" variant="teal" onClick={() => cameraInput.current?.click()} className="w-full sm:w-auto justify-center"
+            leftIcon={<Camera className="w-5 h-5" aria-hidden="true" />}>
+            Take a photo of a page
           </Button>
-          <Button type="button" size="lg" variant="secondary" onClick={() => fileInput.current?.click()} className="w-full sm:w-auto justify-center">
-            <FileUp className="w-5 h-5" aria-hidden="true" /> Choose files
+          <Button type="button" size="lg" variant="secondary" onClick={() => fileInput.current?.click()} className="w-full sm:w-auto justify-center"
+            leftIcon={<FileUp className="w-5 h-5" aria-hidden="true" />}>
+            Choose files
           </Button>
         </div>
         {/* On a phone, capture opens the camera; on a laptop it falls back to a file picker. */}

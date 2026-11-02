@@ -96,7 +96,7 @@ def request_ocr(sf: sessionmaker[Session], actor: Actor, document_id: uuid.UUID,
 
 def _job_for_reader(s: Session, actor: Actor, job_id: uuid.UUID) -> ProcessingJob:
     job = s.get(ProcessingJob, job_id)
-    if job is None:
+    if job is None or job.kind != "ocr":  # verify jobs are read through /verifications (Phase 8)
         raise ApiError(404, "job_not_found", "No such job.")
     v = s.get(DocumentVersion, job.document_version_id)
     doc = s.get(Document, v.document_id)  # type: ignore[union-attr]
@@ -131,7 +131,9 @@ def get_fields(sf: sessionmaker[Session], actor: Actor, job_id: uuid.UUID) -> di
 
 
 def list_jobs(sf: sessionmaker[Session], actor: Actor, document_id: uuid.UUID) -> list[tuple[JobView, int]]:
-    """OCR jobs of every version of a document, newest first, with each job's version number."""
+    """OCR jobs of every version of a document, newest first, with each job's version number.
+    Verify jobs (Phase 8) share the table but are not listed: the web UI takes the newest job of a
+    version as its reading."""
     with sf() as s:
         doc = s.get(Document, document_id)
         if doc is None:
@@ -139,7 +141,7 @@ def list_jobs(sf: sessionmaker[Session], actor: Actor, document_id: uuid.UUID) -
         require_member(s, actor, doc.case_id, READ_ROLES)
         rows = s.execute(select(ProcessingJob, DocumentVersion.version_no)
                          .join(DocumentVersion, DocumentVersion.id == ProcessingJob.document_version_id)
-                         .where(DocumentVersion.document_id == document_id)
+                         .where(DocumentVersion.document_id == document_id, ProcessingJob.kind == "ocr")
                          .order_by(ProcessingJob.created_at.desc())).all()
         return [(JobView.of(j), n) for j, n in rows]
 

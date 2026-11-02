@@ -166,9 +166,11 @@ describe('Live document', () => {
 
   beforeEach(() => {
     routes['GET /api/documents/d1'] = () => ({ body: DOC });
-    routes['GET /api/documents/d1/ocr-jobs'] = () => ({
-      body: [{ job_id: 'j1', document_version_id: 'v1', engine: 'ppocrv5_mobile', status: 'done', attempts: 1, error: null, created_at: '', started_at: null, finished_at: null, version_no: 1,
-        result: { page_count: 2, word_count: 300, low_quality_pages: [], field_map: { doc_type: 'FIR', field_count: 3, entity_count: 1, flags: ['homoglyph'] } } }],
+    // As the real API: the list has no result summary, the single job has it (found in Phase 9).
+    const job = { job_id: 'j1', document_version_id: 'v1', engine: 'ppocrv5_mobile', status: 'done', attempts: 1, error: null, created_at: '', started_at: null, finished_at: null };
+    routes['GET /api/documents/d1/ocr-jobs'] = () => ({ body: [{ ...job, version_no: 1, result: null }] });
+    routes['GET /api/ocr-jobs/j1'] = () => ({
+      body: { ...job, result: { page_count: 2, word_count: 300, low_quality_pages: [], field_map: { doc_type: 'FIR', field_count: 3, entity_count: 1, flags: ['homoglyph'] } } },
     });
     routes['GET /api/ocr-jobs/j1/result'] = () => ({ body: { status: 'ok', low_quality_pages: [], engine: { name: 'ppocrv5_mobile', version: 'x' }, pages: [{ page: 1, width: 2481, height: 3508, quality: 'ok', quality_reasons: [] }, { page: 2, width: 2481, height: 3508, quality: 'ok', quality_reasons: [] }] } });
     routes['GET /api/ocr-jobs/j1/fields'] = () => ({

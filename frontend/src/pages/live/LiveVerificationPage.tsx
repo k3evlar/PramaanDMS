@@ -174,8 +174,9 @@ export const LiveVerificationPage: React.FC = () => {
         breadcrumbs={[{ label: 'Verify', to: '/verify' }, { label: 'Result' }]}
         actions={
           canRun && data.verdict ? (
-            <Button variant="secondary" onClick={rerun} isLoading={rerunning || status === 'queued' || status === 'running'}>
-              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Run again
+            <Button variant="secondary" onClick={rerun} isLoading={rerunning || status === 'queued' || status === 'running'}
+              leftIcon={<RotateCcw className="w-4 h-4" aria-hidden="true" />}>
+              Run again
             </Button>
           ) : undefined
         }

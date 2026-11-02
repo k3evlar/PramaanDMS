@@ -7,6 +7,7 @@ import {
   FLAG_LABELS,
   getDocument,
   getFieldMap,
+  getOcrJob,
   getOcrResult,
   getPageImage,
   isFinished,
@@ -212,7 +213,10 @@ const Reading: React.FC<{ documentId: string; versionNo: number; pageCount: numb
   onRetry,
 }) => {
   const finished = job.status === 'done' || job.status === 'low_quality_input';
-  const hasMap = Boolean(job.result?.field_map);
+  // The job list carries no result summary; the single job does (word count, field map).
+  const detail = useApi(() => (finished ? getOcrJob(job.job_id) : Promise.resolve(null)), [job.job_id, finished]);
+  const summary = detail.data?.result ?? job.result ?? null;
+  const hasMap = Boolean(summary?.field_map);
   const result = useApi(() => (finished ? getOcrResult(job.job_id) : Promise.resolve(null)), [job.job_id, finished]);
   const fields = useApi(() => (finished && hasMap ? getFieldMap(job.job_id) : Promise.resolve(null)), [job.job_id, finished, hasMap]);
 
@@ -236,16 +240,16 @@ const Reading: React.FC<{ documentId: string; versionNo: number; pageCount: numb
     <>
       <p role="status" className="text-body-md text-text-secondary mb-3">
         {JOB_TEXT[job.status]} with {job.engine}
-        {job.result ? ` · ${job.result.word_count} words` : ''}
+        {summary ? ` · ${summary.word_count} words` : ''}
         {fields.data ? ` · ${fields.data.fields.length} fields and ${fields.data.entities.length} narrative entities fingerprinted` : ''}.
       </p>
-      {job.result && job.result.low_quality_pages.length > 0 && (
+      {summary && summary.low_quality_pages.length > 0 && (
         <p role="alert" className="flex gap-2 items-start bg-inconclusive-bg text-inconclusive-text rounded-lg p-3 mb-3 text-body-md">
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-          Page {job.result.low_quality_pages.join(', ')} could not be straightened. Results there may be incomplete; a better scan helps.
+          Page {summary.low_quality_pages.join(', ')} could not be straightened. Results there may be incomplete; a better scan helps.
         </p>
       )}
-      {!hasMap && (
+      {detail.data !== undefined && !hasMap && (
         <p className="bg-surface border border-border rounded-lg p-4 mb-3 text-body-md text-text-secondary">
           The text was read, but the field map was not made (the worker has no field key, or the step failed). Ask an administrator.
         </p>

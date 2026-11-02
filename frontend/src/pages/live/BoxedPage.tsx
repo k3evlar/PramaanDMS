@@ -21,7 +21,8 @@ const TONE_CLASS: Record<BoxTone, string> = {
   flag: 'border-altered bg-altered/10',
   changed: 'border-altered bg-altered/20',
   unsure: 'border-inconclusive bg-inconclusive/20 border-dashed',
-  redacted: 'border-navy bg-navy/10 border-dashed',
+  // drawn around the box, so it shows on a black bar too
+  redacted: 'border-teal border-dashed outline-2 outline-offset-2 outline-teal',
 };
 
 /**
