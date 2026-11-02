@@ -63,6 +63,11 @@ def test_ocr_job_runs_in_the_worker_and_stores_words_boxes_and_the_cleaned_image
         assert fields["key_id"].startswith("hk1:") and fields["doc_type"] == "FIR"
         fir = next(f for f in fields["fields"] if f["field"] == "fir_number")
         assert len(fir["fp"]) == 64 and fir["page"] == 1
+        # Endpoints the web UI uses (frontend integration, D110).
+        assert [m["user_id"] for m in http.get(f"/cases/{case['id']}/members").json()] == ["it.officer"]
+        assert [j["job_id"] for j in http.get(f"/documents/{doc}/ocr-jobs").json()] == [job["job_id"]]
+        preview = http.get(f"/documents/{doc}/versions/1/pages/1")
+        assert preview.status_code == 200 and preview.content.startswith(b"\x89PNG")
 
     words = res["pages"][0]["words"]
     text = " ".join(w["text"] for w in words)
@@ -75,3 +80,11 @@ def test_ocr_job_runs_in_the_worker_and_stores_words_boxes_and_the_cleaned_image
     obj = s3_admin.get_object(Bucket=derived, Key=key)
     assert obj["Body"].read().startswith(b"\x89PNG")
     assert "ObjectLockMode" not in obj  # derived files are rebuildable, so they are not locked
+
+
+def test_nginx_serves_the_web_app(base: str) -> None:
+    root = base.removesuffix("/api")
+    with httpx.Client(timeout=30) as http:
+        page = http.get(f"{root}/cases")  # a client-side route: nginx answers with the app shell
+        assert page.status_code == 200 and "<title>Pramaan DMS</title>" in page.text
+        assert http.get(f"{root}/api/health/live").json()["status"] == "ok"

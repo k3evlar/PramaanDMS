@@ -7,7 +7,7 @@ export const CASE_STATUS_LABELS: Record<CaseStatus, string> = {
   INVESTIGATION: 'Investigation',
   CHARGE_SHEET_FILED: 'Charge sheet filed',
   COURT_TRIAL: 'Court trial',
-  CLOSED_DISPOSED: 'Closed – disposed',
+  CLOSED_DISPOSED: 'Closed (disposed)',
 };
 
 export interface CaseSummary extends CaseRecord {

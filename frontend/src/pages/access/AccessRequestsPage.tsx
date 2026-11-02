@@ -176,7 +176,7 @@ export const AccessRequestsPage: React.FC = () => {
         tabs={TAB_ORDER.map((t) => ({
           id: t,
           label: TAB_LABELS[t],
-          badge: <span className="font-mono text-code-sm text-text-secondary">{all.data ? count(t) : '–'}</span>,
+          badge: <span className="font-mono text-code-sm text-text-secondary">{all.data ? count(t) : '...'}</span>,
         }))}
       />
 

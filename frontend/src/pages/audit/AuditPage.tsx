@@ -249,7 +249,7 @@ export const AuditPage: React.FC = () => {
               </p>
             ) : (
               <p className="text-body-md text-text mt-1">
-                {checkResult.reason}. Entries <span className="font-mono">#1–#{(checkResult.brokenAtSeq ?? 1) - 1}</span> verified before the break.{' '}
+                {checkResult.reason}. Entries <span className="font-mono">#1 to #{(checkResult.brokenAtSeq ?? 1) - 1}</span> verified before the break.{' '}
                 <Link to={linkWith({ entry: String(checkResult.brokenAtSeq) })} className="font-semibold text-navy underline underline-offset-2">
                   Inspect entry #{checkResult.brokenAtSeq}
                 </Link>

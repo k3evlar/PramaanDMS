@@ -185,8 +185,8 @@ const TamperAlert: React.FC<{ alert: VerificationRecord; canOpen: boolean }> = (
         <p className="text-body-md text-text mt-0.5">
           {lead ? (
             <>
-              {lead.label} changed from <span className="font-mono">{lead.original ?? '—'}</span> to{' '}
-              <span className="font-mono">{lead.submitted ?? '—'}</span> ({lead.delta}).
+              {lead.label} changed from <span className="font-mono">{lead.original ?? 'blank'}</span> to{' '}
+              <span className="font-mono">{lead.submitted ?? 'blank'}</span> ({lead.delta}).
             </>
           ) : (
             alert.summary
