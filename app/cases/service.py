@@ -14,7 +14,7 @@ from ..access.identity import ADD_MEMBER_ROLES, ADDABLE_ROLES, CREATE_CASE_ROLES
 from ..custody.events import record
 from ..errors import ApiError
 from ..validation import InvalidText, clean_text
-from .models import Case, CaseMember
+from .models import ROLES, Case, CaseMember
 
 
 def new_case_number() -> str:
@@ -64,6 +64,13 @@ def list_cases(sf: sessionmaker[Session], actor: Actor) -> list[tuple[Case, str]
                          .where(CaseMember.user_id == actor.user_id, CaseMember.role == actor.role)
                          .order_by(Case.created_at.desc())).all()
         return [(c, r) for c, r in rows]
+
+
+def list_members(sf: sessionmaker[Session], actor: Actor, case_id: uuid.UUID) -> list[CaseMember]:
+    """Who is in a case. Any member may see this; it holds no document data."""
+    with sf() as s:
+        require_member(s, actor, case_id, frozenset(ROLES))
+        return list(s.scalars(select(CaseMember).where(CaseMember.case_id == case_id).order_by(CaseMember.added_at)))
 
 
 def add_member(sf: sessionmaker[Session], actor: Actor, case_id: uuid.UUID, user_id: str, role: str,

@@ -130,6 +130,20 @@ def get_fields(sf: sessionmaker[Session], actor: Actor, job_id: uuid.UUID) -> di
         return fm.record
 
 
+def list_jobs(sf: sessionmaker[Session], actor: Actor, document_id: uuid.UUID) -> list[tuple[JobView, int]]:
+    """OCR jobs of every version of a document, newest first, with each job's version number."""
+    with sf() as s:
+        doc = s.get(Document, document_id)
+        if doc is None:
+            raise ApiError(404, "document_not_found", "No such document.")
+        require_member(s, actor, doc.case_id, READ_ROLES)
+        rows = s.execute(select(ProcessingJob, DocumentVersion.version_no)
+                         .join(DocumentVersion, DocumentVersion.id == ProcessingJob.document_version_id)
+                         .where(DocumentVersion.document_id == document_id)
+                         .order_by(ProcessingJob.created_at.desc())).all()
+        return [(JobView.of(j), n) for j, n in rows]
+
+
 def get_result(sf: sessionmaker[Session], actor: Actor, job_id: uuid.UUID) -> dict[str, Any]:
     with sf() as s:
         job = _job_for_reader(s, actor, job_id)

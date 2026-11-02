@@ -20,7 +20,8 @@ from ..db import Base, JSONType, UTCDateTime, utcnow
 
 EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "document.version_added", "document.viewed",
                "document.listed", "upload.rejected", "storage.orphaned",
-               "ocr.requested")  # Phase 6: a user asked for OCR of a stored version
+               "ocr.requested",  # Phase 6: a user asked for OCR of a stored version
+               "document.page_viewed")  # web UI: a page preview of a stored version was shown
 
 
 class CustodyEvent(Base):

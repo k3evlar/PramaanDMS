@@ -9,13 +9,13 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..access.identity import Actor, current_actor
 from ..deps import client_ip, object_store, session_factory
-from . import documents
+from . import documents, pages
 from .intake import IntakeResult, IntakeService
 from .models import Document, DocumentVersion
 from .storage import ObjectStore
@@ -107,3 +107,12 @@ def list_documents(case_id: uuid.UUID, request: Request, actor: ActorDep, sf: Se
 @router.get("/documents/{document_id}")
 def get_document(document_id: uuid.UUID, request: Request, actor: ActorDep, sf: SessionsDep) -> DocumentOut:
     return _document_out(documents.get_document(sf, actor, document_id, client_ip(request)))
+
+
+@router.get("/documents/{document_id}/versions/{version_no}/pages/{page_no}", response_class=Response,
+            responses={200: {"content": {"image/png": {}}}})
+def page_preview(document_id: uuid.UUID, version_no: int, page_no: int, request: Request, actor: ActorDep,
+                 sf: SessionsDep, store: StoreDep) -> Response:
+    png = pages.render_page(sf, store, actor, document_id, version_no, page_no, client_ip(request))
+    # Evidence images must not sit in shared caches; the browser may keep them for a short time.
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})

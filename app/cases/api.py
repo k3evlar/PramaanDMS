@@ -1,4 +1,4 @@
-"""Case endpoints: create, list mine, add a member. nginx serves these under /api/."""
+"""Case endpoints: create, list mine, list and add members. nginx serves these under /api/."""
 
 from __future__ import annotations
 
@@ -52,6 +52,11 @@ def create_case(body: CaseIn, request: Request, actor: ActorDep, sf: SessionsDep
 def list_cases(actor: ActorDep, sf: SessionsDep) -> list[CaseOut]:
     return [CaseOut(id=c.id, case_number=c.case_number, title=c.title, created_at=c.created_at, your_role=role)
             for c, role in service.list_cases(sf, actor)]
+
+
+@router.get("/{case_id}/members")
+def list_members(case_id: uuid.UUID, actor: ActorDep, sf: SessionsDep) -> list[MemberOut]:
+    return [MemberOut(case_id=m.case_id, user_id=m.user_id, role=m.role) for m in service.list_members(sf, actor, case_id)]
 
 
 @router.post("/{case_id}/members", status_code=201)

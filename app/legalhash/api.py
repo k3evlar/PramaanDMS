@@ -1,6 +1,7 @@
 """OCR endpoints (Phase 6). The API only queues work; the worker runs it.
 
 POST /documents/{document_id}/versions/{version_no}/ocr   202 with the job (new or existing)
+GET  /documents/{document_id}/ocr-jobs                     the document's jobs, newest first
 GET  /ocr-jobs/{job_id}                                    status, error, result summary
 GET  /ocr-jobs/{job_id}/result                             full OCR output (409 until finished)
 GET  /ocr-jobs/{job_id}/fields                             field map, Phase 7 (409 until made)
@@ -37,6 +38,7 @@ class JobOut(BaseModel):
     started_at: datetime | None
     finished_at: datetime | None
     result: dict[str, Any] | None = None
+    version_no: int | None = None
 
 
 def _out(v: jobs.JobView, summary: dict[str, Any] | None = None) -> JobOut:
@@ -51,6 +53,11 @@ def request_ocr(document_id: uuid.UUID, version_no: int, request: Request, actor
     view = jobs.request_ocr(sf, actor, document_id, version_no, request.app.state.settings.ocr_engine,
                             request.app.state.enqueue_ocr, client_ip(request))
     return _out(view)
+
+
+@router.get("/documents/{document_id}/ocr-jobs")
+def list_jobs(document_id: uuid.UUID, actor: ActorDep, sf: SessionsDep) -> list[JobOut]:
+    return [_out(v).model_copy(update={"version_no": n}) for v, n in jobs.list_jobs(sf, actor, document_id)]
 
 
 @router.get("/ocr-jobs/{job_id}")
