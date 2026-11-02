@@ -1,8 +1,9 @@
 /**
  * Calls to the FastAPI backend (live mode). Shapes follow the API in app/cases/api.py,
- * app/evidence/api.py and app/legalhash/api.py; field maps follow app/legalhash/fields.py.
+ * app/evidence/api.py, app/legalhash/api.py and app/verify/api.py; field maps follow
+ * app/legalhash/fields.py and verdict records docs/VERIFY_API.md.
  */
-import { http, httpBlob } from './http';
+import { http, httpImage } from './http';
 
 export type BackendDocType = 'FIR' | 'STATEMENT' | 'CHARGESHEET';
 export type BackendRole = 'IO' | 'SUPERVISOR' | 'CLERK' | 'AUDITOR' | 'ADMIN';
@@ -23,6 +24,8 @@ export const ROLE_LABELS: Record<BackendRole, string> = {
 
 /** Roles that may upload and start OCR (app/access/identity.py UPLOAD_ROLES). */
 export const UPLOAD_ROLES: readonly BackendRole[] = ['IO', 'SUPERVISOR'];
+/** Roles that may read documents and verify copies (READ_ROLES). */
+export const READ_ROLES: readonly BackendRole[] = ['IO', 'SUPERVISOR', 'CLERK'];
 /** Roles that may add members (ADD_MEMBER_ROLES). */
 export const ADD_MEMBER_ROLES: readonly BackendRole[] = ['IO', 'SUPERVISOR'];
 
@@ -220,7 +223,125 @@ export const getOcrJob = (jobId: string) => http<LiveJob>(`/ocr-jobs/${jobId}`);
 export const getOcrResult = (jobId: string) => http<OcrResult>(`/ocr-jobs/${jobId}/result`);
 export const getFieldMap = (jobId: string) => http<FieldMap>(`/ocr-jobs/${jobId}/fields`);
 export const getPageImage = (documentId: string, versionNo: number, page: number) =>
-  httpBlob(`/documents/${documentId}/versions/${versionNo}/pages/${page}`);
+  httpImage(`/documents/${documentId}/versions/${versionNo}/pages/${page}`);
 
 /** A job that will not change any more. */
 export const isFinished = (status: JobStatus) => status === 'done' || status === 'low_quality_input' || status === 'failed';
+
+// ---- verify (Phases 8 and 9) -------------------------------------------------------------
+
+export type VerdictName = 'Identical' | 'Equivalent' | 'Tampered' | 'Inconclusive' | 'Not supported';
+export type Severity = 'Major' | 'Minor' | 'None';
+export type VerifyStatus = 'queued' | 'running' | 'done' | 'failed';
+
+/** Where one field or entity of a change was read; never its value. */
+export interface Where {
+  page: number | null;
+  boxes: Box[];
+  conf: number | null;
+  parsed: boolean;
+  flags: string[];
+}
+
+export type ChangeKind =
+  | 'field_changed'
+  | 'field_added'
+  | 'field_removed'
+  | 'order_changed'
+  | 'entity_changed'
+  | 'entity_added'
+  | 'entity_removed'
+  | 'page_count';
+
+export interface ChangeItem {
+  kind: ChangeKind;
+  key: string;
+  major: boolean;
+  detail: string | null;
+  original: Where[];
+  candidate: Where[];
+}
+
+export interface PageSize {
+  page: number;
+  width: number;
+  height: number;
+}
+
+export interface VerdictRecord {
+  schema_version: string;
+  verdict: VerdictName;
+  severity: Severity;
+  rule: string;
+  changes: ChangeItem[];
+  could_not_verify: ChangeItem[];
+  redaction: { declared: boolean; boxes: Box[] };
+  original: { version_no: number; sha256: string; page_count: number; pages?: PageSize[] };
+  candidate: { sha256: string; page_count?: number; pages?: PageSize[]; low_quality_pages?: number[] };
+  thresholds?: { min_conf: number };
+  versions: Record<string, string>;
+  ms?: number;
+}
+
+export interface LiveVerdict {
+  verdict_id: string;
+  verdict: VerdictName;
+  severity: Severity;
+  created_at: string;
+  created_by: string;
+  rerun_of: string | null;
+  record: VerdictRecord;
+  matches_first?: boolean;
+  differs_in?: string[];
+}
+
+export interface LiveVerification {
+  verification_id: string;
+  document_id: string;
+  version_no: number;
+  status: VerifyStatus;
+  candidate_sha256: string;
+  page_count: number;
+  files: number;
+  declared_redacted: boolean;
+  created_by: string;
+  created_at: string;
+  errors: string[];
+  message: string | null;
+  verdict: LiveVerdict | null;
+  reruns: LiveVerdict[];
+}
+
+export interface VerificationRow {
+  verification_id: string;
+  version_no: number;
+  created_at: string;
+  created_by: string;
+  verdict: VerdictName | null;
+  severity: Severity | null;
+}
+
+/** Text read on each side of a change; null when no entry matches. */
+export interface ChangeText {
+  original: Array<string | null>;
+  candidate: Array<string | null>;
+}
+
+export interface ChangeValues {
+  verification_id: string;
+  available: boolean;
+  changes: ChangeText[];
+  could_not_verify: ChangeText[];
+}
+
+export function sendForVerify(documentId: string, versionNo: number, files: File[], redacted: boolean): Promise<LiveVerification> {
+  const form = new FormData();
+  for (const f of files) form.append('files', f, f.name);
+  form.append('redacted', redacted ? 'true' : 'false');
+  return http<LiveVerification>(`/documents/${documentId}/versions/${versionNo}/verify`, { method: 'POST', form });
+}
+export const getVerification = (id: string) => http<LiveVerification>(`/verifications/${id}`);
+export const listVerifications = (documentId: string) => http<VerificationRow[]>(`/documents/${documentId}/verifications`);
+export const rerunVerification = (id: string) => http<LiveVerification>(`/verifications/${id}/rerun`, { method: 'POST' });
+export const getChangeValues = (id: string) => http<ChangeValues>(`/verifications/${id}/values`);
+export const getCopyPage = (id: string, page: number) => httpImage(`/verifications/${id}/pages/${page}`);

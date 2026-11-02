@@ -77,3 +77,15 @@ export async function httpBlob(path: string): Promise<Blob> {
   const res = await send(path, {}, 'image/png');
   return res.blob();
 }
+
+/** A page preview and the EXIF orientation the server applied to turn it upright (1: none). */
+export interface PageImage {
+  blob: Blob;
+  orientation: number;
+}
+
+export async function httpImage(path: string): Promise<PageImage> {
+  const res = await send(path, {}, 'image/png');
+  const value = Number(res.headers.get('X-Pramaan-Orientation') ?? '1');
+  return { blob: await res.blob(), orientation: Number.isInteger(value) && value >= 1 && value <= 8 ? value : 1 };
+}

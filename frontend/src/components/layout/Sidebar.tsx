@@ -17,6 +17,8 @@ import {
 import { useSessionStore, hasPermission, canSeeAccessRequests, type Permission } from '../../store/sessionStore';
 import type { Role } from '../../types';
 import { LIVE } from '../../api/mode';
+import { BACKEND_ROLE } from '../../api/http';
+import { READ_ROLES } from '../../api/live';
 import { DEMO_SCREENS } from '../../pages/live/DemoNotice';
 
 interface SidebarProps {
@@ -39,7 +41,8 @@ const NAV_ITEMS: NavItemDef[] = [
   { label: 'Cases', path: '/cases', icon: FolderArchive, visible: LIVE ? () => true : can('cases') },
   // Live mode: an upload is stored write-once; signing and timestamping ("sealing") is Phase 19.
   { label: LIVE ? 'Upload' : 'Upload & Seal', path: '/upload', icon: UploadCloud, visible: can('upload') },
-  { label: 'Verify Document', path: '/verify', icon: Fingerprint, visible: can('verify') },
+  // Live mode: verifying needs a backend role that may read documents (not Auditor).
+  { label: 'Verify Document', path: '/verify', icon: Fingerprint, visible: LIVE ? (r) => READ_ROLES.includes(BACKEND_ROLE[r]) : can('verify') },
   { label: 'Audit Log', path: '/audit', icon: ScrollText, visible: can('audit') },
   { label: 'Investigation Tools', path: '/investigation-tools', icon: Wrench, visible: can('tools') },
   { label: 'Access Requests', path: '/access-requests', icon: KeyRound, visible: canSeeAccessRequests },

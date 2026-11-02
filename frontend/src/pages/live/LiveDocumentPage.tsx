@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ChevronLeft, ChevronRight, FileQuestion, Lock, ScanText } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, FileQuestion, Fingerprint, Lock, ScanText } from 'lucide-react';
 import {
   DOC_TYPE_LABELS,
   FIELD_LABELS,
@@ -11,9 +11,10 @@ import {
   getPageImage,
   isFinished,
   listOcrJobs,
+  listVerifications,
+  READ_ROLES,
   requestOcr,
   UPLOAD_ROLES,
-  type Box,
   type FieldEntry,
   type FieldMap,
   type LiveJob,
@@ -31,6 +32,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { toast } from '../../components/ui/Toast';
+import { BoxedPage, type PageBox } from './BoxedPage';
 
 /** Fields read with a word confidence below this are marked for a person to check. */
 const LOW_CONFIDENCE = 0.9;
@@ -139,6 +141,8 @@ export const LiveDocumentPage: React.FC = () => {
         </dl>
       </section>
 
+      <Verifications documentId={d.id} canVerify={READ_ROLES.includes(BACKEND_ROLE[user.role])} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')} />
+
       {jobs.error ? (
         <ErrorState title="Could not load the reading status" message={errorMessage(jobs.error)} onRetry={jobs.reload} />
       ) : !job ? (
@@ -152,6 +156,43 @@ export const LiveDocumentPage: React.FC = () => {
         <Reading documentId={d.id} versionNo={version.version_no} pageCount={version.page_count} job={job} canRetry={canRun} onRetry={start} />
       )}
     </>
+  );
+};
+
+/** Copies checked against this document (Phases 8 and 9), newest first. */
+const Verifications: React.FC<{ documentId: string; canVerify: boolean; canStart: boolean }> = ({ documentId, canVerify, canStart }) => {
+  const rows = useApi(() => (canVerify ? listVerifications(documentId) : Promise.resolve([])), [documentId, canVerify]);
+  if (!canVerify) return null;
+  return (
+    <section aria-labelledby="verifications-title" className="bg-surface border border-border rounded-lg p-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 id="verifications-title" className="text-headline-md text-navy">Copies checked</h2>
+        {canStart ? (
+          <Link to={`/verify?document=${documentId}`} className="inline-flex items-center gap-2 h-11 px-4 rounded-md bg-navy text-surface text-body-sm hover:bg-navy-hover">
+            <Fingerprint className="w-4 h-4" aria-hidden="true" /> Verify a copy
+          </Link>
+        ) : (
+          <span className="text-body-sm text-text-secondary">A copy can be checked once the original has been read.</span>
+        )}
+      </div>
+      {rows.error ? (
+        <ErrorState title="Could not load the checks" message={errorMessage(rows.error)} onRetry={rows.reload} />
+      ) : (rows.data ?? []).length === 0 ? (
+        <p className="text-body-md text-text-secondary">{rows.loading ? 'Loading.' : 'No copy has been checked yet.'}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {(rows.data ?? []).map((r) => (
+            <li key={r.verification_id}>
+              <Link to={`/verify/${r.verification_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 min-h-11 hover:bg-canvas">
+                <time dateTime={r.created_at} className="font-mono text-code-md">{formatDateTimeIST(r.created_at)}</time>
+                <span className="text-body-md text-text">{r.verdict ? `${r.verdict}${r.severity && r.severity !== 'None' ? ` (${r.severity})` : ''}` : 'Not finished'}</span>
+                <span className="text-body-sm text-text-secondary">v{r.version_no} · {r.created_by}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 };
 
@@ -271,7 +312,7 @@ const FieldsView: React.FC<{ documentId: string; versionNo: number; pageCount: n
 };
 
 const keyOf = (f: FieldEntry) => `${f.field}#${f.index}`;
-const tone = (f: { conf: number | null; flags: string[] }) =>
+const tone = (f: { conf: number | null; flags: string[] }): 'ok' | 'low' | 'flag' =>
   f.flags.length > 0 ? 'flag' : f.conf !== null && f.conf < LOW_CONFIDENCE ? 'low' : 'ok';
 
 const PagePreview: React.FC<{
@@ -284,62 +325,22 @@ const PagePreview: React.FC<{
   selected: string | null;
   onSelect: (key: string) => void;
 }> = ({ documentId, versionNo, page, width, height, fields, selected, onSelect }) => {
-  const [url, setUrl] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  // The preview needs the identity headers, so it is fetched as a blob, not loaded by <img src>.
-  useEffect(() => {
-    let alive = true;
-    let objectUrl: string | null = null;
-    setUrl(null);
-    setProblem(null);
-    getPageImage(documentId, versionNo, page).then(
-      (blob) => {
-        if (!alive) return;
-        objectUrl = URL.createObjectURL(blob);
-        setUrl(objectUrl);
-      },
-      (err: unknown) => alive && setProblem(errorMessage(err))
-    );
-    return () => {
-      alive = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [documentId, versionNo, page]);
-
-  if (problem) return <ErrorState title="Could not show the page" message={problem} />;
-  if (!url) return <Skeleton height={480} aria-label="Loading page" />;
-  // Boxes are in pixels of the page as OCR saw it; as percentages they fit any preview size.
-  const pct = (b: Box) =>
-    width && height
-      ? { left: `${(b[1] / width) * 100}%`, top: `${(b[2] / height) * 100}%`, width: `${((b[3] - b[1]) / width) * 100}%`, height: `${((b[4] - b[2]) / height) * 100}%` }
-      : null;
+  const boxes: PageBox[] = fields.flatMap((f) =>
+    f.boxes
+      .filter((b) => b[0] === page)
+      .map((b) => ({ id: keyOf(f), box: b, tone: tone(f), label: `${FIELD_LABELS[f.field] ?? f.field}: ${f.raw}` }))
+  );
   return (
-    <div className="relative border border-border rounded-lg overflow-hidden bg-surface">
-      <img src={url} alt={`Page ${page} of the stored original`} className="block w-full h-auto" />
-      {fields.flatMap((f) =>
-        f.boxes
-          .filter((b) => b[0] === page)
-          .map((b, i) => {
-            const style = pct(b);
-            if (!style) return null;
-            const t = tone(f);
-            const colour = t === 'flag' ? 'border-altered bg-altered/10' : t === 'low' ? 'border-inconclusive bg-inconclusive/15' : 'border-teal bg-teal/10';
-            const isSel = selected === keyOf(f);
-            return (
-              <button
-                key={`${keyOf(f)}-${i}`}
-                type="button"
-                title={`${FIELD_LABELS[f.field] ?? f.field}: ${f.raw}`}
-                aria-label={`${FIELD_LABELS[f.field] ?? f.field}: ${f.raw}`}
-                onClick={() => onSelect(keyOf(f))}
-                style={style}
-                className={`absolute border-2 rounded-sm ${colour} ${isSel ? 'ring-2 ring-navy ring-offset-1' : ''}`}
-              />
-            );
-          })
-      )}
-    </div>
+    <BoxedPage
+      load={() => getPageImage(documentId, versionNo, page)}
+      loadKey={`${documentId}/${versionNo}/${page}`}
+      alt={`Page ${page} of the stored original`}
+      width={width}
+      height={height}
+      boxes={boxes}
+      selected={selected}
+      onSelect={onSelect}
+    />
   );
 };
 

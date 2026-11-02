@@ -4,7 +4,6 @@ import { FlaskConical } from 'lucide-react';
 /** Phase of BUILD_PLAN.md that makes each demo screen real. */
 export const DEMO_SCREENS: Record<string, string> = {
   '/dashboard': 'Phase 26 (reports and UI polish)',
-  '/verify': 'Phase 8 (verify)',
   '/audit': 'Phases 20 and 21 (transparency log, chain of custody)',
   '/access-requests': 'Phase 17 (access control)',
   '/investigation-tools': 'Phases 24 and 25 (tamper window, backdating checks)',

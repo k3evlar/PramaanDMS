@@ -7,6 +7,8 @@ import { RoleGuard } from './components/layout/RoleGuard';
 import { canSeeAccessRequests, hasPermission, type Permission } from './store/sessionStore';
 import type { Role } from './types';
 import { LIVE } from './api/mode';
+import { BACKEND_ROLE } from './api/http';
+import { READ_ROLES } from './api/live';
 import { DemoNotice } from './pages/live/DemoNotice';
 
 // Route-level code splitting: each page loads on first visit.
@@ -28,6 +30,8 @@ const LiveCasesPage = page(() => import('./pages/live/LiveCasesPage'), 'LiveCase
 const LiveCaseDetailPage = page(() => import('./pages/live/LiveCaseDetailPage'), 'LiveCaseDetailPage');
 const LiveUploadPage = page(() => import('./pages/live/LiveUploadPage'), 'LiveUploadPage');
 const LiveDocumentPage = page(() => import('./pages/live/LiveDocumentPage'), 'LiveDocumentPage');
+const LiveVerifyPage = page(() => import('./pages/live/LiveVerifyPage'), 'LiveVerifyPage');
+const LiveVerificationPage = page(() => import('./pages/live/LiveVerificationPage'), 'LiveVerificationPage');
 
 const guard = (allow: (role: Role) => boolean, element: React.ReactNode) => <RoleGuard allow={allow}>{element}</RoleGuard>;
 const needs = (permission: Permission) => (role: Role) => hasPermission(role, permission);
@@ -37,6 +41,8 @@ const demo = (path: string, element: React.ReactNode) => (LIVE ? <DemoNotice pat
 // Who may open a live screen is decided by the backend's case membership; the app only hides
 // what a role can never use.
 const anyMemberRole = () => true;
+// Verify needs a role that may read documents (Forensic Analyst maps to Auditor, which may not).
+const canVerifyLive = (role: Role) => READ_ROLES.includes(BACKEND_ROLE[role]);
 
 const appRoutes: RouteObject[] = [
   { index: true, element: <Navigate to={LIVE ? '/cases' : '/dashboard'} replace /> },
@@ -47,14 +53,16 @@ const appRoutes: RouteObject[] = [
         { path: 'cases/:caseId', element: guard(anyMemberRole, <LiveCaseDetailPage />) },
         { path: 'upload', element: guard(needs('upload'), <LiveUploadPage />) },
         { path: 'documents/:documentId', element: guard(anyMemberRole, <LiveDocumentPage />) },
+        { path: 'verify', element: guard(canVerifyLive, <LiveVerifyPage />) },
+        { path: 'verify/:verificationId', element: guard(canVerifyLive, <LiveVerificationPage />) },
       ]
     : [
         { path: 'cases', element: guard(needs('cases'), <CasesPage />) },
         { path: 'cases/:caseId', element: guard(needs('cases'), <CaseDetailPage />) },
         { path: 'upload', element: guard(needs('upload'), <UploadPage />) },
+        { path: 'verify', element: guard(needs('verify'), <VerifyPage />) },
+        { path: 'verify/:verificationId', element: guard(needs('view_verifications'), <VerificationResultPage />) },
       ]),
-  { path: 'verify', element: guard(needs('verify'), demo('/verify', <VerifyPage />)) },
-  { path: 'verify/:verificationId', element: guard(needs('view_verifications'), demo('/verify', <VerificationResultPage />)) },
   { path: 'audit', element: guard(needs('audit'), demo('/audit', <AuditPage />)) },
   { path: 'access-requests', element: guard(canSeeAccessRequests, demo('/access-requests', <AccessRequestsPage />)) },
   { path: 'investigation-tools', element: guard(needs('tools'), demo('/investigation-tools', <InvestigationToolsPage />)) },
