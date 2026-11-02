@@ -7,7 +7,8 @@
    numbered in the order they were sent. Each cleaned page is also searched for redaction boxes.
 4. A redaction box: Not supported (FR-21). Otherwise extract the candidate's fields with the same
    key and apply the verdict rules (rules.py).
-5. Store one verdict per job. A job that already finished is left as it is.
+5. Store one verdict per job, and with it the candidate's field map for the change view (Phase 9;
+   not for a redacted copy). A job that already finished is left as it is.
 
 Errors stored on the job are short fixed messages; they never contain document content.
 """
@@ -33,7 +34,7 @@ from ..legalhash.fingerprint import key_id
 from ..legalhash.models import DONE, FAILED, FINISHED, QUEUED, RUNNING, FieldMap, OcrResult, ProcessingJob
 from ..legalhash.ocr_config import PREPROCESS_VERSION, PreprocessConfig
 from ..legalhash.ocr_task import TRANSIENT, JobFailed, _set, engine_for, orientation_engine
-from .models import Candidate
+from .models import Candidate, CandidateFieldMap
 from .record import base_record
 from .rules import MIN_CONF, VERIFY_RULES_VERSION, decide
 
@@ -132,6 +133,7 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
         candidate = {"candidate_id": str(cand_id), "sha256": cand_sha, "files": len(files),
                      "page_count": len(ocr["pages"]), "pages": [_page_size(p) for p in ocr["pages"]],
                      "low_quality_pages": ocr["low_quality_pages"]}
+        cand_map: dict[str, Any] | None = None
         if boxes:
             from .redaction import describe
             rec = base_record(verdict="Not supported", severity="None", original=original, candidate=candidate,
@@ -175,6 +177,9 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
             s.add(Verdict(document_version_id=version_id, candidate_sha256=cand_sha, verdict=rec["verdict"],
                           severity=rec["severity"], record=rec, created_by=requested_by, candidate_id=cand_id,
                           job_id=job_id, rerun_of=first))
+            if cand_map is not None:
+                s.add(CandidateFieldMap(job_id=job_id, candidate_id=cand_id, key_id=cand_map["key_id"],
+                                        record=cand_map))
             job = s.get(ProcessingJob, job_id)
             job.status, job.error, job.finished_at = DONE, None, utcnow()  # type: ignore[union-attr]
     except IntegrityError:

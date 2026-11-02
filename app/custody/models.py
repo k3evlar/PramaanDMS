@@ -23,7 +23,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                "ocr.requested",  # Phase 6: a user asked for OCR of a stored version
                "document.page_viewed",  # web UI: a page preview of a stored version was shown
                # Phase 8: a copy sent for checking, refused, re-run, or its result read
-               "verify.requested", "verify.rejected", "verify.rerun_requested", "verdict.viewed")
+               "verify.requested", "verify.rejected", "verify.rerun_requested", "verdict.viewed",
+               # Phase 9 change view: a copy's values or a page of a copy was shown
+               "verdict.values_viewed", "candidate.page_viewed")
 
 
 class CustodyEvent(Base):

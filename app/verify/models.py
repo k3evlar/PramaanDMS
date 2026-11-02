@@ -30,3 +30,20 @@ class Candidate(Base):
     declared_redacted: Mapped[bool] = mapped_column(Boolean, default=False)
     created_by: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class CandidateFieldMap(Base):
+    """The copy's field map from one verify job (Phase 9, migration 0006): the same output as an
+    original's field map (fields.extract), so the change view can show what the copy says next to
+    what the original says. The verdict record itself stays free of values. Not made for a copy
+    that is not compared (redacted). Append-only for the app role; Phase 18 encrypts it with the
+    other OCR text (threat T15)."""
+
+    __tablename__ = "candidate_field_maps"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("processing_jobs.id"), unique=True)
+    candidate_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("candidates.id"), index=True)
+    key_id: Mapped[str] = mapped_column(String(32))
+    record: Mapped[dict[str, Any]] = mapped_column(JSONType)  # fields.extract output
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

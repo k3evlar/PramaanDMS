@@ -4,6 +4,8 @@ POST /documents/{document_id}/versions/{version_no}/verify   202 (or 201 when se
 GET  /documents/{document_id}/verifications                   the document's verifications
 GET  /verifications/{verification_id}                         status, verdict and re-runs
 POST /verifications/{verification_id}/rerun                   run it again (FR-23)
+GET  /verifications/{verification_id}/values                  old and new text of each change
+GET  /verifications/{verification_id}/pages/{page_no}         a page of the copy (PNG)
 
 The verdict record schema is described in docs/VERIFY_API.md.
 """
@@ -18,6 +20,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from ..access.identity import Actor, current_actor
 from ..deps import client_ip, object_store, session_factory
+from ..evidence.pages import preview_response
 from ..evidence.storage import ObjectStore
 from . import service
 
@@ -60,3 +63,16 @@ def rerun(verification_id: uuid.UUID, request: Request, response: Response, acto
     if job is None:
         response.status_code = 201
     return service.get_verification(sf, actor, verification_id, client_ip(request))
+
+
+@router.get("/verifications/{verification_id}/values")
+def get_values(verification_id: uuid.UUID, request: Request, actor: ActorDep, sf: SessionsDep) -> dict[str, Any]:
+    return service.get_values(sf, actor, verification_id, client_ip(request))
+
+
+@router.get("/verifications/{verification_id}/pages/{page_no}", response_class=Response,
+            responses={200: {"content": {"image/png": {}}}})
+def candidate_page(verification_id: uuid.UUID, page_no: int, request: Request, actor: ActorDep, sf: SessionsDep,
+                   store: StoreDep) -> Response:
+    return preview_response(service.render_candidate_page(sf, store, actor, verification_id, page_no,
+                                                          client_ip(request)))

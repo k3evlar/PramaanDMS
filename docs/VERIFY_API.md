@@ -1,4 +1,4 @@
-# Verify API and verdict record (Phase 8)
+# Verify API and verdict record (Phases 8 and 9)
 
 Verify compares a copy of a document (the **candidate**) with one stored version and returns one
 result: Identical, Equivalent, Tampered (Major or Minor), Inconclusive, or Not supported for a
@@ -13,7 +13,8 @@ identity headers until Phase 16).
 A member of the case with the role IO, Supervisor or Clerk (the roles that may read documents).
 Auditors and admins cannot: the change list points at document content. Every request, refusal,
 re-run and result view writes a custody event: `verify.requested`, `verify.rejected`,
-`verify.rerun_requested`, `verdict.viewed`.
+`verify.rerun_requested`, `verdict.viewed`. The change view (Phase 9) adds `verdict.values_viewed`
+and `candidate.page_viewed`.
 
 ## Endpoints
 
@@ -23,6 +24,8 @@ re-run and result view writes a custody event: `verify.requested`, `verify.rejec
 | `GET /verifications/{verification_id}` | Status, first verdict and every re-run | 200 |
 | `GET /documents/{document_id}/verifications` | The document's verifications, newest first, without records | 200 |
 | `POST /verifications/{verification_id}/rerun` | Run a finished verification again | 201 (checked at once) or 202 (queued) |
+| `GET /verifications/{verification_id}/values` | Phase 9. The text read on each side of every item in the first verdict's `changes` and `could_not_verify`, in the same order: `{available, changes: [{original: [text], candidate: [text]}], could_not_verify: [...]}`. A text is `null` when no entry matches. `available` is false for a copy that was not compared (Identical, Not supported, not finished) | 200 |
+| `GET /verifications/{verification_id}/pages/{page_no}` | Phase 9. One page of the stored copy as a PNG, checked against its SHA-256 first (409 `candidate_changed` if not). Pages run through the files in the order sent. 404 for an Identical copy (nothing stored) | 200 |
 
 File rules are the upload rules (type by content, 25 MB in total, at most 30 pages). Several files
 must all be single-page images. Errors use the usual body `{"error": code, "message": text}`:
@@ -97,8 +100,21 @@ value or any other document text.
 | `ms` | Run time in milliseconds |
 
 Boxes are `[page, x0, y0, x1, y1]` in the pixels of that page as it was read (a PDF page rendered
-at 300 dpi, or the image as stored), so they can be drawn as shares of `pages[].width` and
-`height`.
+at 300 dpi, or the image as stored, before EXIF rotation), so they can be drawn as shares of
+`pages[].width` and `height`.
+
+Page previews (the copy's pages here and the original's at
+`/documents/{id}/versions/{n}/pages/{p}`) are turned upright for a photo with an EXIF orientation.
+The header `X-Pramaan-Orientation` gives the EXIF value applied (1: none), and the boxes must be
+turned the same way before they are drawn.
+
+## Values (Phase 9)
+
+The record never holds values. Each verify job that compares fields also stores the copy's field
+map (`candidate_field_maps`, append-only, migration 0006), and `/values` joins the record back to
+both field maps by key, page and boxes. Who may read values is the same as for the original's
+field map (IO, Supervisor, Clerk members). Values are stored as read, like the OCR text; Phase 18
+encrypts both (threat T15).
 
 ## Repeatability (FR-23)
 

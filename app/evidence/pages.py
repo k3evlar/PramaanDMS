@@ -5,9 +5,10 @@ from write-once storage and checked against the SHA-256 recorded at upload first
 never shows bytes that differ from the evidence. Every preview is a custody event (threat T14).
 
 Coordinates: OCR boxes (Phase 6) are in pixels of the page as OCR saw it (PDF pages rendered at
-300 dpi, images as stored). The preview is smaller; the browser scales the boxes by
-preview width / OCR page width. EXIF rotation is not applied, so boxes and preview stay in the
-same pixel grid.
+300 dpi, images as stored, before EXIF rotation). The preview is smaller and, for a photo with an
+EXIF orientation, turned upright (Phase 9: phone photos). The preview says which EXIF
+orientation it applied (`Preview.orientation`, 1 for none), and the browser turns and scales the
+boxes the same way.
 """
 
 from __future__ import annotations
@@ -15,9 +16,11 @@ from __future__ import annotations
 import hashlib
 import io
 import uuid
+from dataclasses import dataclass
 
 import pypdfium2 as pdfium
-from PIL import Image
+from fastapi import Response
+from PIL import Image, ImageOps
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -30,10 +33,17 @@ from .storage import ObjectStore
 
 PREVIEW_DPI = 100  # PDF pages: 100 dpi gives about 830 x 1170 px for A4
 MAX_SIDE = 1400  # images are scaled down to this longest side
+EXIF_ORIENTATION = 0x0112
+
+
+@dataclass(frozen=True)
+class Preview:
+    png: bytes
+    orientation: int  # the EXIF orientation applied (1 to 8; 1: as stored)
 
 
 def render_page(sf: sessionmaker[Session], store: ObjectStore, actor: Actor, document_id: uuid.UUID,
-                version_no: int, page_no: int, client_ip: str | None) -> bytes:
+                version_no: int, page_no: int, client_ip: str | None) -> Preview:
     with sf() as s, s.begin():
         doc = s.get(Document, document_id)
         if doc is None:
@@ -53,6 +63,13 @@ def render_page(sf: sessionmaker[Session], store: ObjectStore, actor: Actor, doc
     data = store.read(key, storage_version)
     if hashlib.sha256(data).hexdigest() != sha:
         raise ApiError(409, "original_changed", "The stored original does not match its recorded SHA-256.")
+    return to_png(data, media, page_no)
+
+
+def to_png(data: bytes, media: str, page_no: int) -> Preview:
+    """One page of a checked file as a preview PNG (PDF page `page_no`; images: the first frame,
+    turned upright by its EXIF orientation)."""
+    orientation = 1
     if media == "application/pdf":
         pdf = pdfium.PdfDocument(data)
         try:
@@ -62,8 +79,16 @@ def render_page(sf: sessionmaker[Session], store: ObjectStore, actor: Actor, doc
     else:
         with Image.open(io.BytesIO(data)) as im:
             im.seek(0)  # TIFF: first frame, as OCR reads it
-            img = im.convert("RGB")
+            value = im.getexif().get(EXIF_ORIENTATION, 1)
+            orientation = value if isinstance(value, int) and 1 <= value <= 8 else 1
+            img = ImageOps.exif_transpose(im).convert("RGB")  # a no-op when orientation is 1
         img.thumbnail((MAX_SIDE, MAX_SIDE))
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
-    return buf.getvalue()
+    return Preview(buf.getvalue(), orientation)
+
+
+def preview_response(p: Preview) -> Response:
+    # Evidence images must not sit in shared caches; the browser may keep them for a short time.
+    return Response(p.png, media_type="image/png",
+                    headers={"Cache-Control": "private, max-age=300", "X-Pramaan-Orientation": str(p.orientation)})

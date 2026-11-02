@@ -16,14 +16,15 @@ from sqlalchemy.exc import ProgrammingError
 def test_schema_is_at_the_latest_revision(app_url: str) -> None:
     engine = create_engine(app_url)
     with engine.connect() as conn:
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0005"
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0006"
         assert conn.scalar(text("SELECT data_type FROM information_schema.columns WHERE table_name = "
                                 "'custody_events' AND column_name = 'details'")) == "jsonb"
     engine.dispose()
 
 
 @pytest.mark.parametrize("table", ["custody_events", "document_versions", "storage_objects",
-                                   "candidates", "verdicts"])  # the last two: Phase 8
+                                   "candidates", "verdicts",  # Phase 8
+                                   "candidate_field_maps"])  # Phase 9
 def test_app_role_has_no_update_or_delete_on_evidence_tables(app_url: str, table: str) -> None:
     engine = create_engine(app_url)
     with engine.connect() as conn:

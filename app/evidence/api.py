@@ -113,6 +113,5 @@ def get_document(document_id: uuid.UUID, request: Request, actor: ActorDep, sf: 
             responses={200: {"content": {"image/png": {}}}})
 def page_preview(document_id: uuid.UUID, version_no: int, page_no: int, request: Request, actor: ActorDep,
                  sf: SessionsDep, store: StoreDep) -> Response:
-    png = pages.render_page(sf, store, actor, document_id, version_no, page_no, client_ip(request))
-    # Evidence images must not sit in shared caches; the browser may keep them for a short time.
-    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+    return pages.preview_response(pages.render_page(sf, store, actor, document_id, version_no, page_no,
+                                                    client_ip(request)))

@@ -10,6 +10,7 @@ the candidate files (same type and size rules as uploads). Then:
   field key (D106). The job id is queued only after the database commit.
 
 Every request, refusal, re-run and result view writes a custody event (FR-32, threat T14).
+So does every view of a copy's values or page images (Phase 9 change view).
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, BinaryIO
+from typing import TYPE_CHECKING, Any, BinaryIO
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -36,8 +37,12 @@ from ..evidence.models import Document, DocumentVersion, StorageObject, Verdict
 from ..evidence.storage import ObjectExists, ObjectStore, StorageError, StoredObject
 from ..legalhash.models import FAILED, FINISHED, QUEUED, FieldMap, ProcessingJob
 from ..validation import clean_filename
-from .models import Candidate
+from .models import Candidate, CandidateFieldMap
 from .record import base_record, differing_keys, same_result
+from .values import change_values
+
+if TYPE_CHECKING:
+    from ..evidence.pages import Preview
 
 log = logging.getLogger("pramaan.verify")
 Enqueue = Callable[[uuid.UUID], None]
@@ -317,3 +322,52 @@ def rerun(sf: sessionmaker[Session], actor: Actor, candidate_id: uuid.UUID, enqu
     if job_id is not None:
         enqueue(job_id)
     return job_id
+
+
+def get_values(sf: sessionmaker[Session], actor: Actor, candidate_id: uuid.UUID,
+               client_ip: str | None) -> dict[str, Any]:
+    """Old and new text behind the first verdict's changes (Phase 9 change view). Same readers as
+    the original's field map. `available` is false when the copy was not compared (Identical,
+    Not supported, not finished) or was compared before copies' field maps were kept."""
+    with sf() as s, s.begin():
+        c, doc = _candidate_for_reader(s, actor, candidate_id)
+        first = s.scalar(select(Verdict).where(Verdict.candidate_id == c.id, Verdict.rerun_of.is_(None)))
+        cmap = s.scalar(select(CandidateFieldMap).where(CandidateFieldMap.job_id == first.job_id))             if first is not None and first.job_id is not None else None
+        fm_id = (first.record.get("original") or {}).get("field_map_id") if first is not None else None
+        omap = s.get(FieldMap, uuid.UUID(fm_id)) if cmap is not None and fm_id else None
+        if cmap is None or omap is None:
+            return {"verification_id": str(c.id), "available": False, "changes": [], "could_not_verify": []}
+        record(s, "verdict.values_viewed", actor, case_id=doc.case_id, document_id=doc.id,
+               version_id=c.document_version_id, client_ip=client_ip,
+               details={"candidate_id": str(c.id), "verdict_id": str(first.id)})  # type: ignore[union-attr]
+        out = change_values(first.record, omap.record, cmap.record)  # type: ignore[union-attr]
+        return {"verification_id": str(c.id), "available": True, **out}
+
+
+def render_candidate_page(sf: sessionmaker[Session], store: ObjectStore, actor: Actor, candidate_id: uuid.UUID,
+                          page_no: int, client_ip: str | None) -> Preview:
+    """One page of a stored copy as a preview PNG, checked against its recorded SHA-256 first.
+    Pages are numbered as the worker numbers them: through the files in the order sent."""
+    from ..evidence.pages import to_png  # image libraries load only when a page is asked for
+
+    with sf() as s, s.begin():
+        c, doc = _candidate_for_reader(s, actor, candidate_id)
+        if not c.files:  # an exact copy: nothing was stored
+            raise ApiError(404, "page_not_found", "This copy was identical to the original; open the original.")
+        if not 1 <= page_no <= c.page_count:
+            raise ApiError(404, "page_not_found", f"This copy has {c.page_count} page(s).")
+        local = page_no
+        for f in c.files:
+            if local <= f["page_count"]:
+                break
+            local -= f["page_count"]
+        so = s.get(StorageObject, uuid.UUID(f["storage_object_id"]))
+        record(s, "candidate.page_viewed", actor, case_id=doc.case_id, document_id=doc.id,
+               version_id=c.document_version_id, client_ip=client_ip,
+               details={"candidate_id": str(c.id), "page": page_no})
+        key, storage_version, sha, media = so.object_key, so.version_id, f["sha256"], f["media_type"]  # type: ignore[union-attr]
+
+    data = store.read(key, storage_version)
+    if hashlib.sha256(data).hexdigest() != sha:
+        raise ApiError(409, "candidate_changed", "The stored copy does not match its recorded SHA-256.")
+    return to_png(data, media, local)
