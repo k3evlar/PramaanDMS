@@ -114,3 +114,14 @@ def test_database_roles_script_is_least_privilege() -> None:
     assert "<<'SQL'" in sql  # quoted heredoc: the shell does not expand anything inside
     assert "GRANT ALL" not in sql.upper()
     assert "REVOKE CREATE ON SCHEMA public FROM PUBLIC" in sql
+
+
+def test_worker_alone_resolves_every_foreign_key() -> None:
+    """The worker process never imports app.main; its models must still see every table (Phase 8:
+    processing_jobs.candidate_id points at candidates, a table of another module)."""
+    import subprocess
+    import sys
+    code = ("import app.worker, app.legalhash.ocr_task; from app.db import Base; "
+            "[fk.column for t in Base.metadata.tables.values() for fk in t.foreign_keys]; print('ok')")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0 and out.stdout.strip() == "ok", out.stderr[-2000:]

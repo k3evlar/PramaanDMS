@@ -1,0 +1,79 @@
+"""Verify on the running stack (Phase 8): nginx, API, Valkey, the worker with the real OCR engine
+and field key, PostgreSQL and SeaweedFS. It leaves one test case, one locked original and two
+locked candidate files in the dev stack.
+"""
+
+from __future__ import annotations
+
+import io
+import time
+
+import httpx
+import pytest
+from PIL import Image, ImageDraw, ImageFont
+
+HEADERS = {"X-Pramaan-User": "it.verifier", "X-Pramaan-Role": "IO"}
+
+
+@pytest.fixture(scope="module")
+def base(dotenv: dict[str, str]) -> str:
+    return f"http://127.0.0.1:{dotenv.get('PRAMAAN_HTTP_PORT', '8080')}/api"
+
+
+def page_png(fir: str = "142/2026", noise: int = 0) -> bytes:
+    im = Image.new("RGB", (1240, 900), "white")
+    d = ImageDraw.Draw(im)
+    font = ImageFont.load_default(size=40)
+    d.text((80, 60), "FIRST INFORMATION REPORT", fill="black", font=font)
+    d.text((80, 160), f"3. FIR No.: {fir}", fill="black", font=font)
+    d.text((80, 260), "Date of report: 12.03.2026", fill="black", font=font)
+    if noise:
+        d.point([(5 + noise, 5)], fill="black")  # a different file with the same text
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def wait(http: httpx.Client, path: str) -> dict:
+    deadline = time.time() + 180
+    while time.time() < deadline:
+        body = http.get(path).json()
+        if body["status"] not in ("queued", "running"):
+            return body
+        time.sleep(1)
+    raise AssertionError(f"timed out: {body}")
+
+
+def test_verify_end_to_end_on_the_stack(base: str) -> None:
+    with httpx.Client(base_url=base, headers=HEADERS, timeout=30) as http:
+        case = http.post("/cases", json={"title": "Integration test (verify)"}).json()
+        up = http.post(f"/cases/{case['id']}/documents", data={"doc_type": "FIR", "title": "Verify test"},
+                       files={"file": ("page.png", page_png(), "image/png")})
+        assert up.status_code == 201, up.text
+        doc = up.json()["document_id"]
+        job = http.post(f"/documents/{doc}/versions/1/ocr").json()
+        assert wait(http, f"/ocr-jobs/{job['job_id']}")["status"] == "done"
+
+        same = http.post(f"/documents/{doc}/versions/1/verify", files={"files": ("same.png", page_png(), "image/png")})
+        assert same.status_code == 201 and same.json()["verdict"]["verdict"] == "Identical", same.text
+
+        sent = http.post(f"/documents/{doc}/versions/1/verify",
+                         files={"files": ("copy.png", page_png("143/2026"), "image/png")})
+        assert sent.status_code == 202, sent.text
+        vid = sent.json()["verification_id"]
+        out = wait(http, f"/verifications/{vid}")
+        v = out["verdict"]
+        assert out["status"] == "done" and v is not None, out
+        assert (v["verdict"], v["severity"]) == ("Tampered", "Major"), v["record"]
+        assert [c["key"] for c in v["record"]["changes"]] == ["fir_number"]
+        assert v["record"]["changes"][0]["candidate"][0]["page"] == 1
+        assert v["record"]["versions"]["ocr_engine"] == "ppocrv5_mobile"
+
+        r = http.post(f"/verifications/{vid}/rerun")
+        assert r.status_code == 202, r.text
+        deadline = time.time() + 180
+        while time.time() < deadline and not http.get(f"/verifications/{vid}").json()["reruns"]:
+            time.sleep(1)
+        [again] = http.get(f"/verifications/{vid}").json()["reruns"]
+        assert again["matches_first"] is True, again["differs_in"]
+        assert [x["verification_id"] for x in http.get(f"/documents/{doc}/verifications").json()] == [vid, same.json()["verification_id"]]

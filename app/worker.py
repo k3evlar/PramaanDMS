@@ -13,6 +13,7 @@ from functools import lru_cache
 
 from celery import Celery
 
+from . import models as _all_models  # noqa: F401 - every table, so foreign keys between modules resolve
 from .config import Settings, get_settings
 from .logs import configure_logging
 
