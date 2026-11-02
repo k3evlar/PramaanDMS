@@ -13,7 +13,7 @@ Update this at the end of every phase.
 | 5 | Evidence intake (basic) | Done | 2026-10-24 | All 4 exit criteria met on real services: end-to-end upload stores SHA-256; a locked original cannot be overwritten or deleted (COMPLIANCE, even by the admin identity); a `document.uploaded` custody event is recorded; unit tests pass in CI. 9 of 9 integration tests pass locally (they need Docker, so CI does not run them). Fixes in D99 |
 | 6 | OCR pipeline | Done, photo weak spot accepted | 2026-10-25 | Engine chosen with benchmark table (`docs/OCR_BENCHMARK.md`, D103); OCR runs as a background job storing words, boxes and confidences (real stack); tests pass; licence note written; committed. Photo bar not met and accepted by the owner as a known weak spot (D104): train/val 0.946, held-out test_unseen 0.828 critical exact on simulated photos |
 | 7 | Fact check (field fingerprint) | Done | 2026-10-25 | All 3 exit criteria met on clean input, each run once on the held-out splits: extraction accuracy measured and recorded (1.0 on clean text for train, val, test and test_unseen; through OCR 0.992 to 1.0 digital and scan, 0.922 photo on test_unseen pages); 0 of 1,860 equivalence traps changed; 1,175 of 1,175 single-character field edits caught. Through OCR, format-only copies often show false changes (`docs/FIELD_EXTRACTION.md` section 4): input for Phase 8 |
-| 8 | Verify v1 | Not started | | |
+| 8 | Verify v1 | Done | 2026-11-02 | All 3 exit criteria met: all four verdicts (and Not supported) reached on dataset copies, in the val evaluation and through the real stack; all 211 Tampered results on val name the field and its page and box; 12 of 12 re-runs on the stack and every re-run test match. Val at min_conf 0.80: Tampered caught 0.57 / 0.64 / 0.62, false alarm on honest copies 0.02 / 0.09 / 0.13, Inconclusive on honest copies 0.29 / 0.37 / 0.46 (digital / scan / photo, `docs/VERIFY_RESULTS.md`). Narrative wording, stamps and annotations are not compared yet |
 | 9 | Basic UI (working demo milestone) | Partly built (ahead of Phase 8) | | Frontend integrated on branch `frontend-integration` (D109, D110): sign-in, cases, upload, document view with OCR field boxes use the API; other screens are labelled demo data. Exit (verify a photo in the browser) waits for Phase 8 |
 | 10 | Real capture set and augmentation | Not started | | |
 | 11 | Baselines | Not started | | |
@@ -546,6 +546,37 @@ Known issues:
 A full check of `dataset_v3` (validator and generator QA pass; all 19,680 files open) found 110 groups of two versions of the same original with byte-identical digital PDFs: 101 E7 role swaps (train 63, val 15, test 13, test_unseen 10) and 9 E9 exhibit descriptions (train 7, val 1, test 1). Labels and split agree inside every pair and no version equals its original, so no label is wrong. The dataset is not changed; `ml/data/eval_exclude_v3.csv` lists the 110 repeated versions for evaluation to skip (from Phase 8 on). Run: `.venv/Scripts/python -m ml.data.eval_exclusions --data dataset_v3 --out ml/data/eval_exclude_v3.csv`. Tests: 4 of 4.
 
 Known issue: Phase 7's reported numbers were measured with the repeats included. They are not re-run.
+
+### Phase 8: Verify v1 (2026-11-02, done)
+
+Branch `phase-08` (from `main`, which now holds Phase 7 and the frontend integration; local, not pushed). Owner choices: the recommended options (candidates stored write-once; redaction found by a check plus a checkbox; threshold tuned on val, test untouched; backend only, the Verify screen is Phase 9).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Rules | `app/verify/rules.py`: clear change wins, unclear differences go to "could not verify", severity from the change kinds; `fingerprint.compared_entities` exposes the entity lists the Phase 7 comparison uses (no change in behaviour) | `pytest tests/app/test_verify_rules.py` |
+| 2 API and worker | `app/verify/` (service, api, task, record, redaction, models); migration 0005 (`candidates`, verify jobs, verdict links, append-only); custody events `verify.requested`, `verify.rejected`, `verify.rerun_requested`, `verdict.viewed`; `pramaan.verify` task | `pytest tests/app/test_verify_api.py`; `docs/VERIFY_API.md` |
+| 3 Tuning on val | Sample of 167 versions x 3 captures (`analysis/verify/make_sample.py`), 513 new OCR pages, evaluation and redaction check; three rounds of rules (D114) | `python analysis/verify/evaluate_verify.py --split val`; `docs/VERIFY_RESULTS.md` |
+| 4 Stack | Worker loads every model (bug found by the stack test); verify integration test; dataset copies through the real API | `PRAMAAN_IT=1 pytest tests/integration`; `python analysis/verify/stack_samples.py` |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| All 4 verdicts work on dataset samples | Val evaluation (digital): Identical 6 of 6, Equivalent 33 of 48, Tampered 62 of 108, Inconclusive 2 of 2, Not supported 3 of 3. Real stack: each of the five results reached at least once on dataset copies (12 copies, `docs/VERIFY_RESULTS.md` section 6) |
+| Every Tampered verdict lists the exact field and location | 211 of 211 Tampered results on val: every change names its field and page and box (or the page count). Labelled changed fields found in the change list: 0.91 / 0.92 / 0.93 |
+| Re-run matches the stored verdict | 12 of 12 on the stack (OCR included); unit tests for match and for a reported difference |
+
+Test results (2026-11-02): 955 passed, 17 skipped without Docker (35 new); 17 of 17 integration tests pass on the stack (new: verify end to end; candidates and verdicts append-only for the app role); frontend 54 of 54; bandit clean.
+
+Changes to earlier phases: `fingerprint.compared_entities` (Phase 7, refactor only); `processing_jobs` allows kind `verify`; the worker imports all models; the app factory takes `enqueue_verify`.
+
+Known issues:
+- Honest scans and photos are often Inconclusive (0.37 and 0.46 on val), and 9% of honest scans and 13% of honest photos still show a false change (names and items misread with high confidence). Phases 10, 13 and 15.
+- Narrative wording, stamps, seals, signatures, annotations and page order are not compared yet (Phases 12, 14, 15); copies changed only there often come out Equivalent.
+- A whole field erased from a copy gives Inconclusive, not Tampered (D114).
+- 2 of 10 redacted photo copies on val were not found; white-out is not detected as redaction.
+- The tuning sample has six base documents; numbers are first estimates. Test and test_unseen are untouched until Phase 27.
+- No rate limit on verify yet (Phase 22).
 
 ### Verify when Docker is on (running list)
 

@@ -1,0 +1,5676 @@
+{
+ "split": "val",
+ "versions": 167,
+ "missing_ocr": [],
+ "by_threshold": {
+  "0.5": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 9,
+     "Tampered -> Tampered": 69
+    },
+    "tampered_recall": 0.6389,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.9294,
+    "field_localization_n": 85,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 50,
+      "Inconclusive": 1
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 18,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 9,
+     "Tampered -> Tampered": 79
+    },
+    "tampered_recall": 0.7315,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.3333,
+    "equivalent_n": 54,
+    "field_localization": 0.9294,
+    "field_localization_n": 85,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 50,
+      "Inconclusive": 1
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 23,
+      "Inconclusive": 4,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Tampered": 2,
+      "Equivalent": 2
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Tampered": 1,
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Tampered": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 24,
+     "Equivalent -> Tampered": 8,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 14,
+     "Tampered -> Tampered": 76
+    },
+    "tampered_recall": 0.7037,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1481,
+    "inconclusive_on_equivalent": 0.4444,
+    "equivalent_n": 54,
+    "field_localization": 0.9512,
+    "field_localization_n": 82,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Tampered": 2,
+      "Inconclusive": 5,
+      "Equivalent": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 50,
+      "Inconclusive": 1
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 19,
+      "Inconclusive": 5,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Tampered": 2,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Tampered": 2,
+      "Equivalent": 1,
+      "Inconclusive": 2
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Tampered": 1,
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.6": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 14,
+     "Tampered -> Tampered": 64
+    },
+    "tampered_recall": 0.5926,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.9259,
+    "field_localization_n": 81,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 45,
+      "Inconclusive": 6
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Tampered": 5,
+      "Inconclusive": 1
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Tampered": 3,
+      "Inconclusive": 3
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 18,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 14,
+     "Tampered -> Tampered": 74
+    },
+    "tampered_recall": 0.6852,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.3333,
+    "equivalent_n": 54,
+    "field_localization": 0.9259,
+    "field_localization_n": 81,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 46,
+      "Inconclusive": 5
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 22,
+      "Inconclusive": 5,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Tampered": 2,
+      "Equivalent": 2
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Tampered": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 25,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 18,
+     "Tampered -> Tampered": 72
+    },
+    "tampered_recall": 0.6667,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.463,
+    "equivalent_n": 54,
+    "field_localization": 0.9367,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Tampered": 2,
+      "Inconclusive": 5,
+      "Equivalent": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 47,
+      "Inconclusive": 4
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 18,
+      "Inconclusive": 6,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Tampered": 2,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 3,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Tampered": 1,
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Tampered": 6
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Tampered": 3,
+      "Inconclusive": 3
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.7": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 16,
+     "Tampered -> Tampered": 62
+    },
+    "tampered_recall": 0.5741,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.9114,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 19,
+     "Equivalent -> Tampered": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 19,
+     "Tampered -> Tampered": 69
+    },
+    "tampered_recall": 0.6389,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1111,
+    "inconclusive_on_equivalent": 0.3519,
+    "equivalent_n": 54,
+    "field_localization": 0.9241,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 21,
+      "Inconclusive": 6,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 3,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Tampered": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 3
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 5,
+      "Tampered": 1
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 25,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 21,
+     "Tampered -> Tampered": 69
+    },
+    "tampered_recall": 0.6389,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.463,
+    "equivalent_n": 54,
+    "field_localization": 0.9231,
+    "field_localization_n": 78,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Tampered": 2,
+      "Inconclusive": 5,
+      "Equivalent": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 46,
+      "Inconclusive": 5
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 16,
+      "Inconclusive": 8,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Tampered": 2,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 3,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 2,
+      "Equivalent": 3
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Tampered": 1,
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Tampered": 3,
+      "Inconclusive": 3
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.75": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 16,
+     "Tampered -> Tampered": 62
+    },
+    "tampered_recall": 0.5741,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.9114,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 19,
+     "Equivalent -> Tampered": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 19,
+     "Tampered -> Tampered": 69
+    },
+    "tampered_recall": 0.6389,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1111,
+    "inconclusive_on_equivalent": 0.3519,
+    "equivalent_n": 54,
+    "field_localization": 0.9241,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 21,
+      "Inconclusive": 6,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 3,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Tampered": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 3
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 5,
+      "Tampered": 1
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 25,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 22,
+     "Tampered -> Tampered": 68
+    },
+    "tampered_recall": 0.6296,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.463,
+    "equivalent_n": 54,
+    "field_localization": 0.9351,
+    "field_localization_n": 77,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Tampered": 2,
+      "Inconclusive": 5,
+      "Equivalent": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 45,
+      "Inconclusive": 6
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 16,
+      "Inconclusive": 8,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Tampered": 2,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 3,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 2,
+      "Equivalent": 3
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Tampered": 1,
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.8": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 16,
+     "Tampered -> Tampered": 62
+    },
+    "tampered_recall": 0.5741,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.9114,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 20,
+     "Equivalent -> Tampered": 5,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 19,
+     "Tampered -> Tampered": 69
+    },
+    "tampered_recall": 0.6389,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0926,
+    "inconclusive_on_equivalent": 0.3704,
+    "equivalent_n": 54,
+    "field_localization": 0.9241,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 21,
+      "Inconclusive": 6,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 3,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Tampered": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 3
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 5,
+      "Tampered": 1
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 25,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 23,
+     "Tampered -> Tampered": 67
+    },
+    "tampered_recall": 0.6204,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.463,
+    "equivalent_n": 54,
+    "field_localization": 0.9342,
+    "field_localization_n": 76,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Tampered": 2,
+      "Inconclusive": 5,
+      "Equivalent": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 44,
+      "Inconclusive": 7
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 16,
+      "Inconclusive": 8,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Tampered": 2,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 3,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 2,
+      "Equivalent": 3
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Tampered": 1,
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.85": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 16,
+     "Tampered -> Tampered": 62
+    },
+    "tampered_recall": 0.5741,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.8987,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 20,
+     "Equivalent -> Tampered": 5,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 19,
+     "Tampered -> Tampered": 69
+    },
+    "tampered_recall": 0.6389,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0926,
+    "inconclusive_on_equivalent": 0.3704,
+    "equivalent_n": 54,
+    "field_localization": 0.9241,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 21,
+      "Inconclusive": 6,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 3,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Tampered": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Tampered": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 3
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 5,
+      "Tampered": 1
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 25,
+     "Equivalent -> Tampered": 7,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 25,
+     "Tampered -> Tampered": 65
+    },
+    "tampered_recall": 0.6019,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1296,
+    "inconclusive_on_equivalent": 0.463,
+    "equivalent_n": 54,
+    "field_localization": 0.92,
+    "field_localization_n": 75,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 6,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 16,
+      "Inconclusive": 8,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Tampered": 2,
+      "Equivalent": 3,
+      "Inconclusive": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 3,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 2,
+      "Equivalent": 3
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.9": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 16,
+     "Tampered -> Tampered": 62
+    },
+    "tampered_recall": 0.5741,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.8987,
+    "field_localization_n": 79,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 20,
+     "Equivalent -> Tampered": 5,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 22,
+     "Tampered -> Tampered": 66
+    },
+    "tampered_recall": 0.6111,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0926,
+    "inconclusive_on_equivalent": 0.3704,
+    "equivalent_n": 54,
+    "field_localization": 0.9231,
+    "field_localization_n": 78,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 42,
+      "Inconclusive": 9
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 19,
+      "Inconclusive": 8,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 3,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Inconclusive": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 3
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 5,
+      "Tampered": 1
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 26,
+     "Equivalent -> Tampered": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 25,
+     "Tampered -> Tampered": 65
+    },
+    "tampered_recall": 0.6019,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.1111,
+    "inconclusive_on_equivalent": 0.4815,
+    "equivalent_n": 54,
+    "field_localization": 0.92,
+    "field_localization_n": 75,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 6,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 43,
+      "Inconclusive": 8
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 16,
+      "Inconclusive": 8,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 4,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Tampered": 1,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 3,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 2,
+      "Equivalent": 3
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 4,
+      "Tampered": 2
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  },
+  "0.95": {
+   "digital": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 33,
+     "Equivalent -> Inconclusive": 14,
+     "Equivalent -> Tampered": 1,
+     "Identical -> Identical": 6,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 30,
+     "Tampered -> Inconclusive": 18,
+     "Tampered -> Tampered": 60
+    },
+    "tampered_recall": 0.5556,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0208,
+    "inconclusive_on_equivalent": 0.2917,
+    "equivalent_n": 48,
+    "field_localization": 0.8831,
+    "field_localization_n": 77,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 3,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 41,
+      "Inconclusive": 10
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 15,
+      "Inconclusive": 5,
+      "Equivalent": 18
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Equivalent": 3
+     },
+     "visual": {
+      "n": 4,
+      "Equivalent": 4
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Inconclusive": 4
+     },
+     "E0 F_HONORIFIC": {
+      "Equivalent": 5
+     },
+     "E0 F_METADATA": {
+      "Equivalent": 5
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 1,
+      "Equivalent": 5
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Equivalent": 4
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Identical": 6
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Tampered": 3
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Equivalent": 3
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Equivalent": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 2
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Equivalent": 3
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 4
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 4,
+      "Inconclusive": 1
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 6
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "scan_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 29,
+     "Equivalent -> Inconclusive": 20,
+     "Equivalent -> Tampered": 5,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 20,
+     "Tampered -> Inconclusive": 24,
+     "Tampered -> Tampered": 64
+    },
+    "tampered_recall": 0.5926,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0926,
+    "inconclusive_on_equivalent": 0.3704,
+    "equivalent_n": 54,
+    "field_localization": 0.8701,
+    "field_localization_n": 77,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 2,
+      "Tampered": 1,
+      "Equivalent": 5
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 41,
+      "Inconclusive": 10
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 18,
+      "Inconclusive": 9,
+      "Equivalent": 11
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 3,
+      "Tampered": 1
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 F_METADATA": {
+      "Tampered": 2,
+      "Equivalent": 3
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 1,
+      "Equivalent": 3
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E0 NONE": {
+      "Inconclusive": 3,
+      "Equivalent": 2,
+      "Tampered": 1
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Inconclusive": 1,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 1,
+      "Equivalent": 4
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Equivalent": 2
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Inconclusive": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 1,
+      "Equivalent": 2
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Equivalent": 3
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Inconclusive": 1,
+      "Tampered": 3
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 2,
+      "Tampered": 3
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 3
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 2,
+      "Tampered": 4
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 6
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   },
+   "photo_sim": {
+    "n": 167,
+    "confusion": {
+     "Equivalent -> Equivalent": 22,
+     "Equivalent -> Inconclusive": 31,
+     "Equivalent -> Tampered": 1,
+     "Inconclusive -> Inconclusive": 2,
+     "Not supported -> Not supported": 3,
+     "Tampered -> Equivalent": 18,
+     "Tampered -> Inconclusive": 30,
+     "Tampered -> Tampered": 60
+    },
+    "tampered_recall": 0.5556,
+    "tampered_n": 108,
+    "false_alarm_on_equivalent": 0.0185,
+    "inconclusive_on_equivalent": 0.5741,
+    "equivalent_n": 54,
+    "field_localization": 0.9167,
+    "field_localization_n": 72,
+    "tampered_by_group": {
+     "annotation": {
+      "n": 8,
+      "Inconclusive": 6,
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "blur": {
+      "n": 1,
+      "Tampered": 1
+     },
+     "field": {
+      "n": 51,
+      "Tampered": 39,
+      "Inconclusive": 12
+     },
+     "narrative": {
+      "n": 38,
+      "Tampered": 16,
+      "Inconclusive": 8,
+      "Equivalent": 14
+     },
+     "page": {
+      "n": 6,
+      "Tampered": 3,
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "visual": {
+      "n": 4,
+      "Inconclusive": 2,
+      "Equivalent": 2
+     }
+    },
+    "per_class": {
+     "E0 F_DATETIME_FORMAT": {
+      "Inconclusive": 3,
+      "Equivalent": 3
+     },
+     "E0 F_FONT": {
+      "Tampered": 1,
+      "Equivalent": 1,
+      "Inconclusive": 3
+     },
+     "E0 F_HONORIFIC": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_METADATA": {
+      "Inconclusive": 3,
+      "Equivalent": 2
+     },
+     "E0 F_NAME_CASE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E0 F_NUMBER_FORMAT": {
+      "Inconclusive": 5,
+      "Equivalent": 1
+     },
+     "E0 F_REFLOW": {
+      "Inconclusive": 4,
+      "Equivalent": 2
+     },
+     "E0 F_SECTION_FORMAT": {
+      "Inconclusive": 2,
+      "Equivalent": 2
+     },
+     "E0 F_SPACING": {
+      "Inconclusive": 4,
+      "Equivalent": 1
+     },
+     "E0 NONE": {
+      "Inconclusive": 2,
+      "Equivalent": 4
+     },
+     "E1 N_ENTITY_NAME": {
+      "Tampered": 3
+     },
+     "E1 T_NAME": {
+      "Tampered": 1
+     },
+     "E1 T_NAME_ADDED": {
+      "Tampered": 2
+     },
+     "E10 N_SENTENCE_ADD": {
+      "Tampered": 1,
+      "Equivalent": 2
+     },
+     "E10 N_SENTENCE_ADD_ENTITY": {
+      "Inconclusive": 1,
+      "Tampered": 2
+     },
+     "E11 N_SENTENCE_REMOVE": {
+      "Inconclusive": 2,
+      "Tampered": 1
+     },
+     "E11 N_SENTENCE_REMOVE_ENTITY": {
+      "Tampered": 2,
+      "Equivalent": 1
+     },
+     "E12 N_MODAL": {
+      "Inconclusive": 2,
+      "Equivalent": 3
+     },
+     "E13 C_CUSTODY_DATE": {
+      "Inconclusive": 2
+     },
+     "E13 C_CUSTODY_ENTRY_REMOVED": {
+      "Tampered": 2
+     },
+     "E13 C_CUSTODY_HOLDER": {
+      "Tampered": 2
+     },
+     "E14 T_BACKDATE": {
+      "Tampered": 8
+     },
+     "E15 A_COURT_STAMP": {
+      "Inconclusive": 1,
+      "Tampered": 1
+     },
+     "E15 V_SIGNATURE_SWAPPED": {
+      "Inconclusive": 2
+     },
+     "E15 V_STAMP_REMOVED": {
+      "Equivalent": 2
+     },
+     "E16 N_PUNCT": {
+      "Equivalent": 1,
+      "Inconclusive": 1
+     },
+     "E16 N_REWORD": {
+      "Equivalent": 1
+     },
+     "E16 N_WORD_SWAP": {
+      "Inconclusive": 1,
+      "Equivalent": 1
+     },
+     "E16 T_ADDRESS": {
+      "Inconclusive": 1
+     },
+     "E17 P_PAGE_ADDED": {
+      "Tampered": 1
+     },
+     "E17 P_PAGE_REMOVED": {
+      "Tampered": 2
+     },
+     "E17 P_PAGE_REORDER": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_MARGIN_NOTE": {
+      "Inconclusive": 2,
+      "Equivalent": 1
+     },
+     "E18 A_NOTE_OVER_FIELD": {
+      "Inconclusive": 3
+     },
+     "E19 B_BLUR_ONLY": {
+      "Inconclusive": 2
+     },
+     "E19 B_BLUR_PLUS_EDIT": {
+      "Tampered": 1
+     },
+     "E19 R_REDACTED": {
+      "Not supported": 3
+     },
+     "E2 N_ENTITY_DATE": {
+      "Tampered": 5
+     },
+     "E2 T_DATE": {
+      "Tampered": 1
+     },
+     "E3 N_ENTITY_TIME": {
+      "Tampered": 2
+     },
+     "E3 T_TIME": {
+      "Tampered": 2
+     },
+     "E4 N_ENTITY_NUMBER": {
+      "Inconclusive": 1
+     },
+     "E4 T_AGE": {
+      "Tampered": 2
+     },
+     "E4 T_ID": {
+      "Tampered": 2
+     },
+     "E4 T_VEHICLE": {
+      "Tampered": 1
+     },
+     "E5 T_SECTION": {
+      "Tampered": 4
+     },
+     "E5 T_SECTION_ADDED": {
+      "Tampered": 3,
+      "Inconclusive": 1
+     },
+     "E6 N_NEGATION": {
+      "Equivalent": 5
+     },
+     "E7 E_ROLE_SWAP": {
+      "Tampered": 2,
+      "Inconclusive": 1
+     },
+     "E8 T_PLACE": {
+      "Inconclusive": 1,
+      "Tampered": 5
+     },
+     "E9 E_EXHIBIT_DESC": {
+      "Inconclusive": 6
+     },
+     "E9 E_EXHIBIT_ID": {
+      "Tampered": 2
+     }
+    }
+   }
+  }
+ }
+}

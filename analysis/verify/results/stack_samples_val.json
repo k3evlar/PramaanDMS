@@ -1,0 +1,186 @@
+[
+ {
+  "version": "CS-0028-4de2738723",
+  "class": "NONE",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Identical",
+  "got": "Identical",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [],
+  "rerun_matches": true,
+  "seconds": 0.1
+ },
+ {
+  "version": "CS-0028-4de2738723",
+  "class": "NONE",
+  "capture": "scan_sim",
+  "files": 1,
+  "expected": "Equivalent",
+  "got": "Inconclusive",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [
+   "custody_dates",
+   "narrative"
+  ],
+  "rerun_matches": true,
+  "seconds": 12.3
+ },
+ {
+  "version": "CS-0028-4de2738723",
+  "class": "NONE",
+  "capture": "photo_sim",
+  "files": 2,
+  "expected": "Equivalent",
+  "got": "Inconclusive",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [
+   "narrative"
+  ],
+  "rerun_matches": true,
+  "seconds": 12.4
+ },
+ {
+  "version": "FIR-0038-ce452679d8",
+  "class": "T_DATE",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Tampered",
+  "got": "Tampered",
+  "severity": "Major",
+  "changes": [
+   "date_of_report"
+  ],
+  "could_not_verify": [],
+  "rerun_matches": true,
+  "seconds": 14.3
+ },
+ {
+  "version": "FIR-0038-ce452679d8",
+  "class": "T_DATE",
+  "capture": "photo_sim",
+  "files": 2,
+  "expected": "Tampered",
+  "got": "Tampered",
+  "severity": "Major",
+  "changes": [
+   "date_of_report"
+  ],
+  "could_not_verify": [],
+  "rerun_matches": true,
+  "seconds": 12.4
+ },
+ {
+  "version": "CS-0028-3fd069a916",
+  "class": "P_PAGE_REMOVED",
+  "capture": "scan_sim",
+  "files": 1,
+  "expected": "Tampered",
+  "got": "Tampered",
+  "severity": "Major",
+  "changes": [
+   "pages"
+  ],
+  "could_not_verify": [
+   "custody_dates",
+   "custody_holders",
+   "officer_id",
+   "officer_name",
+   "officer_rank",
+   "narrative"
+  ],
+  "rerun_matches": true,
+  "seconds": 6.2
+ },
+ {
+  "version": "CS-0048-284e2087b6",
+  "class": "B_BLUR_ONLY",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Inconclusive",
+  "got": "Inconclusive",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [
+   "charge_sheet_number"
+  ],
+  "rerun_matches": true,
+  "seconds": 14.3
+ },
+ {
+  "version": "FIR-0010-bafc6ceecb",
+  "class": "R_REDACTED",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Not supported",
+  "got": "Not supported",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [],
+  "rerun_matches": true,
+  "seconds": 10.2
+ },
+ {
+  "version": "CS-0028-b5b6662c5c",
+  "class": "F_DATETIME_FORMAT",
+  "capture": "scan_sim",
+  "files": 1,
+  "expected": "Equivalent",
+  "got": "Inconclusive",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [
+   "custody_dates",
+   "vehicle_numbers",
+   "narrative"
+  ],
+  "rerun_matches": true,
+  "seconds": 12.4
+ },
+ {
+  "version": "CS-0028-1a3309de06",
+  "class": "F_NAME_CASE",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Equivalent",
+  "got": "Inconclusive",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [
+   "custody_dates"
+  ],
+  "rerun_matches": true,
+  "seconds": 12.3
+ },
+ {
+  "version": "CS-0028-d9a0ce1668",
+  "class": "F_SPACING",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Equivalent",
+  "got": "Inconclusive",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [
+   "narrative"
+  ],
+  "rerun_matches": true,
+  "seconds": 12.4
+ },
+ {
+  "version": "CS-0028-ab8628a1e6",
+  "class": "F_METADATA",
+  "capture": "digital",
+  "files": 1,
+  "expected": "Equivalent",
+  "got": "Equivalent",
+  "severity": "None",
+  "changes": [],
+  "could_not_verify": [],
+  "rerun_matches": true,
+  "seconds": 12.4
+ }
+]

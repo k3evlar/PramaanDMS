@@ -109,6 +109,8 @@ return Equivalent
 
 Every verdict record stores: verdict, changes, the "could not verify" list, confidences, thresholds, model version, OCR engine and version, normalization rules version, code version (git commit), timestamp. This makes results **repeatable**: a stored verdict can be re-run and must give the same answer.
 
+**Verify v1 (Phase 8, D114).** A difference counts as a clear change only when the fields or entities behind it were read with confidence at or above `min_conf` (0.80) and parsed. A whole critical field or the narrative found on one side only, and an entity difference that changes the entity types (an OCR word split), go to "could not verify" instead: in v1 a critical field added or removed as a whole gives Inconclusive, not Tampered. v1 compares fields, narrative entities and the page count; N and V come in Phases 12 and 14. Measured results: `docs/VERIFY_RESULTS.md`.
+
 ## 10. Fingerprint record and QR-sealed copy
 
 - Fingerprint record = { doc_id, version, S, F map (fields and narrative entities), N codes, V hashes, page count, model_version, rules_version, created_at, RFC 3161 token reference }.
