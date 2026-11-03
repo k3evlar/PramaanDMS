@@ -41,3 +41,10 @@ dataset_v2/captures/
 
 # Demo screen recordings (Phase 9): large; names, lengths and SHA-256 are listed in PROGRESS.md
 demo_recordings/
+
+# Phase 10: augmentation output (rebuilt from the seed; manifest hash in docs/DATASET.md) and
+# real capture files (cannot be rebuilt: keep the team backup; the manifest CSV is committed)
+data/augment_v1/
+data/capture_v1/files/
+data/capture_inbox/
+print_pack/
