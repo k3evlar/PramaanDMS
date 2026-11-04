@@ -19,7 +19,7 @@ This writes:
 - `print_pack/pack/P001_<version>.pdf` to `P150_...`: 150 documents (301 pages) from the val,
   test and test_unseen splits, balanced over the kinds of change (honest copies, format only,
   field edits, narrative, page, stamps, annotations, blur, redaction, and 6 sheets for hand pen
-  edits). Each page has a small QR code in the bottom right margin: the **capture tag**.
+  edits). Each page has a QR code (30 mm) in the bottom right margin: the **capture tag**. That corner is empty on every dataset page, so the tag covers nothing.
 - `print_pack/checklist.csv`: for each print, its pages, any pen edit to make, and three
   planned captures (light, angle, conditions).
 - `print_pack/tag_cards.pdf`: loose tag cards, only needed if a tag on a page is damaged (place

@@ -38,7 +38,9 @@ PLAN = [("daylight", "flat", ""), ("tube", "angled", ""), ("low", "flat", ""), (
 PEN_FIELDS = {"FIR": ["fir_number", "date_of_report", "property_value"],
               "CHARGESHEET": ["charge_sheet_number", "charge_sheet_date", "property_value"],
               "STATEMENT": ["date_of_statement", "fir_number", "witness_names"]}
-TAG_PT = 46  # tag size on the page in points (about 16 mm)
+# Tag size on the page in points (30 mm). On 60 augmented val and test pages it was read on 58
+# (16 mm: 24); the bottom right area it covers is empty on all 5,124 eval pages.
+TAG_PT = 85
 MARGIN_PT = 22
 
 

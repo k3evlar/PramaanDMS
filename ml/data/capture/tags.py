@@ -57,7 +57,8 @@ def read_tags(img: np.ndarray) -> list[Tag]:
     """Every capture tag found in an image (RGB or grey). Tries the full image and smaller copies,
     because a phone photo can be larger than the QR detector handles well."""
     gray = img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
-    det = cv2.QRCodeDetector()
+    # Two detectors: the ArUco-based one reads more blurred and dark tags, the classic one some others.
+    dets = (cv2.QRCodeDetectorAruco(), cv2.QRCodeDetector())
     found: dict[str, Tag] = {}
     for side in (None, 2400, 1600, 1000):
         g = gray
@@ -66,16 +67,17 @@ def read_tags(img: np.ndarray) -> list[Tag]:
             g = cv2.resize(gray, (int(gray.shape[1] * s), int(gray.shape[0] * s)), interpolation=cv2.INTER_AREA)
         elif side:
             continue
-        ok, texts, _, _ = det.detectAndDecodeMulti(g)
-        if not ok:
-            text, _, _ = det.detectAndDecode(g)
-            texts = [text] if text else []
-        for t in texts:
-            tag = parse(t) if t else None
-            if tag:
-                found[t] = tag
-        if found:
-            break
+        for det in dets:
+            ok, texts, _, _ = det.detectAndDecodeMulti(g)
+            if not ok:
+                text, _, _ = det.detectAndDecode(g)
+                texts = [text] if text else []
+            for t in texts:
+                tag = parse(t) if t else None
+                if tag:
+                    found[t] = tag
+            if found:
+                return list(found.values())
     return list(found.values())
 
 
