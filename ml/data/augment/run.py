@@ -5,7 +5,7 @@ and every variant, a recipe is drawn from seed_for(seed, version, page, variant)
 encoded. One manifest row per image: the recipe, its SHA-256 and where it came from. With
 --write the JPEGs are kept under OUT/files/<split>/<version_id>/; without it only the hashes
 are computed, which is how the full-dataset reproducibility run is checked (two runs, same
-manifest).
+manifest). A stopped run resumes from OUT/rows.jsonl when started again with the same settings.
 
 Every split is augmented and each row keeps its split: training uses only rows with split
 "train"; the others are for robustness checks on val and test (D119).
@@ -23,7 +23,7 @@ import json
 import os
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -89,21 +89,45 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(missing)} digital PDFs are missing, for example {missing[0]}; rebuild the dataset first", file=sys.stderr)
         return 2
     a.out.mkdir(parents=True, exist_ok=True)
+    # Resumable: each finished version is appended to rows.jsonl at once, so a stopped run goes on
+    # where it stopped. The settings are kept beside it and must match to resume.
+    settings = {"augment_version": AUGMENT_VERSION, "seed": a.seed, "variants": a.variants, "split": a.split or "all",
+                "limit": a.limit}
+    run_file, parts = a.out / "run.json", a.out / "rows.jsonl"
+    if run_file.exists() and json.loads(run_file.read_text(encoding="utf-8")) != settings:
+        print(f"{a.out} holds a run with other settings; use another --out", file=sys.stderr)
+        return 2
+    run_file.write_text(json.dumps(settings) + "\n", encoding="utf-8")
+    done: dict[str, list[dict[str, Any]]] = {}
+    if parts.exists():
+        for line in parts.read_text(encoding="utf-8").splitlines():
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                break  # a line cut short when the run stopped; that version is done again
+            done[item["version_id"]] = item["rows"]
+        parts.write_text("".join(json.dumps({"version_id": k, "rows": v}) + "\n" for k, v in done.items()), encoding="utf-8")
+    todo = [j for j in jobs if j["version_id"] not in done]
+    print(f"{len(done)} versions already done, {len(todo)} to go", flush=True)
     t0 = time.time()
-    rows: list[dict[str, Any]] = []
-    with ProcessPoolExecutor(a.workers) as ex:
-        for n, r in enumerate(ex.map(_job, jobs, chunksize=4), 1):
-            rows += r
-            if n % 500 == 0:
-                print(f"{n} of {len(jobs)} versions, {time.time() - t0:.0f} s", flush=True)
+    with ProcessPoolExecutor(a.workers) as ex, open(parts, "a", encoding="utf-8") as fh:
+        futures = {ex.submit(_job, j): j["version_id"] for j in todo}
+        for n, fut in enumerate(as_completed(futures), 1):
+            vid = futures[fut]
+            done[vid] = fut.result()
+            fh.write(json.dumps({"version_id": vid, "rows": done[vid]}) + "\n")
+            fh.flush()
+            if n % 250 == 0:
+                print(f"{n} of {len(todo)} versions, {time.time() - t0:.0f} s", flush=True)
+    rows: list[dict[str, Any]] = [r for j in jobs for r in done[j["version_id"]]]
     rows.sort(key=lambda r: r["aug_id"])
     with open(a.out / "manifest.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     digest = hashlib.sha256((a.out / "manifest.csv").read_bytes()).hexdigest()
-    summary = {"augment_version": AUGMENT_VERSION, "seed": a.seed, "variants": a.variants, "split": a.split or "all",
-               "versions": len(jobs), "images": len(rows), "manifest_sha256": digest, "seconds": round(time.time() - t0)}
+    summary = {**settings, "versions": len(jobs), "images": len(rows), "manifest_sha256": digest,
+               "seconds_this_session": round(time.time() - t0)}
     (a.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
     return 0

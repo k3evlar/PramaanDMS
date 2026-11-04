@@ -100,23 +100,26 @@ def _crumple_field(h: int, w: int, p: Params) -> tuple[np.ndarray, np.ndarray]:
 
 def crumple(img: Img, p: Params) -> Img:
     """Crumpled, then flattened paper: a small smooth warp, faint broad shading, and a few sharp
-    creases at random angles (each a thin dark line with a light edge)."""
+    creases at random angles (each a thin dark line with a light edge beside it)."""
     h, w = img.shape[:2]
     dx, dy = _crumple_field(h, w, p)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    out = _f(cv2.remap(img, xx - dx, yy - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))
+    xx, yy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    out = cv2.remap(img, xx - dx, yy - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     rng = np.random.default_rng(p["seed"] + 1)
-    broad = cv2.resize(rng.normal(0, 1, (3, 3)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
-    shade = 1 + np.float32(p["shade"]) * 0.04 * broad
+    shade = 1 + np.float32(p["shade"]) * 0.04 * cv2.resize(rng.normal(0, 1, (3, 3)).astype(np.float32), (w, h),
+                                                            interpolation=cv2.INTER_CUBIC)
+    dark = np.zeros((h, w), np.float32)
+    light = np.zeros((h, w), np.float32)
     for _ in range(p["creases"]):
-        x0, y0 = rng.uniform(0, w), rng.uniform(0, h)
-        ang = rng.uniform(0, np.pi)
-        n = np.array([-np.sin(ang), np.cos(ang)], np.float32)  # distance to the crease line
-        d = (xx - x0) * n[0] + (yy - y0) * n[1]
-        along = (xx - x0) * n[1] - (yy - y0) * n[0]
-        reach = np.exp(-(along / (rng.uniform(0.15, 0.5) * max(w, h))) ** 2)  # creases fade out
-        shade *= 1 - 0.12 * np.exp(-(d / 1.5) ** 2) * reach + 0.04 * np.exp(-((d - 4) / 3) ** 2) * reach
-    return _u8(out * shade[..., None])
+        cx, cy, ang = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0, np.pi)
+        half = rng.uniform(0.15, 0.5) * max(w, h)
+        ux, uy = np.cos(ang), np.sin(ang)
+        a0, a1 = (int(cx - ux * half), int(cy - uy * half)), (int(cx + ux * half), int(cy + uy * half))
+        off = (int(-uy * 4), int(ux * 4))  # the light edge sits just beside the crease
+        cv2.line(dark, a0, a1, 0.12, 2, cv2.LINE_AA)
+        cv2.line(light, (a0[0] + off[0], a0[1] + off[1]), (a1[0] + off[0], a1[1] + off[1]), 0.04, 5, cv2.LINE_AA)
+    shade *= 1 - cv2.GaussianBlur(dark, (0, 0), 0.8) + cv2.GaussianBlur(light, (0, 0), 2.0)
+    return _u8(_f(out) * shade[..., None])
 
 
 # ---- camera ------------------------------------------------------------------------------
@@ -137,12 +140,11 @@ def perspective(img: Img, p: Params) -> Img:
     """The page seen at an angle on a desk (p["desk"] RGB), on a canvas p["margin"] times larger."""
     h, w = img.shape[:2]
     m, cw, ch = _persp_matrix(h, w, p)
-    desk = np.full((ch, cw, 3), p["desk"], np.float32)
     rng = np.random.default_rng(p["seed"])
-    desk += cv2.resize(rng.normal(0, 12, (ch // 50 + 1, cw // 50 + 1)).astype(np.float32), (cw, ch))[..., None]
-    warped = cv2.warpPerspective(_f(img), m, (cw, ch), flags=cv2.INTER_LINEAR)
-    mask = cv2.warpPerspective(np.ones((h, w), np.float32), m, (cw, ch), flags=cv2.INTER_LINEAR)[..., None]
-    return _u8(warped * mask + desk * (1 - mask))
+    small = rng.normal(0, 12, (ch // 50 + 1, cw // 50 + 1, 1)).astype(np.float32) + np.array(p["desk"], np.float32)
+    desk = cv2.resize(_u8(small), (cw, ch), interpolation=cv2.INTER_LINEAR)  # a soft desk texture, made small
+    # The page is drawn straight onto the desk (8-bit, one pass); pixels outside it keep the desk.
+    return cv2.warpPerspective(img, m, (cw, ch), dst=desk, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_TRANSPARENT)
 
 
 def lighting(img: Img, p: Params) -> Img:
@@ -195,11 +197,13 @@ def downscale(img: Img, p: Params) -> Img:
 
 def noise(img: Img, p: Params) -> Img:
     """Sensor noise: Gaussian, plus noise that grows with brightness (shot noise)."""
-    rng = np.random.default_rng(p["seed"])
     grey = is_gray(img)
     x = _f(img[..., :1] if grey else img)
-    x += rng.standard_normal(x.shape, dtype=np.float32) * np.float32(p["sigma"])
-    x += rng.standard_normal(x.shape, dtype=np.float32) * np.sqrt(np.maximum(x, 0)) * np.float32(p["shot"])
+    n = np.empty(x.shape, np.float32)
+    cv2.setRNGSeed(int(p["seed"]) % 2**31)  # OpenCV's generator is much faster on full pages; seeded per call
+    cv2.randn(n.reshape(x.shape[0], -1), 0.0, 1.0)
+    # One draw scaled by a fixed part (read noise) plus a part that grows with brightness (shot noise).
+    x += n * (np.float32(p["sigma"]) + np.sqrt(np.maximum(x, 0)) * np.float32(p["shot"]))
     x = _u8(x)
     return np.repeat(x, 3, axis=2) if grey else x
 
