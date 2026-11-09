@@ -73,6 +73,11 @@ PRAMAAN_IT=1 .venv/Scripts/python -m pytest tests/integration -v
 
 `docs/DEMO_SCRIPT.md` walks through the working demo: upload in the browser, then verify a phone photo of a printed copy and see the change boxed on both pages. To open the app on a phone on the same Wi-Fi, `docker/compose.phone.yml` publishes it on the laptop's Wi-Fi address (opt in, dev only; read the warning in the file first, because the development identity is on).
 
+### Augmentation and real captures (Phase 10)
+
+- `python -m ml.data.augment.run --out data/augment_v1` runs the augmentation pipeline over every page of `dataset_v3` (seeded recipes; add `--write` to keep the images, `--split train` for training data only). A stopped run resumes when started again.
+- Real captures: `python -m ml.data.capture.printpack` makes the print pack, `python -m ml.data.capture.ingest` matches photos to their source pages and removes their metadata, `python -m ml.data.capture.check` checks the set. The steps for the team are in `docs/CAPTURE_GUIDE.md`. Captures are for validation and testing only (D119).
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack

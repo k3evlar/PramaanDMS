@@ -15,7 +15,7 @@ Update this at the end of every phase.
 | 7 | Fact check (field fingerprint) | Done | 2026-10-25 | All 3 exit criteria met on clean input, each run once on the held-out splits: extraction accuracy measured and recorded (1.0 on clean text for train, val, test and test_unseen; through OCR 0.992 to 1.0 digital and scan, 0.922 photo on test_unseen pages); 0 of 1,860 equivalence traps changed; 1,175 of 1,175 single-character field edits caught. Through OCR, format-only copies often show false changes (`docs/FIELD_EXTRACTION.md` section 4): input for Phase 8 |
 | 8 | Verify v1 | Done | 2026-11-02 | All 3 exit criteria met: all four verdicts (and Not supported) reached on dataset copies, in the val evaluation and through the real stack; all 211 Tampered results on val name the field and its page and box; 12 of 12 re-runs on the stack and every re-run test match. Val at min_conf 0.80: Tampered caught 0.57 / 0.64 / 0.62, false alarm on honest copies 0.02 / 0.09 / 0.13, Inconclusive on honest copies 0.29 / 0.37 / 0.46 (digital / scan / photo, `docs/VERIFY_RESULTS.md`). Narrative wording, stamps and annotations are not compared yet |
 | 9 | Basic UI (working demo milestone) | Built, exit open: owner's phone run and recording | | Live Verify screen, result page and change view on the real API (D116 to D118). Checked on the real stack in a headless browser at phone width (390 px, no sideways scroll) and laptop width with dataset copies, including a simulated photo set: Tampered (Major) on the date of report, boxed on both pages. Still to do by the owner: verify a real phone photo on a real phone (`docs/DEMO_SCRIPT.md`) and save the recording |
-| 10 | Real capture set and augmentation | Not started | | |
+| 10 | Real capture set and augmentation | Tools built, exit open: real captures (0 of 400) | | Augmentation pipeline and capture tools built and tested (D119 to D121). Full-dataset augmentation reproducible: two full runs (13,122 pages) gave the same manifest SHA-256. Capture set rule recorded and enforced in code. Real photos wait for the team (`docs/CAPTURE_GUIDE.md`) |
 | 11 | Baselines | Not started | | |
 | 12 | Narrative hash model | Not started | | |
 | 13 | Smarter field extraction | Not started | | |
@@ -611,6 +611,35 @@ Known issues:
 - Real phone photos are untested by the system so far; on simulated val photos about half of honest copies are Inconclusive and 13% show a false change (Phase 8). The demo script says how to report that honestly.
 - The demo-mode upload wizard test once ran 0.5 s over its 5 s limit while Docker was building; it passes when the laptop is idle.
 - While `docker/compose.phone.yml` runs, anyone on the same Wi-Fi can use the dev identity. Demo data only, stop it after use; real sign-in is Phase 16.
+
+### Phase 10: Real capture set and augmentation (2026-11-09, tools built, exit open)
+
+Branch `phase-10` (from `phase-09`; local, not pushed). Owner instructions: train on the samples already in the dataset (D119), and build Claude's part (tools, pipeline, docs); the photos are the team's part.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Augmentation | `ml/data/augment`: 11 operations in capture order, seeded recipes that rebuild an image byte for byte, field boxes moved through the geometry, synthetic stamps listed as added marks, OpenCV encoding (D120). Crumple and shadow redone after a visual check of 30 samples | `pytest tests/ml/test_augment.py` |
+| 2 Capture tools | `ml/data/capture`: print pack (150 val and test documents, QR capture tag on every page, checklist with 450 planned captures), ingest (match by tag or `labels.csv`, conditions from the folder name, metadata removed without re-encoding, train documents and HEIC refused), check (D121). `docs/CAPTURE_GUIDE.md` | `pytest tests/ml/test_capture.py` |
+| 3 Tag | 30 mm tag, two QR detectors: read on 60 of 60 augmented pages (16 mm: 23 of 60); the tag area is empty on all 5,124 val and test pages (text and pixels) | `python -m ml.data.capture.printpack --out print_pack` |
+| 4 Full run | Resumable run (`rows.jsonl`); about twice as fast (1.23 s a page). Two full runs over 6,560 versions and 13,122 pages | `python -m ml.data.augment.run --out data/augment_v1`; `docs/DATASET.md` |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| At least 400 real captures labelled with condition tags | **Not met: 0.** Needs the team to print the pack and take the photos. `python -m ml.data.capture.check` reports the count |
+| Augmentation runs on the full dataset reproducibly | Met. Two full runs over all 6,560 versions (13,122 pages), one resumed twice after stops and one from scratch, gave the same manifest: SHA-256 `2dec9d7511a8e5f58a29325c13f7c702e3f978254e200199c1c078b683833f73` |
+| Capture set used only for test and validation, never training (record this) | Met. Recorded in D119 and `docs/DATASET.md`; the print pack and ingest refuse train-split documents (tested) |
+
+Test results (2026-11-09): 987 passed, 19 skipped without Docker (17 new: 8 augmentation, 9 capture tools); doc tests included; bandit clean. Frontend and Docker stack unchanged in this phase.
+
+Changes to earlier phases: none (the dataset is unchanged; augmentation and captures read it).
+
+Known issues:
+- No real captures yet, so the capture tag, the ingest rules and the condition plan are tested only on synthetic photos. Tag reading on real phone photos is still to be measured.
+- The visual check of augmentation was done by Claude on 30 samples; a check by a person is open (BUILD_PLAN asks for a visual spot check of 30 images).
+- A full run takes about 47 minutes on this laptop (8 cores, run 2). The images (12.1 GB) are not stored; `--write` makes them when training needs them.
+- Run 1 was stopped twice by sessions ending and resumed from `rows.jsonl`; run 2 ran without a stop.
 
 ### Verify when Docker is on (running list)
 
