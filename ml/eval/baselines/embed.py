@@ -18,7 +18,6 @@ import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 
@@ -73,8 +72,10 @@ class Embedder:
             raise RuntimeError(f"model files do not match the pinned SHA-256: {', '.join(bad)}")
         torch.set_num_threads(THREADS)
         self.torch = torch
-        self.tok = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
-        self.model = AutoModel.from_pretrained(str(folder), local_files_only=True).eval()
+        # B615 asks for a pinned revision on Hub downloads. This loads a local folder only
+        # (local_files_only), whose files were checked against the pinned SHA-256 just above.
+        self.tok = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)  # nosec B615
+        self.model = AutoModel.from_pretrained(str(folder), local_files_only=True).eval()  # nosec B615
         self.info = {"repo": REPO, "revision": REVISION, "sha256": got, "threads": THREADS, "window": WINDOW,
                      "torch": torch.__version__}
 

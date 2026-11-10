@@ -78,6 +78,18 @@ PRAMAAN_IT=1 .venv/Scripts/python -m pytest tests/integration -v
 - `python -m ml.data.augment.run --out data/augment_v1` runs the augmentation pipeline over every page of `dataset_v3` (seeded recipes; add `--write` to keep the images, `--split train` for training data only). A stopped run resumes when started again.
 - Real captures: `python -m ml.data.capture.printpack` makes the print pack, `python -m ml.data.capture.ingest` matches photos to their source pages and removes their metadata, `python -m ml.data.capture.check` checks the set. The steps for the team are in `docs/CAPTURE_GUIDE.md`. Captures are for validation and testing only (D119).
 
+### Baselines (Phase 11)
+
+Six existing methods (SHA-256, ssdeep, TLSH, pHash, OCR text diff, MuRIL embedding cosine) measured on val with shared metrics (`ml/eval/metrics.py`). Results and every run command: `docs/RESULTS.md` section 1. They need a separate environment, because PyTorch is not in the dev set:
+
+```
+py -3.14 -m venv .venv-eval
+.venv-eval/Scripts/python -m pip install -r ml/requirements-eval.txt
+.venv-eval/Scripts/python -m ml.eval.baselines.embed --fetch        # MuRIL, about 950 MB, once
+```
+
+TLSH has no prebuilt package, so it runs in a small eval container: `docker compose -f docker/compose.eval.yml build`, then `docker compose -f docker/compose.eval.yml run --rm eval score --set val_sample --baselines tlsh,ssdeep_c`. The container is separate from the app and has no network.
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack

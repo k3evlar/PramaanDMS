@@ -11,15 +11,22 @@ description = "Git-ignored local files, and values that are only environment var
 #    (for example the Valkey health check in docker-compose.yml).
 # 2. The generic "api key" rule fires on the image name "valkey:<version>" because
 #    "valkey" contains the word "key". Only that exact image reference is allowed.
+# 3. The same rule fires on the public SHA-256 of two MuRIL model files whose names contain
+#    "token" (Phase 11, ml/eval/baselines/embed.py and the baseline results). Only those two file
+#    names followed by a 64-character hex hash are allowed.
 regexTarget = "match"
 regexes = [
   '''\$\$[A-Z0-9_]+|\$\{[A-Z0-9_]+''',
   '''^valkey:\d+\.\d+\.\d+-alpine\d+\.\d+\s*$''',
+  '''^(special_tokens_map|tokenizer_config)\.json": "[0-9a-f]{64}"$''',
 ]
 paths = [
   '''^\.env$''',
   '''(^|/)docker/secrets/''',
   '''(^|/)\.venv/''',
+  '''(^|/)\.venv-eval/''',
+  '''(^|/)\.venv-data/''',
+  '''(^|/)data/models/''',
   '''(^|/)\.tools/''',
   '''(^|/)node_modules/''',
   '''(^|/)frontend/dist/''',
