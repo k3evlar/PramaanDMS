@@ -8,8 +8,8 @@ Two steps, so each environment runs only the baselines it has libraries for:
     evaluate  thresholds tuned on the --tune set, applied to the --eval set, metrics per capture
               (ml/eval/metrics.py), written to analysis/baselines/results/baselines_<eval>.json.
 
-    python -m ml.eval.baselines.run score --set val_sample --baselines sha256,ssdeep,phash,ocr_diff,embed_cosine
-    python -m ml.eval.baselines.run score --set val_sample --baselines tlsh,ssdeep_c     (eval container)
+    python -m ml.eval.baselines.run score --set val_sample --baselines sha256,ppdeep,phash,ocr_diff,embed_cosine
+    python -m ml.eval.baselines.run score --set val_sample --baselines tlsh,ssdeep       (eval container)
     python -m ml.eval.baselines.run evaluate --tune val_sample --eval val_sample
 
 Latency is the time to fingerprint the candidate copy and compare it (the original's
@@ -288,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("evaluate")
     e.add_argument("--tune", default="val_sample")
     e.add_argument("--eval", dest="eval_set", default="val_sample")
-    e.add_argument("--baselines", default=",".join(SIX))
+    e.add_argument("--baselines", default=",".join((*SIX, "ppdeep")))
     e.add_argument("--data", type=Path, default=DATA)
     e.add_argument("--scores", type=Path, default=SCORES)
     e.add_argument("--out", type=Path, default=RESULTS)

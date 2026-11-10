@@ -179,12 +179,14 @@ Versions as pinned in `ml/requirements-eval.txt` (host, `.venv-eval`), `ml/requi
 
 | Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
 |---|---|---|---|---|---|
-| ppdeep 20260221 | Apache-2.0 | yes | ssdeep baseline (pure Python); also in `requirements-dev.txt` so its tests run in CI | Evaluation only | https://pypi.org/pypi/ppdeep/json |
+| ppdeep 20260221 | Apache-2.0 | yes | Second ssdeep implementation, shown beside the reference one (D124); also in `requirements-dev.txt` so its tests run in CI | Evaluation only | https://pypi.org/pypi/ppdeep/json |
 | py-tlsh 5.0.0 | Apache-2.0 OR BSD (PyPI: "Apache or BSD") | yes | TLSH baseline, built from source in the eval container (no wheels exist) | Evaluation only | https://pypi.org/pypi/py-tlsh/json |
-| python-ssdeep 3.4 | LGPL-3.0-or-later | yes (copyleft conditions) | Eval container only: checks ppdeep against the reference ssdeep library; never shipped (D61) | Evaluation only | https://pypi.org/pypi/ssdeep/json |
+| python-ssdeep 3.4 | LGPL-3.0-or-later | yes (copyleft conditions) | Eval container only: the reported ssdeep baseline (D124); never shipped (D61) | Evaluation only | https://pypi.org/pypi/ssdeep/json |
 | libfuzzy (Debian packages libfuzzy-dev, libfuzzy2) | GPL-2.0-or-later | yes (copyleft conditions) | The ssdeep C library under python-ssdeep, eval container only, unmodified | Evaluation only | https://raw.githubusercontent.com/ssdeep-project/ssdeep/master/COPYING |
 | cffi 2.1.1 | MIT-0 | yes | Needed by python-ssdeep, eval container only | Evaluation only | https://pypi.org/pypi/cffi/json |
 | pycparser 3.12 | BSD-3-Clause | yes | Needed by cffi, eval container only | Evaluation only | https://pypi.org/pypi/pycparser/json |
+| six 1.17.0 | MIT | yes | Needed by python-ssdeep, eval container only | Evaluation only | https://pypi.org/pypi/six/json |
+| setuptools 80.10.2, wheel 0.48.0 | MIT | yes | Build stage of the eval image only (python-ssdeep needs `pkg_resources`, D124); not in the run stage | Evaluation only | https://pypi.org/pypi/setuptools/json |
 | ImageHash 4.3.2 | BSD-2-Clause | yes | pHash baseline (whole page); also in `requirements-dev.txt` | Evaluation only (Phase 14 may use it for region hashes) | https://github.com/JohannesBuchner/imagehash/blob/master/LICENSE |
 | SciPy 1.18.1 | BSD-3-Clause (PyPI classifier: BSD License) | yes | Needed by ImageHash (DCT) | Evaluation only | https://pypi.org/pypi/scipy/json |
 | PyWavelets 1.10.0 | MIT AND BSD-3-Clause | yes | Needed by ImageHash | Evaluation only | https://pypi.org/pypi/PyWavelets/json |

@@ -9,7 +9,9 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential libfuzzy-dev \
  && rm -rf /var/lib/apt/lists/*
 COPY ml/requirements-eval-tlsh.txt /tmp/req.txt
-RUN pip install setuptools==84.2.1 wheel==0.48.0 cffi==2.1.1 pycparser==3.12 \
+# setuptools 80.10.2: python-ssdeep 3.4 still imports pkg_resources, which setuptools 81 removed.
+# Build stage only; the run stage has no setuptools pin of its own.
+RUN pip install setuptools==80.10.2 wheel==0.48.0 cffi==2.1.1 pycparser==3.12 \
  && pip wheel --no-build-isolation --no-deps -r /tmp/req.txt -w /wheels
 
 
@@ -22,7 +24,7 @@ RUN apt-get update \
  && groupadd --system --gid 10001 pramaan \
  && useradd --system --uid 10001 --gid pramaan --home-dir /repo --shell /usr/sbin/nologin pramaan
 COPY --from=build /wheels /wheels
-RUN pip install --no-index --find-links /wheels py-tlsh==5.0.0 ppdeep==20260221 ssdeep==3.4 cffi==2.1.1 pycparser==3.12 \
+RUN pip install --no-index --find-links /wheels py-tlsh==5.0.0 ppdeep==20260221 ssdeep==3.4 cffi==2.1.1 pycparser==3.12 six==1.17.0 \
  && rm -rf /wheels
 
 # The repository (code, dataset, stored OCR) is mounted read-only at /repo; only the scores

@@ -1,8 +1,8 @@
 {
  "tune_set": "val_sample",
  "eval_set": "val_sample",
- "made": "2026-11-10T17:42:15+00:00",
- "git_commit": "9e2dfa0c249983e1ea25c27abdbca6cd87148cd5",
+ "made": "2026-11-10T18:16:22+00:00",
+ "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
  "dataset": "dataset_v3",
  "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
  "split_hashes": {
@@ -573,14 +573,14 @@
      "copies": 501,
      "originals": 6,
      "workers": 1,
-     "started": "2026-11-10T17:28:46+00:00",
-     "wall_seconds": 199.3,
-     "git_commit": "9e2dfa0c249983e1ea25c27abdbca6cd87148cd5",
-     "python": "3.14.7",
-     "platform": "Windows-11-10.0.26200-SP0",
-     "machine": "AMD64",
+     "started": "2026-11-10T18:10:42+00:00",
+     "wall_seconds": 8.2,
+     "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
+     "python": "3.12.15",
+     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+     "machine": "x86_64",
      "libraries": {
-      "ppdeep": "20260221"
+      "ssdeep": "3.4"
      },
      "dataset": "dataset_v3",
      "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
@@ -591,7 +591,7 @@
       "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
      },
      "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
-     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines sha256,ssdeep,phash,ocr_diff,embed_cosine --workers 1"
+     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines tlsh,ssdeep --workers 1"
     },
     "eval": {
      "baseline": "ssdeep",
@@ -600,14 +600,14 @@
      "copies": 501,
      "originals": 6,
      "workers": 1,
-     "started": "2026-11-10T17:28:46+00:00",
-     "wall_seconds": 199.3,
-     "git_commit": "9e2dfa0c249983e1ea25c27abdbca6cd87148cd5",
-     "python": "3.14.7",
-     "platform": "Windows-11-10.0.26200-SP0",
-     "machine": "AMD64",
+     "started": "2026-11-10T18:10:42+00:00",
+     "wall_seconds": 8.2,
+     "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
+     "python": "3.12.15",
+     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+     "machine": "x86_64",
      "libraries": {
-      "ppdeep": "20260221"
+      "ssdeep": "3.4"
      },
      "dataset": "dataset_v3",
      "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
@@ -618,13 +618,13 @@
       "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
      },
      "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
-     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines sha256,ssdeep,phash,ocr_diff,embed_cosine --workers 1"
+     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines tlsh,ssdeep --workers 1"
     }
    },
-   "auc_tune": 0.4013,
-   "auc_eval": 0.4013,
+   "auc_tune": 0.401,
+   "auc_eval": 0.401,
    "auc_tune_by_capture": {
-    "digital": 0.2463,
+    "digital": 0.2433,
     "scan_sim": 0.5,
     "photo_sim": 0.5
    },
@@ -717,14 +717,14 @@
        "latency": {
         "n": 501,
         "per_copy_s": {
-         "mean": 0.397584,
-         "median": 0.361335,
-         "p95": 1.004119
+         "mean": 0.016145,
+         "median": 0.015665,
+         "p95": 0.031494
         },
         "per_page_s": {
-         "mean": 0.199314,
-         "median": 0.186174,
-         "p95": 0.502059
+         "mean": 0.008106,
+         "median": 0.007916,
+         "p95": 0.015834
         }
        }
       },
@@ -813,14 +813,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.024217,
-         "median": 0.005816,
-         "p95": 0.01013
+         "mean": 0.006368,
+         "median": 0.005913,
+         "p95": 0.009265
         },
         "per_page_s": {
-         "mean": 0.012115,
-         "median": 0.002908,
-         "p95": 0.005065
+         "mean": 0.003213,
+         "median": 0.002961,
+         "p95": 0.004673
         }
        }
       },
@@ -903,14 +903,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.615441,
-         "median": 0.535111,
-         "p95": 1.044423
+         "mean": 0.025175,
+         "median": 0.024637,
+         "p95": 0.038085
         },
         "per_page_s": {
-         "mean": 0.309236,
-         "median": 0.267556,
-         "p95": 0.522211
+         "mean": 0.012634,
+         "median": 0.012318,
+         "p95": 0.019042
         }
        }
       },
@@ -993,14 +993,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.553093,
-         "median": 0.449157,
-         "p95": 1.193024
+         "mean": 0.016891,
+         "median": 0.015832,
+         "p95": 0.026035
         },
         "per_page_s": {
-         "mean": 0.276592,
-         "median": 0.225722,
-         "p95": 0.596512
+         "mean": 0.008471,
+         "median": 0.007985,
+         "p95": 0.012871
         }
        }
       }
@@ -1204,14 +1204,14 @@
        "latency": {
         "n": 501,
         "per_copy_s": {
-         "mean": 0.397584,
-         "median": 0.361335,
-         "p95": 1.004119
+         "mean": 0.016145,
+         "median": 0.015665,
+         "p95": 0.031494
         },
         "per_page_s": {
-         "mean": 0.199314,
-         "median": 0.186174,
-         "p95": 0.502059
+         "mean": 0.008106,
+         "median": 0.007916,
+         "p95": 0.015834
         }
        }
       },
@@ -1300,14 +1300,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.024217,
-         "median": 0.005816,
-         "p95": 0.01013
+         "mean": 0.006368,
+         "median": 0.005913,
+         "p95": 0.009265
         },
         "per_page_s": {
-         "mean": 0.012115,
-         "median": 0.002908,
-         "p95": 0.005065
+         "mean": 0.003213,
+         "median": 0.002961,
+         "p95": 0.004673
         }
        }
       },
@@ -1390,14 +1390,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.615441,
-         "median": 0.535111,
-         "p95": 1.044423
+         "mean": 0.025175,
+         "median": 0.024637,
+         "p95": 0.038085
         },
         "per_page_s": {
-         "mean": 0.309236,
-         "median": 0.267556,
-         "p95": 0.522211
+         "mean": 0.012634,
+         "median": 0.012318,
+         "p95": 0.019042
         }
        }
       },
@@ -1480,14 +1480,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.553093,
-         "median": 0.449157,
-         "p95": 1.193024
+         "mean": 0.016891,
+         "median": 0.015832,
+         "p95": 0.026035
         },
         "per_page_s": {
-         "mean": 0.276592,
-         "median": 0.225722,
-         "p95": 0.596512
+         "mean": 0.008471,
+         "median": 0.007985,
+         "p95": 0.012871
         }
        }
       }
@@ -1695,14 +1695,14 @@
        "latency": {
         "n": 501,
         "per_copy_s": {
-         "mean": 0.397584,
-         "median": 0.361335,
-         "p95": 1.004119
+         "mean": 0.016145,
+         "median": 0.015665,
+         "p95": 0.031494
         },
         "per_page_s": {
-         "mean": 0.199314,
-         "median": 0.186174,
-         "p95": 0.502059
+         "mean": 0.008106,
+         "median": 0.007916,
+         "p95": 0.015834
         }
        }
       },
@@ -1791,14 +1791,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.024217,
-         "median": 0.005816,
-         "p95": 0.01013
+         "mean": 0.006368,
+         "median": 0.005913,
+         "p95": 0.009265
         },
         "per_page_s": {
-         "mean": 0.012115,
-         "median": 0.002908,
-         "p95": 0.005065
+         "mean": 0.003213,
+         "median": 0.002961,
+         "p95": 0.004673
         }
        }
       },
@@ -1881,14 +1881,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.615441,
-         "median": 0.535111,
-         "p95": 1.044423
+         "mean": 0.025175,
+         "median": 0.024637,
+         "p95": 0.038085
         },
         "per_page_s": {
-         "mean": 0.309236,
-         "median": 0.267556,
-         "p95": 0.522211
+         "mean": 0.012634,
+         "median": 0.012318,
+         "p95": 0.019042
         }
        }
       },
@@ -1971,14 +1971,14 @@
        "latency": {
         "n": 167,
         "per_copy_s": {
-         "mean": 0.553093,
-         "median": 0.449157,
-         "p95": 1.193024
+         "mean": 0.016891,
+         "median": 0.015832,
+         "p95": 0.026035
         },
         "per_page_s": {
-         "mean": 0.276592,
-         "median": 0.225722,
-         "p95": 0.596512
+         "mean": 0.008471,
+         "median": 0.007985,
+         "p95": 0.012871
         }
        }
       }
@@ -2089,6 +2089,1565 @@
        },
        "scan_sim": {
         "k": 0,
+        "n": 4
+       }
+      }
+     }
+    }
+   }
+  },
+  "tlsh": {
+   "score_runs": {
+    "tune": {
+     "baseline": "tlsh",
+     "set": "val_sample",
+     "split": "val",
+     "copies": 501,
+     "originals": 6,
+     "workers": 1,
+     "started": "2026-11-10T18:10:33+00:00",
+     "wall_seconds": 9.0,
+     "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
+     "python": "3.12.15",
+     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+     "machine": "x86_64",
+     "libraries": {
+      "py-tlsh": "5.0.0"
+     },
+     "dataset": "dataset_v3",
+     "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
+     "split_hashes": {
+      "train": "be1ed76ccdc6fc4571521a1d3cd2070f2682bc709be39b34fac9915610d0e664",
+      "val": "76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863",
+      "test": "a1e2806e2488c7e100b1521abf98dd7cf90cdf4df85f767de50e2d63b37fd9be",
+      "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
+     },
+     "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
+     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines tlsh,ssdeep --workers 1"
+    },
+    "eval": {
+     "baseline": "tlsh",
+     "set": "val_sample",
+     "split": "val",
+     "copies": 501,
+     "originals": 6,
+     "workers": 1,
+     "started": "2026-11-10T18:10:33+00:00",
+     "wall_seconds": 9.0,
+     "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
+     "python": "3.12.15",
+     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+     "machine": "x86_64",
+     "libraries": {
+      "py-tlsh": "5.0.0"
+     },
+     "dataset": "dataset_v3",
+     "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
+     "split_hashes": {
+      "train": "be1ed76ccdc6fc4571521a1d3cd2070f2682bc709be39b34fac9915610d0e664",
+      "val": "76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863",
+      "test": "a1e2806e2488c7e100b1521abf98dd7cf90cdf4df85f767de50e2d63b37fd9be",
+      "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
+     },
+     "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
+     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines tlsh,ssdeep --workers 1"
+    }
+   },
+   "auc_tune": 0.4646,
+   "auc_eval": 0.4646,
+   "auc_tune_by_capture": {
+    "digital": 0.2887,
+    "scan_sim": 0.5262,
+    "photo_sim": 0.457
+   },
+   "operating_points": {
+    "balanced": {
+     "threshold": 901.0,
+     "metrics": {
+      "all": {
+       "n": 501,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 90,
+         "Tampered": 66
+        },
+        "Tampered": {
+         "Equivalent": 172,
+         "Tampered": 152
+        },
+        "Inconclusive": {
+         "Equivalent": 1,
+         "Tampered": 5
+        },
+        "Not supported": {
+         "Equivalent": 4,
+         "Tampered": 5
+        }
+       },
+       "tampered_recall": {
+        "value": 0.4691,
+        "k": 152,
+        "n": 324,
+        "ci95": [
+         0.4155,
+         0.5235
+        ]
+       },
+       "major_recall": {
+        "value": 0.4811,
+        "k": 127,
+        "n": 264,
+        "ci95": [
+         0.4215,
+         0.5412
+        ]
+       },
+       "minor_recall": {
+        "value": 0.4167,
+        "k": 25,
+        "n": 60,
+        "ci95": [
+         0.3006,
+         0.5427
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.4231,
+        "k": 66,
+        "n": 156,
+        "ci95": [
+         0.3483,
+         0.5015
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 492,
+        "ci95": [
+         0.0,
+         0.0077
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "latency": {
+        "n": 501,
+        "per_copy_s": {
+         "mean": 0.017896,
+         "median": 0.017388,
+         "p95": 0.035751
+        },
+        "per_page_s": {
+         "mean": 0.008976,
+         "median": 0.008802,
+         "p95": 0.017677
+        }
+       }
+      },
+      "digital": {
+       "n": 167,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 48
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 1,
+         "Tampered": 1
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.006989,
+         "median": 0.006479,
+         "p95": 0.011125
+        },
+        "per_page_s": {
+         "mean": 0.003524,
+         "median": 0.003258,
+         "p95": 0.005961
+        }
+       }
+      },
+      "photo_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 14,
+         "Tampered": 40
+        },
+        "Tampered": {
+         "Equivalent": 23,
+         "Tampered": 85
+        },
+        "Inconclusive": {
+         "Tampered": 2
+        },
+        "Not supported": {
+         "Equivalent": 1,
+         "Tampered": 2
+        }
+       },
+       "tampered_recall": {
+        "value": 0.787,
+        "k": 85,
+        "n": 108,
+        "ci95": [
+         0.7007,
+         0.8537
+        ]
+       },
+       "major_recall": {
+        "value": 0.8182,
+        "k": 72,
+        "n": 88,
+        "ci95": [
+         0.7249,
+         0.8849
+        ]
+       },
+       "minor_recall": {
+        "value": 0.65,
+        "k": 13,
+        "n": 20,
+        "ci95": [
+         0.4329,
+         0.8188
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.7407,
+        "k": 40,
+        "n": 54,
+        "ci95": [
+         0.6107,
+         0.8388
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.028038,
+         "median": 0.026943,
+         "p95": 0.041654
+        },
+        "per_page_s": {
+         "mean": 0.014057,
+         "median": 0.013494,
+         "p95": 0.020624
+        }
+       }
+      },
+      "scan_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 28,
+         "Tampered": 26
+        },
+        "Tampered": {
+         "Equivalent": 41,
+         "Tampered": 67
+        },
+        "Inconclusive": {
+         "Tampered": 2
+        },
+        "Not supported": {
+         "Tampered": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.6204,
+        "k": 67,
+        "n": 108,
+        "ci95": [
+         0.5262,
+         0.7063
+        ]
+       },
+       "major_recall": {
+        "value": 0.625,
+        "k": 55,
+        "n": 88,
+        "ci95": [
+         0.5206,
+         0.7189
+        ]
+       },
+       "minor_recall": {
+        "value": 0.6,
+        "k": 12,
+        "n": 20,
+        "ci95": [
+         0.3866,
+         0.7812
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.4815,
+        "k": 26,
+        "n": 54,
+        "ci95": [
+         0.3539,
+         0.6115
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.018662,
+         "median": 0.01776,
+         "p95": 0.031849
+        },
+        "per_page_s": {
+         "mean": 0.009348,
+         "median": 0.008887,
+         "p95": 0.015924
+        }
+       }
+      }
+     },
+     "tampered_by_group": {
+      "annotation": {
+       "all": {
+        "k": 9,
+        "n": 24
+       },
+       "digital": {
+        "k": 0,
+        "n": 8
+       },
+       "photo_sim": {
+        "k": 6,
+        "n": 8
+       },
+       "scan_sim": {
+        "k": 3,
+        "n": 8
+       }
+      },
+      "blur": {
+       "all": {
+        "k": 1,
+        "n": 3
+       },
+       "digital": {
+        "k": 0,
+        "n": 1
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 1
+       },
+       "scan_sim": {
+        "k": 1,
+        "n": 1
+       }
+      },
+      "field": {
+       "all": {
+        "k": 72,
+        "n": 153
+       },
+       "digital": {
+        "k": 0,
+        "n": 51
+       },
+       "photo_sim": {
+        "k": 42,
+        "n": 51
+       },
+       "scan_sim": {
+        "k": 30,
+        "n": 51
+       }
+      },
+      "narrative": {
+       "all": {
+        "k": 57,
+        "n": 114
+       },
+       "digital": {
+        "k": 0,
+        "n": 38
+       },
+       "photo_sim": {
+        "k": 30,
+        "n": 38
+       },
+       "scan_sim": {
+        "k": 27,
+        "n": 38
+       }
+      },
+      "page": {
+       "all": {
+        "k": 6,
+        "n": 18
+       },
+       "digital": {
+        "k": 0,
+        "n": 6
+       },
+       "photo_sim": {
+        "k": 3,
+        "n": 6
+       },
+       "scan_sim": {
+        "k": 3,
+        "n": 6
+       }
+      },
+      "visual": {
+       "all": {
+        "k": 7,
+        "n": 12
+       },
+       "digital": {
+        "k": 0,
+        "n": 4
+       },
+       "photo_sim": {
+        "k": 4,
+        "n": 4
+       },
+       "scan_sim": {
+        "k": 3,
+        "n": 4
+       }
+      }
+     }
+    },
+    "capped": {
+     "threshold": 990.0,
+     "metrics": {
+      "all": {
+       "n": 501,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 149,
+         "Tampered": 7
+        },
+        "Tampered": {
+         "Equivalent": 313,
+         "Tampered": 11
+        },
+        "Inconclusive": {
+         "Equivalent": 6
+        },
+        "Not supported": {
+         "Equivalent": 8,
+         "Tampered": 1
+        }
+       },
+       "tampered_recall": {
+        "value": 0.034,
+        "k": 11,
+        "n": 324,
+        "ci95": [
+         0.0191,
+         0.0598
+        ]
+       },
+       "major_recall": {
+        "value": 0.0341,
+        "k": 9,
+        "n": 264,
+        "ci95": [
+         0.018,
+         0.0635
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0333,
+        "k": 2,
+        "n": 60,
+        "ci95": [
+         0.0092,
+         0.1136
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0449,
+        "k": 7,
+        "n": 156,
+        "ci95": [
+         0.0219,
+         0.0897
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 492,
+        "ci95": [
+         0.0,
+         0.0077
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "latency": {
+        "n": 501,
+        "per_copy_s": {
+         "mean": 0.017896,
+         "median": 0.017388,
+         "p95": 0.035751
+        },
+        "per_page_s": {
+         "mean": 0.008976,
+         "median": 0.008802,
+         "p95": 0.017677
+        }
+       }
+      },
+      "digital": {
+       "n": 167,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 48
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.006989,
+         "median": 0.006479,
+         "p95": 0.011125
+        },
+        "per_page_s": {
+         "mean": 0.003524,
+         "median": 0.003258,
+         "p95": 0.005961
+        }
+       }
+      },
+      "photo_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 52,
+         "Tampered": 2
+        },
+        "Tampered": {
+         "Equivalent": 106,
+         "Tampered": 2
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0185,
+        "k": 2,
+        "n": 108,
+        "ci95": [
+         0.0051,
+         0.065
+        ]
+       },
+       "major_recall": {
+        "value": 0.0227,
+        "k": 2,
+        "n": 88,
+        "ci95": [
+         0.0063,
+         0.0791
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.037,
+        "k": 2,
+        "n": 54,
+        "ci95": [
+         0.0102,
+         0.1254
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.028038,
+         "median": 0.026943,
+         "p95": 0.041654
+        },
+        "per_page_s": {
+         "mean": 0.014057,
+         "median": 0.013494,
+         "p95": 0.020624
+        }
+       }
+      },
+      "scan_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 49,
+         "Tampered": 5
+        },
+        "Tampered": {
+         "Equivalent": 99,
+         "Tampered": 9
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 2,
+         "Tampered": 1
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0833,
+        "k": 9,
+        "n": 108,
+        "ci95": [
+         0.0445,
+         0.1508
+        ]
+       },
+       "major_recall": {
+        "value": 0.0795,
+        "k": 7,
+        "n": 88,
+        "ci95": [
+         0.0391,
+         0.1552
+        ]
+       },
+       "minor_recall": {
+        "value": 0.1,
+        "k": 2,
+        "n": 20,
+        "ci95": [
+         0.0279,
+         0.301
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0926,
+        "k": 5,
+        "n": 54,
+        "ci95": [
+         0.0402,
+         0.1991
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.018662,
+         "median": 0.01776,
+         "p95": 0.031849
+        },
+        "per_page_s": {
+         "mean": 0.009348,
+         "median": 0.008887,
+         "p95": 0.015924
+        }
+       }
+      }
+     },
+     "tampered_by_group": {
+      "annotation": {
+       "all": {
+        "k": 1,
+        "n": 24
+       },
+       "digital": {
+        "k": 0,
+        "n": 8
+       },
+       "photo_sim": {
+        "k": 1,
+        "n": 8
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 8
+       }
+      },
+      "blur": {
+       "all": {
+        "k": 0,
+        "n": 3
+       },
+       "digital": {
+        "k": 0,
+        "n": 1
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 1
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 1
+       }
+      },
+      "field": {
+       "all": {
+        "k": 6,
+        "n": 153
+       },
+       "digital": {
+        "k": 0,
+        "n": 51
+       },
+       "photo_sim": {
+        "k": 1,
+        "n": 51
+       },
+       "scan_sim": {
+        "k": 5,
+        "n": 51
+       }
+      },
+      "narrative": {
+       "all": {
+        "k": 4,
+        "n": 114
+       },
+       "digital": {
+        "k": 0,
+        "n": 38
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 38
+       },
+       "scan_sim": {
+        "k": 4,
+        "n": 38
+       }
+      },
+      "page": {
+       "all": {
+        "k": 0,
+        "n": 18
+       },
+       "digital": {
+        "k": 0,
+        "n": 6
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 6
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 6
+       }
+      },
+      "visual": {
+       "all": {
+        "k": 0,
+        "n": 12
+       },
+       "digital": {
+        "k": 0,
+        "n": 4
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 4
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 4
+       }
+      }
+     }
+    },
+    "per_capture": {
+     "threshold": {
+      "digital": 147.0,
+      "scan_sim": 900.0,
+      "photo_sim": 899.0
+     },
+     "metrics": {
+      "all": {
+       "n": 501,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 89,
+         "Tampered": 67
+        },
+        "Tampered": {
+         "Equivalent": 166,
+         "Tampered": 158
+        },
+        "Inconclusive": {
+         "Tampered": 6
+        },
+        "Not supported": {
+         "Equivalent": 4,
+         "Tampered": 5
+        }
+       },
+       "tampered_recall": {
+        "value": 0.4877,
+        "k": 158,
+        "n": 324,
+        "ci95": [
+         0.4337,
+         0.5419
+        ]
+       },
+       "major_recall": {
+        "value": 0.4962,
+        "k": 131,
+        "n": 264,
+        "ci95": [
+         0.4364,
+         0.5561
+        ]
+       },
+       "minor_recall": {
+        "value": 0.45,
+        "k": 27,
+        "n": 60,
+        "ci95": [
+         0.3309,
+         0.5751
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.4295,
+        "k": 67,
+        "n": 156,
+        "ci95": [
+         0.3544,
+         0.5079
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 492,
+        "ci95": [
+         0.0,
+         0.0077
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "latency": {
+        "n": 501,
+        "per_copy_s": {
+         "mean": 0.017896,
+         "median": 0.017388,
+         "p95": 0.035751
+        },
+        "per_page_s": {
+         "mean": 0.008976,
+         "median": 0.008802,
+         "p95": 0.017677
+        }
+       }
+      },
+      "digital": {
+       "n": 167,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 48
+        },
+        "Tampered": {
+         "Equivalent": 105,
+         "Tampered": 3
+        },
+        "Inconclusive": {
+         "Tampered": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0278,
+        "k": 3,
+        "n": 108,
+        "ci95": [
+         0.0095,
+         0.0785
+        ]
+       },
+       "major_recall": {
+        "value": 0.0341,
+        "k": 3,
+        "n": 88,
+        "ci95": [
+         0.0117,
+         0.0955
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.006989,
+         "median": 0.006479,
+         "p95": 0.011125
+        },
+        "per_page_s": {
+         "mean": 0.003524,
+         "median": 0.003258,
+         "p95": 0.005961
+        }
+       }
+      },
+      "photo_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 13,
+         "Tampered": 41
+        },
+        "Tampered": {
+         "Equivalent": 20,
+         "Tampered": 88
+        },
+        "Inconclusive": {
+         "Tampered": 2
+        },
+        "Not supported": {
+         "Equivalent": 1,
+         "Tampered": 2
+        }
+       },
+       "tampered_recall": {
+        "value": 0.8148,
+        "k": 88,
+        "n": 108,
+        "ci95": [
+         0.7312,
+         0.8768
+        ]
+       },
+       "major_recall": {
+        "value": 0.8295,
+        "k": 73,
+        "n": 88,
+        "ci95": [
+         0.7376,
+         0.8939
+        ]
+       },
+       "minor_recall": {
+        "value": 0.75,
+        "k": 15,
+        "n": 20,
+        "ci95": [
+         0.5313,
+         0.8881
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.7593,
+        "k": 41,
+        "n": 54,
+        "ci95": [
+         0.6305,
+         0.8536
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.028038,
+         "median": 0.026943,
+         "p95": 0.041654
+        },
+        "per_page_s": {
+         "mean": 0.014057,
+         "median": 0.013494,
+         "p95": 0.020624
+        }
+       }
+      },
+      "scan_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 28,
+         "Tampered": 26
+        },
+        "Tampered": {
+         "Equivalent": 41,
+         "Tampered": 67
+        },
+        "Inconclusive": {
+         "Tampered": 2
+        },
+        "Not supported": {
+         "Tampered": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.6204,
+        "k": 67,
+        "n": 108,
+        "ci95": [
+         0.5262,
+         0.7063
+        ]
+       },
+       "major_recall": {
+        "value": 0.625,
+        "k": 55,
+        "n": 88,
+        "ci95": [
+         0.5206,
+         0.7189
+        ]
+       },
+       "minor_recall": {
+        "value": 0.6,
+        "k": 12,
+        "n": 20,
+        "ci95": [
+         0.3866,
+         0.7812
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.4815,
+        "k": 26,
+        "n": 54,
+        "ci95": [
+         0.3539,
+         0.6115
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.018662,
+         "median": 0.01776,
+         "p95": 0.031849
+        },
+        "per_page_s": {
+         "mean": 0.009348,
+         "median": 0.008887,
+         "p95": 0.015924
+        }
+       }
+      }
+     },
+     "tampered_by_group": {
+      "annotation": {
+       "all": {
+        "k": 9,
+        "n": 24
+       },
+       "digital": {
+        "k": 0,
+        "n": 8
+       },
+       "photo_sim": {
+        "k": 6,
+        "n": 8
+       },
+       "scan_sim": {
+        "k": 3,
+        "n": 8
+       }
+      },
+      "blur": {
+       "all": {
+        "k": 2,
+        "n": 3
+       },
+       "digital": {
+        "k": 1,
+        "n": 1
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 1
+       },
+       "scan_sim": {
+        "k": 1,
+        "n": 1
+       }
+      },
+      "field": {
+       "all": {
+        "k": 72,
+        "n": 153
+       },
+       "digital": {
+        "k": 0,
+        "n": 51
+       },
+       "photo_sim": {
+        "k": 42,
+        "n": 51
+       },
+       "scan_sim": {
+        "k": 30,
+        "n": 51
+       }
+      },
+      "narrative": {
+       "all": {
+        "k": 60,
+        "n": 114
+       },
+       "digital": {
+        "k": 0,
+        "n": 38
+       },
+       "photo_sim": {
+        "k": 33,
+        "n": 38
+       },
+       "scan_sim": {
+        "k": 27,
+        "n": 38
+       }
+      },
+      "page": {
+       "all": {
+        "k": 8,
+        "n": 18
+       },
+       "digital": {
+        "k": 2,
+        "n": 6
+       },
+       "photo_sim": {
+        "k": 3,
+        "n": 6
+       },
+       "scan_sim": {
+        "k": 3,
+        "n": 6
+       }
+      },
+      "visual": {
+       "all": {
+        "k": 7,
+        "n": 12
+       },
+       "digital": {
+        "k": 0,
+        "n": 4
+       },
+       "photo_sim": {
+        "k": 4,
+        "n": 4
+       },
+       "scan_sim": {
+        "k": 3,
         "n": 4
        }
       }
@@ -7126,6 +8685,1538 @@
         "mean": 6.283703,
         "median": 6.414361,
         "p95": 9.857557
+       }
+      }
+     }
+    }
+   }
+  },
+  "ppdeep": {
+   "score_runs": {
+    "tune": {
+     "baseline": "ppdeep",
+     "set": "val_sample",
+     "split": "val",
+     "copies": 501,
+     "originals": 6,
+     "workers": 1,
+     "started": "2026-11-10T18:10:52+00:00",
+     "wall_seconds": 159.1,
+     "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
+     "python": "3.14.7",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "machine": "AMD64",
+     "libraries": {
+      "ppdeep": "20260221"
+     },
+     "dataset": "dataset_v3",
+     "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
+     "split_hashes": {
+      "train": "be1ed76ccdc6fc4571521a1d3cd2070f2682bc709be39b34fac9915610d0e664",
+      "val": "76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863",
+      "test": "a1e2806e2488c7e100b1521abf98dd7cf90cdf4df85f767de50e2d63b37fd9be",
+      "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
+     },
+     "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
+     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines ppdeep --workers 1"
+    },
+    "eval": {
+     "baseline": "ppdeep",
+     "set": "val_sample",
+     "split": "val",
+     "copies": 501,
+     "originals": 6,
+     "workers": 1,
+     "started": "2026-11-10T18:10:52+00:00",
+     "wall_seconds": 159.1,
+     "git_commit": "17d6c1aafcbf4b04a428a44273c4e3676320db32",
+     "python": "3.14.7",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "machine": "AMD64",
+     "libraries": {
+      "ppdeep": "20260221"
+     },
+     "dataset": "dataset_v3",
+     "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
+     "split_hashes": {
+      "train": "be1ed76ccdc6fc4571521a1d3cd2070f2682bc709be39b34fac9915610d0e664",
+      "val": "76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863",
+      "test": "a1e2806e2488c7e100b1521abf98dd7cf90cdf4df85f767de50e2d63b37fd9be",
+      "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
+     },
+     "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
+     "command": "python -m ml.eval.baselines.run score --set val_sample --baselines ppdeep --workers 1"
+    }
+   },
+   "auc_tune": 0.4013,
+   "auc_eval": 0.4013,
+   "auc_tune_by_capture": {
+    "digital": 0.2463,
+    "scan_sim": 0.5,
+    "photo_sim": 0.5
+   },
+   "operating_points": {
+    "balanced": {
+     "threshold": 100.0,
+     "metrics": {
+      "all": {
+       "n": 501,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 156
+        },
+        "Tampered": {
+         "Equivalent": 324
+        },
+        "Inconclusive": {
+         "Equivalent": 6
+        },
+        "Not supported": {
+         "Equivalent": 9
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 324,
+        "ci95": [
+         0.0,
+         0.0117
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 264,
+        "ci95": [
+         0.0,
+         0.0143
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 60,
+        "ci95": [
+         0.0,
+         0.0602
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 492,
+        "ci95": [
+         0.0,
+         0.0077
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "latency": {
+        "n": 501,
+        "per_copy_s": {
+         "mean": 0.317593,
+         "median": 0.309263,
+         "p95": 0.860123
+        },
+        "per_page_s": {
+         "mean": 0.15825,
+         "median": 0.155121,
+         "p95": 0.430061
+        }
+       }
+      },
+      "digital": {
+       "n": 167,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 48
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.022567,
+         "median": 0.004248,
+         "p95": 0.015471
+        },
+        "per_page_s": {
+         "mean": 0.011286,
+         "median": 0.002158,
+         "p95": 0.007735
+        }
+       }
+      },
+      "photo_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 54
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.496463,
+         "median": 0.393893,
+         "p95": 1.004067
+        },
+        "per_page_s": {
+         "mean": 0.248521,
+         "median": 0.19869,
+         "p95": 0.502034
+        }
+       }
+      },
+      "scan_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 54
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.433749,
+         "median": 0.360801,
+         "p95": 0.887857
+        },
+        "per_page_s": {
+         "mean": 0.214942,
+         "median": 0.180902,
+         "p95": 0.443929
+        }
+       }
+      }
+     },
+     "tampered_by_group": {
+      "annotation": {
+       "all": {
+        "k": 0,
+        "n": 24
+       },
+       "digital": {
+        "k": 0,
+        "n": 8
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 8
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 8
+       }
+      },
+      "blur": {
+       "all": {
+        "k": 0,
+        "n": 3
+       },
+       "digital": {
+        "k": 0,
+        "n": 1
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 1
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 1
+       }
+      },
+      "field": {
+       "all": {
+        "k": 0,
+        "n": 153
+       },
+       "digital": {
+        "k": 0,
+        "n": 51
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 51
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 51
+       }
+      },
+      "narrative": {
+       "all": {
+        "k": 0,
+        "n": 114
+       },
+       "digital": {
+        "k": 0,
+        "n": 38
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 38
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 38
+       }
+      },
+      "page": {
+       "all": {
+        "k": 0,
+        "n": 18
+       },
+       "digital": {
+        "k": 0,
+        "n": 6
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 6
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 6
+       }
+      },
+      "visual": {
+       "all": {
+        "k": 0,
+        "n": 12
+       },
+       "digital": {
+        "k": 0,
+        "n": 4
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 4
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 4
+       }
+      }
+     }
+    },
+    "capped": {
+     "threshold": 100.0,
+     "metrics": {
+      "all": {
+       "n": 501,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 156
+        },
+        "Tampered": {
+         "Equivalent": 324
+        },
+        "Inconclusive": {
+         "Equivalent": 6
+        },
+        "Not supported": {
+         "Equivalent": 9
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 324,
+        "ci95": [
+         0.0,
+         0.0117
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 264,
+        "ci95": [
+         0.0,
+         0.0143
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 60,
+        "ci95": [
+         0.0,
+         0.0602
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 492,
+        "ci95": [
+         0.0,
+         0.0077
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "latency": {
+        "n": 501,
+        "per_copy_s": {
+         "mean": 0.317593,
+         "median": 0.309263,
+         "p95": 0.860123
+        },
+        "per_page_s": {
+         "mean": 0.15825,
+         "median": 0.155121,
+         "p95": 0.430061
+        }
+       }
+      },
+      "digital": {
+       "n": 167,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 48
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.022567,
+         "median": 0.004248,
+         "p95": 0.015471
+        },
+        "per_page_s": {
+         "mean": 0.011286,
+         "median": 0.002158,
+         "p95": 0.007735
+        }
+       }
+      },
+      "photo_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 54
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.496463,
+         "median": 0.393893,
+         "p95": 1.004067
+        },
+        "per_page_s": {
+         "mean": 0.248521,
+         "median": 0.19869,
+         "p95": 0.502034
+        }
+       }
+      },
+      "scan_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 54
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.433749,
+         "median": 0.360801,
+         "p95": 0.887857
+        },
+        "per_page_s": {
+         "mean": 0.214942,
+         "median": 0.180902,
+         "p95": 0.443929
+        }
+       }
+      }
+     },
+     "tampered_by_group": {
+      "annotation": {
+       "all": {
+        "k": 0,
+        "n": 24
+       },
+       "digital": {
+        "k": 0,
+        "n": 8
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 8
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 8
+       }
+      },
+      "blur": {
+       "all": {
+        "k": 0,
+        "n": 3
+       },
+       "digital": {
+        "k": 0,
+        "n": 1
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 1
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 1
+       }
+      },
+      "field": {
+       "all": {
+        "k": 0,
+        "n": 153
+       },
+       "digital": {
+        "k": 0,
+        "n": 51
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 51
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 51
+       }
+      },
+      "narrative": {
+       "all": {
+        "k": 0,
+        "n": 114
+       },
+       "digital": {
+        "k": 0,
+        "n": 38
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 38
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 38
+       }
+      },
+      "page": {
+       "all": {
+        "k": 0,
+        "n": 18
+       },
+       "digital": {
+        "k": 0,
+        "n": 6
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 6
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 6
+       }
+      },
+      "visual": {
+       "all": {
+        "k": 0,
+        "n": 12
+       },
+       "digital": {
+        "k": 0,
+        "n": 4
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 4
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 4
+       }
+      }
+     }
+    },
+    "per_capture": {
+     "threshold": {
+      "digital": 100.0,
+      "scan_sim": 100.0,
+      "photo_sim": 100.0
+     },
+     "metrics": {
+      "all": {
+       "n": 501,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 156
+        },
+        "Tampered": {
+         "Equivalent": 324
+        },
+        "Inconclusive": {
+         "Equivalent": 6
+        },
+        "Not supported": {
+         "Equivalent": 9
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 324,
+        "ci95": [
+         0.0,
+         0.0117
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 264,
+        "ci95": [
+         0.0,
+         0.0143
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 60,
+        "ci95": [
+         0.0,
+         0.0602
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 492,
+        "ci95": [
+         0.0,
+         0.0077
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 156,
+        "ci95": [
+         0.0,
+         0.024
+        ]
+       },
+       "latency": {
+        "n": 501,
+        "per_copy_s": {
+         "mean": 0.317593,
+         "median": 0.309263,
+         "p95": 0.860123
+        },
+        "per_page_s": {
+         "mean": 0.15825,
+         "median": 0.155121,
+         "p95": 0.430061
+        }
+       }
+      },
+      "digital": {
+       "n": 167,
+       "confusion": {
+        "Identical": {
+         "Equivalent": 6
+        },
+        "Equivalent": {
+         "Equivalent": 48
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": 0.0,
+        "k": 0,
+        "n": 6,
+        "ci95": [
+         0.0,
+         0.3903
+        ]
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 48,
+        "ci95": [
+         0.0,
+         0.0741
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.022567,
+         "median": 0.004248,
+         "p95": 0.015471
+        },
+        "per_page_s": {
+         "mean": 0.011286,
+         "median": 0.002158,
+         "p95": 0.007735
+        }
+       }
+      },
+      "photo_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 54
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.496463,
+         "median": 0.393893,
+         "p95": 1.004067
+        },
+        "per_page_s": {
+         "mean": 0.248521,
+         "median": 0.19869,
+         "p95": 0.502034
+        }
+       }
+      },
+      "scan_sim": {
+       "n": 167,
+       "confusion": {
+        "Equivalent": {
+         "Equivalent": 54
+        },
+        "Tampered": {
+         "Equivalent": 108
+        },
+        "Inconclusive": {
+         "Equivalent": 2
+        },
+        "Not supported": {
+         "Equivalent": 3
+        }
+       },
+       "tampered_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 108,
+        "ci95": [
+         0.0,
+         0.0343
+        ]
+       },
+       "major_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 88,
+        "ci95": [
+         0.0,
+         0.0418
+        ]
+       },
+       "minor_recall": {
+        "value": 0.0,
+        "k": 0,
+        "n": 20,
+        "ci95": [
+         0.0,
+         0.1611
+        ]
+       },
+       "false_alarm_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "false_alarm_on_identical": {
+        "value": null,
+        "k": 0,
+        "n": 0,
+        "ci95": null
+       },
+       "inconclusive_rate": {
+        "value": 0.0,
+        "k": 0,
+        "n": 164,
+        "ci95": [
+         0.0,
+         0.0229
+        ]
+       },
+       "inconclusive_on_equivalent": {
+        "value": 0.0,
+        "k": 0,
+        "n": 54,
+        "ci95": [
+         0.0,
+         0.0664
+        ]
+       },
+       "latency": {
+        "n": 167,
+        "per_copy_s": {
+         "mean": 0.433749,
+         "median": 0.360801,
+         "p95": 0.887857
+        },
+        "per_page_s": {
+         "mean": 0.214942,
+         "median": 0.180902,
+         "p95": 0.443929
+        }
+       }
+      }
+     },
+     "tampered_by_group": {
+      "annotation": {
+       "all": {
+        "k": 0,
+        "n": 24
+       },
+       "digital": {
+        "k": 0,
+        "n": 8
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 8
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 8
+       }
+      },
+      "blur": {
+       "all": {
+        "k": 0,
+        "n": 3
+       },
+       "digital": {
+        "k": 0,
+        "n": 1
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 1
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 1
+       }
+      },
+      "field": {
+       "all": {
+        "k": 0,
+        "n": 153
+       },
+       "digital": {
+        "k": 0,
+        "n": 51
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 51
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 51
+       }
+      },
+      "narrative": {
+       "all": {
+        "k": 0,
+        "n": 114
+       },
+       "digital": {
+        "k": 0,
+        "n": 38
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 38
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 38
+       }
+      },
+      "page": {
+       "all": {
+        "k": 0,
+        "n": 18
+       },
+       "digital": {
+        "k": 0,
+        "n": 6
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 6
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 6
+       }
+      },
+      "visual": {
+       "all": {
+        "k": 0,
+        "n": 12
+       },
+       "digital": {
+        "k": 0,
+        "n": 4
+       },
+       "photo_sim": {
+        "k": 0,
+        "n": 4
+       },
+       "scan_sim": {
+        "k": 0,
+        "n": 4
        }
       }
      }

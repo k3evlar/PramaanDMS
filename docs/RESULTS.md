@@ -21,7 +21,7 @@ out (D112). This is the same set verify v1 was measured on (`docs/VERIFY_RESULTS
 two compare directly. The four baselines that need no OCR also ran on all of val (section 1.6).
 
 <!-- baselines:sample_meta:start -->
-Dataset `dataset_v3`, dataset hash `62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016`, val split hash `76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863`. Results file `analysis/baselines/results/baselines_val_sample.json` (made 2026-11-10T17:42:15+00:00).
+Dataset `dataset_v3`, dataset hash `62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016`, val split hash `76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863`. Results file `analysis/baselines/results/baselines_val_sample.json` (made 2026-11-10T18:16:22+00:00).
 <!-- baselines:sample_meta:end -->
 
 **Comparison.** Each copy is compared with its stored original: the untouched version's digital
@@ -33,11 +33,16 @@ stored OCR (PP-OCRv5 mobile, cleaned input, max side 2000; the Phase 6 engine) o
 | Baseline | Reads | Fingerprint | Distance (larger = more different) |
 |---|---|---|---|
 | sha256 | file bytes | SHA-256 of each file | 0 if every file is equal, else 1 |
-| ssdeep | file bytes | ssdeep (ppdeep 20260221) of the files joined in page order | 100 minus the match score |
+| ssdeep | file bytes | ssdeep (python-ssdeep 3.4 with the reference libfuzzy, eval container) of the files joined in page order | 100 minus the match score |
 | tlsh | file bytes | TLSH (py-tlsh 5.0.0, eval container) of the same bytes | TLSH diff score |
 | phash | page images | pHash (ImageHash 4.3.2, 64 bits) of each whole page, PDFs rendered at 100 dpi | largest Hamming distance over pages; 64 if the page count differs |
 | ocr_diff | stored OCR | the OCR words, NFKC and case-folded | 1 minus the difflib word-sequence ratio |
 | embed_cosine | stored OCR | MuRIL base (`google/muril-base-cased`, pinned revision, no training), last layer mean-pooled over every real token, windows of 510 tokens | 1 minus cosine similarity |
+
+`ppdeep` (a pure-Python ssdeep, Apache-2.0) is shown as an extra row. It makes the same hash as
+the reference library for all 501 files of the sample, but gives a different match score for 123
+of the 501 copy and original pairs (for example 69 where the reference gives 44), so the reported
+ssdeep baseline uses the reference library (D61, D124; `ml/eval/baselines/check_ssdeep.py`).
 
 **Verdicts.** SHA-256: same bytes is Identical, anything else Tampered. The others: Tampered when
 the distance is above a threshold, Equivalent otherwise. A baseline says Inconclusive only when it
@@ -69,7 +74,10 @@ command for that one final run is in section 1.8.
 | ssdeep | digital | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
 | ssdeep | scan_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
 | ssdeep | photo_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
-| tlsh | all | not run yet | | | | | |
+| tlsh | all | 901 | 0.469 (152 of 324) | 0.481 (127 of 264) | 0.417 (25 of 60) | 0.423 (66 of 156) | 0.000 (0 of 492) |
+| tlsh | digital | 901 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
+| tlsh | scan_sim | 901 | 0.620 (67 of 108) | 0.625 (55 of 88) | 0.600 (12 of 20) | 0.481 (26 of 54) | 0.000 (0 of 164) |
+| tlsh | photo_sim | 901 | 0.787 (85 of 108) | 0.818 (72 of 88) | 0.650 (13 of 20) | 0.741 (40 of 54) | 0.000 (0 of 164) |
 | phash | all | 30 | 0.213 (69 of 324) | 0.220 (58 of 264) | 0.183 (11 of 60) | 0.147 (23 of 156) | 0.000 (0 of 492) |
 | phash | digital | 30 | 0.028 (3 of 108) | 0.034 (3 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
 | phash | scan_sim | 30 | 0.028 (3 of 108) | 0.034 (3 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
@@ -82,6 +90,10 @@ command for that one final run is in section 1.8.
 | embed_cosine | digital | 1.11e-16 | 0.991 (107 of 108) | 0.989 (87 of 88) | 1.000 (20 of 20) | 0.896 (43 of 48) | 0.000 (0 of 164) |
 | embed_cosine | scan_sim | 1.11e-16 | 1.000 (108 of 108) | 1.000 (88 of 88) | 1.000 (20 of 20) | 1.000 (54 of 54) | 0.000 (0 of 164) |
 | embed_cosine | photo_sim | 1.11e-16 | 1.000 (108 of 108) | 1.000 (88 of 88) | 1.000 (20 of 20) | 1.000 (54 of 54) | 0.000 (0 of 164) |
+| ppdeep | all | 100 | 0.000 (0 of 324) | 0.000 (0 of 264) | 0.000 (0 of 60) | 0.000 (0 of 156) | 0.000 (0 of 492) |
+| ppdeep | digital | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
+| ppdeep | scan_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
+| ppdeep | photo_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
 <!-- baselines:sample_balanced:end -->
 
 For reference, verify v1 on the same 167 versions (Phase 8, `analysis/verify/results/verify_val.json`).
@@ -104,10 +116,11 @@ False alarm at most 5%:
 |---|---|---|---|---|---|---|---|
 | sha256 (exact) | all | - | 1.000 (324 of 324) | 1.000 (264 of 264) | 1.000 (60 of 60) | 1.000 (156 of 156) | 0.000 (0 of 492) |
 | ssdeep | all | 100 | 0.000 (0 of 324) | 0.000 (0 of 264) | 0.000 (0 of 60) | 0.000 (0 of 156) | 0.000 (0 of 492) |
-| tlsh | all | not run yet | | | | | |
+| tlsh | all | 990 | 0.034 (11 of 324) | 0.034 (9 of 264) | 0.033 (2 of 60) | 0.045 (7 of 156) | 0.000 (0 of 492) |
 | phash | all | 34 | 0.077 (25 of 324) | 0.087 (23 of 264) | 0.033 (2 of 60) | 0.038 (6 of 156) | 0.000 (0 of 492) |
 | ocr_diff | all | 0.129 | 0.096 (31 of 324) | 0.099 (26 of 264) | 0.083 (5 of 60) | 0.045 (7 of 156) | 0.000 (0 of 492) |
 | embed_cosine | all | 0.000202 | 0.025 (8 of 324) | 0.030 (8 of 264) | 0.000 (0 of 60) | 0.019 (3 of 156) | 0.000 (0 of 492) |
+| ppdeep | all | 100 | 0.000 (0 of 324) | 0.000 (0 of 264) | 0.000 (0 of 60) | 0.000 (0 of 156) | 0.000 (0 of 492) |
 <!-- baselines:sample_capped:end -->
 
 One threshold per capture:
@@ -123,7 +136,10 @@ One threshold per capture:
 | ssdeep | digital | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
 | ssdeep | scan_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
 | ssdeep | photo_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
-| tlsh | all | not run yet | | | | | |
+| tlsh | all | - | 0.488 (158 of 324) | 0.496 (131 of 264) | 0.450 (27 of 60) | 0.429 (67 of 156) | 0.000 (0 of 492) |
+| tlsh | digital | 147 | 0.028 (3 of 108) | 0.034 (3 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
+| tlsh | scan_sim | 900 | 0.620 (67 of 108) | 0.625 (55 of 88) | 0.600 (12 of 20) | 0.481 (26 of 54) | 0.000 (0 of 164) |
+| tlsh | photo_sim | 899 | 0.815 (88 of 108) | 0.830 (73 of 88) | 0.750 (15 of 20) | 0.759 (41 of 54) | 0.000 (0 of 164) |
 | phash | all | - | 0.222 (72 of 324) | 0.231 (61 of 264) | 0.183 (11 of 60) | 0.147 (23 of 156) | 0.000 (0 of 492) |
 | phash | digital | 20 | 0.037 (4 of 108) | 0.045 (4 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
 | phash | scan_sim | 20 | 0.046 (5 of 108) | 0.057 (5 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
@@ -136,6 +152,10 @@ One threshold per capture:
 | embed_cosine | digital | 1.11e-16 | 0.991 (107 of 108) | 0.989 (87 of 88) | 1.000 (20 of 20) | 0.896 (43 of 48) | 0.000 (0 of 164) |
 | embed_cosine | scan_sim | 7.08e-06 | 0.648 (70 of 108) | 0.625 (55 of 88) | 0.750 (15 of 20) | 0.574 (31 of 54) | 0.000 (0 of 164) |
 | embed_cosine | photo_sim | 7.47e-06 | 0.750 (81 of 108) | 0.750 (66 of 88) | 0.750 (15 of 20) | 0.722 (39 of 54) | 0.000 (0 of 164) |
+| ppdeep | all | - | 0.000 (0 of 324) | 0.000 (0 of 264) | 0.000 (0 of 60) | 0.000 (0 of 156) | 0.000 (0 of 492) |
+| ppdeep | digital | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 48) | 0.000 (0 of 164) |
+| ppdeep | scan_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
+| ppdeep | photo_sim | 100 | 0.000 (0 of 108) | 0.000 (0 of 88) | 0.000 (0 of 20) | 0.000 (0 of 54) | 0.000 (0 of 164) |
 <!-- baselines:sample_per_capture:end -->
 
 ### 1.4 Separation without a threshold: AUC (val sample)
@@ -147,28 +167,30 @@ usually **closer** to the original than honest ones.
 <!-- baselines:sample_auc:start -->
 | Baseline | all | digital | scan_sim | photo_sim |
 |---|---|---|---|---|
-| ssdeep | 0.401 | 0.246 | 0.500 | 0.500 |
+| ssdeep | 0.401 | 0.243 | 0.500 | 0.500 |
+| tlsh | 0.465 | 0.289 | 0.526 | 0.457 |
 | phash | 0.477 | 0.387 | 0.458 | 0.591 |
 | ocr_diff | 0.525 | 0.503 | 0.637 | 0.521 |
 | embed_cosine | 0.412 | 0.352 | 0.465 | 0.431 |
+| ppdeep | 0.401 | 0.246 | 0.500 | 0.500 |
 <!-- baselines:sample_auc:end -->
 
 ### 1.5 Tampered caught by kind of change (val sample, balanced, all captures)
 
 <!-- baselines:sample_groups:start -->
-| Kind of change | sha256 | ssdeep | phash | ocr_diff | embed_cosine |
-|---|---|---|---|---|---|
-| annotation | 24 of 24 | 0 of 24 | 4 of 24 | 17 of 24 | 24 of 24 |
-| blur | 3 of 3 | 0 of 3 | 0 of 3 | 0 of 3 | 3 of 3 |
-| field | 153 of 153 | 0 of 153 | 26 of 153 | 80 of 153 | 153 of 153 |
-| narrative | 114 of 114 | 0 of 114 | 26 of 114 | 62 of 114 | 114 of 114 |
-| page | 18 of 18 | 0 of 18 | 12 of 18 | 18 of 18 | 18 of 18 |
-| visual | 12 of 12 | 0 of 12 | 1 of 12 | 4 of 12 | 11 of 12 |
+| Kind of change | sha256 | ssdeep | tlsh | phash | ocr_diff | embed_cosine | ppdeep |
+|---|---|---|---|---|---|---|---|
+| annotation | 24 of 24 | 0 of 24 | 9 of 24 | 4 of 24 | 17 of 24 | 24 of 24 | 0 of 24 |
+| blur | 3 of 3 | 0 of 3 | 1 of 3 | 0 of 3 | 0 of 3 | 3 of 3 | 0 of 3 |
+| field | 153 of 153 | 0 of 153 | 72 of 153 | 26 of 153 | 80 of 153 | 153 of 153 | 0 of 153 |
+| narrative | 114 of 114 | 0 of 114 | 57 of 114 | 26 of 114 | 62 of 114 | 114 of 114 | 0 of 114 |
+| page | 18 of 18 | 0 of 18 | 6 of 18 | 12 of 18 | 18 of 18 | 18 of 18 | 0 of 18 |
+| visual | 12 of 12 | 0 of 12 | 7 of 12 | 1 of 12 | 4 of 12 | 11 of 12 | 0 of 12 |
 <!-- baselines:sample_groups:end -->
 
 ### 1.6 Byte and image baselines on all of val
 
-All 30 val bases, 839 versions, 2,517 copies (`analysis/baselines/results/baselines_val.json`),
+All 30 val bases, 839 versions, 2,517 copies, the five baselines that need no OCR (`analysis/baselines/results/baselines_val.json`),
 thresholds tuned on all of val. Run with 8 workers, so latency here is not meaningful (see 1.7).
 
 <!-- baselines:val_balanced:start -->
@@ -182,11 +204,18 @@ thresholds tuned on all of val. Run with 8 workers, so latency here is not meani
 | ssdeep | digital | 100 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 240) | 0.000 (0 of 829) |
 | ssdeep | scan_sim | 100 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 270) | 0.000 (0 of 829) |
 | ssdeep | photo_sim | 100 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 270) | 0.000 (0 of 829) |
-| tlsh | all | not run yet | | | | | |
+| tlsh | all | 956 | 0.136 (224 of 1647) | 0.137 (187 of 1362) | 0.130 (37 of 285) | 0.122 (95 of 780) | 0.000 (0 of 2487) |
+| tlsh | digital | 956 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 240) | 0.000 (0 of 829) |
+| tlsh | scan_sim | 956 | 0.208 (114 of 549) | 0.211 (96 of 454) | 0.190 (18 of 95) | 0.156 (42 of 270) | 0.000 (0 of 829) |
+| tlsh | photo_sim | 956 | 0.200 (110 of 549) | 0.200 (91 of 454) | 0.200 (19 of 95) | 0.196 (53 of 270) | 0.000 (0 of 829) |
 | phash | all | 30 | 0.190 (313 of 1647) | 0.198 (269 of 1362) | 0.154 (44 of 285) | 0.147 (115 of 780) | 0.000 (0 of 2487) |
 | phash | digital | 30 | 0.036 (20 of 549) | 0.044 (20 of 454) | 0.000 (0 of 95) | 0.000 (0 of 240) | 0.000 (0 of 829) |
 | phash | scan_sim | 30 | 0.036 (20 of 549) | 0.044 (20 of 454) | 0.000 (0 of 95) | 0.000 (0 of 270) | 0.000 (0 of 829) |
 | phash | photo_sim | 30 | 0.497 (273 of 549) | 0.504 (229 of 454) | 0.463 (44 of 95) | 0.426 (115 of 270) | 0.000 (0 of 829) |
+| ppdeep | all | 100 | 0.000 (0 of 1647) | 0.000 (0 of 1362) | 0.000 (0 of 285) | 0.000 (0 of 780) | 0.000 (0 of 2487) |
+| ppdeep | digital | 100 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 240) | 0.000 (0 of 829) |
+| ppdeep | scan_sim | 100 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 270) | 0.000 (0 of 829) |
+| ppdeep | photo_sim | 100 | 0.000 (0 of 549) | 0.000 (0 of 454) | 0.000 (0 of 95) | 0.000 (0 of 270) | 0.000 (0 of 829) |
 <!-- baselines:val_balanced:end -->
 
 AUC on all of val:
@@ -194,8 +223,10 @@ AUC on all of val:
 <!-- baselines:val_auc:start -->
 | Baseline | all | digital | scan_sim | photo_sim |
 |---|---|---|---|---|
-| ssdeep | 0.425 | 0.281 | 0.500 | 0.500 |
+| ssdeep | 0.425 | 0.276 | 0.500 | 0.500 |
+| tlsh | 0.474 | 0.343 | 0.527 | 0.475 |
 | phash | 0.461 | 0.354 | 0.440 | 0.545 |
+| ppdeep | 0.425 | 0.281 | 0.500 | 0.500 |
 <!-- baselines:val_auc:end -->
 
 ### 1.7 Latency (val sample, one worker)
@@ -210,10 +241,12 @@ single OCR job on an idle machine (3.4 to 4.0 s per page, `docs/OCR_BENCHMARK.md
 | Baseline | Workers | Median ms per page | 95th percentile ms per page | With OCR: median s per page |
 |---|---|---|---|---|
 | sha256 | 1 | 5.8 | 13.5 | - |
-| ssdeep | 1 | 186.2 | 502.1 | - |
+| ssdeep | 1 | 7.9 | 15.8 | - |
+| tlsh | 1 | 8.8 | 17.7 | - |
 | phash | 1 | 59.2 | 107.5 | - |
 | ocr_diff | 1 | 0.5 | 1.2 | 6.48 |
 | embed_cosine | 1 | 512.5 | 1010.3 | 6.66 |
+| ppdeep | 1 | 155.1 | 430.1 | - |
 <!-- baselines:sample_latency:end -->
 
 How each score file was made:
@@ -222,10 +255,12 @@ How each score file was made:
 | Baseline | Python | Platform | Libraries | git commit | Wall time (s) |
 |---|---|---|---|---|---|
 | sha256 | 3.14.7 | Windows-11-10.0.26200-SP0 | standard library | 9e2dfa0c24 | 6.3 |
-| ssdeep | 3.14.7 | Windows-11-10.0.26200-SP0 | ppdeep 20260221 | 9e2dfa0c24 | 199.3 |
+| ssdeep | 3.12.15 | Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41 | ssdeep 3.4 | 17d6c1aafc | 8.2 |
+| tlsh | 3.12.15 | Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41 | py-tlsh 5.0.0 | 17d6c1aafc | 9.0 |
 | phash | 3.14.7 | Windows-11-10.0.26200-SP0 | imagehash 4.3.2, pypdfium2 5.14.0, pillow 13.0.0 | 9e2dfa0c24 | 61.0 |
 | ocr_diff | 3.14.7 | Windows-11-10.0.26200-SP0 | standard library | 9e2dfa0c24 | 0.6 |
 | embed_cosine | 3.14.7 | Windows-11-10.0.26200-SP0 | torch 2.15.0, transformers 5.22.2 | 9e2dfa0c24 | 484.5 |
+| ppdeep | 3.14.7 | Windows-11-10.0.26200-SP0 | ppdeep 20260221 | 17d6c1aafc | 159.1 |
 <!-- baselines:sample_runs:end -->
 
 ### 1.8 How to run
@@ -233,17 +268,18 @@ How each score file was made:
 ```
 # Host, .venv-eval (ml/requirements-eval.txt); fetch MuRIL once
 .venv-eval/Scripts/python -m ml.eval.baselines.embed --fetch
-.venv-eval/Scripts/python -m ml.eval.baselines.run score --set val_sample --baselines sha256,ssdeep,phash,ocr_diff,embed_cosine --workers 1
-.venv-eval/Scripts/python -m ml.eval.baselines.run score --set val --baselines sha256,ssdeep,phash --workers 8
+.venv-eval/Scripts/python -m ml.eval.baselines.run score --set val_sample --baselines sha256,ppdeep,phash,ocr_diff,embed_cosine --workers 1
+.venv-eval/Scripts/python -m ml.eval.baselines.run score --set val --baselines sha256,ppdeep,phash --workers 8
 
 # Eval container (TLSH, and the reference ssdeep check)
 docker compose -f docker/compose.eval.yml build
-docker compose -f docker/compose.eval.yml run --rm eval score --set val_sample --baselines tlsh,ssdeep_c --workers 1
-docker compose -f docker/compose.eval.yml run --rm eval score --set val --baselines tlsh --workers 8
+docker compose -f docker/compose.eval.yml run --rm eval score --set val_sample --baselines tlsh,ssdeep --workers 1
+docker compose -f docker/compose.eval.yml run --rm eval score --set val --baselines tlsh,ssdeep --workers 8
+docker compose -f docker/compose.eval.yml run --rm --entrypoint python eval -m ml.eval.baselines.check_ssdeep --set val_sample
 
 # Thresholds, metrics and these tables
 .venv-eval/Scripts/python -m ml.eval.baselines.run evaluate --tune val_sample --eval val_sample
-.venv-eval/Scripts/python -m ml.eval.baselines.run evaluate --tune val --eval val --baselines sha256,ssdeep,tlsh,phash
+.venv-eval/Scripts/python -m ml.eval.baselines.run evaluate --tune val --eval val --baselines sha256,ssdeep,tlsh,phash,ppdeep
 .venv-eval/Scripts/python -m ml.eval.baselines.report
 ```
 
@@ -253,7 +289,35 @@ pages): the same `score` commands with `--set test_sample --phase27`, then
 
 ### 1.9 What the baselines show
 
-PENDING: written after the TLSH run.
+- **No baseline separates changed copies from honest ones.** Every AUC on the sample is between
+  0.40 and 0.53 (section 1.4), so a threshold can only trade catches for false alarms. At the
+  balanced point, the baselines that catch more than a quarter of the changes (TLSH 0.469, OCR
+  diff 0.559, MuRIL 0.997) also flag 0.423 to 0.968 of honest copies. Kept to at most 5% false
+  alarms, no baseline catches more than 0.10 of the changed copies.
+- **On digital copies, a changed copy is usually closer to the original than an honest one.**
+  The AUC on digital copies is 0.24 (ssdeep), 0.29 (TLSH), 0.35 (MuRIL), 0.39 (pHash) and 0.50
+  (OCR diff). A format-only version (another font, reflow, date style) changes the whole page and
+  its bytes; a field edit changes a few characters. These methods measure how much changed, not
+  whether the facts changed.
+- **SHA-256 calls every scan, photo and honest reformat Tampered** (false alarm 1.000 on all 156
+  Equivalent copies). It is right only for the exact copy, which is why the Legal Hash uses it
+  only for the Identical verdict.
+- **The byte hashes cannot compare across formats.** ssdeep gives distance 100 for every scan and
+  photo against the original PDF, so its best threshold flags nothing. TLSH is near chance on
+  scans and photos (AUC 0.53 and 0.46) and, like ssdeep, the wrong way round on digital copies.
+- **MuRIL cosine barely moves.** Distances are below 0.005 for every copy, and changed copies are
+  no further than honest ones: a negation or a changed date moves the mean-pooled vector no more
+  than a reformat or OCR noise does. Its balanced threshold is "any
+  difference at all", which flags 0.97 of honest copies.
+- **OCR text diff is the strongest baseline but cannot rank changes.** With one threshold per
+  capture it catches 0.86 of changes with 0.65 false alarms. Through OCR, one changed digit and
+  one misread word count the same.
+- **Verify v1 is already ahead** on the same copies: 0.57 to 0.64 caught with 0.02 to 0.13 false
+  alarms, because it compares normalized field values instead of how much text or bytes changed.
+  It leaves many honest copies Inconclusive (0.29 to 0.46), which the baselines never do; that is
+  the price of not guessing.
+
+These are the numbers the Legal Hash has to beat in Phase 27, on test, with these thresholds.
 
 ### 1.10 Limits
 
@@ -263,6 +327,9 @@ PENDING: written after the TLSH run.
 - Scans and photos are simulated (`scan_sim`, `photo_sim`), not real. The real capture set
   (Phase 10, 0 of 400 captures so far) will add rows per light, angle and condition; the metrics
   already group by any condition word.
+- TLSH and ssdeep were timed inside the eval container, reading the dataset through a Windows
+  bind mount; the other baselines on the host. Their latencies are close enough to compare in
+  size, not to the millisecond.
 - The original is a digital PDF. For a scan or photo, the byte baselines compare a JPEG or a
   raster PDF with that PDF, so they cannot match by design. That is the situation the system
   faces, so it is measured as it is.

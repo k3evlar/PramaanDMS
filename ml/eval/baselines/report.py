@@ -18,11 +18,14 @@ from typing import Any
 from .data import ROOT
 from .methods import SIX
 
+# The six baselines, then ppdeep: a second ssdeep implementation shown for comparison (D124).
+SHOWN = (*SIX, "ppdeep")
+
 RESULTS = ROOT / "analysis" / "baselines" / "results"
 DOC = ROOT / "docs" / "RESULTS.md"
 VERIFY = ROOT / "analysis" / "verify" / "results" / "verify_val.json"
 CAPS = ("all", "digital", "scan_sim", "photo_sim")
-FILE_BASELINES = ("sha256", "ssdeep", "tlsh", "phash")  # the ones that need no OCR, run on all of val
+FILE_BASELINES = ("sha256", "ssdeep", "tlsh", "phash", "ppdeep")  # the ones that need no OCR, run on all of val
 
 
 def cell(r: dict[str, Any]) -> str:
@@ -43,13 +46,14 @@ def ms(lat: dict[str, Any] | None, key: str = "median") -> str:
     return "n/a" if not lat else f"{lat[key] * 1000:.1f}"
 
 
-def main_table(rep: dict[str, Any], point: str, caps: tuple[str, ...] = CAPS, names: tuple[str, ...] = SIX) -> str:
+def main_table(rep: dict[str, Any], point: str, caps: tuple[str, ...] = CAPS, names: tuple[str, ...] = SHOWN) -> str:
     rows = ["| Baseline | Capture | Threshold | Tampered caught | Major caught | Minor caught | False alarm on Equivalent | Inconclusive |",
             "|---|---|---|---|---|---|---|---|"]
     for name in names:
         e = rep["baselines"].get(name)
         if e is None:
-            rows.append(f"| {name} | all | not run yet | | | | | |")
+            if name in SIX:
+                rows.append(f"| {name} | all | not run yet | | | | | |")
             continue
         op = point if point in e["operating_points"] else "exact"
         r = e["operating_points"][op]
@@ -77,7 +81,7 @@ def verify_rows() -> str:
 
 def auc_table(rep: dict[str, Any]) -> str:
     rows = ["| Baseline | all | digital | scan_sim | photo_sim |", "|---|---|---|---|---|"]
-    for name in SIX:
+    for name in SHOWN:
         e = rep["baselines"].get(name)
         if e is None or name == "sha256":
             continue
@@ -88,7 +92,7 @@ def auc_table(rep: dict[str, Any]) -> str:
 
 
 def group_table(rep: dict[str, Any], point: str = "balanced") -> str:
-    names = [n for n in SIX if n in rep["baselines"]]
+    names = [n for n in SHOWN if n in rep["baselines"]]
     groups = sorted({g for n in names for g in rep["baselines"][n]["operating_points"].get(
         point if point in rep["baselines"][n]["operating_points"] else "exact")["tampered_by_group"]})
     rows = ["| Kind of change | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
@@ -105,7 +109,7 @@ def group_table(rep: dict[str, Any], point: str = "balanced") -> str:
 def latency_table(rep: dict[str, Any]) -> str:
     rows = ["| Baseline | Workers | Median ms per page | 95th percentile ms per page | With OCR: median s per page |",
             "|---|---|---|---|---|"]
-    for name in SIX:
+    for name in SHOWN:
         e = rep["baselines"].get(name)
         if e is None:
             continue
@@ -119,7 +123,7 @@ def latency_table(rep: dict[str, Any]) -> str:
 
 def runs_table(rep: dict[str, Any]) -> str:
     rows = ["| Baseline | Python | Platform | Libraries | git commit | Wall time (s) |", "|---|---|---|---|---|---|"]
-    for name in SIX:
+    for name in SHOWN:
         e = rep["baselines"].get(name)
         if e is None:
             continue

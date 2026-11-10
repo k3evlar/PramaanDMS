@@ -16,7 +16,7 @@ Update this at the end of every phase.
 | 8 | Verify v1 | Done | 2026-11-02 | All 3 exit criteria met: all four verdicts (and Not supported) reached on dataset copies, in the val evaluation and through the real stack; all 211 Tampered results on val name the field and its page and box; 12 of 12 re-runs on the stack and every re-run test match. Val at min_conf 0.80: Tampered caught 0.57 / 0.64 / 0.62, false alarm on honest copies 0.02 / 0.09 / 0.13, Inconclusive on honest copies 0.29 / 0.37 / 0.46 (digital / scan / photo, `docs/VERIFY_RESULTS.md`). Narrative wording, stamps and annotations are not compared yet |
 | 9 | Basic UI (working demo milestone) | Built, exit open: owner's phone run and recording | | Live Verify screen, result page and change view on the real API (D116 to D118). Checked on the real stack in a headless browser at phone width (390 px, no sideways scroll) and laptop width with dataset copies, including a simulated photo set: Tampered (Major) on the date of report, boxed on both pages. Still to do by the owner: verify a real phone photo on a real phone (`docs/DEMO_SCRIPT.md`) and save the recording |
 | 10 | Real capture set and augmentation | Tools built, exit open: real captures (0 of 400) | | Augmentation pipeline and capture tools built and tested (D119 to D121). Full-dataset augmentation reproducible: two full runs (13,122 pages) gave the same manifest SHA-256. Capture set rule recorded and enforced in code. Real photos wait for the team (`docs/CAPTURE_GUIDE.md`) |
-| 11 | Baselines | Not started | | |
+| 11 | Baselines | Done on val; test run is in Phase 27 | 2026-11-10 | All 6 baselines (SHA-256, ssdeep, TLSH, pHash, OCR text diff, MuRIL cosine) run on the same set, the Phase 8 val sample (501 copies), with shared metrics; results tables written from real runs with every run command (`docs/RESULTS.md` section 1). Owner choice: test stays untouched until Phase 27 (D123). No baseline separates changed from honest copies (AUC 0.40 to 0.53); verify v1 is already ahead. Not merged to `main` |
 | 12 | Narrative hash model | Not started | | |
 | 13 | Smarter field extraction | Not started | | |
 | 14 | Stamp and signature check | Not started | | |
@@ -640,6 +640,49 @@ Known issues:
 - The visual check of augmentation was done by Claude on 30 samples; a check by a person is open (BUILD_PLAN asks for a visual spot check of 30 images).
 - A full run takes about 47 minutes on this laptop (8 cores, run 2). The images (12.1 GB) are not stored; `--write` makes them when training needs them.
 - Run 1 was stopped twice by sessions ending and resumed from `rows.jsonl`; run 2 ran without a stop.
+
+### Phase 11: Baselines (2026-11-10, done on val)
+
+Branch `phase-11` (from `phase-10`; local, not pushed). Owner choices before building (D123): measure on val now and run test once in Phase 27; TLSH in a small Docker container (D122); the Phase 8 val sample, so no new OCR and a direct comparison with verify v1.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Metrics | `ml/eval/metrics.py`: Tampered recall (all, Major, Minor), false alarm on Equivalent and on Identical, Inconclusive rate, latency per copy and per page, per condition, 95% Wilson intervals, AUC, threshold sweep and choice (balanced, or capped false alarm) | `pytest tests/ml/test_eval_metrics.py` (13 tests, toy set with hand-worked answers) |
+| 2 Baselines | `ml/eval/baselines/`: data loader (Phase 8 sample, all of val, test sets refused without `--phase27`), the six methods plus ppdeep, MuRIL pinned by revision and SHA-256, `run.py score` and `evaluate`, eval container for TLSH and the reference ssdeep | `pytest tests/ml/test_baselines.py` (15 tests) |
+| 3 Runs | Val sample: all six with one worker. All of val: the five that need no OCR. Three operating points, AUC per capture | `docs/RESULTS.md` section 1.8 |
+| 4 Report | `report.py` writes the tables into `docs/RESULTS.md` from the results JSON; `check_ssdeep.py` compares ppdeep with the reference library (D124) | `python -m ml.eval.baselines.report` |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| All 6 baselines run on the same test set | Met on val, as the owner chose (D123): all six on the same 501 copies of the Phase 8 val sample. The test run is one recorded command for Phase 27 |
+| Results table from real runs, with the run command recorded | Met. `docs/RESULTS.md` section 1: tables generated from `analysis/baselines/results/*.json`; score files with library versions, dataset hash and git commit in `analysis/baselines/scores/`; commands in section 1.8 |
+
+Results (val sample, balanced threshold, all captures; tuned on the same copies, so best case for the baselines):
+
+| Baseline | Tampered caught | False alarm on Equivalent | AUC |
+|---|---|---|---|
+| sha256 | 1.000 | 1.000 | n/a |
+| ssdeep | 0.000 | 0.000 | 0.401 |
+| tlsh | 0.469 | 0.423 | 0.465 |
+| phash | 0.213 | 0.147 | 0.477 |
+| ocr_diff | 0.559 | 0.468 | 0.525 |
+| embed_cosine | 0.997 | 0.968 | 0.412 |
+
+Verify v1 on the same copies: 0.57 to 0.64 caught, 0.02 to 0.13 false alarms (Phase 8). On digital copies most baselines rank a changed copy closer to the original than an honest reformat (AUC 0.24 to 0.50).
+
+Test results (2026-11-10): 1,036 passed, 19 skipped without Docker (49 more than at the end of Phase 10, including 28 new tests: 13 metrics, 15 baselines); ASVS check, Bandit and gitleaks clean (Semgrep, pip-audit, npm audit and the frontend passed earlier the same day; frontend unchanged). Dataset `dataset_v3`, hash `62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016`.
+
+Changes to earlier phases: `requirements-dev.txt` adds ppdeep, ImageHash, SciPy and PyWavelets (for the baseline tests); `.gitleaks.toml` allows the git-ignored eval venv and the public SHA-256 of two MuRIL files; `.gitignore` adds `data/models/` and `.venv-eval/`.
+
+Known issues:
+- Test and test_unseen are not run yet (Phase 27, D123). Thresholds were tuned and reported on the same val copies.
+- Real captures: 0 of 400 (Phase 10), so there are no rows per real light, angle or condition yet; the metrics support them.
+- TLSH and ssdeep were timed in the container through a Windows bind mount, the others on the host.
+- The OCR time added to the two OCR baselines comes from the Phase 8 runs (worker container, three runs in parallel), so it is higher than an idle single OCR job.
+- Transformers prints a warning about a tokenizer regex meant for Mistral models; MuRIL's tokens were checked and match the plain BERT tokenizer exactly.
+- Not merged to `main`: waiting for the owner, as for phases 8 to 10.
 
 ### Verify when Docker is on (running list)
 

@@ -50,7 +50,7 @@ def test_sha256_is_exact(tmp_path: Path) -> None:
     assert run.predict("sha256", 1.0, None) == "Tampered"
 
 
-def test_ssdeep_same_bytes_zero_unrelated_bytes_far(tmp_path: Path) -> None:
+def test_ppdeep_same_bytes_zero_unrelated_bytes_far(tmp_path: Path) -> None:
     rng = np.random.default_rng(7)
     data = rng.integers(0, 256, 20000, dtype=np.uint8).tobytes()
     a = write(tmp_path / "a.bin", data)
@@ -58,15 +58,15 @@ def test_ssdeep_same_bytes_zero_unrelated_bytes_far(tmp_path: Path) -> None:
     edited[10000:10010] = b"0123456789"
     b = write(tmp_path / "b.bin", bytes(edited))
     c = write(tmp_path / "c.bin", rng.integers(0, 256, 20000, dtype=np.uint8).tobytes())
-    fa, fb, fc = m.ssdeep_fp([a]), m.ssdeep_fp([b]), m.ssdeep_fp([c])
-    assert m.ssdeep_distance(fa, fa) == 0.0
+    fa, fb, fc = m.ppdeep_fp([a]), m.ppdeep_fp([b]), m.ppdeep_fp([c])
+    assert m.ppdeep_distance(fa, fa) == 0.0
     assert fa != fb
     # A 10-byte edit in 20 kB still scores as a full match: fuzzy hashes are blind to small edits.
-    assert m.ssdeep_distance(fa, fb) == 0.0
-    assert m.ssdeep_distance(fa, fc) == 100.0
+    assert m.ppdeep_distance(fa, fb) == 0.0
+    assert m.ppdeep_distance(fa, fc) == 100.0
     # Files are joined in page order, so two files hash like their concatenation.
     half = write(tmp_path / "h1.bin", data[:10000]), write(tmp_path / "h2.bin", data[10000:])
-    assert m.ssdeep_fp(list(half)) == fa
+    assert m.ppdeep_fp(list(half)) == fa
 
 
 def test_tlsh_without_a_fingerprint_is_inconclusive() -> None:
@@ -197,18 +197,18 @@ def test_score_and_evaluate_end_to_end(tmp_path: Path, monkeypatch: pytest.Monke
     data = make_dataset(tmp_path)
     monkeypatch.setattr(run, "load_set", lambda name, d: load_set(name, d, tmp_path))
     scores, results = tmp_path / "scores", tmp_path / "results"
-    assert run.score("val", ["sha256", "ssdeep"], data, 1, scores, False) == 0
-    meta, rows = run.read_scores(scores / "val" / "ssdeep.jsonl")
-    assert meta["baseline"] == "ssdeep" and meta["copies"] == 9 and meta["dataset_hash"] == "d" * 64
+    assert run.score("val", ["sha256", "ppdeep"], data, 1, scores, False) == 0
+    meta, rows = run.read_scores(scores / "val" / "ppdeep.jsonl")
+    assert meta["baseline"] == "ppdeep" and meta["copies"] == 9 and meta["dataset_hash"] == "d" * 64
     assert rows["B-0001-aaaa-digital"]["distance"] == 0.0
-    assert run.evaluate("val", "val", ["sha256", "ssdeep"], data, scores, results, False) == 0
+    assert run.evaluate("val", "val", ["sha256", "ppdeep"], data, scores, results, False) == 0
     rep = json.loads((results / "baselines_val.json").read_text(encoding="utf-8"))
     sha = rep["baselines"]["sha256"]["operating_points"]["exact"]["metrics"]
     # Only the original's own digital file has the same bytes; every other copy differs.
     assert sha["all"]["confusion"]["Identical"] == {"Identical": 1}
     assert sha["all"]["false_alarm_on_equivalent"]["value"] == 1.0
     assert sha["all"]["tampered_recall"]["value"] == 1.0
-    ss = rep["baselines"]["ssdeep"]
+    ss = rep["baselines"]["ppdeep"]
     assert ss["auc_tune"] == 1.0  # the changed bytes are always further than the equal ones
     bal = ss["operating_points"]["balanced"]["metrics"]["all"]
     assert bal["tampered_recall"]["value"] == 1.0 and bal["false_alarm_on_equivalent"]["value"] == 0.0
@@ -237,8 +237,8 @@ def test_report_fills_markers_in_place(tmp_path: Path, monkeypatch: pytest.Monke
     data = make_dataset(tmp_path)
     monkeypatch.setattr(run, "load_set", lambda name, d: load_set(name, d, tmp_path))
     scores, results = tmp_path / "scores", tmp_path / "results"
-    run.score("val", ["sha256", "ssdeep"], data, 1, scores, False)
-    run.evaluate("val", "val", ["sha256", "ssdeep"], data, scores, results, False)
+    run.score("val", ["sha256", "ppdeep"], data, 1, scores, False)
+    run.evaluate("val", "val", ["sha256", "ppdeep"], data, scores, results, False)
     doc = tmp_path / "RESULTS.md"
     doc.write_text("intro\n<!-- baselines:val_balanced:start -->\n<!-- baselines:val_balanced:end -->\nend\n", encoding="utf-8")
     monkeypatch.setattr(report, "RESULTS", results)
@@ -246,7 +246,7 @@ def test_report_fills_markers_in_place(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(report, "VERIFY", tmp_path / "none.json")
     assert report.main() == 0
     once = doc.read_text(encoding="utf-8")
-    assert "| ssdeep | all |" in once and "1.000 (3 of 3)" in once and "| tlsh | all | not run yet |" in once
+    assert "| ppdeep | all |" in once and "| ssdeep | all | not run yet |" in once and "1.000 (3 of 3)" in once and "| tlsh | all | not run yet |" in once
     assert once.startswith("intro\n") and once.endswith("end\n")
     report.main()
     assert doc.read_text(encoding="utf-8") == once  # a re-run replaces the table, it does not add one

@@ -8,15 +8,16 @@ Equivalent otherwise. SHA-256 has no threshold: same bytes is Identical, anythin
 | Name | Reads | Fingerprint | Distance |
 |---|---|---|---|
 | sha256 | file bytes | SHA-256 of each file | 0 if every file is equal, else 1 |
-| ssdeep | file bytes | ssdeep (ppdeep, pure Python) of the files joined in page order | 100 - match score |
+| ssdeep | file bytes | ssdeep (python-ssdeep and the reference libfuzzy, eval container) of the files joined in page order | 100 - match score |
 | tlsh | file bytes | TLSH (py-tlsh, in the eval container) of the same bytes | TLSH diff score |
 | phash | page images | pHash (imagehash, 64 bits) of each whole page | largest Hamming distance over pages; 64 if the page count differs |
 | ocr_diff | stored OCR | the OCR words, case-folded | 1 - difflib word-sequence ratio |
 | embed_cosine | stored OCR | MuRIL mean-pooled embedding of the OCR text | 1 - cosine similarity |
 
-`ssdeep_c` (the GPL ssdeep C library through python-ssdeep, eval container only, D61) is not a
-seventh baseline: it checks that ppdeep gives the same hashes and scores as the reference
-library. A fingerprint that cannot be made (TLSH needs enough varied bytes) gives distance None,
+`ppdeep` (pure Python, Apache-2.0) is not a seventh baseline. D61 preferred it over the GPL
+reference library where results match; they do not (check_ssdeep.py: the same hashes for every
+file, but a different match score for about a quarter of the pairs), so the reported ssdeep
+baseline uses the reference library and ppdeep is shown beside it (D124). A fingerprint that cannot be made (TLSH needs enough varied bytes) gives distance None,
 counted as Inconclusive.
 
 Libraries are imported only when a baseline is used, so each environment needs only its own.
@@ -61,27 +62,27 @@ def sha_distance(a: tuple[str, ...], b: tuple[str, ...]) -> float:
     return 0.0 if a == b else 1.0
 
 
-# ssdeep (ppdeep) and the reference library
+# ssdeep: ppdeep (pure Python) and the reference library
 
-def ssdeep_fp(paths: list[Path]) -> str:
+def ppdeep_fp(paths: list[Path]) -> str:
     import ppdeep
 
     return str(ppdeep.hash(read_bytes(paths)))
 
 
-def ssdeep_distance(a: str, b: str) -> float:
+def ppdeep_distance(a: str, b: str) -> float:
     import ppdeep
 
     return float(100 - ppdeep.compare(a, b))
 
 
-def ssdeep_c_fp(paths: list[Path]) -> str:
+def ssdeep_fp(paths: list[Path]) -> str:
     import ssdeep
 
     return str(ssdeep.hash(read_bytes(paths)))
 
 
-def ssdeep_c_distance(a: str, b: str) -> float:
+def ssdeep_distance(a: str, b: str) -> float:
     import ssdeep
 
     return float(100 - ssdeep.compare(a, b))
@@ -177,11 +178,11 @@ def cosine_distance(a: Any, b: Any) -> float:
 
 BASELINES: dict[str, Baseline] = {
     "sha256": Baseline("sha256", "files", False, sha_fp, sha_distance, ()),
-    "ssdeep": Baseline("ssdeep", "files", True, ssdeep_fp, ssdeep_distance, ("ppdeep",)),
+    "ssdeep": Baseline("ssdeep", "files", True, ssdeep_fp, ssdeep_distance, ("ssdeep",)),
     "tlsh": Baseline("tlsh", "files", True, tlsh_fp, tlsh_distance, ("py-tlsh",)),
     "phash": Baseline("phash", "files", True, phash_fp, phash_distance, ("imagehash", "pypdfium2", "pillow")),
     "ocr_diff": Baseline("ocr_diff", "ocr", True, ocr_diff_fp, ocr_diff_distance, ()),
     "embed_cosine": Baseline("embed_cosine", "ocr", True, embed_fp, cosine_distance, ("torch", "transformers")),
-    "ssdeep_c": Baseline("ssdeep_c", "files", True, ssdeep_c_fp, ssdeep_c_distance, ("ssdeep",)),
+    "ppdeep": Baseline("ppdeep", "files", True, ppdeep_fp, ppdeep_distance, ("ppdeep",)),
 }
 SIX = ("sha256", "ssdeep", "tlsh", "phash", "ocr_diff", "embed_cosine")
