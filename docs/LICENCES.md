@@ -173,6 +173,31 @@ Read from the installed package metadata in the worker image on 24 October 2026.
 | ppdeep | Apache-2.0 (PyPI only) | yes | Pure-Python ssdeep, preferred where results match | Evaluation only | https://pypi.org/pypi/ppdeep/json |
 | TLSH / py-tlsh | Apache-2.0 OR BSD | yes | TLSH baseline | Evaluation only | https://raw.githubusercontent.com/trendmicro/tlsh/master/LICENSE |
 
+### Baseline environments (Phase 11, D122)
+
+Versions as pinned in `ml/requirements-eval.txt` (host, `.venv-eval`), `ml/requirements-eval-tlsh.txt` (eval container) and `requirements-dev.txt`. Licences read from the installed package metadata or the PyPI JSON API on 10 November 2026. None of these ship in the app images.
+
+| Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
+|---|---|---|---|---|---|
+| ppdeep 20260221 | Apache-2.0 | yes | ssdeep baseline (pure Python); also in `requirements-dev.txt` so its tests run in CI | Evaluation only | https://pypi.org/pypi/ppdeep/json |
+| py-tlsh 5.0.0 | Apache-2.0 OR BSD (PyPI: "Apache or BSD") | yes | TLSH baseline, built from source in the eval container (no wheels exist) | Evaluation only | https://pypi.org/pypi/py-tlsh/json |
+| python-ssdeep 3.4 | LGPL-3.0-or-later | yes (copyleft conditions) | Eval container only: checks ppdeep against the reference ssdeep library; never shipped (D61) | Evaluation only | https://pypi.org/pypi/ssdeep/json |
+| libfuzzy (Debian packages libfuzzy-dev, libfuzzy2) | GPL-2.0-or-later | yes (copyleft conditions) | The ssdeep C library under python-ssdeep, eval container only, unmodified | Evaluation only | https://raw.githubusercontent.com/ssdeep-project/ssdeep/master/COPYING |
+| cffi 2.1.1 | MIT-0 | yes | Needed by python-ssdeep, eval container only | Evaluation only | https://pypi.org/pypi/cffi/json |
+| pycparser 3.12 | BSD-3-Clause | yes | Needed by cffi, eval container only | Evaluation only | https://pypi.org/pypi/pycparser/json |
+| ImageHash 4.3.2 | BSD-2-Clause | yes | pHash baseline (whole page); also in `requirements-dev.txt` | Evaluation only (Phase 14 may use it for region hashes) | https://github.com/JohannesBuchner/imagehash/blob/master/LICENSE |
+| SciPy 1.18.1 | BSD-3-Clause (PyPI classifier: BSD License) | yes | Needed by ImageHash (DCT) | Evaluation only | https://pypi.org/pypi/scipy/json |
+| PyWavelets 1.10.0 | MIT AND BSD-3-Clause | yes | Needed by ImageHash | Evaluation only | https://pypi.org/pypi/PyWavelets/json |
+| PyTorch 2.15.0 (CPU wheel) | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib (wheel metadata) | yes | Runs MuRIL for the embedding baseline | Evaluation only (Phase 12 trains with it) | https://pypi.org/pypi/torch/json |
+| Transformers 5.22.2 | Apache-2.0 | yes | Loads MuRIL and its tokenizer | Evaluation only | https://pypi.org/pypi/transformers/json |
+| google/muril-base-cased, revision afd9f36c7923d54e97903922ff1b260d091d202f | Apache-2.0 | yes | Plain embedding cosine baseline (mean-pooled, no training). Files pinned by SHA-256 in `ml/eval/baselines/embed.py`; `pytorch_model.bin` matches the LFS SHA-256 the Hugging Face API lists | Evaluation only | https://huggingface.co/api/models/google/muril-base-cased |
+| tokenizers 0.23.3, safetensors 0.8.0, huggingface_hub 2.4.0, hf-xet 1.8.0 | Apache-2.0 | yes | Needed by Transformers (tokenizer, model download) | Evaluation only | https://pypi.org/pypi/tokenizers/json |
+| regex 2026.11.9 | Apache-2.0 AND CNRI-Python | yes | Needed by Transformers | Evaluation only | https://pypi.org/pypi/regex/json |
+| sympy 1.14.0, mpmath 1.3.0 | BSD (PyPI classifier: BSD License) | yes | Needed by PyTorch | Evaluation only | https://pypi.org/pypi/sympy/json |
+| networkx 3.7, Jinja2 3.1.6, MarkupSafe 3.0.4, fsspec 2026.9.0, httpx2 2.16.0, httpcore2 2.16.0 | BSD-3-Clause (Jinja2: PyPI classifier BSD License) | yes | Needed by PyTorch or huggingface_hub | Evaluation only | https://pypi.org/pypi/networkx/json |
+| filelock 4.2.10, typer 0.29.0, truststore 0.10.5, setuptools 84.2.1 | MIT | yes | Needed by PyTorch or huggingface_hub | Evaluation only | https://pypi.org/pypi/filelock/json |
+| shellingham 1.5.4 | ISC | yes | Needed by typer | Evaluation only | https://pypi.org/pypi/shellingham/json |
+
 ## 7. Development, CI and security tools
 
 | Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |

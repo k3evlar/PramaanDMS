@@ -213,6 +213,10 @@ def test_score_and_evaluate_end_to_end(tmp_path: Path, monkeypatch: pytest.Monke
     bal = ss["operating_points"]["balanced"]["metrics"]["all"]
     assert bal["tampered_recall"]["value"] == 1.0 and bal["false_alarm_on_equivalent"]["value"] == 0.0
     assert ss["operating_points"]["balanced"]["tampered_by_group"]["field"]["all"] == {"k": 3, "n": 3}
+    per = ss["operating_points"]["per_capture"]
+    assert set(per["threshold"]) == {"digital", "scan_sim", "photo_sim"}
+    assert per["metrics"]["all"]["tampered_recall"]["value"] == 1.0
+    assert set(ss["auc_tune_by_capture"]) == {"digital", "scan_sim", "photo_sim"}
 
 
 def test_test_sets_are_refused_before_phase_27(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -225,3 +229,24 @@ def test_test_sets_are_refused_before_phase_27(tmp_path: Path, capsys: pytest.Ca
 def test_unknown_baseline_is_refused() -> None:
     with pytest.raises(SystemExit):
         run.main(["score", "--set", "val", "--baselines", "md5"])
+
+
+def test_report_fills_markers_in_place(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from ml.eval.baselines import report
+
+    data = make_dataset(tmp_path)
+    monkeypatch.setattr(run, "load_set", lambda name, d: load_set(name, d, tmp_path))
+    scores, results = tmp_path / "scores", tmp_path / "results"
+    run.score("val", ["sha256", "ssdeep"], data, 1, scores, False)
+    run.evaluate("val", "val", ["sha256", "ssdeep"], data, scores, results, False)
+    doc = tmp_path / "RESULTS.md"
+    doc.write_text("intro\n<!-- baselines:val_balanced:start -->\n<!-- baselines:val_balanced:end -->\nend\n", encoding="utf-8")
+    monkeypatch.setattr(report, "RESULTS", results)
+    monkeypatch.setattr(report, "DOC", doc)
+    monkeypatch.setattr(report, "VERIFY", tmp_path / "none.json")
+    assert report.main() == 0
+    once = doc.read_text(encoding="utf-8")
+    assert "| ssdeep | all |" in once and "1.000 (3 of 3)" in once and "| tlsh | all | not run yet |" in once
+    assert once.startswith("intro\n") and once.endswith("end\n")
+    report.main()
+    assert doc.read_text(encoding="utf-8") == once  # a re-run replaces the table, it does not add one

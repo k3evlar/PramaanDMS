@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from ..metrics import Outcome, auc, by_condition, choose_threshold, summarize, sweep
-from .data import DATA, OCR_RUN, ROOT, TEST_SETS, Copy, dataset_info, load_ocr, load_set, ocr_seconds, ocr_text, split_of
+from .data import CAPTURES, DATA, OCR_RUN, ROOT, TEST_SETS, Copy, dataset_info, load_ocr, load_set, ocr_seconds, ocr_text, split_of
 from .methods import BASELINES, SIX
 
 SCORES = ROOT / "analysis" / "baselines" / "scores"
@@ -158,13 +158,17 @@ def predict(name: str, d: float | None, threshold: float | None) -> str:
     return "Tampered" if d > threshold else "Equivalent"
 
 
-def outcomes(name: str, copies: list[Copy], rows: dict[str, dict[str, Any]], threshold: float | None,
+Threshold = float | dict[str, float] | None  # one for every copy, or one per capture
+
+
+def outcomes(name: str, copies: list[Copy], rows: dict[str, dict[str, Any]], threshold: Threshold,
              with_ocr: bool = False) -> list[Outcome]:
     out = []
     for c in copies:
         r = rows[c.copy_id]
         lat = r["seconds"] + (r.get("ocr_seconds", 0.0) if with_ocr else 0.0)
-        out.append(Outcome(c.copy_id, c.expected, c.severity, predict(name, r["distance"], threshold), c.conditions,
+        t = threshold[c.capture] if isinstance(threshold, dict) else threshold
+        out.append(Outcome(c.copy_id, c.expected, c.severity, predict(name, r["distance"], t), c.conditions,
                            lat, c.pages))
     return out
 
@@ -215,11 +219,20 @@ def evaluate(tune: str, eval_set: str, names: list[str], data: Path, scores_root
         entry["auc_tune"] = auc(scored)
         entry["auc_eval"] = auc([(erows[c.copy_id]["distance"], c.expected) for c in eval_copies
                                  if erows[c.copy_id]["distance"] is not None])
-        points: dict[str, float | None] = {"exact": None}
+        points: dict[str, Threshold] = {"exact": None}
         if BASELINES[name].tuned:
             pts = sweep(scored)
+            # The third point gives the baseline a threshold per capture type, as if the verifier
+            # knew how the copy was made: the most generous setting for the baseline.
+            per_capture = {cap: choose_threshold(sweep([(trows[c.copy_id]["distance"], c.expected) for c in tune_copies
+                                                        if c.capture == cap and trows[c.copy_id]["distance"] is not None]),
+                                                 "balanced").threshold for cap in CAPTURES}
             points = {"balanced": choose_threshold(pts, "balanced").threshold,
-                      "capped": choose_threshold(pts, "capped", FALSE_ALARM_CAP).threshold}
+                      "capped": choose_threshold(pts, "capped", FALSE_ALARM_CAP).threshold,
+                      "per_capture": per_capture}
+        entry["auc_tune_by_capture"] = {cap: auc([(trows[c.copy_id]["distance"], c.expected) for c in tune_copies
+                                                  if c.capture == cap and trows[c.copy_id]["distance"] is not None])
+                                        for cap in CAPTURES}
         entry["operating_points"] = {}
         for op, t in points.items():
             items = outcomes(name, eval_copies, erows, t)
@@ -252,7 +265,9 @@ def table(report: dict[str, Any]) -> str:
         for op, r in e["operating_points"].items():
             for cap, m in r["metrics"].items():
                 lat = m["latency"]["per_page_s"]
-                t = "-" if r["threshold"] is None else f"{r['threshold']:.4g}"
+                th = r["threshold"]
+                th = th.get(cap) if isinstance(th, dict) else th
+                t = "-" if th is None else f"{th:.4g}"
                 lines.append(f"{name:<13} {op:<9} {t:>9} {cap:<10} {_fmt(m['tampered_recall']):>8} "
                              f"{_fmt(m['major_recall']):>6} {_fmt(m['minor_recall']):>6} "
                              f"{_fmt(m['false_alarm_on_equivalent']):>6} {_fmt(m['inconclusive_rate']):>6} "
