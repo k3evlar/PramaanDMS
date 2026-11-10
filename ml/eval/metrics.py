@@ -164,6 +164,20 @@ def sweep(scored: Sequence[tuple[float, str]], thresholds: Iterable[float] | Non
     return out
 
 
+def auc(scored: Sequence[tuple[float, str]]) -> float | None:
+    """Area under the ROC curve for Tampered against Equivalent copies: the chance that a random
+    Tampered copy has a larger distance than a random Equivalent one (ties count half). It does
+    not depend on a threshold. None when either label is missing."""
+    t = [d for d, e in scored if e == "Tampered"]
+    q = sorted(d for d, e in scored if e == "Equivalent")
+    if not t or not q:
+        return None
+    from bisect import bisect_left, bisect_right
+
+    wins = sum(bisect_left(q, d) + 0.5 * (bisect_right(q, d) - bisect_left(q, d)) for d in t)
+    return round(wins / (len(t) * len(q)), 4)
+
+
 def choose_threshold(points: Sequence[Point], rule: str = "balanced", max_false_alarm: float = 0.05) -> Point:
     """`balanced`: the highest balanced accuracy (mean of recall and 1 - false alarm).
     `capped`: the highest recall with false alarm at or below `max_false_alarm`.

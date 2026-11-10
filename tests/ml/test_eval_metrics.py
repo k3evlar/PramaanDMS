@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ml.eval.metrics import (Outcome, Point, by_condition, candidate_thresholds, choose_threshold, summarize, sweep,
+from ml.eval.metrics import (Outcome, Point, auc, by_condition, candidate_thresholds, choose_threshold, summarize, sweep,
                              wilson)
 
 
@@ -133,6 +133,15 @@ def test_capped_rule_respects_the_cap() -> None:
         p = choose_threshold(pts, "capped", max_false_alarm=cap)
         assert p.false_alarm <= cap
         assert p.recall == max(q.recall for q in pts if q.false_alarm <= cap)
+
+
+def test_auc_known_values() -> None:
+    # Tampered 2,4,5,6 against Equivalent 0,1,2,3: 4 + 4 + 4 + (2 below + half a tie) of 16 pairs.
+    assert auc(SCORED) == round((4 + 4 + 4 + 2.5) / 16, 4)
+    assert auc([(1.0, "Tampered"), (0.0, "Equivalent")]) == 1.0
+    assert auc([(0.0, "Tampered"), (1.0, "Equivalent")]) == 0.0
+    assert auc([(1.0, "Tampered"), (1.0, "Equivalent")]) == 0.5
+    assert auc([(1.0, "Tampered")]) is None
 
 
 def test_tuning_needs_both_labels() -> None:

@@ -1,0 +1,23 @@
+# Eval container for the TLSH baseline and the ssdeep reference check (Phase 11, D122).
+# A separate Compose project: it does not touch the app's services or volumes.
+#
+#   docker compose -f docker/compose.eval.yml build
+#   docker compose -f docker/compose.eval.yml run --rm eval score --set val_sample --baselines tlsh,ssdeep_c,ssdeep
+#
+# The repository is mounted read-only; scores are written to analysis/baselines/scores/.
+# No network is needed at run time.
+name: pramaan-eval
+services:
+  eval:
+    build:
+      context: ..
+      dockerfile: docker/eval.Dockerfile
+    image: pramaan-eval:phase11
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - ..:/repo:ro
+      - ../analysis/baselines/scores:/repo/analysis/baselines/scores

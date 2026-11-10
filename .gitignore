@@ -50,3 +50,6 @@ data/capture_v1/files/
 data/capture_inbox/
 print_pack/
 data/*.log
+# Downloaded models (Phase 11 MuRIL baseline); fetched with python -m ml.eval.baselines.embed --fetch.
+data/models/
+.venv-eval/

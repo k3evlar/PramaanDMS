@@ -1,0 +1,4 @@
+# Build context of docker/eval.Dockerfile only (BuildKit uses this file instead of the root
+# .dockerignore): the image needs nothing but its requirements; code and data are mounted.
+*
+!ml/requirements-eval-tlsh.txt

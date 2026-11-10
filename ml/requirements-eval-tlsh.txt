@@ -1,0 +1,9 @@
+# Eval container only (docker/eval.Dockerfile, Phase 11, D122): the byte-hash baselines that need
+# a C compiler. py-tlsh has no prebuilt wheels for any platform. ssdeep (python-ssdeep, LGPL,
+# linking the GPL libfuzzy) is used only to check ppdeep against the reference library and is
+# never shipped (D61). Licences: docs/LICENCES.md.
+py-tlsh==5.0.0
+ppdeep==20260221
+ssdeep==3.4
+cffi==2.1.1
+pycparser==3.12

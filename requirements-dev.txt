@@ -8,6 +8,12 @@
 reportlab==5.0.1
 opencv-python-headless==5.0.0.93
 numpy==2.5.4
+# Baselines (Phase 11): ssdeep in pure Python and pHash, so their tests run in CI. Transitive:
+# scipy and PyWavelets (imagehash).
+ppdeep==20260221
+imagehash==4.3.2
+scipy==1.18.1
+PyWavelets==1.10.0
 pytest==9.1.1
 PyYAML==6.0.3
 bandit==1.9.4
