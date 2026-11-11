@@ -27,3 +27,8 @@ httpx2==2.16.0
 httpcore2==2.16.0
 truststore==0.10.5
 setuptools==84.2.1
+# ONNX export of the narrative hash (Phase 12): onnx and onnxscript, with their dependencies.
+onnx==1.23.2
+onnxscript==0.7.2
+onnx-ir==1.1.0
+ml_dtypes==0.6.0

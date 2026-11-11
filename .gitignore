@@ -53,3 +53,4 @@ data/*.log
 # Downloaded models (Phase 11 MuRIL baseline); fetched with python -m ml.eval.baselines.embed --fetch.
 data/models/
 .venv-eval/
+data/narrative_hash/

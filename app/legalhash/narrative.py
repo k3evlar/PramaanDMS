@@ -74,15 +74,17 @@ def mask_sentences(sentences: Sequence[str], names: set[str]) -> list[Sentence]:
     return out
 
 
-def narrative_view(pages: list[Page], key: bytes, doc_type: str | None = None) -> list[Sentence] | None:
+def narrative_view(pages: list[Page], key: bytes, doc_type: str | None = None,
+                   names: set[str] | None = None) -> list[Sentence] | None:
     """The narrative of an OCR'd document as masked sentences, or None when no narrative block
-    was found (the label was not read)."""
+    was found (the label was not read). `names` adds person names to the ones read from the
+    fields (training reads only the narrative page, so it passes the document's names)."""
     p = parse(pages, key, doc_type)
     if p.narrative is None:
         return None
     narr: Span = p.narrative
     text = narr.text
-    spans = entity_spans(text, person_names(p.out.fields))
+    spans = entity_spans(text, person_names(p.out.fields) | (names or set()))
     out = []
     for i, (a, b) in enumerate(_split(text)):
         inside = [(x - a, y - a, t) for x, y, t in spans if x >= a and y <= b]
@@ -209,6 +211,13 @@ def _word_overlap(a: str, b: str) -> float:
     if not wa and not wb:
         return 1.0
     return len(wa & wb) / len(wa | wb)
+
+
+def hamming(a: str, b: str) -> float:
+    """Normalized Hamming distance of two bit strings of the same length (narrative hash codes)."""
+    if len(a) != len(b):
+        raise ValueError("codes differ in length")
+    return sum(x != y for x, y in zip(a, b, strict=True)) / len(a)
 
 
 def to_record(sentences: Sequence[Sentence]) -> list[dict[str, Any]]:

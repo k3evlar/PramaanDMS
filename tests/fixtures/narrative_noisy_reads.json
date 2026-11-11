@@ -1,0 +1,255 @@
+{
+ "note": "50 real OCR reads (PP-OCRv5, Phase 6 engine) of narrative windows from honest copies (Equivalent or Identical) of the Phase 8 val sample, each different from the clean text. Chosen by ml seed 20261112 from all such reads.",
+ "reads": [
+  {
+   "capture": "scan_sim",
+   "clean": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number Zz <NUMBER> PQ <NUMBER>. The complainant later told me that property worth <AMOUNT>ll/- was involved."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "The accused did admit his role during questioning. A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused did admit his role during questioning. A red motorcycle bearing number zzl3Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "digital",
+   "clean": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number Zz <NUMBER> PQ <NUMBER>. The complainant later told me that property worth <AMOUNT>ll/- was involved."
+  },
+  {
+   "capture": "digital",
+   "clean": "It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>. The accused was identified by witnesses at the spot. A grey motorcycle bearing number <VEHICLE> was seized from the accused.",
+   "ocr": "It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>o. The accused was identified by witnesses at the spot. A grey motorcycle bearing number zz36AB7679 was seized from the accused."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number zz24pQ6732. The complainant later told me that property worth <AMOUNT>ll was involved."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "The complainant <NAME> reported that on <DATE> an offence took place at Ram Nagar, near the vegetable market. It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>. The accused was identified by witnesses at the spot.",
+   "ocr": "The complainant <NAME> reported that on <DATE> an offence took place at Ram Nagar, near the vegetable market. It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>o. The accused was identified by witnesses at the spot."
+  },
+  {
+   "capture": "digital",
+   "clean": "At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving.",
+   "ocr": "At around <TIME> on <NUMBER>.<NUMBER> <NUMBER>.<NUMBER>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving."
+  },
+  {
+   "capture": "digital",
+   "clean": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number zz24pQ6732. The complainant later told me that property worth <AMOUNT>ll was involved."
+  },
+  {
+   "capture": "digital",
+   "clean": "On <DATE> at about <TIME>, I was near the temple gate. I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit.",
+   "ocr": "On <DATE> at about 1l:<NUMBER> AM, I was near the temple gate. I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "Investigation showed that <AMOUNT> was transferred from the complainant's account to an account held by <NAME>. The accused was identified by witnesses at the spot. The accused did admit his role during questioning.",
+   "ocr": "Investigation showed that <AMOUNT> was transferred from the complainant's'account to an account held by <NAME>. The accused was identified by witnesses at the spot. The accused did admit his role during questioning."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved. I have given this statement of my own free will.",
+   "ocr": "He went away on a black motorcycle with registration number zz24PQ6732. The complainant later told me that property worth <AMOUNT>l1 was involved. I have given this statement of my own free will."
+  },
+  {
+   "capture": "digital",
+   "clean": "The accused did admit his role during questioning. A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused did admit his role during questioning. A red motorcycle bearing number Zzl3Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number zz36aB7679 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "We found that the kitchen door of the house was open. My neighbour told me that he had seen <NAME> near my house that evening. <NAME> left on a red motorcycle bearing number <VEHICLE>.",
+   "ocr": "We found that the kitchen door of the house was open. My neighbour told me that he had seen <NAME> near my house that evening. <NAME> left on a red motorcycle bearing number zz-<NUMBER>-RS-<NUMBER>."
+  },
+  {
+   "capture": "digital",
+   "clean": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number zz24PQ6732. The complainant later told me that property worth <AMOUNT>ll was involved."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "The accused did admit his role during questioning. A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused did admit his role during questioning. A red motorcycle bearing number zz13Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "My neighbour told me that he had seen <NAME> near my house that evening. <NAME> left on a red motorcycle bearing number <VEHICLE>. Please keep my identity and address safe.",
+   "ocr": "My neighbour told me that he had seen <NAME> near my house that evening. <NAME> left on a red motorcycle bearing number zz-<NUMBER>-RS-<NUMBER>. Please keep my identity and address safe."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "There is a CCTV camera at a shop near the temple gate, and its footage may help. Some people from the locality gathered at the spot after hearing the noise. I will be able to recognise the accused if I see him again.",
+   "ocr": "There is a ccTv camera at a shop near the temple gate, and its footage may help. Some people from the locality gathered at the spot after hearing the noise. I will be able to recognise the accused if I see him again."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "A grey motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. Based on the evidence collected, this charge sheet is filed against the accused.",
+   "ocr": "A grey motorcycle bearing number zz-<NUMBER>-AB-<NUMBER> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. Based on the evidence collected, this charge sheet is filed against the accused."
+  },
+  {
+   "capture": "digital",
+   "clean": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number zz-<NUMBER>-AB-<NUMBER> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>.",
+   "ocr": "I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number zz24PQ6732."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving. I request you to register a case and take strict action against the accused.",
+   "ocr": "A shopkeeper nearby told me that he saw Nitin Shah pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving. I request you to register a case and take strict action against the accused."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number zz-<NUMBER>-AB-<NUMBER> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "This incident has caused great fear in my family. I will cooperate fully with the investigation. There is a CCTV camera at a shop near the temple gate, and its footage may help.",
+   "ocr": "This incident has caused great fear in my family. I will cooperate fuly with the investigation. There is a CCTV camera at a shop near the temple gate, and its footage may help."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving.",
+   "ocr": "I live at the above address with my family, and I work as a driver. At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "I will cooperate fully with the investigation. There is a CCTV camera at a shop near the temple gate, and its footage may help. Some people from the locality gathered at the spot after hearing the noise.",
+   "ocr": "I will cooperate fuly with the investigation. There is a CCTV camera at a shop near the temple gate, and its footage may help. Some people from the locality gathered at the spot after hearing the noise."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "The complainant later told me that property worth <AMOUNT> was involved. As he lives in the same area, I know <NAME>. I have given this statement of my own free will.",
+   "ocr": "The complainant later told me that property worth <AMOUNT>o.<NUMBER> was involved. As he lives in the same area, I know <NAME>. I have given this statement of my own free will."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "A grey motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. Based on the evidence collected, this charge sheet is filed against the accused.",
+   "ocr": "A grey motorcycle bearing number Zz-<NUMBER>-AB-<NUMBER> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. Based on the evidence collected, this charge sheet is filed against the accused."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "According to the complainant, Shri <NAME>, an offence took place at Sector <NUMBER>, near the community hall on <DATE>. Investigation showed that <AMOUNT> was transferred from the complainant's account to an account held by <NAME>. The accused was identified by witnesses at the spot.",
+   "ocr": "According to the complainant, Shri <NAME>, an'offence took place at Sector <NUMBER>, near the community hall on <DATE>. Investigation showed that <AMOUNT> was transferred from the complainant's account to an account held by <NAME>. The accused was identified by witnesses at the spot."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "I will be able to recognise the accused if I see him again. This is in my own words, and it was read over to me. Since the incident, I have not seen the accused.",
+   "ocr": "I will be able to recognise the acused if I see him again. This is in my own words, and it was read over to me. Since the incident, I have not seen the accused."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved. I have given this statement of my own free will.",
+   "ocr": "He went away on a black motorcycle with registration number zz24PQ6732. The complainant later told me that property worth <AMOUNT>ll was involved. I have given this statement of my own free will."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "My name is Shri <NAME>. I live at the above address with my family, and I work as a driver. At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road.",
+   "ocr": "I live at the above address with my family, and I work as a driver. At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw Nitin Shah pushing the motorcycle towards the main road."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>. The accused was identified by witnesses at the spot. A grey motorcycle bearing number <VEHICLE> was seized from the accused.",
+   "ocr": "It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>. The accused was identified by witnesses at the spot. A grey motorcycle bearing number zz-<NUMBER>-AB-<NUMBER> was seized from the accused."
+  },
+  {
+   "capture": "digital",
+   "clean": "I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>.",
+   "ocr": "I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number zz24PQ6732."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records.",
+   "ocr": "A red motorcycle bearing number Zzi3Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records."
+  },
+  {
+   "capture": "digital",
+   "clean": "A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records.",
+   "ocr": "A red motorcycle bearing number Zzl3Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records."
+  },
+  {
+   "capture": "digital",
+   "clean": "The accused was identified by witnesses at the spot. The accused did admit his role during questioning. A red motorcycle bearing number <VEHICLE> was seized from the accused.",
+   "ocr": "The accused was identified by witnesses at the spot. The accused did admit his role during questioning. A red motorcycle bearing number Zzl3Tu4949 was seized from the accused."
+  },
+  {
+   "capture": "digital",
+   "clean": "I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>.",
+   "ocr": "I saw <NAME> pushing a motorcycle towards the main road. I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number Zz <NUMBER> PQ <NUMBER>."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved. I have given this statement of my own free will.",
+   "ocr": "He went away on a black motorcycle with registration number zz24PQ6732. The complainant later told me that property worth <AMOUNT> was involved. I have given this statement of my own free will."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "The complainant <NAME> reported that on <DATE> an offence took place at Ram Nagar, near the vegetable market. It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>. The accused was identified by witnesses at the spot.",
+   "ocr": "The complainant <NAME> reported that on <DATE> an offence took place at Ram Nagar, near the vegetable market. It was found that <NAME> had entered the complainant's compound uninvited, causing damage worth <AMOUNT>o0o. The accused was identified by witnesses at the spot."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records.",
+   "ocr": "A red motorcycle bearing number zz13Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number <VEHICLE>. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I could see his face clearly because the area was well lit. He went away on a black motorcycle with registration number 3z <NUMBER> PQ <NUMBER>. The complainant later told me that property worth <AMOUNT>ll/- was involved."
+  },
+  {
+   "capture": "digital",
+   "clean": "A red motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records.",
+   "ocr": "A red motorcycle bearing number zzl3Tu4949 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected. The accused has no earlier criminal record in Kesarpur, as per available records."
+  },
+  {
+   "capture": "scan_sim",
+   "clean": "I will cooperate fully with the investigation. There is a CCTV camera at a shop near the temple gate, and its footage may help. Some people from the locality gathered at the spot after hearing the noise.",
+   "ocr": "I will cooperate fully with the investigation. There is a ccTv camera at a shop near the temple gate, and its footage may help. Some people from the locality gathered at the spot after hearing the noise."
+  },
+  {
+   "capture": "digital",
+   "clean": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number <VEHICLE> was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "ocr": "The accused was identified by witnesses at the spot. A grey motorcycle bearing number zz36AB7679 was seized from the accused. Statements of all witnesses were recorded, and the relevant documents were collected."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "I saw <NAME> hitting the complainant with a brick. Because the area was well lit, I could see his face clearly. The complainant later told me that property worth <AMOUNT> was involved.",
+   "ocr": "I saw <NAME> hitting the complainant with a brick. Because the area was well lit, I could see his face clearly. The complainant later told me that property worth <AMOUNT>o.<NUMBER> was involved."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "This incident has caused great fear in my family. I will cooperate fully with the investigation. There is a CCTV camera at a shop near the temple gate, and its footage may help.",
+   "ocr": "This incident has caused great fear in my family. I will cooperate fully with the investigation. There is a ccTv camera at a shop near the temple gate, and its footage may help."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "Earlier, I had asked the accused to stay away from my family. This incident has caused great fear in my family. I will cooperate fully with the investigation.",
+   "ocr": "Earlier, I had asked the accused to stay away from my family. This incident has caused great fear in my family. I will cooperate fuly with the investigation."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw <NAME> pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving.",
+   "ocr": "At around <TIME> on <DATE>, I left my black motorcycle, number <VEHICLE>, parked near the bus stand. A shopkeeper nearby told me that he saw Nitin Shah pushing the motorcycle towards the main road. I had locked the handle of the motorcycle before leaving."
+  },
+  {
+   "capture": "photo_sim",
+   "clean": "Investigation showed that <AMOUNT> was transferred from the complainant's account to an account held by <NAME>. The accused was identified by witnesses at the spot. The accused did admit his role during questioning.",
+   "ocr": "Investigation showed that Rs l,<NUMBER>/- was transferred from the complainant's account to an account held by <NAME>. The accused was identified by witnesses at the spot. The accused did admit his role during questioning."
+  }
+ ]
+}

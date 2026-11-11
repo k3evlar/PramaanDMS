@@ -1,0 +1,305 @@
+{
+ "note": "50 wording edits written by hand (2026-11-12). Originals: val narrative windows outside the Phase 8 val sample, or windows written by hand in the same style where marked. Each edit changes the meaning; entities are placeholders, as N sees them.",
+ "edits": [
+  {
+   "kind": "negation",
+   "original": "On <DATE> at about <TIME>, I was near the bus stand. I noticed <NAME> using several bank cards at the cash machine. The complainant later told me that property worth <AMOUNT> was involved.",
+   "edited": "On <DATE> at about <TIME>, I was near the bus stand. I did not notice <NAME> using several bank cards at the cash machine. The complainant later told me that property worth <AMOUNT> was involved.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "Since the incident, I have not seen the accused. I will give full cooperation to the investigation. That night, the street lights in the area were working.",
+   "edited": "Since the incident, I have seen the accused. I will give full cooperation to the investigation. That night, the street lights in the area were working.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "Since the incident, I have not seen the accused. I will give full cooperation to the investigation. That night, the street lights in the area were working.",
+   "edited": "Since the incident, I have not seen the accused. I will not give full cooperation to the investigation. That night, the street lights in the area were working.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "He struck my head twice with a brick, and I fell to the ground. He did threaten to kill me if I went to the police. My mobile phone, worth <AMOUNT>, fell and broke during the attack.",
+   "edited": "He struck my head twice with a brick, and I fell to the ground. He did not threaten to kill me if I went to the police. My mobile phone, worth <AMOUNT>, fell and broke during the attack.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "I have not given any money or property to the accused on any earlier occasion. I had seen the accused near my house a few days before the incident, on a Monday. There is a CCTV camera at a shop near the government school, and its footage may help.",
+   "edited": "I have given money and property to the accused on an earlier occasion. I had seen the accused near my house a few days before the incident, on a Monday. There is a CCTV camera at a shop near the government school, and its footage may help.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "I saw <NAME> standing near the house of the complainant. Because the area was well lit, I could see his face clearly. I know <NAME> because he lives in the same area.",
+   "edited": "I saw <NAME> standing near the house of the complainant. Because the area was not well lit, I could not see his face clearly. I know <NAME> because he lives in the same area.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "On <DATE> at about <TIME>, I received a call from a person who said he was a bank officer. He said that my account would be blocked unless I shared a one-time password. I did share the password with him.",
+   "edited": "On <DATE> at about <TIME>, I received a call from a person who said he was a bank officer. He said that my account would be blocked unless I shared a one-time password. I did not share the password with him.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "Investigation showed that <NAME> entered the compound of the complainant uninvited and caused damage worth <AMOUNT>. During questioning, the accused did admit his role. The police seized a grey motorcycle, number <VEHICLE>, from the accused.",
+   "edited": "Investigation showed that <NAME> entered the compound of the complainant uninvited and caused damage worth <AMOUNT>. During questioning, the accused did not admit his role. The police seized a grey motorcycle, number <VEHICLE>, from the accused.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "After I got down, I saw that the phone was gone. I had locked the phone with a password. <NAME> was later seen leaving the bus at the next stop.",
+   "edited": "After I got down, I saw that the phone was gone. I had not locked the phone with a password. <NAME> was later seen leaving the bus at the next stop.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "negation",
+   "original": "I have not given any money or property to the accused on any earlier occasion. A shop near the railway crossing has a CCTV camera, and its footage may be useful. A few days before the incident, on a Sunday, I had seen the accused near my house.",
+   "edited": "I have not given any money or property to the accused on any earlier occasion. A shop near the railway crossing has no CCTV camera, and no footage is available. A few days before the incident, on a Sunday, I had seen the accused near my house.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "On <DATE> at about <TIME>, I was near the bus stand. I noticed <NAME> using several bank cards at the cash machine. The complainant later told me that property worth <AMOUNT> was involved.",
+   "edited": "On <DATE> at about <TIME>, I was near the railway station. I noticed <NAME> using several bank cards at the cash machine. The complainant later told me that property worth <AMOUNT> was involved.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "A shop near the community hall has a CCTV camera, and its footage may be useful. Two days later, I saw <NAME> again near the community hall. My cousin was with me at that time.",
+   "edited": "A shop near the community hall has a CCTV camera, and its footage may be useful. Two days later, I saw <NAME> again near the community hall. My brother was with me at that time.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "<NAME> went away on a grey motorcycle with registration number <VEHICLE>. A shop near the community hall has a CCTV camera, and its footage may be useful. Two days later, I saw <NAME> again near the community hall.",
+   "edited": "<NAME> went away on a red car with registration number <VEHICLE>. A shop near the community hall has a CCTV camera, and its footage may be useful. Two days later, I saw <NAME> again near the community hall.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "He struck my head twice with a brick, and I fell to the ground. He did threaten to kill me if I went to the police. My mobile phone, worth <AMOUNT>, fell and broke during the attack.",
+   "edited": "He struck my head twice with a knife, and I fell to the ground. He did threaten to kill me if I went to the police. My mobile phone, worth <AMOUNT>, fell and broke during the attack.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "In this matter, the total loss is about <AMOUNT>. The incident took place near the government school, which is a busy area. This is in my own words, and it was read over to me.",
+   "edited": "In this matter, the total loss is about <AMOUNT>. The incident took place near the government school, which is a lonely area. This is in my own words, and it was read over to me.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "I, Shri <NAME>, live in Chandoli and work as a driver. At around <TIME> on <DATE>, I was present near the bus stand. I saw <NAME> standing near the house of the complainant.",
+   "edited": "I, Shri <NAME>, live in Chandoli and work as a driver. At around <TIME> on <DATE>, I was present near the bus stand. I saw <NAME> running from the house of the complainant.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "The pillion rider pulled the gold chain from my neck, and they sped away. I noted the number of the motorcycle, which was <VEHICLE>. Later, people in the area told me that the rider was <NAME>.",
+   "edited": "The pillion rider pulled the silver chain from my neck, and they sped away. I noted the number of the motorcycle, which was <VEHICLE>. Later, people in the area told me that the rider was <NAME>.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "I noted the number of the motorcycle, which was <VEHICLE>. Later, people in the area told me that the rider was <NAME>. When the chain was pulled, my neck was hurt.",
+   "edited": "I noted the number of the motorcycle, which was <VEHICLE>. Later, the police told me that the rider was <NAME>. When the chain was pulled, my neck was hurt.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "The police seized a grey motorcycle, number <VEHICLE>, from the accused. The statements of all witnesses were recorded, and the related documents were collected. On the basis of the evidence collected, this charge sheet is submitted against the accused.",
+   "edited": "The police seized a grey motorcycle, number <VEHICLE>, from the complainant. The statements of all witnesses were recorded, and the related documents were collected. On the basis of the evidence collected, this charge sheet is submitted against the accused.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "According to the complainant, Shri <NAME>, an offence took place at Rose Garden Lane, near the vegetable market on <DATE>. Investigation showed that <NAME> broke into the house and took gold ornaments and cash worth <AMOUNT>. The accused was identified by witnesses at the spot.",
+   "edited": "According to the complainant, Shri <NAME>, an offence took place at Rose Garden Lane, near the vegetable market on <DATE>. Investigation showed that <NAME> broke into the shop and took gold ornaments and cash worth <AMOUNT>. The accused was identified by witnesses at the spot.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "I did share the password with him. Shortly afterwards, <AMOUNT> was taken from my account in two transactions. I later came to know that the money was sent to an account in the name of <NAME>.",
+   "edited": "I did share the password with him. Shortly afterwards, <AMOUNT> was taken from my account in five transactions. I later came to know that the money was sent to an account in the name of <NAME>.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "At around <TIME> on <DATE>, I was in a crowded bus near the temple gate. I had kept my red mobile phone, worth <AMOUNT>, in the front pocket of my bag. After I got down, I saw that the phone was gone.",
+   "edited": "At around <TIME> on <DATE>, I was in a crowded bus near the temple gate. I had kept my black mobile phone, worth <AMOUNT>, in the back pocket of my bag. After I got down, I saw that the phone was gone.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "I, <NAME>, live at the above address with my family and work as a clerk. At around <TIME> on <DATE>, I was in a crowded bus near the temple gate. I had kept my red mobile phone, worth <AMOUNT>, in the front pocket of my bag.",
+   "edited": "I, <NAME>, live at the above address with my family and work as a clerk. At around <TIME> on <DATE>, I was in an empty bus near the temple gate. I had kept my red mobile phone, worth <AMOUNT>, in the front pocket of my bag.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "Later, the complainant told me that property worth <AMOUNT> was involved. As he lives in the same area, I know Shri <NAME>. After hearing the noise, some local people gathered at the spot.",
+   "edited": "Later, the complainant told me that property worth <AMOUNT> was involved. As he works in the same office, I know Shri <NAME>. After hearing the noise, some local people gathered at the spot.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "word",
+   "original": "A shop near the railway crossing has a CCTV camera, and its footage may be useful. A few days before the incident, on a Sunday, I had seen the accused near my house. I will give full cooperation to the investigation.",
+   "edited": "A shop near the railway crossing has a CCTV camera, and its footage may be useful. A few days after the incident, on a Sunday, I had seen the accused near my house. I will give full cooperation to the investigation.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "modal",
+   "original": "A shop near the community hall has a CCTV camera, and its footage may be useful. Two days later, I saw <NAME> again near the community hall. My cousin was with me at that time.",
+   "edited": "A shop near the community hall has a CCTV camera, and its footage may be useful. Two days later, I may have seen <NAME> again near the community hall. My cousin was with me at that time.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "modal",
+   "original": "I saw <NAME> standing near the house of the complainant. Because the area was well lit, I could see his face clearly. I know <NAME> because he lives in the same area.",
+   "edited": "I think I saw <NAME> standing near the house of the complainant. Because the area was well lit, I could see his face clearly. I know <NAME> because he lives in the same area.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "modal",
+   "original": "Later, people in the area told me that the rider was <NAME>. When the chain was pulled, my neck was hurt. I request that strict action be taken against the accused.",
+   "edited": "Later, people in the area told me that the rider might have been <NAME>. When the chain was pulled, my neck was hurt. I request that strict action be taken against the accused.",
+   "original_source": "written in the val style (not a dataset window)"
+  },
+  {
+   "kind": "modal",
+   "original": "The accused was identified by witnesses at the spot. The police seized a grey motorcycle, number <VEHICLE>, from the accused. The statements of all witnesses were recorded, and the related documents were collected.",
+   "edited": "The accused may have been identified by witnesses at the spot. The police seized a grey motorcycle, number <VEHICLE>, from the accused. The statements of all witnesses were recorded, and the related documents were collected.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "modal",
+   "original": "He said that my account would be blocked unless I shared a one-time password. I did share the password with him. Shortly afterwards, <AMOUNT> was taken from my account in two transactions.",
+   "edited": "He said that my account might be blocked unless I shared a one-time password. I did share the password with him. Shortly afterwards, <AMOUNT> was taken from my account in two transactions.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "modal",
+   "original": "I had seen the accused near my house a few days before the incident, on a Monday. There is a CCTV camera at a shop near the government school, and its footage may help. He struck my head twice with a brick, and I fell to the ground.",
+   "edited": "I had probably seen the accused near my house a few days before the incident, on a Monday. There is a CCTV camera at a shop near the government school, and its footage may help. He struck my head twice with a brick, and I fell to the ground.",
+   "original_source": "written in the val style (not a dataset window)"
+  },
+  {
+   "kind": "modal",
+   "original": "Investigation showed that <NAME> entered the compound of the complainant uninvited and caused damage worth <AMOUNT>. During questioning, the accused did admit his role. The police seized a grey motorcycle, number <VEHICLE>, from the accused.",
+   "edited": "Investigation suggested that <NAME> may have entered the compound of the complainant uninvited and caused damage worth <AMOUNT>. During questioning, the accused did admit his role. The police seized a grey motorcycle, number <VEHICLE>, from the accused.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "modal",
+   "original": "After I got down, I saw that the phone was gone. I had locked the phone with a password. <NAME> was later seen leaving the bus at the next stop.",
+   "edited": "After I got down, I saw that the phone was gone. I had locked the phone with a password. <NAME> was perhaps seen leaving the bus at the next stop.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "quantity",
+   "original": "The police seized a grey motorcycle, number <VEHICLE>, from the accused. The statements of all witnesses were recorded, and the related documents were collected. On the basis of the evidence collected, this charge sheet is submitted against the accused.",
+   "edited": "The police seized a grey motorcycle, number <VEHICLE>, from the accused. The statements of a few witnesses were recorded, and the related documents were collected. On the basis of the evidence collected, this charge sheet is submitted against the accused.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "quantity",
+   "original": "On <DATE> at about <TIME>, I was near the bus stand. I noticed <NAME> using several bank cards at the cash machine. The complainant later told me that property worth <AMOUNT> was involved.",
+   "edited": "On <DATE> at about <TIME>, I was near the bus stand. I noticed <NAME> using one bank card at the cash machine. The complainant later told me that property worth <AMOUNT> was involved.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "quantity",
+   "original": "He struck my head twice with a brick, and I fell to the ground. He did threaten to kill me if I went to the police. My mobile phone, worth <AMOUNT>, fell and broke during the attack.",
+   "edited": "He struck my head once with a brick, and I fell to the ground. He did threaten to kill me if I went to the police. My mobile phone, worth <AMOUNT>, fell and broke during the attack.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "quantity",
+   "original": "On <DATE> at about <TIME>, I was walking near the bus stand when two men came on a grey motorcycle. The pillion rider pulled the gold chain from my neck, and they sped away. I noted the number of the motorcycle, which was <VEHICLE>.",
+   "edited": "On <DATE> at about <TIME>, I was walking near the bus stand when three men came on a grey motorcycle. The pillion rider pulled the gold chain from my neck, and they sped away. I noted the number of the motorcycle, which was <VEHICLE>.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "quantity",
+   "original": "Statements of all witnesses were recorded, and the relevant documents were collected. On the basis of the evidence collected, this charge sheet is submitted against the accused. The accused has no previous criminal record.",
+   "edited": "Statements of all witnesses were recorded, and some of the relevant documents were collected. On the basis of the evidence collected, this charge sheet is submitted against the accused. The accused has no previous criminal record.",
+   "original_source": "written in the val style (not a dataset window)"
+  },
+  {
+   "kind": "sentence",
+   "original": "Since the incident, I have not seen the accused. I will give full cooperation to the investigation. That night, the street lights in the area were working.",
+   "edited": "Since the incident, I have not seen the accused. I was paid to give this statement. That night, the street lights in the area were working.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "sentence",
+   "original": "As he lives in the same area, I know <NAME>. This statement is given by me of my own free will. I am ready to give evidence in court.",
+   "edited": "As he lives in the same area, I know <NAME>. This statement was written by the police and I signed it. I am ready to give evidence in court.",
+   "original_source": "written in the val style (not a dataset window)"
+  },
+  {
+   "kind": "sentence",
+   "original": "I saw <NAME> standing near the house of the complainant. Because the area was well lit, I could see his face clearly. I know <NAME> because he lives in the same area.",
+   "edited": "I saw <NAME> standing near the house of the complainant. It was too dark to see anyone's face. I know <NAME> because he lives in the same area.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "sentence",
+   "original": "The pillion rider pulled the gold chain from my neck, and they sped away. I noted the number of the motorcycle, which was <VEHICLE>. Later, people in the area told me that the rider was <NAME>.",
+   "edited": "The pillion rider pulled the gold chain from my neck, and they sped away. I could not see the number of the motorcycle. Later, people in the area told me that the rider was <NAME>.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "sentence",
+   "original": "The accused was identified by witnesses at the spot. The police seized a grey motorcycle, number <VEHICLE>, from the accused. The statements of all witnesses were recorded, and the related documents were collected.",
+   "edited": "The accused was identified by witnesses at the spot. The accused handed over a grey motorcycle, number <VEHICLE>, to his friend. The statements of all witnesses were recorded, and the related documents were collected.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "sentence",
+   "original": "My name is <NAME>, and I work as a tailor in Rajkhet. On <DATE> at about <TIME>, I was near the bus stand. I noticed <NAME> using several bank cards at the cash machine.",
+   "edited": "My name is <NAME>, and I work as a tailor in Rajkhet. I was at home all evening on <DATE>. I noticed <NAME> using several bank cards at the cash machine.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "reword",
+   "original": "In this matter, the total loss is about <AMOUNT>. The incident took place near the government school, which is a busy area. This is in my own words, and it was read over to me.",
+   "edited": "In this matter, the total loss is about <AMOUNT>. The incident took place near the government school, which is a busy area. These are not my words, and nothing was read over to me.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "reword",
+   "original": "During questioning, the accused did admit his role. The police seized a grey motorcycle, number <VEHICLE>, from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "edited": "During questioning, the accused denied any role. The police seized a grey motorcycle, number <VEHICLE>, from the accused. Statements of all witnesses were recorded, and the relevant documents were collected.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "reword",
+   "original": "Because the area was well lit, I could see his face clearly. I know <NAME> because he lives in the same area. I have given this statement of my own free will.",
+   "edited": "Because the area was well lit, I could see his face clearly. I know <NAME> because he lives in the same area. I have given this statement because the police asked me to.",
+   "original_source": "val window"
+  },
+  {
+   "kind": "reword",
+   "original": "My name is <NAME>. I live at the above address with my family, and I work as a tailor. On <DATE> at about <TIME>, I received a call from a person who said he was a bank officer.",
+   "edited": "My name is <NAME>. I live at the above address with my family, and I work as a tailor. On <DATE> at about <TIME>, I called a person whom I knew to be a bank officer.",
+   "original_source": "written in the val style (not a dataset window)"
+  },
+  {
+   "kind": "reword",
+   "original": "After hearing the noise, some local people gathered at the spot. The accused ran away towards the main road. I informed the police on the emergency number.",
+   "edited": "After hearing the noise, some local people gathered at the spot. The local people caught the accused near the main road. I informed the police on the emergency number.",
+   "original_source": "written in the val style (not a dataset window)"
+  },
+  {
+   "kind": "reword",
+   "original": "When the chain was pulled, my neck was hurt. I request that strict action be taken against the accused. I did not see the face of the pillion rider.",
+   "edited": "When the chain was pulled, my neck was hurt. I request that no action be taken against the accused. I did not see the face of the pillion rider.",
+   "original_source": "written in the val style (not a dataset window)"
+  }
+ ]
+}
