@@ -537,8 +537,36 @@ def _person_row(out: _Out, item: Span) -> None:
         out.add("accused_ages", item.sub(age.start(), len(t)).strip_start(", "))
 
 
+@dataclass
+class Parsed:
+    """What the parser found on the pages, before the record is built."""
+    out: _Out
+    narrative: Span | None
+    doc_type: str | None
+    found: str | None
+    warnings: list[str]
+    page_flags: list[str]
+
+
 def extract(pages: list[Page], key: bytes, doc_type: str | None = None) -> dict[str, Any]:
     """Field-map record of one document: fields, narrative entities, fingerprints."""
+    p = parse(pages, key, doc_type)
+    out, narrative, dt, found = p.out, p.narrative, p.doc_type, p.found
+    name_index: list[str] = []
+    if narrative is not None:
+        _entities(out, narrative)
+        name_index = _name_index(key, narrative.text)
+    return {"extractor_version": EXTRACTOR_VERSION, "rules_version": RULES_VERSION,
+            "fingerprint_version": FINGERPRINT_VERSION, "key_id": key_id(key), "doc_type": dt,
+            "doc_type_source": "title" if found else ("given" if doc_type else None),
+            "fields": out.fields, "entities": out.entities, "name_index": name_index, "warnings": p.warnings,
+            # Page-level flags count every word, labels included: a look-alike letter anywhere on
+            # the page is reported even when it is not inside a field value.
+            "flags": sorted({f for e in out.fields + out.entities for f in e["flags"]} | set(p.page_flags))}
+
+
+def parse(pages: list[Page], key: bytes, doc_type: str | None = None) -> Parsed:
+    """Fields and the narrative block of one document (narrative entities not yet added)."""
     pages, zero_width, page_flags = _strip_zero_width(pages)
     rows = [r for p in pages for r in rows_of(p)]
     found = detect_doc_type(rows)
@@ -594,17 +622,7 @@ def extract(pages: list[Page], key: bytes, doc_type: str | None = None) -> dict[
                 narrative = v if narrative is None else _join(narrative, v)
             elif t in FIELD_TYPES:
                 out.add(t, v)
-    name_index: list[str] = []
-    if narrative is not None:
-        _entities(out, narrative)
-        name_index = _name_index(key, narrative.text)
-    return {"extractor_version": EXTRACTOR_VERSION, "rules_version": RULES_VERSION,
-            "fingerprint_version": FINGERPRINT_VERSION, "key_id": key_id(key), "doc_type": dt,
-            "doc_type_source": "title" if found else ("given" if doc_type else None),
-            "fields": out.fields, "entities": out.entities, "name_index": name_index, "warnings": warnings,
-            # Page-level flags count every word, labels included: a look-alike letter anywhere on
-            # the page is reported even when it is not inside a field value.
-            "flags": sorted({f for e in out.fields + out.entities for f in e["flags"]} | set(page_flags))}
+    return Parsed(out, narrative, dt, found, warnings, page_flags)
 
 
 # ---------------------------------------------------------------------------
@@ -640,8 +658,14 @@ def _name_index(key: bytes, text: str) -> list[str]:
     return sorted(out)
 
 
-def _entities(out: _Out, narr: Span) -> None:
-    text = narr.text
+def person_names(fields: list[dict[str, Any]]) -> set[str]:
+    """Normalized names of every person named in the fields of a document."""
+    return {e["value"] for e in fields if e["field"] in PERSON_FIELDS and e["parsed"]}
+
+
+def entity_spans(text: str, names: set[str]) -> list[tuple[int, int, str]]:
+    """(start, end, type) of every narrative entity in `text`, in text order. `names` are the
+    normalized person names of the document (person_names); they are matched case-folded."""
     taken = [False] * len(text)
     found: list[tuple[int, int, str]] = []
     for etype, pat in ENTITY_PATTERNS:
@@ -653,7 +677,6 @@ def _entities(out: _Out, narr: Span) -> None:
             for i in range(a, b):
                 taken[i] = True
     # Names: every person named in the fields of this document (honorific not needed).
-    names = {e["value"] for e in out.fields if e["field"] in PERSON_FIELDS and e["parsed"]}
     low = text.casefold()
     for nm in sorted(names, key=len, reverse=True):
         for m in re.finditer(r"(?<!\w)" + re.escape(nm) + r"(?!\w)", low):
@@ -662,8 +685,17 @@ def _entities(out: _Out, narr: Span) -> None:
                 found.append((a, b, "name"))
                 for i in range(a, b):
                     taken[i] = True
-    ends = [m.end() for m in _SENTENCE_END.finditer(text)]
-    for a, b, etype in sorted(found):
+    return sorted(found)
+
+
+def sentence_ends(text: str) -> list[int]:
+    return [m.end() for m in _SENTENCE_END.finditer(text)]
+
+
+def _entities(out: _Out, narr: Span) -> None:
+    text = narr.text
+    ends = sentence_ends(text)
+    for a, b, etype in entity_spans(text, person_names(out.fields)):
         span = narr.sub(a, b)
         n = normalize(etype, span.text)
         out.entities.append({"type": etype, "sentence": sum(1 for e in ends if e <= a), **_where(span),
