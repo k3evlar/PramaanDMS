@@ -199,6 +199,9 @@ Versions as pinned in `ml/requirements-eval.txt` (host, `.venv-eval`), `ml/requi
 | networkx 3.7, Jinja2 3.1.6, MarkupSafe 3.0.4, fsspec 2026.9.0, httpx2 2.16.0, httpcore2 2.16.0 | BSD-3-Clause (Jinja2: PyPI classifier BSD License) | yes | Needed by PyTorch or huggingface_hub | Evaluation only | https://pypi.org/pypi/networkx/json |
 | filelock 4.2.10, typer 0.29.0, truststore 0.10.5, setuptools 84.2.1 | MIT | yes | Needed by PyTorch or huggingface_hub | Evaluation only | https://pypi.org/pypi/filelock/json |
 | shellingham 1.5.4 | ISC | yes | Needed by typer | Evaluation only | https://pypi.org/pypi/shellingham/json |
+| onnx 1.23.2, onnx-ir 1.1.0, ml_dtypes 0.6.0 | Apache-2.0 | yes | ONNX export of the narrative hash (Phase 12, `.venv-eval` only) | Evaluation only | https://pypi.org/pypi/onnx/json |
+| onnxscript 0.7.2 | MIT | yes | Needed by the PyTorch ONNX exporter (`.venv-eval` only) | Evaluation only | https://pypi.org/pypi/onnxscript/json |
+| Narrative hash v1 (our model: fine-tuned `google/muril-base-cased`) | Apache-2.0 (MuRIL's licence; the fine-tuned weights are a derivative work of MuRIL) | yes | The N part of the Legal Hash, run in the worker as ONNX (D125, D126). Weights not in git; SHA-256 in `docs/MODEL_CARD.md` | Chosen | https://huggingface.co/api/models/google/muril-base-cased |
 
 ## 7. Development, CI and security tools
 

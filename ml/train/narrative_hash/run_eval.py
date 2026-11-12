@@ -24,7 +24,7 @@ import numpy as np
 from ml.eval.baselines.data import dataset_info
 from ml.eval.baselines.run import git_commit
 
-from .evaluate import cosine_dist, dump, hamming_dist, load_views, negation_only, report, score_copies
+from .evaluate import checks_only, cosine_dist, dump, hamming_dist, load_views, report, score_copies
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "analysis" / "narrative_hash" / "results"
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     out = {"name": name, "made": datetime.now(UTC).isoformat(timespec="seconds"), "git_commit": git_commit(),
            **dataset_info(), "set": "val_sample", "copies": len(views.copies), "meta": meta,
            "matched": report(views, scores, "matched"), "with_gaps": report(views, scores, "with_gaps"),
-           "negation_only": negation_only(views, scores), "seconds": round(time.time() - t0, 1),
+           "checks_only": checks_only(views, scores), "seconds": round(time.time() - t0, 1),
            "python": platform.python_version(),
            "scores": {k: v for k, v in sorted(scores.items())}}
     dump(out, RESULTS / f"{name}.json")

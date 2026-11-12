@@ -333,3 +333,30 @@ These are the numbers the Legal Hash has to beat in Phase 27, on test, with thes
 - The original is a digital PDF. For a scan or photo, the byte baselines compare a JPEG or a
   raster PDF with that PDF, so they cannot match by design. That is the situation the system
   faces, so it is measured as it is.
+
+## 2. Narrative hash (Phase 12)
+
+The learned narrative hash, with the negation check and the word-swap check beside it, on the
+same val sample as section 1 (501 copies; 80 narrative wording edits and 159 honest copies have a
+readable narrative on both sides). Threshold chosen on these copies; test in Phase 27. Full
+description, data and limits: `docs/MODEL_CARD.md`.
+
+| Method | AUC | Narrative edits caught | False alarm on honest copies |
+|---|---|---|---|
+| Plain MuRIL cosine on the narrative windows, best point (with gaps and both checks) | 0.753 | 59 of 80 (0.738) | 5 of 159 (0.031) |
+| Narrative hash alone | 0.960 | 68 of 80 (0.850) | 2 of 159 (0.013) |
+| Narrative hash with both checks | | 74 of 80 (0.925) | 2 of 159 (0.013) |
+
+Plain MuRIL cosine on the whole document (section 1) had AUC 0.412: windows and alignment
+already help, and training helps more. Files: `analysis/narrative_hash/results/`. Commands:
+
+```
+.venv-eval/Scripts/python -m ml.train.narrative_hash.select
+(OCR of the selected pages in the worker image, analysis/ocr/run_benchmark.py --items, 4 groups)
+.venv-eval/Scripts/python -m ml.train.narrative_hash.train --out data/models/narrative_hash/muril_v1
+.venv-eval/Scripts/python -m ml.train.narrative_hash.export --run data/models/narrative_hash/muril_v1 --int8
+.venv-eval/Scripts/python -m ml.train.narrative_hash.run_eval --model baseline
+.venv-eval/Scripts/python -m ml.train.narrative_hash.run_eval --model data/models/narrative_hash/muril_v1/narrative_hash.onnx
+.venv-eval/Scripts/python -m ml.train.narrative_hash.handmade --model data/models/narrative_hash/muril_v1 --threshold 0.05078125
+```
+

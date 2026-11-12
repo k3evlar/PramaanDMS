@@ -116,3 +116,31 @@ def test_a_swapped_model_file_is_refused(tmp_path: Path) -> None:
     expected = {"narrative_hash.onnx": "0" * 64, "vocab.txt": meta["vocab"]["sha256"]}
     with pytest.raises(ModelIntegrityError):
         NarrativeModel.load(tmp_path, expected=expected)
+
+
+MODEL = ROOT / "data" / "models" / "narrative_hash" / "muril_v1"
+
+
+@pytest.fixture(scope="module")
+def trained() -> NarrativeModel:
+    pytest.importorskip("onnxruntime")
+    if not (MODEL / "export.json").exists():
+        pytest.skip("trained narrative hash not present (data/models is not in git; see docs/MODEL_CARD.md)")
+    return NarrativeModel.load(MODEL)
+
+
+def test_trained_model_gives_the_same_bits_for_the_same_input(trained: NarrativeModel) -> None:
+    texts = ["The accused was seen near the gate at <TIME>.", "I have not given any money to the accused."]
+    first, second = trained.bits(texts), trained.bits(list(texts))
+    assert first == second and all(len(b) == 256 for b in first)
+    assert trained.bits(texts[:1]) == first[:1]  # batch size does not change the bits
+
+
+def test_trained_model_on_the_hand_made_set_matches_the_recorded_result(trained: NarrativeModel) -> None:
+    from ml.train.narrative_hash.handmade import score
+
+    recorded = json.loads((ROOT / "analysis" / "narrative_hash" / "results" / "handmade.json").read_text(encoding="utf-8"))
+    got = score(trained, recorded["threshold"])
+    for k in ("edits_caught", "edits_caught_with_both_checks", "noisy_flagged", "noisy_flagged_by_checks"):
+        assert got[k] == recorded[k], k
+    assert got["edits_caught_with_both_checks"] >= 45 and got["noisy_flagged"] + got["noisy_flagged_by_checks"] <= 5

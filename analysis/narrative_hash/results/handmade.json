@@ -1,0 +1,431 @@
+{
+ "threshold": 0.05078125,
+ "edits": 50,
+ "edits_caught": 32,
+ "edits_caught_with_negation_check": 33,
+ "edits_caught_with_both_checks": 48,
+ "by_kind_with_both_checks": {
+  "modal": "8 of 8",
+  "negation": "10 of 10",
+  "quantity": "5 of 5",
+  "reword": "6 of 6",
+  "sentence": "6 of 6",
+  "word": "13 of 15"
+ },
+ "by_kind": {
+  "modal": "8 of 8",
+  "negation": "10 of 10",
+  "quantity": "2 of 5",
+  "reword": "5 of 6",
+  "sentence": "5 of 6",
+  "word": "2 of 15"
+ },
+ "noisy_reads": 50,
+ "noisy_flagged": 2,
+ "noisy_max_distance": 0.293,
+ "noisy_flagged_by_checks": 0,
+ "edit_rows": [
+  {
+   "kind": "negation",
+   "distance": 0.3633,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.2266,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.2969,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.4258,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.1328,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.7148,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.2227,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.3789,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.4375,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "negation",
+   "distance": 0.168,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0078,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0117,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0195,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0352,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0234,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0781,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0273,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0312,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0039,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "word",
+   "distance": 0.0078,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0586,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0039,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0195,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0156,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "word",
+   "distance": 0.0078,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "modal",
+   "distance": 0.1719,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "modal",
+   "distance": 0.4844,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "modal",
+   "distance": 0.5234,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "modal",
+   "distance": 0.5508,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "modal",
+   "distance": 0.2578,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "modal",
+   "distance": 0.0781,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "modal",
+   "distance": 0.3281,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "modal",
+   "distance": 0.3594,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "quantity",
+   "distance": 0.4922,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "quantity",
+   "distance": 0.0469,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "quantity",
+   "distance": 0.0352,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "quantity",
+   "distance": 0.0234,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "quantity",
+   "distance": 0.4727,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": false
+  },
+  {
+   "kind": "sentence",
+   "distance": 0.207,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "sentence",
+   "distance": 0.0938,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "sentence",
+   "distance": 0.1875,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "sentence",
+   "distance": 0.4375,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": true
+  },
+  {
+   "kind": "sentence",
+   "distance": 0.0469,
+   "caught": false,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "sentence",
+   "distance": 0.2539,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "reword",
+   "distance": 0.4492,
+   "caught": true,
+   "negation_check": true,
+   "word_swap_check": false
+  },
+  {
+   "kind": "reword",
+   "distance": 0.207,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "reword",
+   "distance": 0.0781,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "reword",
+   "distance": 0.1719,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "reword",
+   "distance": 0.0547,
+   "caught": true,
+   "negation_check": false,
+   "word_swap_check": true
+  },
+  {
+   "kind": "reword",
+   "distance": 0.043,
+   "caught": false,
+   "negation_check": true,
+   "word_swap_check": false
+  }
+ ],
+ "noisy_distances": [
+  0.0469,
+  0.0234,
+  0.0469,
+  0.0312,
+  0.0234,
+  0.0195,
+  0.1055,
+  0.0234,
+  0.0273,
+  0.0234,
+  0.0352,
+  0.0234,
+  0.0195,
+  0.0195,
+  0.0195,
+  0.0234,
+  0.0312,
+  0.0117,
+  0.0195,
+  0.0195,
+  0.0273,
+  0.0234,
+  0.0195,
+  0.0117,
+  0.293,
+  0.0195,
+  0.0352,
+  0.0195,
+  0.0273,
+  0.0234,
+  0.0391,
+  0.0391,
+  0.0117,
+  0.0273,
+  0.0391,
+  0.0391,
+  0.0234,
+  0.0312,
+  0.0312,
+  0.0195,
+  0.043,
+  0.0469,
+  0.0391,
+  0.0234,
+  0.0234,
+  0.0391,
+  0.0234,
+  0.0312,
+  0.0195,
+  0.0508
+ ]
+}

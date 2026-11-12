@@ -1,0 +1,18 @@
+{
+ "encoder": "muril",
+ "bits": 256,
+ "max_len": 128,
+ "frozen_layers": 6,
+ "margin": 0.15,
+ "quant_weight": 0.1,
+ "lr_encoder": 2e-05,
+ "lr_head": 0.001,
+ "weight_decay": 0.01,
+ "batch": 16,
+ "steps": 1200,
+ "warmup": 100,
+ "eval_every": 200,
+ "real_edit_share": 0.5,
+ "seed": 20261112,
+ "threads": 8
+}

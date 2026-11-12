@@ -54,3 +54,4 @@ data/*.log
 data/models/
 .venv-eval/
 data/narrative_hash/
+data/field_tagger/

@@ -90,6 +90,10 @@ py -3.14 -m venv .venv-eval
 
 TLSH has no prebuilt package, so it runs in a small eval container: `docker compose -f docker/compose.eval.yml build`, then `docker compose -f docker/compose.eval.yml run --rm eval score --set val_sample --baselines tlsh,ssdeep_c`. The container is separate from the app and has no network.
 
+### Narrative hash (Phase 12)
+
+A learned 256-bit hash of the narrative wording, with a negation check and a word-swap check beside it (`app/legalhash/narrative.py`, `ml/train/narrative_hash/`). Trained on CPU in `.venv-eval`; the worker runs it as ONNX. Model card: `docs/MODEL_CARD.md`; results and commands: `docs/RESULTS.md` section 2.
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack

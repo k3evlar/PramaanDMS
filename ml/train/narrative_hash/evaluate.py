@@ -30,7 +30,7 @@ from typing import Any
 import numpy as np
 
 from app.legalhash.fields import pages_from_ocr
-from app.legalhash.narrative import Sentence, align, narrative_view, negation_flips, windows
+from app.legalhash.narrative import Sentence, align, load_lexicon, narrative_view, negation_flips, windows, word_swaps
 from ml.eval.baselines.data import Copy, load_ocr, load_set
 from ml.eval.metrics import auc, choose_threshold, rate, sweep
 
@@ -81,21 +81,25 @@ def cosine_dist(a: np.ndarray, b: np.ndarray) -> float:
     return float((1.0 - float(np.dot(a, b)) / (na * nb)) / 2.0)
 
 
+LEXICON_FILE = ROOT / "data" / "models" / "muril-base-cased@afd9f36c7923" / "vocab.txt"
+
+
 def score_copies(v: Views, encode: Encode, dist: Dist) -> dict[str, dict[str, Any]]:
-    """Per copy: matched (largest aligned window distance), gaps, negation flips, or None."""
+    """Per copy: matched (largest aligned window distance), gaps, negation flips, word swaps."""
+    lexicon = load_lexicon(LEXICON_FILE)
     texts = sorted({w.text for sv in v.view.values() if sv for w in windows(sv)})
     vec = dict(zip(texts, encode(texts), strict=True))
     out: dict[str, dict[str, Any]] = {}
     for c in v.copies:
         a, b = v.view[v.originals[c.original_id].copy_id], v.view[c.copy_id]
         if a is None or b is None:
-            out[c.copy_id] = {"matched": None, "gaps": None, "negation": None}
+            out[c.copy_id] = {"matched": None, "gaps": None, "negation": None, "swaps": None}
             continue
         wa, wb = windows(a), windows(b)
         pairs = align(wa, wb, lambda x, y: dist(vec[x.text], vec[y.text]), gap=GAP)
         matched = [p.cost for p in pairs if p.a is not None and p.b is not None]
         out[c.copy_id] = {"matched": max(matched, default=0.0), "gaps": sum(p.a is None or p.b is None for p in pairs),
-                          "negation": len(negation_flips(a, b))}
+                          "negation": len(negation_flips(a, b)), "swaps": len(word_swaps(a, b, lexicon))}
     return out
 
 
@@ -129,7 +133,8 @@ def report(v: Views, scores: dict[str, dict[str, Any]], mode: str = "matched") -
 def detail(v: Views, scores: dict[str, dict[str, Any]], mode: str, t: float, use_negation: bool = True) -> dict[str, Any]:
     """Recall and false alarm at threshold t, alone and with the negation check, per capture and class."""
     out: dict[str, Any] = {"threshold": t}
-    for label, neg in (("hash", False), ("hash_plus_negation", True)):
+    for label, neg, swap in (("hash", False, False), ("hash_plus_negation", True, False),
+                             ("hash_plus_checks", True, True)):
         if neg and not use_negation:
             continue
         cells: dict[str, list[int]] = defaultdict(lambda: [0, 0])
@@ -138,7 +143,7 @@ def detail(v: Views, scores: dict[str, dict[str, Any]], mode: str, t: float, use
             s = scores[c.copy_id]
             if r not in ("edit", "honest", "entity_only") or s["matched"] is None:
                 continue
-            flagged = score_of(s, mode) > t or (neg and s["negation"] > 0)
+            flagged = score_of(s, mode) > t or (neg and s["negation"] > 0) or (swap and s.get("swaps", 0) > 0)
             for key in (f"{r}:all", f"{r}:{c.capture}", f"{r}:{c.tamper_class}" if r != "honest" else None):
                 if key:
                     cells[key][0] += flagged
@@ -147,7 +152,7 @@ def detail(v: Views, scores: dict[str, dict[str, Any]], mode: str, t: float, use
     return out
 
 
-def negation_only(v: Views, scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def checks_only(v: Views, scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
     cells: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for c in v.copies:
         s = scores[c.copy_id]
@@ -155,7 +160,7 @@ def negation_only(v: Views, scores: dict[str, dict[str, Any]]) -> dict[str, Any]
             continue
         r = role(c)
         key = f"{r}:{c.tamper_class}" if r in ("edit", "entity_only") else f"{r}:all"
-        cells[key][0] += s["negation"] > 0
+        cells[key][0] += s["negation"] > 0 or s.get("swaps", 0) > 0
         cells[key][1] += 1
     return {k: rate(*cells[k]) for k in sorted(cells)}
 

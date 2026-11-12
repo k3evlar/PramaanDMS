@@ -87,3 +87,40 @@ def test_no_flip_for_ocr_noise_or_an_added_sentence() -> None:
     a = sents("I left the house.", "The street lights were working.", "I returned at night.")
     b = sents("I lef the hous.", "The streat lights were werking.", "No one was there.", "I returned at night.")
     assert negation_flips(a, b) == []  # the added sentence has a cue but matches nothing
+
+
+LEX = frozenset({"brick", "knife", "house", "shop", "grey", "red", "motorcycle", "returning", "home", "seized",
+                 "accused", "complainant", "street", "lights", "working"})
+
+
+def test_word_swap_found_when_a_real_word_replaces_another() -> None:
+    from app.legalhash.narrative import word_swaps
+
+    a = sents("He hit me with a brick.", "A grey motorcycle was seized from the accused.")
+    b = sents("He hit me with a knife.", "A red motorcycle was seized from the complainant.")
+    got = word_swaps(a, b, LEX)
+    assert [(s.removed, s.added) for s in got] == [(("brick",), ("knife",)), (("grey", "accused"), ("red", "complainant"))]
+
+
+def test_no_word_swap_for_ocr_misreads_or_function_words() -> None:
+    from app.legalhash.narrative import word_swaps
+
+    a = sents("I was returning home.", "The street lights were working.", "He went to the house.")
+    b = sents("I was retuming horne.", "The streat lights were werking.", "He went into a house.")
+    assert word_swaps(a, b, LEX) == []  # misreads are non-words or close matches; "to"/"into" are function words
+    assert word_swaps(a, a, LEX) == []
+
+
+def test_word_swap_needs_a_word_on_both_sides() -> None:
+    from app.legalhash.narrative import word_swaps
+
+    a = sents("He went to the house.")
+    assert word_swaps(a, sents("He went to the big house."), LEX) == []  # an added word alone is not a swap
+
+
+def test_load_lexicon_keeps_whole_ascii_words(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from app.legalhash.narrative import load_lexicon
+
+    p = tmp_path / "vocab.txt"
+    p.write_text("[PAD]\n##ing\nthe\nKnife\nab\nचाकू\nbrick2\n", encoding="utf-8")
+    assert load_lexicon(p) == frozenset({"the", "knife"})

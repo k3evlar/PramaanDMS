@@ -17,7 +17,7 @@ Update this at the end of every phase.
 | 9 | Basic UI (working demo milestone) | Built, exit open: owner's phone run and recording | | Live Verify screen, result page and change view on the real API (D116 to D118). Checked on the real stack in a headless browser at phone width (390 px, no sideways scroll) and laptop width with dataset copies, including a simulated photo set: Tampered (Major) on the date of report, boxed on both pages. Still to do by the owner: verify a real phone photo on a real phone (`docs/DEMO_SCRIPT.md`) and save the recording |
 | 10 | Real capture set and augmentation | Tools built, exit open: real captures (0 of 400) | | Augmentation pipeline and capture tools built and tested (D119 to D121). Full-dataset augmentation reproducible: two full runs (13,122 pages) gave the same manifest SHA-256. Capture set rule recorded and enforced in code. Real photos wait for the team (`docs/CAPTURE_GUIDE.md`) |
 | 11 | Baselines | Done on val; test run is in Phase 27 | 2026-11-10 | All 6 baselines (SHA-256, ssdeep, TLSH, pHash, OCR text diff, MuRIL cosine) run on the same set, the Phase 8 val sample (501 copies), with shared metrics; results tables written from real runs with every run command (`docs/RESULTS.md` section 1). Owner choice: test stays untouched until Phase 27 (D123). No baseline separates changed from honest copies (AUC 0.40 to 0.53); verify v1 is already ahead. Not merged to `main` |
-| 12 | Narrative hash model | Not started | | |
+| 12 | Narrative hash model | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met on the val sample: narrative edit recall 0.925 (74 of 80) with false alarm 0.013 (2 of 159), hash with negation and word-swap checks; beats plain embedding cosine (AUC 0.960 against 0.753; 0.738 recall at 0.031 false alarm); model card written. Trained on CPU (D125), shipped as ONNX (D126), word-swap check added (D127). Not merged to `main` |
 | 13 | Smarter field extraction | Not started | | |
 | 14 | Stamp and signature check | Not started | | |
 | 15 | Final verdict logic and model integrity | Not started | | |
@@ -683,6 +683,40 @@ Known issues:
 - The OCR time added to the two OCR baselines comes from the Phase 8 runs (worker container, three runs in parallel), so it is higher than an idle single OCR job.
 - Transformers prints a warning about a tokenizer regex meant for Mistral models; MuRIL's tokens were checked and match the plain BERT tokenizer exactly.
 - Not merged to `main`: waiting for the owner, as for phases 8 to 10.
+
+### Phase 12: Narrative hash model (2026-11-12, done on val)
+
+Branch `phase-12` (from `phase-11`; local, not pushed). Owner choices before building: train on this laptop's CPU; measure on val and run test in Phase 27; run the models in the worker as ONNX; Claude may start Docker when a step needs it.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Narrative view | `app/legalhash/narrative.py`: masked sentences (entities as placeholders), 3-sentence windows, ordered alignment, the negation check. `fields.py` split into `parse` and `extract` with reusable entity finding; `extract` output unchanged (the Phase 8 val evaluation re-run gives the identical result) | `pytest tests/app/test_narrative.py` |
+| 2 Training data | `ml/train/narrative_hash/select.py`: 2,444 narrative pages of train copies read by OCR in the worker image (4 groups, 0 failures, about 100 min each); `data.py`: pools and triplet sampling | `docs/MODEL_CARD.md` |
+| 3 Training | `train.py` on CPU, 1,200 steps, best val AUC at step 800 (0.960), 8,628 s | `ml/train/narrative_hash/runs/muril_v1/` |
+| 4 Export | `export.py`: ONNX fp32, same bits as PyTorch; int8 rejected (40% of bits differ). `app/legalhash/wordpiece.py` (same ids as Hugging Face on 3,987 texts) and `narrative_model.py` (SHA-256 checked before loading) | `pytest tests/ml/test_narrative_hash.py` |
+| 5 Evaluation | `evaluate.py`, `run_eval.py`, `handmade.py`; word-swap check added (D127) | `docs/RESULTS.md` section 2 |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Validation results: narrative edit recall and false alarm rate recorded | Met. Val sample: 74 of 80 edits caught (0.925), false alarm 2 of 159 honest copies (0.013), hash with both checks; hash alone 0.850 and 0.013 |
+| Beats plain embedding cosine baseline on validation | Met. AUC 0.960 against 0.753 (plain MuRIL cosine on the same windows) and 0.412 (Phase 11, whole document); at its best point the baseline catches 0.738 with false alarm 0.031 |
+| Model card written | Met. `docs/MODEL_CARD.md` |
+
+Card tests: inference gives the same bits for the same input (and for any batch size); the hand-made set of 50 edits and 50 noisy copies scores as recorded: 48 of 50 edits caught with both checks, 2 of 50 noisy copies flagged (`tests/ml/test_narrative_hash.py`, skipped where the model files are absent).
+
+Test results (2026-11-12): 1,071 passed, 20 skipped (Docker and model-file tests skip where those are absent); 35 more than at the end of Phase 11. ASVS check, Bandit, Semgrep and gitleaks clean.
+
+Changes to earlier phases: `app/legalhash/fields.py` (parse and entity finding made reusable, output unchanged); `.gitignore` adds `data/narrative_hash/` and `data/field_tagger/`; `ml/requirements-eval.txt` adds onnx, onnxscript, onnx-ir and ml_dtypes.
+
+Known issues:
+- Comma changes are missed (1 of 6 on val); they were never trained on, because OCR drops commas.
+- The model weights (905 MB ONNX) are not in git. Phase 15 must decide how the worker image gets them (the build needs the file in `data/models/narrative_hash/muril_v1/`).
+- Training reads pools built with a pure-Python alignment, which takes about 20 minutes before the first step.
+- The val narratives read cleanly (380 distinct texts in 4,299 windows); real photos may be harder.
+- Valkey restarted in a loop when Docker Desktop brought the app stack back up; the stack was stopped for training. To look at in Phase 15.
+- Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)
 

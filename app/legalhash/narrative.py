@@ -206,6 +206,66 @@ def negation_flips(original: Sequence[Sentence], candidate: Sequence[Sentence],
     return flips
 
 
+# Deterministic word-swap check (Phase 12, D127). The learned hash tolerates single-word changes,
+# because OCR misreads change single words too. But a misread almost always gives a non-word
+# ("retuming"), while a real swap puts one real word in place of another ("brick" -> "knife").
+# In an aligned sentence pair, a swap is a lexicon word on each side that has no close match
+# (similarity below MATCH_RATIO) on the other side. Short words and function words are ignored.
+
+MIN_WORD = 3
+MATCH_RATIO = 0.75
+STOPWORDS = frozenset(
+    "the and was were had has have his her him she they them their this that these those with from into onto for "
+    "but are been being did does done its our out who whom whose which what when where while then than there here "
+    "also very just about after before over under upon some any all each both few more most other such only own "
+    "same too can will would could should may might must shall not nor yet you your yours mine name".split())
+
+
+def load_lexicon(vocab_file: Any) -> frozenset[str]:
+    """Whole English words of a WordPiece vocabulary (no "##" pieces), case-folded."""
+    from pathlib import Path
+
+    words = Path(vocab_file).read_text(encoding="utf-8").split("\n")
+    return frozenset(w.casefold() for w in words if w.isascii() and w.isalpha() and len(w) >= MIN_WORD)
+
+
+def _content_words(text: str) -> list[str]:
+    text = re.sub(r"<[A-Z]+>", " ", text)
+    return [w for w in re.findall(r"[A-Za-z]+", text.casefold()) if len(w) >= MIN_WORD and w not in STOPWORDS]
+
+
+def _unmatched(a: list[str], b: list[str]) -> list[str]:
+    import difflib
+
+    return [x for x in a if not any(x == y or difflib.SequenceMatcher(None, x, y).ratio() >= MATCH_RATIO for y in b)]
+
+
+@dataclass(frozen=True)
+class WordSwap:
+    original_sentence: int
+    candidate_sentence: int
+    removed: tuple[str, ...]
+    added: tuple[str, ...]
+
+
+def word_swaps(original: Sequence[Sentence], candidate: Sequence[Sentence], lexicon: frozenset[str],
+               similarity_gap: float = 0.6) -> list[WordSwap]:
+    """Aligned sentence pairs where a real word was replaced by another real word."""
+    def cost(x: Sentence, y: Sentence) -> float:
+        return 1.0 - _word_overlap(x.masked, y.masked)
+
+    out = []
+    for p in align(original, candidate, cost, gap=similarity_gap):
+        if p.a is None or p.b is None:
+            continue
+        wa, wb = _content_words(original[p.a].masked), _content_words(candidate[p.b].masked)
+        removed = tuple(w for w in _unmatched(wa, wb) if w in lexicon)
+        added = tuple(w for w in _unmatched(wb, wa) if w in lexicon)
+        if removed and added:
+            out.append(WordSwap(original[p.a].index, candidate[p.b].index, removed, added))
+    return out
+
+
 def _word_overlap(a: str, b: str) -> float:
     wa, wb = set(re.findall(r"\w+", a.casefold())), set(re.findall(r"\w+", b.casefold()))
     if not wa and not wb:

@@ -41,6 +41,7 @@ class NarrativeModel:
     max_len: int
     bits_n: int
     meta: dict[str, Any]
+    vocab_file: Path
 
     @classmethod
     def load(cls, folder: Path, variant: str = "fp32", expected: dict[str, str] | None = None,
@@ -62,7 +63,7 @@ class NarrativeModel:
         so.intra_op_num_threads = threads
         so.inter_op_num_threads = 1
         session = ort.InferenceSession(str(onnx_file), so, providers=["CPUExecutionProvider"])
-        return cls(session, WordPiece(vocab), int(meta["max_len"]), int(meta["bits"]), meta)
+        return cls(session, WordPiece(vocab), int(meta["max_len"]), int(meta["bits"]), meta, vocab)
 
     def codes(self, texts: list[str], batch: int = 32) -> np.ndarray:
         out = []
