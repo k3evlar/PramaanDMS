@@ -18,7 +18,7 @@ Update this at the end of every phase.
 | 10 | Real capture set and augmentation | Tools built, exit open: real captures (0 of 400) | | Augmentation pipeline and capture tools built and tested (D119 to D121). Full-dataset augmentation reproducible: two full runs (13,122 pages) gave the same manifest SHA-256. Capture set rule recorded and enforced in code. Real photos wait for the team (`docs/CAPTURE_GUIDE.md`) |
 | 11 | Baselines | Done on val; test run is in Phase 27 | 2026-11-10 | All 6 baselines (SHA-256, ssdeep, TLSH, pHash, OCR text diff, MuRIL cosine) run on the same set, the Phase 8 val sample (501 copies), with shared metrics; results tables written from real runs with every run command (`docs/RESULTS.md` section 1). Owner choice: test stays untouched until Phase 27 (D123). No baseline separates changed from honest copies (AUC 0.40 to 0.53); verify v1 is already ahead. Not merged to `main` |
 | 12 | Narrative hash model | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met on the val sample: narrative edit recall 0.925 (74 of 80) with false alarm 0.013 (2 of 159), hash with negation and word-swap checks; beats plain embedding cosine (AUC 0.960 against 0.753; 0.738 recall at 0.031 false alarm); model card written. Trained on CPU (D125), shipped as ONNX (D126), word-swap check added (D127). Not merged to `main` |
-| 13 | Smarter field extraction | Not started | | |
+| 13 | Smarter field extraction | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on the val sample: field accuracy 0.9753 (Phase 7 rules) to 0.9777 with the tagger, photo 0.9393 to 0.9464, both recorded; conflicts keep the rule value, flagged and capped at confidence 0.5 (could not verify), tested. Small gain (D128); shipping decided in Phase 15 (D129). Not merged to `main` |
 | 14 | Stamp and signature check | Not started | | |
 | 15 | Final verdict logic and model integrity | Not started | | |
 | 16 | Authentication | Not started | | |
@@ -716,6 +716,37 @@ Known issues:
 - Training reads pools built with a pure-Python alignment, which takes about 20 minutes before the first step.
 - The val narratives read cleanly (380 distinct texts in 4,299 windows); real photos may be harder.
 - Valkey restarted in a loop when Docker Desktop brought the app stack back up; the stack was stopped for training. To look at in Phase 15.
+- Not merged to `main`: waiting for the owner.
+
+### Phase 13: Smarter field extraction (2026-11-12, done on val)
+
+Branch `phase-13` (from `phase-12`; local, not pushed). Same owner choices as Phase 12 (CPU training, val now and test in Phase 27, ONNX in the worker).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Error analysis | On the val sample, 6.1% of photo field values were wrong: 3.6% missing and 2.3% misread in place. 104 of 151 missing photo values were in the OCR text but not found by the rules, so a tagger can help there; misreads it cannot fix | `docs/MODEL_CARD.md` section 2 |
+| 2 Data | `ml/train/field_tagger/select.py` (839 field pages of train copies read by OCR in the worker image, 2 groups, 0 failures); `labels.py` (printed values of the clean text layer placed on OCR words, 99.6% placed); `data.py` (2,099 labelled pages, 300 labelled val pages) | `pytest tests/ml/test_field_tagger.py` |
+| 3 Training | `train.py` on CPU, 900 steps, val field-word F1 0.768 (5,999 s); `export.py` ONNX (same tags as PyTorch on 48,253 val words) | `ml/train/field_tagger/runs/muril_v1/` |
+| 4 Merge | `app/legalhash/tagger.py` (ONNX inference, BIO runs) and `fields.apply_tagger`: rules first, fills missing fields, a conflict keeps the rule value with `tagger_conflict` and confidence 0.5. Without a tagger the record is unchanged (Phase 8 val re-run identical) | `pytest tests/app/test_tagger_merge.py` |
+| 5 Evaluation | `evaluate.py`: extraction and verify with and without the tagger; settings swept on val (cut-off 0.3, confidence the lower of OCR and tagger) | `docs/RESULTS.md` section 3 |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Field accuracy improves over Phase 7 on the test split (both numbers recorded) | Met on val, as the owner chose (D123): 0.9753 to 0.9777 overall, 0.9393 to 0.9464 on photos, digital and scan unchanged. Test in Phase 27 |
+| Conflicts between rules and tagger produce low confidence, not silent picks | Met. The rule value stays, flagged `tagger_conflict`, confidence capped at 0.5; verify then reports could not verify (tests in `tests/app/test_tagger_merge.py`) |
+
+Card test: extraction accuracy before and after is in `analysis/field_tagger/results/muril_v1_val_sample.json` (val, not test, as above).
+
+Test results (2026-11-12): 1,092 passed, 21 skipped (Docker and model-file tests skip where those are absent); 21 more than at the end of Phase 12. ASVS check, Bandit, Semgrep and gitleaks clean.
+
+Changes to earlier phases: `app/legalhash/fields.py` gains an optional tagger (`extract(..., tagger=None)` unchanged without it); `.gitignore` already covered `data/field_tagger/`.
+
+Known issues:
+- The gain is small, and most conflicts (114 of 133 on photos) flag a value the rules read right; on val this added one Inconclusive and removed one false alarm on photos.
+- The tagger probabilities are low (F1 0.768); a cut-off fixed before training (0.9) used nothing, so it was chosen on val (0.3).
+- Another 905 MB model; Phase 15 decides whether the worker ships it (D129).
 - Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)

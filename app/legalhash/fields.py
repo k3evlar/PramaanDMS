@@ -469,6 +469,7 @@ class _Out:
     fields: list[dict[str, Any]] = field(default_factory=list)
     entities: list[dict[str, Any]] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=dict)
+    word_ids: list[set[int]] = field(default_factory=list)  # ids of the words of each field entry (not stored)
 
     def flags_of(self, span: Span, n: Normalized) -> list[str]:
         flags = list(n.flags)
@@ -485,6 +486,7 @@ class _Out:
         self.fields.append({"field": key, "index": i, "type": FIELD_TYPES[key], **_where(span), "raw": n.raw,
                             "value": n.value, "parsed": n.parsed, "flags": self.flags_of(span, n),
                             "fp": fingerprint(self.key, key, match_form(key, n.value))})
+        self.word_ids.append({id(w) for _, w in span.words()})
         return n
 
 
@@ -546,11 +548,16 @@ class Parsed:
     found: str | None
     warnings: list[str]
     page_flags: list[str]
+    pages: list[Page] = field(default_factory=list)
 
 
-def extract(pages: list[Page], key: bytes, doc_type: str | None = None) -> dict[str, Any]:
-    """Field-map record of one document: fields, narrative entities, fingerprints."""
+def extract(pages: list[Page], key: bytes, doc_type: str | None = None, tagger: Any = None,
+            tagger_settings: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Field-map record of one document: fields, narrative entities, fingerprints. With a field
+    tagger (app/legalhash/tagger.py, Phase 13), its runs fill fields the rules missed and flag
+    disagreements; without one the record is exactly the rules' record."""
     p = parse(pages, key, doc_type)
+    tagger_info = apply_tagger(p, tagger, **(tagger_settings or {})) if tagger is not None else None
     out, narrative, dt, found = p.out, p.narrative, p.doc_type, p.found
     name_index: list[str] = []
     if narrative is not None:
@@ -560,6 +567,7 @@ def extract(pages: list[Page], key: bytes, doc_type: str | None = None) -> dict[
             "fingerprint_version": FINGERPRINT_VERSION, "key_id": key_id(key), "doc_type": dt,
             "doc_type_source": "title" if found else ("given" if doc_type else None),
             "fields": out.fields, "entities": out.entities, "name_index": name_index, "warnings": p.warnings,
+            **({"tagger": tagger_info} if tagger_info is not None else {}),
             # Page-level flags count every word, labels included: a look-alike letter anywhere on
             # the page is reported even when it is not inside a field value.
             "flags": sorted({f for e in out.fields + out.entities for f in e["flags"]} | set(p.page_flags))}
@@ -622,7 +630,68 @@ def parse(pages: list[Page], key: bytes, doc_type: str | None = None) -> Parsed:
                 narrative = v if narrative is None else _join(narrative, v)
             elif t in FIELD_TYPES:
                 out.add(t, v)
-    return Parsed(out, narrative, dt, found, warnings, page_flags)
+    return Parsed(out, narrative, dt, found, warnings, page_flags, pages)
+
+
+def apply_tagger(p: Parsed, tagger: Any, min_prob: float | None = None, conf_mode: str | None = None) -> dict[str, Any]:
+    """Combine field tagger runs with the rules' fields (rules first; see app/legalhash/tagger.py).
+    `conf_mode` "min": an added value's confidence is the lower of its OCR confidence and the
+    tagger's probability; "ocr": its OCR confidence alone."""
+    from .tagger import CONF_MODE, CONFLICT_CONF, LIST_FIELDS, MIN_PROB, TAGGER_VERSION, runs
+
+    min_prob = MIN_PROB if min_prob is None else min_prob
+    conf_mode = CONF_MODE if conf_mode is None else conf_mode
+
+    out = p.out
+    added: set[str] = set()
+    n_added = n_conflicts = 0
+
+    def conflict(i: int) -> None:
+        nonlocal n_conflicts
+        e = out.fields[i]
+        if "tagger_conflict" not in e["flags"]:
+            e["flags"].append("tagger_conflict")
+            e["conf"] = round(min(e["conf"] if e["conf"] is not None else 1.0, CONFLICT_CONF), 4)
+            n_conflicts += 1
+
+    for page in p.pages:
+        words = [w for r in rows_of(page) for w in r.words]
+        tags, probs = tagger.tag([w.text for w in words])
+        for run in runs(tags, probs):
+            if run.prob < min_prob or run.field not in FIELD_TYPES:
+                continue
+            ws = words[run.start:run.end]
+            span = Span.of_rows([Row(page.number, ws, 0.0, 0.0)])
+            f = run.field
+            value = match_form(f, normalize(f, span.text).value)
+            same_field = [i for i, e in enumerate(out.fields) if e["field"] == f]
+            if any(match_form(f, out.fields[i]["value"]) == value for i in same_field):
+                continue
+            ids = {id(w) for w in ws}
+            overlap = [i for i in same_field if out.word_ids[i] & ids]
+            if (f in LIST_FIELDS and overlap) or (f not in LIST_FIELDS and same_field):
+                for i in (overlap if f in LIST_FIELDS else same_field):
+                    conflict(i)
+                continue
+            if any(out.word_ids[i] & ids for i in range(len(out.fields))):
+                continue  # the words already belong to another field: not a missing value
+            if out.add(f, span) is None:
+                continue
+            e = out.fields[-1]
+            e["flags"].append("tagger")
+            if conf_mode == "min":
+                e["conf"] = round(min(e["conf"] if e["conf"] is not None else 1.0, run.prob), 4)
+            e["tagger_prob"] = round(run.prob, 4)
+            added.add(f)
+            n_added += 1
+    for f in added:  # list items in page order, so indices follow the page
+        items = sorted((e for e in out.fields if e["field"] == f),
+                       key=lambda e: (e["page"] or 0, e["boxes"][0][2] if e["boxes"] else 0.0,
+                                      e["boxes"][0][1] if e["boxes"] else 0.0))
+        for k, e in enumerate(items):
+            e["index"] = k
+    return {"version": TAGGER_VERSION, "model_sha256": tagger.meta["onnx"]["fp32"]["sha256"], "added": n_added,
+            "conflicts": n_conflicts, "min_prob": min_prob, "conf_mode": conf_mode}
 
 
 # ---------------------------------------------------------------------------

@@ -360,3 +360,26 @@ already help, and training helps more. Files: `analysis/narrative_hash/results/`
 .venv-eval/Scripts/python -m ml.train.narrative_hash.handmade --model data/models/narrative_hash/muril_v1 --threshold 0.05078125
 ```
 
+## 3. Field tagger (Phase 13)
+
+Extraction accuracy (the Phase 7 measure) on the val sample, rules alone and rules with the
+field tagger (settings chosen on these copies; test in Phase 27). Details: `docs/MODEL_CARD.md`
+section 2.
+
+| Capture | Rules alone | Rules with the tagger |
+|---|---|---|
+| all | 0.9753 (12,397 of 12,711) | 0.9777 (12,427 of 12,711) |
+| digital | 0.9946 | 0.9946 |
+| scan_sim | 0.9920 | 0.9920 |
+| photo_sim | 0.9393 | 0.9464 |
+
+Verify v1 with the tagger: Tampered caught unchanged; photo false alarm on Equivalent 0.130 to
+0.111 (7 to 6 of 54), Inconclusive 0.463 to 0.481 (25 to 26 of 54). Commands:
+
+```
+python -m ml.train.field_tagger.select                     (then OCR of the pages in the worker image)
+python -m ml.train.field_tagger.data ; python -m ml.train.field_tagger.data --val
+.venv-eval/Scripts/python -m ml.train.field_tagger.train --out data/models/field_tagger/muril_v1
+.venv-eval/Scripts/python -m ml.train.field_tagger.export --run data/models/field_tagger/muril_v1
+.venv-eval/Scripts/python -m ml.train.field_tagger.evaluate --run data/models/field_tagger/muril_v1
+```

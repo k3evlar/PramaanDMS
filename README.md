@@ -94,6 +94,10 @@ TLSH has no prebuilt package, so it runs in a small eval container: `docker comp
 
 A learned 256-bit hash of the narrative wording, with a negation check and a word-swap check beside it (`app/legalhash/narrative.py`, `ml/train/narrative_hash/`). Trained on CPU in `.venv-eval`; the worker runs it as ONNX. Model card: `docs/MODEL_CARD.md`; results and commands: `docs/RESULTS.md` section 2.
 
+### Field tagger (Phase 13)
+
+A token tagger that fills fields the label rules miss and flags disagreements as low confidence (`app/legalhash/tagger.py`, `ml/train/field_tagger/`). Optional: without it, extraction is exactly the Phase 7 rules. Model card: `docs/MODEL_CARD.md` section 2; results: `docs/RESULTS.md` section 3.
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack
