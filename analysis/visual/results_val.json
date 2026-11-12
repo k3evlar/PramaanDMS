@@ -1,0 +1,806 @@
+{
+ "set": "val (30 bases)",
+ "copies": 990,
+ "false_alarm_cap": 0.05,
+ "seal": {
+  "thresholds": {
+   "t_v": 28,
+   "removed_frac": 0.1,
+   "t_o": 0.6,
+   "t_r": 0.4,
+   "stamp_added_min": 0.003,
+   "mark_added_min": 1.0
+  },
+  "recall": 0.8444444444444444,
+  "false_alarm": 0.03580246913580247
+ },
+ "mark": {
+  "thresholds": {
+   "t_v": 64,
+   "removed_frac": 0.0,
+   "t_o": 0.0,
+   "t_r": 0.0,
+   "stamp_added_min": 0.003,
+   "mark_added_min": 0.0024
+  },
+  "recall": 0.0,
+  "false_alarm": 0.0049382716049382715
+ },
+ "chosen": {
+  "t_v": 28,
+  "removed_frac": 0.1,
+  "t_o": 0.6,
+  "t_r": 0.4,
+  "stamp_added_min": 0.003,
+  "mark_added_min": 0.0024
+ },
+ "cells": {
+  "any:A_COURT_STAMP": {
+   "value": 1.0,
+   "k": 24,
+   "n": 24,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "any:A_COURT_STAMP:digital": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "any:A_COURT_STAMP:photo_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "any:A_COURT_STAMP:scan_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "any:A_MARGIN_NOTE": {
+   "value": 0.0,
+   "k": 0,
+   "n": 45,
+   "ci95": [
+    0.0,
+    0.0787
+   ]
+  },
+  "any:A_MARGIN_NOTE:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "any:A_MARGIN_NOTE:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "any:A_MARGIN_NOTE:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "any:A_NOTE_OVER_FIELD": {
+   "value": 0.0,
+   "k": 0,
+   "n": 45,
+   "ci95": [
+    0.0,
+    0.0787
+   ]
+  },
+  "any:A_NOTE_OVER_FIELD:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "any:A_NOTE_OVER_FIELD:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "any:A_NOTE_OVER_FIELD:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "any:V_SIGNATURE_SWAPPED": {
+   "value": 1.0,
+   "k": 21,
+   "n": 21,
+   "ci95": [
+    0.8454,
+    1.0
+   ]
+  },
+  "any:V_SIGNATURE_SWAPPED:digital": {
+   "value": 1.0,
+   "k": 7,
+   "n": 7,
+   "ci95": [
+    0.6457,
+    1.0
+   ]
+  },
+  "any:V_SIGNATURE_SWAPPED:photo_sim": {
+   "value": 1.0,
+   "k": 7,
+   "n": 7,
+   "ci95": [
+    0.6457,
+    1.0
+   ]
+  },
+  "any:V_SIGNATURE_SWAPPED:scan_sim": {
+   "value": 1.0,
+   "k": 7,
+   "n": 7,
+   "ci95": [
+    0.6457,
+    1.0
+   ]
+  },
+  "any:V_STAMP_REMOVED": {
+   "value": 1.0,
+   "k": 24,
+   "n": 24,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "any:V_STAMP_REMOVED:digital": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "any:V_STAMP_REMOVED:photo_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "any:V_STAMP_REMOVED:scan_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "any:V_STAMP_SWAPPED": {
+   "value": 0.3333,
+   "k": 7,
+   "n": 21,
+   "ci95": [
+    0.1719,
+    0.5463
+   ]
+  },
+  "any:V_STAMP_SWAPPED:digital": {
+   "value": 0.2857,
+   "k": 2,
+   "n": 7,
+   "ci95": [
+    0.0822,
+    0.6411
+   ]
+  },
+  "any:V_STAMP_SWAPPED:photo_sim": {
+   "value": 0.4286,
+   "k": 3,
+   "n": 7,
+   "ci95": [
+    0.1582,
+    0.7495
+   ]
+  },
+  "any:V_STAMP_SWAPPED:scan_sim": {
+   "value": 0.2857,
+   "k": 2,
+   "n": 7,
+   "ci95": [
+    0.0822,
+    0.6411
+   ]
+  },
+  "any:honest": {
+   "value": 0.0395,
+   "k": 32,
+   "n": 810,
+   "ci95": [
+    0.0281,
+    0.0552
+   ]
+  },
+  "any:honest:digital": {
+   "value": 0.0074,
+   "k": 2,
+   "n": 270,
+   "ci95": [
+    0.002,
+    0.0266
+   ]
+  },
+  "any:honest:photo_sim": {
+   "value": 0.0815,
+   "k": 22,
+   "n": 270,
+   "ci95": [
+    0.0544,
+    0.1203
+   ]
+  },
+  "any:honest:scan_sim": {
+   "value": 0.0296,
+   "k": 8,
+   "n": 270,
+   "ci95": [
+    0.0151,
+    0.0574
+   ]
+  },
+  "mark:A_COURT_STAMP": {
+   "value": 0.0,
+   "k": 0,
+   "n": 24,
+   "ci95": [
+    0.0,
+    0.138
+   ]
+  },
+  "mark:A_COURT_STAMP:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 8,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "mark:A_COURT_STAMP:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 8,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "mark:A_COURT_STAMP:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 8,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "mark:A_MARGIN_NOTE": {
+   "value": 0.0,
+   "k": 0,
+   "n": 45,
+   "ci95": [
+    0.0,
+    0.0787
+   ]
+  },
+  "mark:A_MARGIN_NOTE:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "mark:A_MARGIN_NOTE:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "mark:A_MARGIN_NOTE:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "mark:A_NOTE_OVER_FIELD": {
+   "value": 0.0,
+   "k": 0,
+   "n": 45,
+   "ci95": [
+    0.0,
+    0.0787
+   ]
+  },
+  "mark:A_NOTE_OVER_FIELD:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "mark:A_NOTE_OVER_FIELD:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "mark:A_NOTE_OVER_FIELD:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "mark:V_SIGNATURE_SWAPPED": {
+   "value": 0.0,
+   "k": 0,
+   "n": 21,
+   "ci95": [
+    0.0,
+    0.1546
+   ]
+  },
+  "mark:V_SIGNATURE_SWAPPED:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 7,
+   "ci95": [
+    0.0,
+    0.3543
+   ]
+  },
+  "mark:V_SIGNATURE_SWAPPED:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 7,
+   "ci95": [
+    0.0,
+    0.3543
+   ]
+  },
+  "mark:V_SIGNATURE_SWAPPED:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 7,
+   "ci95": [
+    0.0,
+    0.3543
+   ]
+  },
+  "mark:V_STAMP_REMOVED": {
+   "value": 0.0,
+   "k": 0,
+   "n": 24,
+   "ci95": [
+    0.0,
+    0.138
+   ]
+  },
+  "mark:V_STAMP_REMOVED:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 8,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "mark:V_STAMP_REMOVED:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 8,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "mark:V_STAMP_REMOVED:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 8,
+   "ci95": [
+    0.0,
+    0.3244
+   ]
+  },
+  "mark:V_STAMP_SWAPPED": {
+   "value": 0.0,
+   "k": 0,
+   "n": 21,
+   "ci95": [
+    0.0,
+    0.1546
+   ]
+  },
+  "mark:V_STAMP_SWAPPED:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 7,
+   "ci95": [
+    0.0,
+    0.3543
+   ]
+  },
+  "mark:V_STAMP_SWAPPED:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 7,
+   "ci95": [
+    0.0,
+    0.3543
+   ]
+  },
+  "mark:V_STAMP_SWAPPED:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 7,
+   "ci95": [
+    0.0,
+    0.3543
+   ]
+  },
+  "mark:honest": {
+   "value": 0.0049,
+   "k": 4,
+   "n": 810,
+   "ci95": [
+    0.0019,
+    0.0126
+   ]
+  },
+  "mark:honest:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 270,
+   "ci95": [
+    0.0,
+    0.014
+   ]
+  },
+  "mark:honest:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 270,
+   "ci95": [
+    0.0,
+    0.014
+   ]
+  },
+  "mark:honest:scan_sim": {
+   "value": 0.0148,
+   "k": 4,
+   "n": 270,
+   "ci95": [
+    0.0058,
+    0.0375
+   ]
+  },
+  "seal:A_COURT_STAMP": {
+   "value": 1.0,
+   "k": 24,
+   "n": 24,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "seal:A_COURT_STAMP:digital": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "seal:A_COURT_STAMP:photo_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "seal:A_COURT_STAMP:scan_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "seal:A_MARGIN_NOTE": {
+   "value": 0.0,
+   "k": 0,
+   "n": 45,
+   "ci95": [
+    0.0,
+    0.0787
+   ]
+  },
+  "seal:A_MARGIN_NOTE:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "seal:A_MARGIN_NOTE:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "seal:A_MARGIN_NOTE:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "seal:A_NOTE_OVER_FIELD": {
+   "value": 0.0,
+   "k": 0,
+   "n": 45,
+   "ci95": [
+    0.0,
+    0.0787
+   ]
+  },
+  "seal:A_NOTE_OVER_FIELD:digital": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "seal:A_NOTE_OVER_FIELD:photo_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "seal:A_NOTE_OVER_FIELD:scan_sim": {
+   "value": 0.0,
+   "k": 0,
+   "n": 15,
+   "ci95": [
+    0.0,
+    0.2039
+   ]
+  },
+  "seal:V_SIGNATURE_SWAPPED": {
+   "value": 1.0,
+   "k": 21,
+   "n": 21,
+   "ci95": [
+    0.8454,
+    1.0
+   ]
+  },
+  "seal:V_SIGNATURE_SWAPPED:digital": {
+   "value": 1.0,
+   "k": 7,
+   "n": 7,
+   "ci95": [
+    0.6457,
+    1.0
+   ]
+  },
+  "seal:V_SIGNATURE_SWAPPED:photo_sim": {
+   "value": 1.0,
+   "k": 7,
+   "n": 7,
+   "ci95": [
+    0.6457,
+    1.0
+   ]
+  },
+  "seal:V_SIGNATURE_SWAPPED:scan_sim": {
+   "value": 1.0,
+   "k": 7,
+   "n": 7,
+   "ci95": [
+    0.6457,
+    1.0
+   ]
+  },
+  "seal:V_STAMP_REMOVED": {
+   "value": 1.0,
+   "k": 24,
+   "n": 24,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "seal:V_STAMP_REMOVED:digital": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "seal:V_STAMP_REMOVED:photo_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "seal:V_STAMP_REMOVED:scan_sim": {
+   "value": 1.0,
+   "k": 8,
+   "n": 8,
+   "ci95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "seal:V_STAMP_SWAPPED": {
+   "value": 0.3333,
+   "k": 7,
+   "n": 21,
+   "ci95": [
+    0.1719,
+    0.5463
+   ]
+  },
+  "seal:V_STAMP_SWAPPED:digital": {
+   "value": 0.2857,
+   "k": 2,
+   "n": 7,
+   "ci95": [
+    0.0822,
+    0.6411
+   ]
+  },
+  "seal:V_STAMP_SWAPPED:photo_sim": {
+   "value": 0.4286,
+   "k": 3,
+   "n": 7,
+   "ci95": [
+    0.1582,
+    0.7495
+   ]
+  },
+  "seal:V_STAMP_SWAPPED:scan_sim": {
+   "value": 0.2857,
+   "k": 2,
+   "n": 7,
+   "ci95": [
+    0.0822,
+    0.6411
+   ]
+  },
+  "seal:honest": {
+   "value": 0.0358,
+   "k": 29,
+   "n": 810,
+   "ci95": [
+    0.025,
+    0.0509
+   ]
+  },
+  "seal:honest:digital": {
+   "value": 0.0074,
+   "k": 2,
+   "n": 270,
+   "ci95": [
+    0.002,
+    0.0266
+   ]
+  },
+  "seal:honest:photo_sim": {
+   "value": 0.0815,
+   "k": 22,
+   "n": 270,
+   "ci95": [
+    0.0544,
+    0.1203
+   ]
+  },
+  "seal:honest:scan_sim": {
+   "value": 0.0185,
+   "k": 5,
+   "n": 270,
+   "ci95": [
+    0.0079,
+    0.0426
+   ]
+  }
+ },
+ "located": {
+  "value": 0.9737,
+  "k": 74,
+  "n": 76,
+  "ci95": [
+   0.909,
+   0.9928
+  ]
+ },
+ "copies_not_aligned": 13,
+ "copies_marks_unchecked": 124
+}

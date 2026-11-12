@@ -98,6 +98,10 @@ A learned 256-bit hash of the narrative wording, with a negation check and a wor
 
 A token tagger that fills fields the label rules miss and flags disagreements as low confidence (`app/legalhash/tagger.py`, `ml/train/field_tagger/`). Optional: without it, extraction is exactly the Phase 7 rules. Model card: `docs/MODEL_CARD.md` section 2; results: `docs/RESULTS.md` section 3.
 
+### Stamp and signature check (Phase 14)
+
+The visual check compares the coloured ink (stamps, signatures) of a copy with the stored original, page by page, and reports removed, changed or added seals with their boxes (`app/legalhash/visual.py`). Results: `docs/RESULTS.md` section 4.
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack

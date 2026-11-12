@@ -383,3 +383,44 @@ python -m ml.train.field_tagger.data ; python -m ml.train.field_tagger.data --va
 .venv-eval/Scripts/python -m ml.train.field_tagger.export --run data/models/field_tagger/muril_v1
 .venv-eval/Scripts/python -m ml.train.field_tagger.evaluate --run data/models/field_tagger/muril_v1
 ```
+
+## 4. Stamp and signature check (Phase 14)
+
+The visual check V (`app/legalhash/visual.py`) on every val version of a visual change or an
+annotation and every honest copy: 30 val bases, 330 versions, 990 copies in three captures. It
+needs no OCR, so it runs on all of val, not only the Phase 8 sample. Thresholds chosen on these
+copies: the highest catch rate with a false alarm on honest copies of at most 5%, separately
+for seals and signatures and for new pen marks; test in Phase 27.
+
+**How it works.** Regions (stamps, signatures) are the coloured ink of the original page. The
+copy is aligned to the original (ORB features and a RANSAC homography); each region is then
+found on the copy by template matching within a window (a format-only copy can move it). Where
+it was found, the masks are compared four ways: how much ink is left (removed), a 64-bit pHash
+(changed), the overlap of the two masks, and for round stamps the ink profile around the ring
+(other words on a stamp). New ink outside the found regions is an added stamp or pen mark. A
+grey scan has no colour, so dark pixels are compared instead.
+
+| Change | digital | scan_sim | photo_sim | all |
+|---|---|---|---|---|
+| Stamp removed (V_STAMP_REMOVED) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| Court stamp added (A_COURT_STAMP) | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+| Signature swapped (V_SIGNATURE_SWAPPED) | 7 of 7 | 7 of 7 | 7 of 7 | 21 of 21 |
+| Stamp swapped (V_STAMP_SWAPPED) | 2 of 7 | 2 of 7 | 3 of 7 | 7 of 21 |
+| **Seals and signatures** | | | | **76 of 90 (0.844)** |
+| Margin note, note over a field (pen marks) | 0 of 30 | 0 of 30 | 0 of 30 | 0 of 90 |
+| **False alarm on honest copies** | **2 of 270 (0.007)** | **5 of 270 (0.019)** | **22 of 270 (0.081)** | **29 of 810 (0.036)** |
+
+Thresholds: pHash distance above 28 of 64 bits, less than 10% of the ink left, mask overlap
+below 0.6, ring similarity below 0.4, added stamp at least 0.3% of the page; pen mark at least
+0.24% of the page. A reported box overlaps the labelled box in 74 of 76 caught copies (0.974).
+13 of 990 copies could not be aligned on some page (reported as "could not verify"); on 124 grey
+copies with another layout (format-only reflow) new marks could not be checked.
+
+**What does not work.** Pen marks: an honest copy shows stray new ink of about 0.1% to 0.4% of
+the page (alignment edges, scan noise), as much as a thin pen note, so no threshold finds the
+notes at 5% false alarm or below (D131). Stamp swaps: the ring profile separates most swaps from
+the same stamp, but some honest photos score as low, so only 7 of 21 are flagged. Photos give
+most of the false alarms (8.1%).
+
+Files: `analysis/visual/measures_val.jsonl` (raw measures), `analysis/visual/results_val.json`.
+Commands: `python -m ml.eval.visual.run measure`, `python -m ml.eval.visual.run evaluate`.

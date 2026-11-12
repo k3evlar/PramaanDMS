@@ -19,7 +19,7 @@ Update this at the end of every phase.
 | 11 | Baselines | Done on val; test run is in Phase 27 | 2026-11-10 | All 6 baselines (SHA-256, ssdeep, TLSH, pHash, OCR text diff, MuRIL cosine) run on the same set, the Phase 8 val sample (501 copies), with shared metrics; results tables written from real runs with every run command (`docs/RESULTS.md` section 1). Owner choice: test stays untouched until Phase 27 (D123). No baseline separates changed from honest copies (AUC 0.40 to 0.53); verify v1 is already ahead. Not merged to `main` |
 | 12 | Narrative hash model | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met on the val sample: narrative edit recall 0.925 (74 of 80) with false alarm 0.013 (2 of 159), hash with negation and word-swap checks; beats plain embedding cosine (AUC 0.960 against 0.753; 0.738 recall at 0.031 false alarm); model card written. Trained on CPU (D125), shipped as ONNX (D126), word-swap check added (D127). Not merged to `main` |
 | 13 | Smarter field extraction | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on the val sample: field accuracy 0.9753 (Phase 7 rules) to 0.9777 with the tagger, photo 0.9393 to 0.9464, both recorded; conflicts keep the rule value, flagged and capped at confidence 0.5 (could not verify), tested. Small gain (D128); shipping decided in Phase 15 (D129). Not merged to `main` |
-| 14 | Stamp and signature check | Not started | | |
+| 14 | Stamp and signature check | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on val (30 bases, 990 copies): seals and signatures caught 76 of 90 (stamp removed 24/24, court stamp 24/24, signature swapped 21/21, stamp swapped 7/21) with false alarm 3.6% on honest copies (photos 8.1%); every change is a change list entry with its box on both pages. Pen marks are not caught (0 of 90, D131). Not merged to `main` |
 | 15 | Final verdict logic and model integrity | Not started | | |
 | 16 | Authentication | Not started | | |
 | 17 | Access control and insider controls | Not started | | |
@@ -747,6 +747,39 @@ Known issues:
 - The gain is small, and most conflicts (114 of 133 on photos) flag a value the rules read right; on val this added one Inconclusive and removed one false alarm on photos.
 - The tagger probabilities are low (F1 0.768); a cut-off fixed before training (0.9) used nothing, so it was chosen on val (0.3).
 - Another 905 MB model; Phase 15 decides whether the worker ships it (D129).
+- Not merged to `main`: waiting for the owner.
+
+### Phase 14: Stamp and signature check (2026-11-12, done on val)
+
+Branch `phase-14` (from `phase-13`; local, not pushed).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Visual check | `app/legalhash/visual.py`: coloured ink regions, ORB alignment, template search for each region, four measures (ink left, pHash, mask overlap, ring profile for stamps), dark pixels for grey copies, new ink as added stamps or marks; measuring and deciding are separate so thresholds can be chosen on data | `pytest tests/app/test_visual.py` |
+| 2 Measurement | `ml/eval/visual/run.py`: all 990 relevant val copies measured once, thresholds swept, separately for seals and signatures and for pen marks | `python -m ml.eval.visual.run measure`, then `evaluate` |
+| 3 Change list | `change_items`: verify-style entries (visual_removed, visual_changed, visual_added; key stamp, signature or annotation) with the box on the original and, through the alignment, on the copy | `pytest tests/app/test_visual.py` |
+
+How it got here (each step measured on val): a fixed saturation threshold missed thin signatures and counted a photo colour cast as ink (Lab colour against the local paper fixed it); grey scans have no colour (dark pixels instead); format-only copies move the stamp (template search); pHash cannot see the ring letters of a swapped stamp (ring profile, 0 to 7 of 21); one decision for seals and pen marks traded one against the other (two families).
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Catch rate and false alarm rate measured on validation | Met: seals and signatures 76 of 90 (0.844), false alarm 29 of 810 honest copies (0.036; digital 0.007, scan 0.019, photo 0.081); pen marks 0 of 90 (`docs/RESULTS.md` section 4) |
+| Region location shown in the change list | Met: each change is an entry with its box on the original page and on the copy; a reported box overlaps the labelled box in 74 of 76 caught copies |
+
+Card tests: stamp removal and signature swap caught; an honest copy (turned, shifted, blurred, grey or colour) not flagged; stamp swap: the ring measure separates it (0.43 against 0.95 for the same stamp) but, at the threshold chosen on val, a swap scoring like this one is missed, as 14 of 21 val swaps are. The test states this rather than passing with a hand-set threshold.
+
+Test results (2026-11-12): 1,106 passed, 21 skipped (Docker and model-file tests skip where those are absent); 14 more than at the end of Phase 13. ASVS check, Bandit, Semgrep and gitleaks clean.
+
+Changes to earlier phases: none.
+
+Known issues:
+- Pen marks are not caught (D131).
+- Stamp swaps: 7 of 21 on val.
+- Photos: 8.1% false alarm on honest copies; Phase 15 decides Tampered or warning for photos (D131).
+- 13 of 990 copies could not be aligned on a page; new marks are not checked on 124 grey copies with another layout.
+- Synthetic stamps and signatures only (the generator draws them); real stamps vary more.
 - Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)
