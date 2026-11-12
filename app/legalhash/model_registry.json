@@ -1,0 +1,52 @@
+{
+ "config": {
+  "chosen_on": "val sample (analysis/legal_hash/results_val_sample.json), D132",
+  "f": {
+   "min_conf": 0.7,
+   "tagger": true,
+   "tagger_conf_mode": "min",
+   "tagger_min_prob": 0.3
+  },
+  "n": {
+   "gap_cost": 0.5,
+   "negation_check": true,
+   "stride": 1,
+   "t_n": 0.05078125,
+   "window": 3,
+   "word_swap_check": true
+  },
+  "v": {
+   "mark_added_min": 0.0024,
+   "photo_mode": "tampered",
+   "removed_frac": 0.1,
+   "stamp_added_min": 0.003,
+   "t_o": 0.6,
+   "t_r": 0.4,
+   "t_v": 28
+  },
+  "verdict_logic_version": "1"
+ },
+ "models": {
+  "field_tagger": {
+   "card": "docs/MODEL_CARD.md section 2",
+   "encoder": "google/muril-base-cased",
+   "files": {
+    "export.json": "be16fba0d7f52737785e1e5368d545832d501660ddbf4c4d5bb53226bb7a783c",
+    "field_tagger.onnx": "c561b4e9fe4e5ddf3eb0d62f32014f87477e47d3576be033ec2a4cbb034eec2a",
+    "vocab.txt": "b96cc938b4009d063a605930cb82aef2c91ee52a94e94e6fcb78510d4ee5310b"
+   },
+   "folder": "field_tagger/muril_v1"
+  },
+  "narrative_hash": {
+   "card": "docs/MODEL_CARD.md section 1",
+   "encoder": "google/muril-base-cased",
+   "files": {
+    "export.json": "6bd17f621dd63b394e072aad8276efaf5fde3fe0458ca6c27493eddccf228779",
+    "narrative_hash.onnx": "a309986d112020fd2f2816a2d626bb742456edf0d19e240fddcd3ab9506b3b54",
+    "vocab.txt": "b96cc938b4009d063a605930cb82aef2c91ee52a94e94e6fcb78510d4ee5310b"
+   },
+   "folder": "narrative_hash/muril_v1"
+  }
+ },
+ "registry_version": "1"
+}

@@ -201,6 +201,7 @@ class PageMeasure:
     hmat: list[list[float]] | None = None  # copy work pixels -> original work pixels
     orig_work: tuple[int, int] = (0, 0)  # width, height of the original page at work size
     cand_work: tuple[int, int] = (0, 0)  # width, height of the copy at work size
+    orig_regions: int = 0  # seals and signatures on the original page (known even when not aligned)
 
 
 SEARCH_Y = 0.25  # a region is looked for up to this share of the page height away (reflowed pages)
@@ -284,13 +285,13 @@ def measure_page(orig_rgb: np.ndarray, cand_rgb: np.ndarray, page: int) -> PageM
     o = to_work(orig_rgb)
     c = to_work(cand_rgb)
     h, w = o.shape[:2]
-    hmat = align(o, c)
-    if hmat is None:
-        return PageMeasure(page, False)
-    warped = cv2.warpPerspective(c, hmat, (w, h), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255))
-    grey = is_grey(c)
     ink_o = ink_mask(o)
     regs = regions(ink_o)
+    hmat = align(o, c)
+    if hmat is None:
+        return PageMeasure(page, False, orig_regions=len(regs))
+    warped = cv2.warpPerspective(c, hmat, (w, h), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255))
+    grey = is_grey(c)
     do, dc = dark_mask(o), dark_mask(warped)
     ink_c = None if grey else ink_mask(warped)
     k = max(3, int(w * ADDED_DILATE_FRAC)) | 1
@@ -298,7 +299,7 @@ def measure_page(orig_rgb: np.ndarray, cand_rgb: np.ndarray, page: int) -> PageM
     union = np.count_nonzero(grown_o | grown_c)
     layout = round(np.count_nonzero(grown_o & grown_c) / max(1, union), 4)
     out = PageMeasure(page, True, grey, layout=layout, hmat=hmat.tolist(), orig_work=(w, h),
-                      cand_work=(c.shape[1], c.shape[0]))
+                      cand_work=(c.shape[1], c.shape[0]), orig_regions=len(regs))
     margin = max(4, w // 100)
     ctx = max(margin, w // 30)  # text around the region helps to find it
     bk = max(3, w // 200) | 1
@@ -367,7 +368,8 @@ class Thresholds:
 
 def decide_page(m: PageMeasure, t: Thresholds | None = None) -> PageResult:
     t = t or Thresholds()
-    res = PageResult(m.page, m.aligned, m.grey, regions=len(m.regions), marks_checked=m.marks_checked, hmat=m.hmat,
+    res = PageResult(m.page, m.aligned, m.grey, regions=m.orig_regions or len(m.regions),
+                     marks_checked=m.marks_checked, hmat=m.hmat,
                      orig_work=m.orig_work, cand_work=m.cand_work)
     for r in m.regions:
         if r.left < t.removed_frac:

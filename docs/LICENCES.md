@@ -65,7 +65,7 @@ The page is listed in the Source column. Nothing is taken from memory. Rows mark
 
 | Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
 |---|---|---|---|---|---|
-| cryptography (pyca) | Apache-2.0 OR BSD-3-Clause | yes | AES-256-GCM, Ed25519, HMAC, SHA-256 | Chosen | https://raw.githubusercontent.com/pyca/cryptography/main/LICENSE |
+| cryptography (pyca) 50.0.2 | Apache-2.0 OR BSD-3-Clause | yes | AES-256-GCM, Ed25519, HMAC, SHA-256. In `requirements.txt` from Phase 15 (Ed25519 for the model registry and the fingerprint record v2), with cffi 2.1.1 (MIT-0) and pycparser 3.12 (BSD-3-Clause) | Chosen | https://raw.githubusercontent.com/pyca/cryptography/main/LICENSE |
 | argon2-cffi | MIT | yes | Argon2id password hashing | Chosen | https://github.com/hynek/argon2-cffi/blob/main/LICENSE |
 | pyotp | MIT | yes | TOTP | Chosen | https://raw.githubusercontent.com/pyauth/pyotp/main/LICENSE |
 | rfc3161ng | MIT | yes | RFC 3161 time-stamp client | Chosen | https://raw.githubusercontent.com/trbs/rfc3161ng/master/LICENSE |

@@ -55,3 +55,5 @@ data/models/
 .venv-eval/
 data/narrative_hash/
 data/field_tagger/
+# Registry signing key (Phase 15): kept by the model owner, never committed.
+data/keys/
