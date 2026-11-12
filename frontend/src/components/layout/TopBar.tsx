@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, ChevronDown, LogOut, Menu, Check } from 'lucide-react';
 import { PRESET_USERS } from '../../store/sessionStore';
 import { signOut, switchRole, useSession } from '../../api/session';
+import { LIVE } from '../../api/mode';
 import { toast } from '../ui/Toast';
 import { Avatar } from '../ui/Avatar';
 import type { Role } from '../../types';
@@ -13,7 +14,10 @@ interface TopBarProps {
 }
 
 export function isMacPlatform(): boolean {
-  return typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+  return (
+    typeof navigator !== 'undefined' &&
+    /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)
+  );
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommandPalette }) => {
@@ -28,9 +32,16 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommand
 
   useEffect(() => {
     if (!menuOpen) return;
-    menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    (
+      menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]') ??
+      menuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')
+    )?.focus();
     const onPointer = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) setMenuOpen(false);
+      if (
+        !menuRef.current?.contains(e.target as Node) &&
+        !triggerRef.current?.contains(e.target as Node)
+      )
+        setMenuOpen(false);
     };
     document.addEventListener('mousedown', onPointer);
     return () => document.removeEventListener('mousedown', onPointer);
@@ -42,7 +53,9 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommand
   };
 
   const onMenuKeyDown = (e: React.KeyboardEvent) => {
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []);
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []
+    );
     const idx = items.indexOf(document.activeElement as HTMLElement);
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -71,8 +84,9 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommand
     toast.info(`Now acting as ${next.name}, ${next.roleTitle}.`, 'Role switched');
   };
 
-  const handleSignOut = async () => {
-    await signOut();
+  const handleSignOut = async (everywhere = false) => {
+    if (everywhere) setMenuOpen(false);
+    await signOut(everywhere);
     navigate('/login');
   };
 
@@ -96,7 +110,9 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommand
         >
           <span className="flex items-center gap-2 min-w-0">
             <Search className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
-            <span className="text-body-md text-text-secondary truncate">Search case, FIR, document or hash</span>
+            <span className="text-body-md text-text-secondary truncate">
+              Search case, FIR, document or hash
+            </span>
           </span>
           <kbd className="hidden sm:inline text-code-sm bg-surface border border-border text-text-secondary px-1.5 py-0.5 rounded shrink-0">
             {shortcut}
@@ -129,7 +145,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommand
             <span className="sr-only sm:hidden">
               {user.name}, {user.roleTitle}.
             </span>
-            <span className="sr-only">Switch role</span>
+            <span className="sr-only">{LIVE ? 'Account' : 'Switch role'}</span>
             <ChevronDown className="w-3.5 h-3.5 text-text-secondary" aria-hidden="true" />
           </button>
 
@@ -139,40 +155,66 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileNav, onOpenCommand
               id={menuId}
               role="menu"
               tabIndex={-1}
-              aria-label="Switch role"
+              aria-label={LIVE ? 'Account' : 'Switch role'}
               onKeyDown={onMenuKeyDown}
               className="absolute right-0 mt-1 w-72 bg-surface border border-border rounded-lg shadow-tier-2 py-1 z-50"
             >
-              <p className="px-3 py-2 text-label-caps text-text-secondary border-b border-border">Switch role (demo)</p>
-              {roles.map((r) => {
-                const preset = PRESET_USERS[r];
-                const active = user.role === r;
-                return (
+              {LIVE ? (
+                <>
+                  <p className="px-3 py-2 text-body-sm text-text-secondary border-b border-border">
+                    Signed in as <span className="font-mono text-text">{user.id}</span>
+                  </p>
                   <button
-                    key={r}
                     type="button"
-                    role="menuitemradio"
-                    aria-checked={active}
+                    role="menuitem"
                     tabIndex={-1}
-                    onClick={() => chooseRole(r)}
-                    className={`w-full px-3 py-2 text-left flex items-center gap-2.5 hover:bg-canvas focus:bg-canvas ${active ? 'font-semibold' : ''}`}
+                    onClick={() => void handleSignOut(true)}
+                    className="w-full px-3 py-2 text-left flex items-center gap-2.5 hover:bg-canvas focus:bg-canvas text-body-md"
                   >
-                    <Avatar name={preset.name} size="sm" />
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-body-md text-text truncate">{preset.name}</span>
-                      <span className="block text-body-sm text-text-secondary truncate">{preset.roleTitle}</span>
-                    </span>
-                    {active && <Check className="w-4 h-4 text-teal" aria-hidden="true" />}
+                    <LogOut className="w-4 h-4 text-text-secondary" aria-hidden="true" /> Sign out
+                    on all devices
                   </button>
-                );
-              })}
+                </>
+              ) : (
+                <>
+                  <p className="px-3 py-2 text-label-caps text-text-secondary border-b border-border">
+                    Switch role (demo)
+                  </p>
+                  {roles.map((r) => {
+                    const preset = PRESET_USERS[r];
+                    const active = user.role === r;
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        tabIndex={-1}
+                        onClick={() => chooseRole(r)}
+                        className={`w-full px-3 py-2 text-left flex items-center gap-2.5 hover:bg-canvas focus:bg-canvas ${active ? 'font-semibold' : ''}`}
+                      >
+                        <Avatar name={preset.name} size="sm" />
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-body-md text-text truncate">
+                            {preset.name}
+                          </span>
+                          <span className="block text-body-sm text-text-secondary truncate">
+                            {preset.roleTitle}
+                          </span>
+                        </span>
+                        {active && <Check className="w-4 h-4 text-teal" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </>
+              )}
             </div>
           )}
         </div>
 
         <button
           type="button"
-          onClick={handleSignOut}
+          onClick={() => void handleSignOut()}
           className="p-2 text-text-secondary hover:text-text rounded-md hover:bg-canvas"
           aria-label="Sign out"
           title="Sign out"

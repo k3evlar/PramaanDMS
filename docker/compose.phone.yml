@@ -4,10 +4,12 @@
 #   then open http://<PRAMAAN_LAN_IP>:8090 on a phone on the same Wi-Fi
 #   docker compose up -d --wait        (afterwards: back to 127.0.0.1 only)
 #
-# WARNING. This publishes the web app on the laptop's Wi-Fi address, and the development identity
-# is on: anyone on that Wi-Fi who opens the address can act as any user and role and read every
-# case. Use it only on a private network you trust, only with dataset or demo documents, and stop
-# it when the test is done. Real sign-in arrives in Phase 16; until then this is not for real data.
+# WARNING. This publishes the web app on the laptop's Wi-Fi address over plain HTTP. Users sign in
+# with a password and a second factor (Phase 16), but the traffic is not encrypted, so anyone on
+# that Wi-Fi can read it, including the session cookie. The cookie's Secure flag is turned off here,
+# because a browser does not keep a Secure cookie from a plain HTTP address that is not localhost.
+# Use it only on a private network you trust, only with dataset or demo documents and demo
+# accounts, and stop it when the test is done. HTTPS comes with the deployment work (Phase 22).
 #
 # The app's own port on 127.0.0.1 stays as it is; this adds one more on the Wi-Fi address only
 # (not 0.0.0.0, so other network adapters stay closed). Windows may ask to allow Docker through
@@ -19,5 +21,4 @@ services:
       - "${PRAMAAN_LAN_IP:?set PRAMAAN_LAN_IP to this laptop's Wi-Fi IPv4 address}:${PRAMAAN_LAN_PORT:-8090}:8080"
   api:
     environment:
-      PRAMAAN_ENV: dev
-      PRAMAAN_DEV_IDENTITY: "true"
+      PRAMAAN_SESSION_COOKIE_SECURE: "false"

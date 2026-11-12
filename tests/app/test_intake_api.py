@@ -197,7 +197,7 @@ def test_identity_is_required_and_dev_identity_can_be_off(make_api) -> None:  # 
     assert api.client.get("/cases", headers={"X-Pramaan-User": "x", "X-Pramaan-Role": "IO"}).status_code == 401
     off = make_api(dev_identity=False)
     r = off.client.get("/cases", headers=off.as_user(*IO))
-    assert r.status_code == 401 and r.json()["error"] == "login_unavailable"
+    assert r.status_code == 401 and r.json()["error"] == "unauthenticated"  # headers ignored: sign in (Phase 16)
 
 
 def test_only_an_io_creates_cases(api: Api) -> None:

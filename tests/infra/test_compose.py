@@ -154,7 +154,15 @@ def test_storage_init_runs_before_the_api_with_admin_keys_only() -> None:
     assert si["read_only"] is True and si["cap_drop"] == ["ALL"] and si["networks"] == ["backend"]
 
 
-def test_dev_identity_is_off_by_default() -> None:
-    assert SERVICES["api"]["environment"]["PRAMAAN_DEV_IDENTITY"] == "${PRAMAAN_DEV_IDENTITY:-false}"
+def test_dev_identity_is_off_in_the_stack_and_sign_in_is_configured() -> None:
+    """Phase 16: the header identity is for automated tests only (D136); the stack signs users in."""
+    api = SERVICES["api"]["environment"]
+    assert api["PRAMAAN_DEV_IDENTITY"] == "false"
+    assert SERVICES["worker"]["environment"]["PRAMAAN_DEV_IDENTITY"] == "false"
+    assert api["PRAMAAN_AUTH_SECRET_KEY"].startswith("${PRAMAAN_AUTH_SECRET_KEY:?")
+    assert "PRAMAAN_AUTH_SECRET_KEY" not in SERVICES["worker"]["environment"]  # API only
     env = (ROOT / ".env.example").read_text(encoding="utf-8")
-    assert re.search(r"^PRAMAAN_DEV_IDENTITY=false$", env, re.M)
+    assert "PRAMAAN_DEV_IDENTITY" not in env
+    assert re.search(r"^PRAMAAN_AUTH_SECRET_KEY=change-me$", env, re.M)
+    phone = (ROOT / "docker/compose.phone.yml").read_text(encoding="utf-8")
+    assert "PRAMAAN_DEV_IDENTITY" not in phone

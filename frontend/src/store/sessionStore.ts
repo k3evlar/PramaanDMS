@@ -54,6 +54,8 @@ interface SessionState {
   currentUser: UserSession;
   signedIn: boolean;
   signIn: (role: Role) => void;
+  /** Live mode: the account the server signed in (Phase 16). */
+  signInAs: (user: UserSession) => void;
   setRole: (role: Role) => void;
   signOut: () => void;
 }
@@ -64,6 +66,7 @@ export const useSessionStore = create<SessionState>()(
       currentUser: PRESET_USERS.IO,
       signedIn: false,
       signIn: (role: Role) => set({ currentUser: PRESET_USERS[role], signedIn: true }),
+      signInAs: (user: UserSession) => set({ currentUser: user, signedIn: true }),
       setRole: (role: Role) => set({ currentUser: PRESET_USERS[role] }),
       signOut: () => set({ signedIn: false }),
     }),

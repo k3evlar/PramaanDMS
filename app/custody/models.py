@@ -25,7 +25,13 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 8: a copy sent for checking, refused, re-run, or its result read
                "verify.requested", "verify.rejected", "verify.rerun_requested", "verdict.viewed",
                # Phase 9 change view: a copy's values or a page of a copy was shown
-               "verdict.values_viewed", "candidate.page_viewed")
+               "verdict.values_viewed", "candidate.page_viewed",
+               # Phase 16 sign-in: every step, with the user name and never a password or a code
+               "auth.password_ok", "auth.login_failed", "auth.login_blocked", "auth.locked", "auth.mfa_failed",
+               "auth.mfa_enrolled", "auth.backup_code_used", "auth.login_succeeded", "auth.session_expired",
+               "auth.logout", "auth.logout_all", "auth.user_created", "auth.unlocked",
+               "auth.password_changed", "auth.password_change_failed", "auth.user_reset", "auth.user_disabled",
+               "auth.user_enabled", "auth.sessions_ended")
 
 
 class CustodyEvent(Base):

@@ -4,7 +4,8 @@
 #   PRAMAAN_IT=1 python -m pytest tests/integration -v
 #
 # It publishes PostgreSQL and the SeaweedFS S3 port on 127.0.0.1 only, so the tests on the
-# host can reach them, and turns on the development identity headers for the API.
+# host can reach them, and turns on the development identity headers for the API (automated
+# tests only, D136; the normal stack keeps them off and signs users in).
 # Docker does not publish ports of a container that is only on an internal network, so
 # the two services also join the "web" network here.
 services:

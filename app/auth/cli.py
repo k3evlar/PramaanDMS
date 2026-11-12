@@ -1,0 +1,149 @@
+"""Account administration from the command line (Phase 16). There is no self sign-up: an
+administrator creates each account (D136).
+
+Run inside the API container, so it uses the stack's database and server secret:
+
+    docker compose exec api python -m app.auth.cli create-user USR-IO-5120 "Insp. S. Iyer" IO
+        (asks for the password twice; it is never taken from the command line or printed)
+    docker compose exec api python -m app.auth.cli unlock USR-IO-5120
+    docker compose exec api python -m app.auth.cli reset-user USR-IO-5120   (lost password or phone)
+    docker compose exec api python -m app.auth.cli disable USR-IO-5120      (and: enable)
+    docker compose exec api python -m app.auth.cli end-sessions USR-IO-5120 (or --all)
+    docker compose exec api python -m app.auth.cli seed-demo
+
+`seed-demo` makes the four demo accounts the web app's demo data uses (USR-IO-4491,
+USR-SHO-1002, USR-CLK-8821, USR-AUD-3004) with random passwords and the second factor already set
+up, and prints each password, TOTP secret and setup QR code once. Store them in a password
+manager and add each secret to an authenticator app before a demo. Running it again skips
+accounts that exist. Dev and demo environments only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import secrets
+import sys
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from ..access.identity import Actor
+from ..config import ConfigError, Settings, load_settings
+from ..db import get_engine, make_session_factory, utcnow
+from . import mfa, service
+from .models import BackupCode, User
+
+CLI_ACTOR = Actor("admin-cli", "ADMIN")
+
+# Same people as the web app's demo identities (frontend/src/store/sessionStore.ts).
+DEMO_ACCOUNTS = (
+    ("USR-IO-4491", "Insp. K. Rao", "IO"),
+    ("USR-SHO-1002", "SHO M. Patel", "SUPERVISOR"),
+    ("USR-CLK-8821", "A. Mehta", "CLERK"),
+    ("USR-AUD-3004", "R. Nair", "AUDITOR"),
+)
+
+
+def _secret(s: Settings) -> str:
+    if s.auth_secret_key is None:
+        raise ConfigError("PRAMAAN_AUTH_SECRET_KEY is not set; run tools/setup_env.py --add-missing")
+    return s.auth_secret_key.get_secret_value()
+
+
+def _ask_password() -> str:
+    first = getpass.getpass("Password: ")
+    if getpass.getpass("Password again: ") != first:
+        raise ValueError("the two passwords differ")
+    return first
+
+
+def seed_demo(sf: sessionmaker[Session], server_secret: str, out=sys.stdout) -> list[str]:  # type: ignore[no-untyped-def]
+    """Create the demo accounts that do not exist yet, enrolled; returns their user names."""
+    made = []
+    for username, name, role in DEMO_ACCOUNTS:
+        with sf() as s:
+            if s.scalar(select(User.id).where(User.username == username)) is not None:
+                print(f"{username}: exists, left as it is", file=out)
+                continue
+        password = secrets.token_urlsafe(12)  # 16 characters, about 96 bits
+        service.create_user(sf, username, name, role, password, by=CLI_ACTOR, now=utcnow())
+        totp_secret = mfa.new_secret()
+        codes = mfa.new_backup_codes()
+        with sf() as s, s.begin():
+            u = s.scalars(select(User).where(User.username == username)).one()
+            u.totp_secret_enc, u.mfa_enrolled = mfa.seal_secret(totp_secret, server_secret), True
+            for c in codes:
+                s.add(BackupCode(user_id=u.id, code_hash=mfa.hash_backup_code(c)))
+        uri = mfa.provisioning_uri(totp_secret, username)
+        print(f"\n{username} ({role}, {name})\n  password:     {password}\n  TOTP secret:  {totp_secret}\n"
+              f"  backup codes: {' '.join(codes)}\n  setup link:   {uri}", file=out)
+        try:
+            import segno
+
+            segno.make(uri, error="m").terminal(out=out, compact=True)
+        except (ImportError, UnicodeEncodeError):
+            pass
+        made.append(username)
+    if made:
+        print("\nShown once. Save these in a password manager and add each TOTP secret to an authenticator app.",
+              file=out)
+    return made
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m app.auth.cli", description="Pramaan account administration")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    cu = sub.add_parser("create-user", help="create an account (asks for the password)")
+    cu.add_argument("username")
+    cu.add_argument("display_name")
+    cu.add_argument("role", help="IO, SUPERVISOR, CLERK, AUDITOR or ADMIN")
+    ul = sub.add_parser("unlock", help="clear a lock after too many failed attempts")
+    ul.add_argument("username")
+    sub.add_parser("seed-demo", help="create the four demo accounts with the second factor set up")
+    rs = sub.add_parser("reset-user", help="lost password or phone: temporary password, second factor set up again")
+    rs.add_argument("username")
+    for name in ("disable", "enable"):
+        sub.add_parser(name, help=f"{name} an account").add_argument("username")
+    es = sub.add_parser("end-sessions", help="end the open sessions of one user, or of everyone")
+    es.add_argument("username", nargs="?")
+    es.add_argument("--all", action="store_true")
+    args = ap.parse_args(argv)
+    try:
+        settings = load_settings()
+        sf = make_session_factory(get_engine(settings))
+        if args.cmd == "create-user":
+            service.create_user(sf, args.username, args.display_name, args.role.upper(), _ask_password(),
+                                by=CLI_ACTOR, now=utcnow())
+            print(f"Created {args.username}. The second factor is set up at the first sign-in.")
+        elif args.cmd == "unlock":
+            if not service.unlock(sf, args.username, by=CLI_ACTOR, now=utcnow()):
+                print(f"No user {args.username}.", file=sys.stderr)
+                return 1
+            print(f"Unlocked {args.username}.")
+        elif args.cmd == "reset-user":
+            temp = service.admin_reset(sf, args.username, by=CLI_ACTOR, now=utcnow())
+            print(f"Reset {args.username}. Temporary password (hand it over in person, shown once): {temp}\n"
+                  "At the next sign-in the user sets up the authenticator app again and should change the password.")
+        elif args.cmd in ("disable", "enable"):
+            n = service.set_disabled(sf, args.username, args.cmd == "disable", by=CLI_ACTOR, now=utcnow())
+            print(f"{args.cmd.capitalize()}d {args.username}." + (f" Ended {n} session(s)." if n else ""))
+        elif args.cmd == "end-sessions":
+            if bool(args.username) == bool(args.all):
+                print("Give a user name or --all.", file=sys.stderr)
+                return 2
+            n = service.end_sessions(sf, None if args.all else args.username, by=CLI_ACTOR, now=utcnow())
+            print(f"Ended {n} session(s).")
+        elif args.cmd == "seed-demo":
+            if settings.env not in ("dev", "demo"):
+                print("seed-demo runs only when PRAMAAN_ENV is dev or demo.", file=sys.stderr)
+                return 1
+            seed_demo(sf, _secret(settings))
+    except (ValueError, ConfigError) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -20,3 +20,8 @@ pypdfium2==5.14.0
 cryptography==50.0.2
 cffi==2.1.1
 pycparser==3.12
+# Sign-in (Phase 16): Argon2id password hashes, TOTP second factor, QR code for the authenticator app.
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.1.0
+pyotp==2.10.0
+segno==1.6.6

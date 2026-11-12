@@ -66,8 +66,9 @@ The page is listed in the Source column. Nothing is taken from memory. Rows mark
 | Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
 |---|---|---|---|---|---|
 | cryptography (pyca) 50.0.2 | Apache-2.0 OR BSD-3-Clause | yes | AES-256-GCM, Ed25519, HMAC, SHA-256. In `requirements.txt` from Phase 15 (Ed25519 for the model registry and the fingerprint record v2), with cffi 2.1.1 (MIT-0) and pycparser 3.12 (BSD-3-Clause) | Chosen | https://raw.githubusercontent.com/pyca/cryptography/main/LICENSE |
-| argon2-cffi | MIT | yes | Argon2id password hashing | Chosen | https://github.com/hynek/argon2-cffi/blob/main/LICENSE |
-| pyotp | MIT | yes | TOTP | Chosen | https://raw.githubusercontent.com/pyauth/pyotp/main/LICENSE |
+| argon2-cffi 25.1.0 | MIT | yes | Argon2id password hashing. In `requirements.txt` from Phase 16, with argon2-cffi-bindings 26.1.0 (MIT) | Chosen | https://github.com/hynek/argon2-cffi/blob/main/LICENSE |
+| pyotp 2.10.0 | MIT | yes | TOTP second factor (Phase 16) | Chosen | https://raw.githubusercontent.com/pyauth/pyotp/main/LICENSE |
+| SecLists `Passwords/Common-Credentials/10k-most-common.txt` | MIT | yes | Offline list of common passwords that new passwords are checked against (Phase 16, `app/auth/common_passwords.txt`, fetched 2026-11-12, SHA-256 starts 68782d6a) | Chosen | https://github.com/danielmiessler/SecLists/blob/master/LICENSE |
 | rfc3161ng | MIT | yes | RFC 3161 time-stamp client | Chosen | https://raw.githubusercontent.com/trbs/rfc3161ng/master/LICENSE |
 | FreeTSA service | No licence or terms published | unclear | Public TSA for the demo only; URL is configuration (D64) | Chosen (demo only) | https://freetsa.org/index_en.php |
 
@@ -129,7 +130,7 @@ Read from the installed package metadata in the worker image on 24 October 2026.
 | WeasyPrint | BSD-3-Clause | yes | HTML to PDF reports | Chosen | https://github.com/Kozea/WeasyPrint/blob/main/LICENSE |
 | pypdfium2 | BSD-3-Clause OR Apache-2.0 (PyPI only) | yes | PDF rendering and text extraction | Chosen | https://pypi.org/pypi/pypdfium2/json |
 | PDFium | BSD-3-Clause | yes | Bundled in pypdfium2 | Chosen | https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE |
-| segno | BSD-3-Clause | yes | QR generation (D61) | Chosen | https://github.com/heuer/segno/blob/master/LICENSE |
+| segno 1.6.6 | BSD-3-Clause | yes | QR generation (D61); in `requirements.txt` from Phase 16 for the authenticator setup QR code | Chosen | https://github.com/heuer/segno/blob/master/LICENSE |
 | pyzbar | MIT | yes | QR reading (D61) | Chosen | https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/LICENSE.txt |
 | ZBar | LGPL-2.1 | yes (copyleft conditions) | Shared library loaded unmodified by pyzbar | Chosen | https://github.com/mchehab/zbar/blob/master/LICENSE.md |
 | python-qrcode | BSD-3-Clause (PyPI also shows an "Other/Proprietary" classifier) | yes, minor doubt | n/a | Alternative: segno avoids the doubt | https://raw.githubusercontent.com/lincolnloop/python-qrcode/main/LICENSE |

@@ -78,9 +78,20 @@ class Settings(BaseSettings):
     # Ed25519 key (derived from this secret) that signs fingerprint records v2. Worker only; moves to
     # OpenBao in Phase 18.
     record_signing_key: SecretStr | None = None
-    # Temporary identity from request headers until real login exists (Phase 16, D82).
-    # Refused outside the dev and test environments.
+    # Header identity (D82). Since Phase 16 it is for automated tests only: the stack signs users in
+    # with a password and a second factor. Refused outside the dev and test environments.
     dev_identity: bool = False
+
+    # Sign-in (Phase 16, ASVS V6 and V7). The server secret encrypts the stored TOTP secrets; it
+    # moves to OpenBao in Phase 18. Unset: the sign-in endpoints answer 503.
+    auth_secret_key: SecretStr | None = None
+    session_idle_minutes: int = Field(15, ge=1, le=120, description="A session ends after this long without a request")
+    session_absolute_hours: int = Field(8, ge=1, le=24, description="A session ends this long after sign-in, used or not")
+    lockout_threshold: int = Field(5, ge=3, le=20, description="Wrong passwords or codes in a row before a lock")
+    lockout_minutes: int = Field(15, ge=1, le=1440)
+    # Secure cookies are sent only over HTTPS (browsers also accept them on http://localhost and
+    # http://127.0.0.1). The phone overlay on a Wi-Fi address over plain HTTP sets this false.
+    session_cookie_secure: bool = True
 
     @field_validator("s3_secret_key", "openbao_token")
     @classmethod
@@ -95,6 +106,16 @@ class Settings(BaseSettings):
         _check_secret(v, "PRAMAAN_RECORD_SIGNING_KEY")
         if len(v.get_secret_value()) < 32:
             raise ValueError("PRAMAAN_RECORD_SIGNING_KEY must be at least 32 characters (run tools/setup_env.py)")
+        return v
+
+    @field_validator("auth_secret_key")
+    @classmethod
+    def _auth_key(cls, v: SecretStr | None) -> SecretStr | None:
+        if v is None:
+            return v
+        _check_secret(v, "PRAMAAN_AUTH_SECRET_KEY")
+        if len(v.get_secret_value()) < 32:
+            raise ValueError("PRAMAAN_AUTH_SECRET_KEY must be at least 32 characters (run tools/setup_env.py)")
         return v
 
     @field_validator("field_hmac_key")

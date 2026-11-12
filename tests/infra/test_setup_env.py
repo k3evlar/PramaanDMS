@@ -30,7 +30,7 @@ def test_every_placeholder_is_replaced_with_a_unique_strong_value(root: Path) ->
     env = _env(root / ".env")
     assert "change-me" not in env.values()  # comments copied from the template may mention it
     secret_keys = [k for k in env if k.endswith(("PASSWORD", "TOKEN", "SECRET_KEY"))]
-    assert len(secret_keys) == 7  # 4 passwords, 2 S3 secret keys, 1 OpenBao token
+    assert len(secret_keys) == 8  # 4 passwords, 2 S3 secret keys, 1 OpenBao token, 1 sign-in secret (Phase 16)
     values = [env[k] for k in secret_keys]
     assert len(set(values)) == len(values)
     assert all(len(v) >= 40 for v in values)

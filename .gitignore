@@ -57,3 +57,5 @@ data/narrative_hash/
 data/field_tagger/
 # Registry signing key (Phase 15): kept by the model owner, never committed.
 data/keys/
+# Demo account passwords and TOTP secrets from 'app.auth.cli seed-demo' (Phase 16)
+data/demo_accounts.txt

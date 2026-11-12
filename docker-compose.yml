@@ -35,8 +35,8 @@ x-app-env: &app-env
   PRAMAAN_DERIVED_BUCKET: ${PRAMAAN_DERIVED_BUCKET:-pramaan-derived}
   PRAMAAN_OCR_ENGINE: ${PRAMAAN_OCR_ENGINE:-ppocrv5_mobile}
   PRAMAAN_RETENTION_DAYS: ${PRAMAAN_RETENTION_DAYS:-3650}
-  # Header identity until Phase 16 login. The app refuses it outside dev and test (D82).
-  PRAMAAN_DEV_IDENTITY: ${PRAMAAN_DEV_IDENTITY:-false}
+  # Header identity: automated tests only since Phase 16, always off in the stack (D82, D136).
+  PRAMAAN_DEV_IDENTITY: "false"
 
 x-app-hardening: &app-hardening
   read_only: true
@@ -182,7 +182,15 @@ services:
 
   api:
     image: pramaan-api:dev
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Sign-in (Phase 16): encrypts the stored TOTP secrets. API only; moves to OpenBao in Phase 18.
+      PRAMAAN_AUTH_SECRET_KEY: ${PRAMAAN_AUTH_SECRET_KEY:?run tools/setup_env.py --add-missing}
+      PRAMAAN_SESSION_COOKIE_SECURE: ${PRAMAAN_SESSION_COOKIE_SECURE:-true}
+      PRAMAAN_SESSION_IDLE_MINUTES: ${PRAMAAN_SESSION_IDLE_MINUTES:-15}
+      PRAMAAN_SESSION_ABSOLUTE_HOURS: ${PRAMAAN_SESSION_ABSOLUTE_HOURS:-8}
+      PRAMAAN_LOCKOUT_THRESHOLD: ${PRAMAAN_LOCKOUT_THRESHOLD:-5}
+      PRAMAAN_LOCKOUT_MINUTES: ${PRAMAAN_LOCKOUT_MINUTES:-15}
     depends_on:
       migrate:
         condition: service_completed_successfully

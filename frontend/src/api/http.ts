@@ -18,13 +18,14 @@ export const BACKEND_ROLE: Record<Role, 'IO' | 'SUPERVISOR' | 'CLERK' | 'AUDITOR
 const BASE = '/api';
 
 /**
- * Until real login exists (Phase 16) the backend reads the caller from two headers, and only
- * when PRAMAAN_DEV_IDENTITY=true in a dev or test environment (D82). This is not authentication.
+ * Sign-in (Phase 16): the session lives in an HttpOnly cookie the browser sends by itself, so no
+ * identity is added here. Every request carries `X-Pramaan-CSRF: 1`; the server refuses a
+ * state-changing request with the cookie but without it (a page on another site cannot add it).
  */
-function identity(): Record<string, string> {
-  const user = useSessionStore.getState().currentUser;
-  return { 'X-Pramaan-User': user.id, 'X-Pramaan-Role': BACKEND_ROLE[user.role] };
-}
+const CSRF_HEADER = { 'X-Pramaan-CSRF': '1' };
+
+/** Codes that mean "no signed-in session": the app goes back to the sign-in screen. */
+const SIGNED_OUT_CODES = new Set(['unauthenticated', 'session_expired']);
 
 interface Options {
   method?: 'GET' | 'POST';
@@ -32,8 +33,12 @@ interface Options {
   form?: FormData;
 }
 
-async function send(path: string, { method = 'GET', json, form }: Options, accept: string): Promise<Response> {
-  const headers: Record<string, string> = { Accept: accept, ...identity() };
+async function send(
+  path: string,
+  { method = 'GET', json, form }: Options,
+  accept: string
+): Promise<Response> {
+  const headers: Record<string, string> = { Accept: accept, ...CSRF_HEADER };
   let body: BodyInit | undefined;
   if (json !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -43,11 +48,20 @@ async function send(path: string, { method = 'GET', json, form }: Options, accep
   }
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, { method, headers, body });
+    res = await fetch(`${BASE}${path}`, { method, headers, body, credentials: 'same-origin' });
   } catch {
-    throw new ApiError('The server could not be reached. Check your connection and try again.', 503);
+    throw new ApiError(
+      'The server could not be reached. Check your connection and try again.',
+      503
+    );
   }
-  if (!res.ok) throw await toError(res);
+  if (!res.ok) {
+    const err = await toError(res);
+    if (res.status === 401 && SIGNED_OUT_CODES.has(err.code) && !path.startsWith('/auth/')) {
+      useSessionStore.getState().signOut(); // the session ended on the server: show the sign-in screen
+    }
+    throw err;
+  }
   return res;
 }
 
@@ -61,9 +75,6 @@ async function toError(res: Response): Promise<ApiError> {
     message = typeof body.message === 'string' ? body.message : '';
   } catch {
     // not JSON (for example a proxy error page): fall back to the status text below
-  }
-  if (res.status === 401 && code === 'login_unavailable') {
-    message = 'Sign-in is not switched on for this server. Set PRAMAAN_DEV_IDENTITY=true in .env (dev only) and restart the stack.';
   }
   return new ApiError(message || `The server answered ${res.status}. Try again.`, res.status, code);
 }
@@ -87,5 +98,8 @@ export interface PageImage {
 export async function httpImage(path: string): Promise<PageImage> {
   const res = await send(path, {}, 'image/png');
   const value = Number(res.headers.get('X-Pramaan-Orientation') ?? '1');
-  return { blob: await res.blob(), orientation: Number.isInteger(value) && value >= 1 && value <= 8 ? value : 1 };
+  return {
+    blob: await res.blob(),
+    orientation: Number.isInteger(value) && value >= 1 && value <= 8 ? value : 1,
+  };
 }

@@ -41,9 +41,9 @@ def _alembic() -> Config:
 def test_revisions_form_one_line() -> None:
     script = ScriptDirectory.from_config(_alembic())
     revs = list(script.walk_revisions())
-    assert [r.revision for r in revs] == ["0006", "0005", "0004", "0003", "0002", "0001"]
-    assert [r.down_revision for r in revs] == ["0005", "0004", "0003", "0002", "0001", None]
-    assert script.get_heads() == ["0006"]
+    assert [r.revision for r in revs] == ["0007", "0006", "0005", "0004", "0003", "0002", "0001"]
+    assert [r.down_revision for r in revs] == ["0006", "0005", "0004", "0003", "0002", "0001", None]
+    assert script.get_heads() == ["0007"]
 
 
 def test_migrations_match_the_models_and_downgrade_cleanly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -62,7 +62,8 @@ def test_migrations_match_the_models_and_downgrade_cleanly(monkeypatch: pytest.M
         diff = compare_metadata(MigrationContext.configure(conn), Base.metadata)
     assert diff == [], diff
     assert set(inspect(engine).get_table_names()) >= {"cases", "case_members", "documents", "document_versions",
-                                                       "storage_objects", "fingerprints", "verdicts", "custody_events"}
+                                                       "storage_objects", "fingerprints", "verdicts", "custody_events",
+                                                       "users", "user_backup_codes", "auth_sessions"}
     command.downgrade(_alembic(), "base")
     assert set(inspect(engine).get_table_names()) <= {"alembic_version"}
     engine.dispose()
@@ -95,6 +96,7 @@ def test_postgres_migration_makes_evidence_rows_append_only(monkeypatch: pytest.
     assert "JSONB" in sql
     assert "REVOKE UPDATE, DELETE, TRUNCATE ON candidates, verdicts FROM pramaan_app" in sql  # Phase 8
     assert "REVOKE UPDATE, DELETE, TRUNCATE ON candidate_field_maps FROM pramaan_app" in sql  # Phase 9
+    assert "REVOKE DELETE, TRUNCATE ON users, user_backup_codes, auth_sessions FROM pramaan_app" in sql  # Phase 16
 
 
 @pytest.mark.parametrize("url, message", [("", "not set"), ("postgresql+psycopg://o:change-me@db/p", "change-me")])

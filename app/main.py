@@ -15,15 +15,18 @@ import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import errors
+from .auth.api import router as auth_router
+from .auth.csrf import csrf_guard
 from .cases.api import router as cases_router
 from .config import Settings, get_settings
-from .db import get_engine, make_session_factory
+from .db import get_engine, make_session_factory, utcnow
 from .evidence.api import router as evidence_router
 from .evidence.storage import ObjectStore, S3ObjectStore
 from .health import DEFAULT_CHECKS, Check, run_checks
@@ -56,7 +59,8 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
                session_factory: sessionmaker[Session] | None = None,
                object_store: ObjectStore | None = None,
                enqueue_ocr: Callable[[uuid.UUID], None] | None = None,
-               enqueue_verify: Callable[[uuid.UUID], None] | None = None) -> FastAPI:
+               enqueue_verify: Callable[[uuid.UUID], None] | None = None,
+               clock: Callable[[], datetime] | None = None) -> FastAPI:
     s = settings or get_settings()
     configure_logging(s.log_level)
     app = FastAPI(
@@ -74,9 +78,13 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     # OCR runs in the worker; the API only puts the job id on the queue (Phase 6).
     app.state.enqueue_ocr = enqueue_ocr or _celery_enqueue(s)
     app.state.enqueue_verify = enqueue_verify or _celery_enqueue(s, "pramaan.verify")  # Phase 8
+    app.state.clock = clock or utcnow  # sign-in and session times (Phase 16); tests pass their own
     errors.install(app)
     # Added first, so it runs inside the request-ID middleware below.
     app.add_middleware(BodySizeLimit, max_body=s.max_upload_bytes + FORM_OVERHEAD)
+
+    # Registered before the request-ID middleware, so it runs inside it and its 403 has an ID.
+    app.middleware("http")(csrf_guard)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -112,6 +120,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
         ok, body = await run_checks(request.app.state.settings, request.app.state.checks)
         return JSONResponse(status_code=200 if ok else 503, content=body)
 
+    app.include_router(auth_router)
     app.include_router(cases_router)
     app.include_router(evidence_router)
     app.include_router(ocr_router)
