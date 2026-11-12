@@ -104,6 +104,14 @@ const EQUIVALENT_FULL =
 
 const COMPARED_RULES = ['fields_v1', 'legal_hash_v1'];
 
+/** Narrative wording and stamp or signature items: the record holds no text for them (no
+ * document content), so they are shown by their boxes on the pages. */
+const PAGE_ONLY_KINDS: ReadonlySet<ChangeItem['kind']> = new Set([
+  'narrative_wording_changed', 'narrative_sentence_added', 'narrative_sentence_removed', 'negation_flipped',
+  'narrative_word_swapped', 'narrative_unreadable', 'visual_removed', 'visual_changed', 'visual_added', 'visual_unreadable',
+]);
+const ENTITY_KINDS: ReadonlySet<ChangeItem['kind']> = new Set(['entity_changed', 'entity_added', 'entity_removed']);
+
 const OTHER_LABELS: Record<string, string> = {
   narrative: 'Narrative',
   pages: 'Pages',
@@ -313,8 +321,10 @@ export const ChangeView: React.FC<{
     [rec, texts]
   );
   const [selected, setSelected] = useState<string | null>(items[0]?.id ?? null);
-  const [origPage, setOrigPage] = useState(firstPage(items[0]?.item.original ?? []) ?? 1);
-  const [copyPage, setCopyPage] = useState(firstPage(items[0]?.item.candidate ?? []) ?? rec.redaction.boxes[0]?.[0] ?? 1);
+  const o0 = firstPage(items[0]?.item.original ?? []);
+  const c0 = firstPage(items[0]?.item.candidate ?? []);
+  const [origPage, setOrigPage] = useState(o0 ?? c0 ?? 1);
+  const [copyPage, setCopyPage] = useState(c0 ?? rec.redaction.boxes[0]?.[0] ?? o0 ?? 1);
   const origCount = rec.original.page_count;
   const copyCount = rec.candidate.page_count ?? data.page_count;
 
@@ -324,8 +334,10 @@ export const ChangeView: React.FC<{
     if (!it) return;
     const o = firstPage(it.item.original);
     const c = firstPage(it.item.candidate);
-    if (o) setOrigPage(o);
-    if (c) setCopyPage(c);
+    // A box on one side only (a stamp missing on the copy, a sentence only in the copy): open the
+    // other side at the same page, where the change would be.
+    if (o ?? c) setOrigPage((o ?? c) as number);
+    if (c ?? o) setCopyPage((c ?? o) as number);
   };
 
   const boxesOn = (side: 'original' | 'candidate', page: number): PageBox[] => {
@@ -372,9 +384,13 @@ export const ChangeView: React.FC<{
                   </span>
                   <span className="block text-body-sm text-text-secondary mt-0.5">
                     {it.item.kind === 'page_count' ? it.item.detail : KIND_TEXT[it.item.kind]}
-                    {it.item.key === 'narrative' && it.item.detail && it.item.detail !== 'narrative not found' ? ` (${it.item.detail})` : ''}
+                    {it.item.key === 'narrative' && ENTITY_KINDS.has(it.item.kind) && it.item.detail && it.item.detail !== 'narrative not found' ? ` (${it.item.detail})` : ''}
                   </span>
-                  {it.text && it.item.kind !== 'page_count' && <Texts text={it.text} />}
+                  {PAGE_ONLY_KINDS.has(it.item.kind) ? (
+                    !it.unsure && <span className="block text-body-sm text-text-secondary mt-1">See the boxes on the pages.</span>
+                  ) : (
+                    it.text && it.item.kind !== 'page_count' && <Texts text={it.text} />
+                  )}
                   {it.unsure && <span className="block text-body-sm text-inconclusive-text mt-1">{whyUnsure(it.item, minConf)}</span>}
                 </button>
               </li>

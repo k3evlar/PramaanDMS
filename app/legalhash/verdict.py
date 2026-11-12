@@ -42,13 +42,26 @@ class Combined:
     warnings: list[dict[str, Any]] = field(default_factory=list)
 
 
+def line_boxes(boxes: Sequence[Sequence[float]]) -> list[list[float]]:
+    """Word boxes ([page, x0, y0, x1, y1]) joined into one box per printed line: words on the same
+    page whose vertical middles are within half a word height of the line are one line."""
+    lines: list[list[float]] = []
+    for b in sorted(boxes, key=lambda b: (b[0], (b[2] + b[4]) / 2, b[1])):
+        mid, h = (b[2] + b[4]) / 2, max(1.0, b[4] - b[2])
+        last = lines[-1] if lines else None
+        if last and last[0] == b[0] and abs((last[2] + last[4]) / 2 - mid) <= h / 2:
+            last[1], last[2], last[3], last[4] = min(last[1], b[1]), min(last[2], b[2]), max(last[3], b[3]), max(last[4], b[4])
+        else:
+            lines.append([float(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4])])
+    return [[int(x[0]), *[round(v, 1) for v in x[1:]]] for x in lines]
+
+
 def _where(sents: Sequence[Sentence], idx: Sequence[int]) -> list[dict[str, Any]]:
     out = []
     for i in idx:
         s = sents[i]
         if s.boxes:
-            out.append({"page": s.page, "boxes": [list(b) for b in s.boxes], "conf": s.conf, "parsed": True,
-                        "flags": []})
+            out.append({"page": s.page, "boxes": line_boxes(s.boxes), "conf": s.conf, "parsed": True, "flags": []})
     return out
 
 

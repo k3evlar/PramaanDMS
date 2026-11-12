@@ -88,3 +88,13 @@ def test_only_unaligned_pages_with_seals_are_unreadable() -> None:
     res = [PageResult(1, False, regions=0), PageResult(2, False, regions=3), PageResult(3, True, regions=2)]
     u = visual_unsure(res)
     assert len(u) == 1 and "page 2" in u[0]["detail"]
+
+
+def test_word_boxes_join_into_one_box_per_line() -> None:
+    from app.legalhash.verdict import line_boxes
+
+    words = [(2, 100.0, 500.0, 160.0, 520.0), (2, 170.0, 502.0, 260.0, 521.0), (2, 100.0, 540.0, 200.0, 560.0),
+             (3, 100.0, 500.0, 150.0, 520.0)]
+    assert line_boxes(words) == [[2, 100.0, 500.0, 260.0, 521.0], [2, 100.0, 540.0, 200.0, 560.0],
+                                 [3, 100.0, 500.0, 150.0, 520.0]]
+    assert line_boxes([]) == []

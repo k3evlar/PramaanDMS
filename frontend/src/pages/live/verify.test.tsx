@@ -332,6 +332,9 @@ describe('full Legal Hash result (Phase 15)', () => {
     expect(within(list).getByText(/A negation was added or removed/)).toBeInTheDocument();
     expect(within(list).getByText('Stamp')).toBeInTheDocument();
     expect(within(list).getByText('Differs on the copy')).toBeInTheDocument();
+    // no text rows for these items: the record holds no document text, the boxes show where
+    expect(within(list).getAllByText('See the boxes on the pages.')).toHaveLength(2);
+    expect(within(list).queryByText('(not available)', { exact: false })).toBeNull();
   });
 
   it('says what was compared for an Equivalent result, and lists photo warnings apart', async () => {
