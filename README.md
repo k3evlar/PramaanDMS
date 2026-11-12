@@ -102,6 +102,19 @@ A token tagger that fills fields the label rules miss and flags disagreements as
 
 The visual check compares the coloured ink (stamps, signatures) of a copy with the stored original, page by page, and reports removed, changed or added seals with their boxes (`app/legalhash/visual.py`). Results: `docs/RESULTS.md` section 4.
 
+### The full Legal Hash (Phase 15)
+
+Verify combines F (fields), N (narrative wording) and V (stamps and signatures) with the thresholds of a signed config (`app/legalhash/verdict.py`, `app/legalhash/runtime.py`). The worker reads the model files from `data/models` (mounted read-only; not in git, see `docs/MODEL_CARD.md`) and checks them, and the config, against the signed registry `app/legalhash/model_registry.json`; it refuses a changed file. Without the model files the narrative check is reported as "could not verify". Results and the ablation: `docs/RESULTS.md` section 5. The model owner signs a new registry with `python -m ml.registry.sign build` and `sign` (the private key stays in git-ignored `data/keys/`).
+
+If `docker compose up --build` stops with "additional privileges requested" (Docker 29.8 builds through bake), build the images directly and start without `--build` (D135):
+
+```
+docker build -f docker/api.Dockerfile --target worker -t pramaan-worker:dev .
+docker build -f docker/api.Dockerfile --target api -t pramaan-api:dev .
+docker build -t pramaan-frontend:dev ./frontend
+docker compose up -d --wait
+```
+
 `tools/ci.py` is the same script GitHub Actions runs (`.github/workflows/ci.yml`). It looks for tools on PATH first, then in a git-ignored `.tools/` folder (portable Node, gitleaks, and Semgrep in its own environment, because Semgrep's dependencies conflict with the app's). A missing tool fails the run; it is never skipped.
 
 ## Context pack

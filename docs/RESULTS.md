@@ -424,3 +424,46 @@ most of the false alarms (8.1%).
 
 Files: `analysis/visual/measures_val.jsonl` (raw measures), `analysis/visual/results_val.json`.
 Commands: `python -m ml.eval.visual.run measure`, `python -m ml.eval.visual.run evaluate`.
+
+## 5. The full Legal Hash: joint thresholds and ablation (Phase 15)
+
+F (fields and narrative entities), N (narrative wording) and V (stamps and signatures) combined by
+`app/legalhash/verdict.py` (LEGAL_HASH_SPEC.md section 9), on the same 501 val copies as every
+earlier section. Each part is computed as the worker computes it (`ml/eval/legal_hash/run.py`).
+
+**Joint thresholds** (chosen on these copies; test in Phase 27): min_conf (F) 0.7, 0.8 or 0.9;
+t_n (N) 0.040, 0.051, 0.063 or 0.080; a visual change on a photo as Tampered or as a warning;
+field tagger on or off. Rule: the highest balanced accuracy over all captures (mean of Tampered
+recall and 1 minus the false alarm on Equivalent copies). A first rule, no more false alarms than
+verify v1 in any capture, was met by no setting. Chosen: **min_conf 0.7, t_n 0.051 (13 of 256
+bits), a visual change on a photo is Tampered, tagger on** (D132). They are in the signed config
+(`app/legalhash/model_registry.json`).
+
+**Ablation** at the chosen thresholds, all captures:
+
+| Parts | Tampered caught | Major caught | Minor caught | False alarm on Equivalent | Inconclusive on Equivalent |
+|---|---|---|---|---|---|
+| verify v1 (Phase 8: F at min_conf 0.80, no tagger) | 0.611 (198 of 324) | 0.716 (189 of 264) | 0.150 (9 of 60) | 0.083 (13 of 156) | 0.378 (59 of 156) |
+| F only | 0.617 (200 of 324) | 0.724 (191 of 264) | 0.150 (9 of 60) | 0.077 (12 of 156) | 0.385 (60 of 156) |
+| N only | 0.256 (83 of 324) | 0.155 (41 of 264) | 0.700 (42 of 60) | 0.013 (2 of 156) | 0.019 (3 of 156) |
+| V only | 0.077 (25 of 324) | 0.091 (24 of 264) | 0.017 (1 of 60) | 0.026 (4 of 156) | 0.000 (0 of 156) |
+| F+N | 0.790 (256 of 324) | 0.795 (210 of 264) | 0.767 (46 of 60) | 0.083 (13 of 156) | 0.378 (59 of 156) |
+| F+V | 0.682 (221 of 324) | 0.799 (211 of 264) | 0.167 (10 of 60) | 0.103 (16 of 156) | 0.378 (59 of 156) |
+| **F+N+V** | **0.846 (274 of 324)** | **0.864 (228 of 264)** | **0.767 (46 of 60)** | **0.109 (17 of 156)** | **0.372 (58 of 156)** |
+| F+N+V without the field tagger | 0.846 (274 of 324) | 0.864 (228 of 264) | 0.767 (46 of 60) | 0.122 (19 of 156) | 0.359 (56 of 156) |
+
+F+N+V per capture: digital 0.824 caught (89 of 108), false alarm 0.062 (3 of 48), Inconclusive
+0.271; scan 0.833 (90 of 108), 0.111 (6 of 54), 0.370; photo 0.880 (95 of 108), 0.148 (8 of 54),
+0.463.
+
+**What it shows.** N adds the most: Minor wording changes go from 0.150 caught to 0.767, at a
+cost of no extra false alarm (F+N against F). V adds the seal and signature changes and costs
+false alarms, most on photos (Phase 14). The full Legal Hash catches 0.846 of changed copies
+against 0.611 for verify v1, with 4 more false alarms on 156 honest copies (0.109 against 0.083).
+The setting with the lowest false alarm (min_conf 0.9, visual changes on photos as warnings)
+catches 0.809 with 0.090 false alarm; the results file lists every setting. About a third of
+honest copies stay Inconclusive, as in verify v1: a field read with low confidence is never
+called a change.
+
+Files: `analysis/legal_hash/results_val_sample.json`, `analysis/legal_hash/v_measures_val_sample.jsonl`.
+Commands: `python -m ml.eval.legal_hash.run measure-v`, `python -m ml.eval.legal_hash.run evaluate`.

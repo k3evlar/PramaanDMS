@@ -20,7 +20,7 @@ Update this at the end of every phase.
 | 12 | Narrative hash model | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met on the val sample: narrative edit recall 0.925 (74 of 80) with false alarm 0.013 (2 of 159), hash with negation and word-swap checks; beats plain embedding cosine (AUC 0.960 against 0.753; 0.738 recall at 0.031 false alarm); model card written. Trained on CPU (D125), shipped as ONNX (D126), word-swap check added (D127). Not merged to `main` |
 | 13 | Smarter field extraction | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on the val sample: field accuracy 0.9753 (Phase 7 rules) to 0.9777 with the tagger, photo 0.9393 to 0.9464, both recorded; conflicts keep the rule value, flagged and capped at confidence 0.5 (could not verify), tested. Small gain (D128); shipping decided in Phase 15 (D129). Not merged to `main` |
 | 14 | Stamp and signature check | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on val (30 bases, 990 copies): seals and signatures caught 76 of 90 (stamp removed 24/24, court stamp 24/24, signature swapped 21/21, stamp swapped 7/21) with false alarm 3.6% on honest copies (photos 8.1%); every change is a change list entry with its box on both pages. Pen marks are not caught (0 of 90, D131). Not merged to `main` |
-| 15 | Final verdict logic and model integrity | Not started | | |
+| 15 | Final verdict logic and model integrity | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met: the full Legal Hash (F+N+V) runs end to end through the UI on the real stack (11 of 11 dataset copies right, verdict and severity, every re-run the same); ablation recorded on val (0.846 caught against 0.611 for verify v1, false alarm 0.109 against 0.083); a swapped model and an edited config are both refused (tests). D132 to D135. Not merged to `main` |
 | 16 | Authentication | Not started | | |
 | 17 | Access control and insider controls | Not started | | |
 | 18 | Encryption and keys | Not started | | |
@@ -780,6 +780,60 @@ Known issues:
 - Photos: 8.1% false alarm on honest copies; Phase 15 decides Tampered or warning for photos (D131).
 - 13 of 990 copies could not be aligned on a page; new marks are not checked on 124 grey copies with another layout.
 - Synthetic stamps and signatures only (the generator draws them); real stamps vary more.
+- Not merged to `main`: waiting for the owner.
+
+### Phase 15: Final verdict logic and model integrity (2026-11-12, done on val)
+
+Branch `phase-15` (from `phase-14`; local, not pushed).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Verdict logic | `app/legalhash/verdict.py`: F, N and V combined as LEGAL_HASH_SPEC.md section 9; narrative changes with their sentence boxes (one box per line); negation Major, other wording Minor; seals and signatures Major | `pytest tests/app/test_verdict.py` |
+| 2 Joint thresholds and ablation | `ml/eval/legal_hash/run.py` on the val sample: 48 settings, chosen by balanced accuracy (D132); ablation F, N, V, F+N, F+V, F+N+V | `docs/RESULTS.md` section 5 |
+| 3 Signed registry and config | `app/legalhash/registry.py`, `model_registry.json` and `.sig`, public key committed; `ml/registry/sign.py` (key generation, build, sign); private key git-ignored (D133) | `pytest tests/app/test_registry.py` |
+| 4 Worker | `app/legalhash/runtime.py`: registry check, model loading, F+N+V compare, signed fingerprint record v2 (kind `LH2`); verify job and OCR job use it; models mounted read-only from `data/models` (D134); record signing secret in `.env` | `pytest tests/app/test_runtime.py` |
+| 5 UI | Change view shows narrative and stamp changes by their boxes, warnings, and an Equivalent text that names everything compared | `frontend/src/pages/live/verify.test.tsx` |
+| 6 End to end | `analysis/legal_hash/stack_samples.py`: 11 dataset copies chosen before running, through nginx, the API, Valkey and the worker | `analysis/legal_hash/results/stack_samples_val.json`, `analysis/legal_hash/screens/` |
+
+End to end on the real stack (all 8 services healthy, worker running the full Legal Hash):
+
+| Copy | Labelled | Result | Changes found | Re-run |
+|---|---|---|---|---|
+| untouched, digital | Identical | Identical | | same |
+| untouched, scan | Equivalent | Equivalent | | same |
+| untouched, photo | Equivalent | Equivalent | | same |
+| date changed (T_DATE), photo | Tampered Major | Tampered Major | date of report | same |
+| negation (N_NEGATION), photo | Tampered Major | Tampered Major | narrative wording, negation flip | same |
+| stamp removed, scan | Tampered Major | Tampered Major | stamp missing | same |
+| signature swapped, digital | Tampered Major | Tampered Major | signature differs | same |
+| modal (N_MODAL), scan | Tampered Minor | Tampered Minor | narrative wording | same |
+| names in capitals (F_NAME_CASE), digital | Equivalent | Equivalent | | same |
+| court stamp added, photo | Tampered Major | Tampered Major | new stamp, and a narrative detail (an OCR misread) | same |
+| sentence added (N_SENTENCE_ADD), digital | Tampered Minor | Tampered Minor | sentence added, narrative wording | same |
+
+A copy that needs reading took 12 to 18 s; the first verify after the worker starts took about 100 s (loading and hashing the two models). Each uploaded original got a signed fingerprint record v2 (3 of 3); its signature checks, and an edit makes it fail.
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Full Legal Hash runs end to end through the existing UI | Met: the 11 copies above through the real stack, results shown in the UI with their boxes (screenshots in `analysis/legal_hash/screens/`) |
+| Ablation table recorded | Met: `docs/RESULTS.md` section 5 (val sample) |
+| Swapped model and edited config both blocked | Met: the registry check refuses an edited threshold, an edited hash, a swapped or missing model file and another key (`tests/app/test_registry.py`), and the worker refuses to load a swapped model (`tests/app/test_runtime.py`) |
+
+Card tests: model swap test and config tamper test as above; the full pipeline regression is the stack sample set (every re-run gives the same result) and the val ablation.
+
+Test results (2026-11-12): 1,127 passed, 21 skipped (Docker and model-file tests skip where those are absent); 21 more than at the end of Phase 14; frontend 76 of 76; all 9 CI steps pass (tests, ASVS check, frontend tests and build, Bandit, Semgrep, pip-audit, npm audit, gitleaks).
+
+Changes to earlier phases: verify (Phase 8) uses the full Legal Hash when the worker has a model folder (the Phase 8 rules alone otherwise, as in the tests); the OCR job (Phase 6) also stores a signed fingerprint record v2; `requirements.txt` adds cryptography 50.0.2; `.env` gets `PRAMAAN_RECORD_SIGNING_KEY` (`python tools/setup_env.py --add-missing`); compose mounts `data/models` into the worker.
+
+Known issues:
+- False alarm on honest copies goes up from 0.083 (verify v1) to 0.109 on val, mostly from the visual check on photos (D132).
+- In the change list, an OCR misread of a narrative entity on a photo can show as an extra item next to the real change (seen once, on the court-stamp photo).
+- The model files are not in git; another machine needs them in `data/models` (owner decides how they are shared, D134). Without them the narrative check is reported as "could not verify".
+- The registry private key is in `data/keys/` on this laptop only. If it is lost, a new key and a re-signed registry are needed; keep a copy off the laptop.
+- `docker compose up --build` asks for an extra permission on Docker 29.8; images are built with `docker build` (D135, README).
+- Valkey's queue file was corrupted when Docker Desktop stopped; repaired with a backup in the volume (D135).
 - Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)
