@@ -4,8 +4,10 @@ TOTP: RFC 6238 (pyotp), 30-second steps, 6 digits, SHA-1 (what authenticator app
 step of clock drift either way. Each code works once: the step of the last accepted code is
 stored, and a code from that step or an earlier one is refused (no replay).
 
-Backup codes: ten random codes of 10 characters (about 50 bits each), shown once, stored as
-SHA-256 hashes, each usable once.
+Backup codes: ten random codes of 10 characters (about 49 bits each), shown once, each usable
+once. Below 112 bits, so they are stored like passwords (ASVS V6.5.2): Argon2id with a salt, at the
+OWASP Password Storage Cheat Sheet minimum (19 MiB memory, 2 iterations, 1 lane), lighter than
+the password setting because ten are checked at most per attempt.
 
 The TOTP secret is stored encrypted with AES-256-GCM under a key derived from the server secret
 PRAMAAN_AUTH_SECRET_KEY (moves to OpenBao in Phase 18).
@@ -22,6 +24,8 @@ import secrets
 from datetime import datetime
 
 import pyotp
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
 STEP_SECONDS = 30
 DRIFT_STEPS = 1
@@ -76,8 +80,18 @@ def normalize_backup_code(code: str) -> str:
     return re.sub(r"[^a-z0-9]", "", code.casefold())
 
 
+_code_hasher = PasswordHasher(time_cost=2, memory_cost=19 * 1024, parallelism=1)
+
+
 def hash_backup_code(code: str) -> str:
-    return hashlib.sha256(("pramaan-backup:" + normalize_backup_code(code)).encode()).hexdigest()
+    return _code_hasher.hash(normalize_backup_code(code))
+
+
+def backup_code_matches(stored_hash: str, code: str) -> bool:
+    try:
+        return _code_hasher.verify(stored_hash, normalize_backup_code(code))
+    except (VerifyMismatchError, VerificationError, InvalidHashError):
+        return False
 
 
 def looks_like_backup_code(code: str) -> bool:

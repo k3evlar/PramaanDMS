@@ -146,8 +146,8 @@ def second_factor(sf: sessionmaker[Session], token: str | None, code: str, *, se
             step = mfa.check_totp(secret, code, u.totp_last_step, now) if secret else None
             method = "totp"
             if step is None and mfa.looks_like_backup_code(code):
-                bc = s.scalar(select(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None),
-                                                       BackupCode.code_hash == mfa.hash_backup_code(code)))
+                unused = s.scalars(select(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None)))
+                bc = next((c for c in unused if mfa.backup_code_matches(c.code_hash, code)), None)
                 if bc is not None:
                     bc.used_at = now
                     method = "backup_code"
@@ -194,17 +194,33 @@ def enrol_confirm(sf: sessionmaker[Session], token: str | None, code: str, *, se
             failure = locked(policy) if _locked(u, now) else WRONG_CODE
         else:
             u.totp_last_step, u.mfa_enrolled = step, True
-            s.execute(update(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None))
-                      .values(used_at=now))  # older codes stop working
-            codes = mfa.new_backup_codes()
-            for c in codes:
-                s.add(BackupCode(user_id=u.id, code_hash=mfa.hash_backup_code(c), created_at=now))
+            codes = _replace_backup_codes(s, u, now)
             new = _promote(s, a, u, policy, now, ip)
             record(s, "auth.mfa_enrolled", _actor(u), client_ip=ip, details={"backup_codes": len(codes)})
             s.flush()
             s.expunge(u)
             return new, u, codes
     raise failure
+
+
+def _replace_backup_codes(s: Session, u: User, now: datetime) -> list[str]:
+    s.execute(update(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None))
+              .values(used_at=now))  # older codes stop working
+    codes = mfa.new_backup_codes()
+    for c in codes:
+        s.add(BackupCode(user_id=u.id, code_hash=mfa.hash_backup_code(c), created_at=now))
+    return codes
+
+
+def new_backup_codes(sf: sessionmaker[Session], username: str, *, by: Actor, now: datetime) -> list[str]:
+    """Admin: ten new backup codes for a user (the old ones stop working). Shown once."""
+    with sf() as s, s.begin():
+        u = s.scalar(select(User).where(User.username == username))
+        if u is None:
+            raise ValueError(f"no user {username}")
+        codes = _replace_backup_codes(s, u, now)
+        record(s, "auth.backup_codes_replaced", by, details={"user": username, "codes": len(codes)})
+        return codes
 
 
 def resolve(sf: sessionmaker[Session], token: str, *, policy: Policy, now: datetime) -> User | None:

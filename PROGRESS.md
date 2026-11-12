@@ -21,7 +21,7 @@ Update this at the end of every phase.
 | 13 | Smarter field extraction | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on the val sample: field accuracy 0.9753 (Phase 7 rules) to 0.9777 with the tagger, photo 0.9393 to 0.9464, both recorded; conflicts keep the rule value, flagged and capped at confidence 0.5 (could not verify), tested. Small gain (D128); shipping decided in Phase 15 (D129). Not merged to `main` |
 | 14 | Stamp and signature check | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on val (30 bases, 990 copies): seals and signatures caught 76 of 90 (stamp removed 24/24, court stamp 24/24, signature swapped 21/21, stamp swapped 7/21) with false alarm 3.6% on honest copies (photos 8.1%); every change is a change list entry with its box on both pages. Pen marks are not caught (0 of 90, D131). Not merged to `main` |
 | 15 | Final verdict logic and model integrity | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met: the full Legal Hash (F+N+V) runs end to end through the UI on the real stack (11 of 11 dataset copies right, verdict and severity, every re-run the same); ablation recorded on val (0.846 caught against 0.611 for verify v1, false alarm 0.109 against 0.083); a swapped model and an edited config are both refused (tests). D132 to D135. Not merged to `main` |
-| 16 | Authentication | Not started | | |
+| 16 | Authentication | Built, awaiting second-person review | 2026-11-12 | Password (Argon2id) plus TOTP for every account, backup codes, lockout, server-side sessions with idle and absolute limits, CSRF header, every step a custody event (D136 to D139). Checked on the real stack: 16 of 16 API checks, 11 of 11 browser checks, lockout logged. ASVS: 38 of 45 Phase 16 items Done, 6 moved to Phases 17 and 22, 1 accepted gap |
 | 17 | Access control and insider controls | Not started | | |
 | 18 | Encryption and keys | Not started | | |
 | 19 | Sealing | Not started | | |
@@ -834,6 +834,54 @@ Known issues:
 - The registry private key is in `data/keys/` on this laptop only. If it is lost, a new key and a re-signed registry are needed; keep a copy off the laptop.
 - `docker compose up --build` asks for an extra permission on Docker 29.8; images are built with `docker build` (D135, README).
 - Valkey's queue file was corrupted when Docker Desktop stopped; repaired with a backup in the volume (D135).
+- Not merged to `main`: waiting for the owner.
+
+### Phase 16: Authentication (2026-11-12, built, awaiting second-person review)
+
+Branch `phase-16` (from `phase-15`; local, not pushed).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Accounts and passwords | `app/auth/models.py` (users, backup codes, sessions; migrations 0007 and 0008); `app/auth/passwords.py`: Argon2id, 12 to 128 characters, any characters, no user name or system name, offline list of the 10,000 most common passwords (D137) | `pytest tests/app/test_auth.py` |
+| 2 Second factor | `app/auth/mfa.py`: TOTP (pyotp, 30 s, one step of drift, each code once), setup QR code (segno), ten single-use backup codes stored with Argon2id, TOTP secret stored with AES-256-GCM | same |
+| 3 Sessions, lockout, CSRF | `app/auth/service.py`, `api.py`, `csrf.py`: 256-bit token in a `__Host-` cookie (Secure, HttpOnly, SameSite=Strict), new token after the code, 15 min idle and 8 h absolute, logout and logout everywhere, password change ends other sessions; 5 wrong passwords or codes lock for 15 min; `X-Pramaan-CSRF` header (D138, D139) | same |
+| 4 Events | Every step is a custody event `auth.*`, with the user name and never a password or code | `test_no_password_or_code_reaches_the_custody_log` |
+| 5 Admin tool | `app/auth/cli.py`: `create-user`, `seed-demo`, `unlock`, `reset-user`, `new-backup-codes`, `disable`, `enable`, `end-sessions` (D136) | README "Then make accounts and sign in" |
+| 6 Screens | Live mode: user name and password, then the code; first sign-in sets up the app from a QR code and shows the backup codes once; session check on load; sign out on all devices; password change in Settings. The role picker stays in demo mode only | `frontend/src/pages/login/LiveLogin.test.tsx` |
+| 7 Header identity | Kept for automated tests only; the stack and the phone overlay turn it off (D136) | `tests/infra/test_compose.py` |
+
+On the real stack (all 8 services healthy, migrations at 0008, the four demo accounts made with `seed-demo`):
+
+| Check | Result |
+|---|---|
+| Sign-in API through nginx (16 checks: no session gives 401; no CSRF header gives 403; wrong password and unknown user get the same 401; cookie flags; the password step alone opens nothing; the code signs in; new token after the code; the same code twice is refused; a backup code works; sign out everywhere ends both sessions) | 16 of 16 passed |
+| Password step time (Argon2id, one request) | 63 and 67 ms on this laptop |
+| Lockout: 5 wrong passwords on USR-AUD-3004 | attempts 1 to 4 answer 401, 5 and 6 answer 429; `auth.login_failed` x5, `auth.locked`, `auth.login_blocked`, then `auth.unlocked` after `cli unlock` |
+| App role table rights on users, backup codes, sessions | UPDATE yes, DELETE no |
+| Browser (headless Chrome, 11 checks): /cases sends a signed-out browser to the sign-in page; password then code; account name in the top bar; cookie not readable from scripts; still signed in after a reload; sign out returns to the sign-in page and the server answers 401; profile not left in browser storage; no sideways scroll at 390 px | 11 of 11 passed |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| MFA required for all staff roles | Met: every account needs a TOTP or backup code after the password; there is no setting to turn it off; a password-only session opens nothing (tests and stack) |
+| Lockout works and is logged | Met: tests (`test_five_wrong_passwords_lock_the_account_for_15_minutes`, `test_wrong_codes_count_toward_the_lock`) and the stack run above, with the custody events |
+| Auth items in ASVS checklist marked done | Mostly met: of the 45 items planned for Phase 16, 38 are Done, 1 is an accepted gap (V6.2.12 online breached-password check, D137) and 6 move on with reasons: V6.2.4 longer common-password list, V6.4.1 temporary passwords that expire, V7.5.2 list of own sessions, V14.3.1 full client storage review (Phase 22); V6.4.3 and V6.4.4 Supervisor second approval for a reset (Phase 17) |
+
+Card tests: wrong password, wrong TOTP, lockout and unlock, session expiry (idle and absolute), replayed TOTP all in `tests/app/test_auth.py` (42 tests) and on the stack.
+
+Test results (2026-11-12): 1,170 passed, 21 skipped (Docker and model-file tests skip where those are absent); 43 more than at the end of Phase 15; frontend 80 of 80 (4 more). The local CI run found 2 problems, both fixed and re-checked: a docs test that lists the built phases did not yet include 16, and gitleaks flagged the git-ignored `data/demo_accounts.txt` (now on its allowlist like `.env`). After the fixes: full pytest re-run as above, gitleaks clean; the other 7 CI steps (ASVS check, frontend tests and build, Bandit, Semgrep, pip-audit, npm audit) passed in that run.
+
+Changes to earlier phases: the header identity (D82) no longer works in the stack; `current_actor` reads the session first. `.env` gets `PRAMAAN_AUTH_SECRET_KEY` and the session settings (`python tools/setup_env.py --add-missing`). `requirements.txt` adds argon2-cffi 25.1.0, argon2-cffi-bindings 26.1.0, pyotp 2.10.0, segno 1.6.6. New custody event types `auth.*`. The phone overlay now needs a demo account to sign in and sends the cookie without Secure (plain HTTP on Wi-Fi).
+
+Known issues:
+- Status "awaiting second-person review": a second person should read `app/auth/` and try the sign-in, as the security owner of this phase.
+- Only 10 of the 10,000 listed common passwords are 12 or more characters long, so the list rarely refuses anything (D137).
+- First-time setup of the authenticator app (QR code, backup codes) is covered by backend and frontend tests but was not clicked through in a browser on the stack: that would leave a test account in the database, which cannot be deleted.
+- Saying "locked" shows that a user name exists (D139). No per-address rate limit yet (Phase 22).
+- The Settings page still mixes demo tools with the live password section, and the sidebar labels it "Demo".
+- The demo accounts' passwords, TOTP secrets and backup codes are in `data/demo_accounts.txt` on this laptop only (git-ignored). One of the IO backup codes there was used by the stack check.
+- The phone overlay is plain HTTP: anyone on the same Wi-Fi can read the traffic, including the session cookie (warning in `docker/compose.phone.yml`).
 - Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)

@@ -3,7 +3,7 @@
 Hashing: Argon2id with the argon2-cffi defaults (time cost 3, 64 MiB memory, parallelism 4, the
 RFC 9106 second recommended setting); a hash made with older settings is replaced at the next
 successful sign-in. Rules: 12 to 128 characters, any characters (spaces and Unicode allowed, no
-composition rules), not the user name, and not one of the 10,000 most common passwords
+composition rules), not containing the user name or the system name (`CONTEXT_WORDS`), and not one of the 10,000 most common passwords
 (`common_passwords.txt`: SecLists, Passwords/Common-Credentials/10k-most-common.txt, MIT licence,
 fetched on 2026-11-12, SHA-256 68782d6a...0fdcce). The check is offline: the API has no
 internet route, so an online breached-password service is not used (owner choice).
@@ -17,6 +17,8 @@ from pathlib import Path
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
+# Words a guesser tries first for this system (ASVS V6.2.11). The user name is checked as well.
+CONTEXT_WORDS = ("pramaan", "bmsit")
 MIN_LENGTH = 12
 MAX_LENGTH = 128
 COMMON_FILE = Path(__file__).resolve().parent / "common_passwords.txt"
@@ -36,8 +38,11 @@ def problems(password: str, username: str = "") -> list[str]:
         out.append(f"Use at least {MIN_LENGTH} characters.")
     if len(password) > MAX_LENGTH:
         out.append(f"Use at most {MAX_LENGTH} characters.")
-    if username and password.casefold() == username.casefold():
-        out.append("Do not use your user name as the password.")
+    folded = password.casefold()
+    if username and username.casefold() in folded:
+        out.append("Do not use your user name in the password.")
+    if any(w in folded for w in CONTEXT_WORDS):
+        out.append("Do not use the name of this system in the password.")
     if password.casefold() in common_passwords():
         out.append("This password is too common. Choose another.")
     return out

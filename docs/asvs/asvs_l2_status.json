@@ -7,7 +7,7 @@
     "1",
     "2"
   ],
-  "status_date": "2026-10-16",
+  "status_date": "2026-11-12",
   "sections": {
     "V1.1": {
       "status": "Planned",
@@ -505,9 +505,10 @@
       "note": "ClamAV scan with quarantine before intake."
     },
     "V6.3.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "16",
-      "note": "No default accounts; seeded demo accounts get random passwords shown once at setup."
+      "ref": "app/auth/cli.py",
+      "note": "No default accounts. Accounts are made by an administrator; seed-demo gives random passwords shown once."
     },
     "V7.1.3": {
       "status": "Not applicable",
@@ -528,9 +529,10 @@
       "note": "A separate signing key per purpose (intake seals, fingerprint records, QR payloads, tree heads, reports)."
     },
     "V11.4.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "16",
-      "note": "Argon2id with parameters from current guidance."
+      "ref": "app/auth/passwords.py",
+      "note": "Argon2id, argon2-cffi defaults (RFC 9106 second recommended setting: 3 iterations, 64 MiB, 4 lanes)."
     },
     "V11.4.4": {
       "status": "Not applicable",
@@ -781,6 +783,257 @@
       "phase": "5",
       "ref": "app/evidence/api.py",
       "note": "Path IDs are parsed as UUIDs and inputs as typed Pydantic fields; comparisons use typed values."
+    },
+    "V3.3.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/api.py",
+      "note": "Session cookie `__Host-pramaan_session`: Secure, HttpOnly, SameSite=Strict, Path=/, no Domain (tests/app/test_auth.py, checked on the stack). The plain-HTTP phone overlay (dev only) drops Secure and the prefix."
+    },
+    "V3.3.2": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/api.py",
+      "note": "SameSite=Strict on the session cookie, plus the X-Pramaan-CSRF header check (app/auth/csrf.py)."
+    },
+    "V3.3.3": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/api.py",
+      "note": "Session cookie `__Host-pramaan_session`: Secure, HttpOnly, SameSite=Strict, Path=/, no Domain (tests/app/test_auth.py, checked on the stack). The plain-HTTP phone overlay (dev only) drops Secure and the prefix."
+    },
+    "V3.3.4": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/api.py",
+      "note": "The session token is only in an HttpOnly cookie; the API never returns it in a body."
+    },
+    "V6.2.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/passwords.py",
+      "note": "At least 12 characters."
+    },
+    "V6.2.2": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/api.py",
+      "note": "POST /auth/password and the Settings page (live mode)."
+    },
+    "V6.2.3": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Password change needs the current password; a wrong one counts toward the lock."
+    },
+    "V6.2.4": {
+      "status": "Planned",
+      "phase": "22",
+      "note": "Checked against the SecLists 10k most common passwords (offline), but only 10 of them have 12 or more characters. A list with at least 3,000 entries that meet the length rule is still to be added."
+    },
+    "V6.2.5": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/passwords.py",
+      "note": "Any characters, spaces and Unicode allowed; no composition rules."
+    },
+    "V6.2.6": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "frontend/src/pages/login/LiveLogin.tsx",
+      "note": "Password fields use type=password."
+    },
+    "V6.2.7": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "frontend/src/pages/login/LiveLogin.tsx",
+      "note": "Paste is not blocked; autocomplete attributes let password managers fill the fields."
+    },
+    "V6.2.8": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/passwords.py",
+      "note": "The password is checked exactly as typed: no trimming, truncation or case change (up to 128 characters)."
+    },
+    "V6.2.9": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/passwords.py",
+      "note": "Up to 128 characters."
+    },
+    "V6.2.10": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/passwords.py",
+      "note": "No expiry and no forced periodic change."
+    },
+    "V6.2.11": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/passwords.py",
+      "note": "Refuses passwords containing the user name or the system name (CONTEXT_WORDS)."
+    },
+    "V6.2.12": {
+      "status": "Accepted gap",
+      "phase": "16",
+      "note": "No breached-password service: the API has no internet route by design (internal network). An offline common-password list is used instead (owner decision, D137)."
+    },
+    "V6.3.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Password plus TOTP; 5 wrong passwords or codes in a row lock the account for 15 minutes; every attempt is a custody event."
+    },
+    "V6.3.3": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Every account needs a TOTP code (or a single-use backup code) after the password; there is no way to switch it off."
+    },
+    "V6.3.4": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/access/identity.py",
+      "note": "One sign-in path. The header identity is for automated tests only: off in the stack, refused outside dev and test (D82, D136)."
+    },
+    "V6.4.1": {
+      "status": "Planned",
+      "phase": "22",
+      "note": "Temporary passwords from reset-user are random (96 bits) and follow the rules, but do not yet expire or force a change at first use."
+    },
+    "V6.4.2": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "No password hints or secret questions."
+    },
+    "V6.4.3": {
+      "status": "Planned",
+      "phase": "17",
+      "note": "Reset is admin-only, in person (reset-user): the second factor is cleared and must be set up again, so MFA is not bypassed. The Supervisor second approval for a reset comes with the insider controls."
+    },
+    "V6.4.4": {
+      "status": "Planned",
+      "phase": "17",
+      "note": "Lost phone: an administrator resets the account in person. The Supervisor second approval comes with the insider controls."
+    },
+    "V6.5.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/mfa.py",
+      "note": "A TOTP code is refused for its step and every earlier step after use; a backup code is marked used."
+    },
+    "V6.5.2": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/mfa.py",
+      "note": "Backup codes (about 49 bits) are stored with Argon2id and a salt (19 MiB, 2 iterations, 1 lane)."
+    },
+    "V6.5.3": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/mfa.py",
+      "note": "TOTP secrets from pyotp.random_base32 (os.urandom); backup codes from the secrets module."
+    },
+    "V6.5.4": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/mfa.py",
+      "note": "TOTP codes have 6 digits; backup codes about 49 bits."
+    },
+    "V6.5.5": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/mfa.py",
+      "note": "TOTP steps of 30 seconds with one step of drift either way (90 seconds at most)."
+    },
+    "V7.2.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Sessions are checked in the database on every request."
+    },
+    "V7.2.2": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Random reference tokens per sign-in; no static keys."
+    },
+    "V7.2.3": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "secrets.token_urlsafe(32): 256 bits; only the SHA-256 of the token is stored."
+    },
+    "V7.2.4": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "A new token after the second factor; the pre-login token is ended."
+    },
+    "V7.3.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/config.py",
+      "note": "15 minutes idle (PRAMAAN_SESSION_IDLE_MINUTES)."
+    },
+    "V7.3.2": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/config.py",
+      "note": "8 hours after sign-in, used or not (PRAMAAN_SESSION_ABSOLUTE_HOURS)."
+    },
+    "V7.4.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Logout and expiry revoke the session row; the token is refused after that."
+    },
+    "V7.4.3": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "A password change ends every other session; an admin reset ends all of them."
+    },
+    "V7.4.4": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "frontend/src/components/layout/TopBar.tsx",
+      "note": "Sign out in the top bar of every page, and sign out on all devices in the account menu."
+    },
+    "V7.4.5": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/cli.py",
+      "note": "end-sessions for one user or --all; disable ends the user's sessions."
+    },
+    "V7.5.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Password change needs the current password. Users cannot change the second factor themselves; an admin reset is needed."
+    },
+    "V7.5.2": {
+      "status": "Planned",
+      "phase": "22",
+      "note": "Users can end all their sessions (sign out on all devices) but cannot yet list them or end one at a time."
+    },
+    "V11.5.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/auth/service.py",
+      "note": "Session tokens: 256 bits from the secrets module; TOTP secrets and backup codes from the OS CSPRNG; setup secrets from secrets.token_urlsafe(32) (tools/setup_env.py). Record ids are UUIDs and are not relied on as secrets: every request is checked against the session and case membership."
+    },
+    "V14.3.1": {
+      "status": "Planned",
+      "phase": "22",
+      "note": "The signed-in profile is cleared from browser storage at sign-out. A full review of what the live screens keep, and a Clear-Site-Data header, come with hardening."
+    },
+    "V16.3.1": {
+      "status": "Done",
+      "phase": "16",
+      "ref": "app/custody/models.py",
+      "note": "Every sign-in step is a custody event (auth.*): success, failure, code, lock, unlock, logout, expiry, password change, admin actions. Never the password or the code."
     }
   }
 }

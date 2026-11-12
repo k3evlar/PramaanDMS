@@ -2,7 +2,7 @@
 
 A user signs in with a user name, a password (stored as an Argon2id hash) and a TOTP code from an
 authenticator app (the secret is stored encrypted, app/auth/mfa.py). Ten single-use backup
-codes are stored as SHA-256 hashes. A session is a random token in a cookie; only its SHA-256 is
+codes are stored as Argon2id hashes. A session is a random token in a cookie; only its SHA-256 is
 stored, so a database copy cannot be used to sign in.
 """
 
@@ -43,7 +43,7 @@ class BackupCode(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
-    code_hash: Mapped[str] = mapped_column(String(64))
+    code_hash: Mapped[str] = mapped_column(String(255))  # Argon2id (migration 0008)
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 

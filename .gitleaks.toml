@@ -1,5 +1,6 @@
 # gitleaks configuration: default rules, plus paths that are git-ignored and hold
-# generated local secrets or third-party files (never committed).
+# generated local secrets or third-party files (never committed), such as the demo account
+# passwords from `app.auth.cli seed-demo` in data/demo_accounts.txt (Phase 16).
 title = "Pramaan DMS gitleaks config"
 
 [extend]
@@ -23,6 +24,7 @@ regexes = [
 paths = [
   '''^\.env$''',
   '''(^|/)docker/secrets/''',
+  '''^data/demo_accounts\.txt$''',
   '''(^|/)\.venv/''',
   '''(^|/)\.venv-eval/''',
   '''(^|/)\.venv-data/''',

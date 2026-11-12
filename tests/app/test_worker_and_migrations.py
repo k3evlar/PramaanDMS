@@ -41,9 +41,9 @@ def _alembic() -> Config:
 def test_revisions_form_one_line() -> None:
     script = ScriptDirectory.from_config(_alembic())
     revs = list(script.walk_revisions())
-    assert [r.revision for r in revs] == ["0007", "0006", "0005", "0004", "0003", "0002", "0001"]
-    assert [r.down_revision for r in revs] == ["0006", "0005", "0004", "0003", "0002", "0001", None]
-    assert script.get_heads() == ["0007"]
+    assert [r.revision for r in revs] == ["0008", "0007", "0006", "0005", "0004", "0003", "0002", "0001"]
+    assert [r.down_revision for r in revs] == ["0007", "0006", "0005", "0004", "0003", "0002", "0001", None]
+    assert script.get_heads() == ["0008"]
 
 
 def test_migrations_match_the_models_and_downgrade_cleanly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

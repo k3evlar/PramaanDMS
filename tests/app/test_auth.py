@@ -118,7 +118,8 @@ def test_password_rules() -> None:
     # Only 10 of the 10,000 listed passwords have 12 or more characters, so the length rule does most
     # of the work; the list still refuses those (case-insensitive).
     assert passwords.problems("Unbelievable") == ["This password is too common. Choose another."]
-    assert "Do not use your user name as the password." in passwords.problems("Officer.Rao.4491", "officer.rao.4491")
+    assert "Do not use your user name in the password." in passwords.problems("Officer.Rao.4491!!", "officer.rao.4491")
+    assert passwords.problems("MyPramaanLogin2026") == ["Do not use the name of this system in the password."]
     assert passwords.problems("correct horse battery") == []  # spaces allowed, no composition rules
     assert passwords.problems("ಪ್ರಮಾಣ ದಾಖಲೆ ಪರಿಶೀಲನೆ") == []  # any Unicode
     assert len(passwords.common_passwords()) > 9000
@@ -154,7 +155,10 @@ def test_backup_codes_are_random_and_compared_by_hash() -> None:
     codes = mfa.new_backup_codes()
     assert len(codes) == 10 and len(set(codes)) == 10
     assert all(len(c) == 11 and c[5] == "-" for c in codes)
-    assert mfa.hash_backup_code(codes[0]) == mfa.hash_backup_code(codes[0].upper().replace("-", " "))
+    stored = mfa.hash_backup_code(codes[0])
+    assert stored.startswith("$argon2id$") and stored != mfa.hash_backup_code(codes[0])  # salted
+    assert mfa.backup_code_matches(stored, codes[0].upper().replace("-", " "))
+    assert not mfa.backup_code_matches(stored, codes[1]) and not mfa.backup_code_matches("not a hash", codes[0])
     assert mfa.looks_like_backup_code(codes[0]) and not mfa.looks_like_backup_code("123456")
 
 
@@ -626,3 +630,36 @@ def test_admin_disable_enable_and_end_sessions(env: Env) -> None:
     assert env.client.get("/auth/me").status_code == 401
     with pytest.raises(ValueError):
         service.end_sessions(env.sf, "USR-NOBODY-1", by=ADMIN, now=env.clock())
+
+
+def test_cli_runs_in_a_fresh_interpreter_with_every_model_registered() -> None:
+    """The CLI runs alone in the container: it must register every table itself, or writing a custody
+    event fails on the documents foreign key (found on the real stack)."""
+    import subprocess
+    import sys
+
+    code = ("import app.auth.cli\nfrom app.db import Base\n"
+            "assert {'document_versions', 'documents', 'cases', 'users'} <= set(Base.metadata.tables)\n")
+    assert subprocess.run([sys.executable, "-c", code], capture_output=True).returncode == 0
+
+
+def test_admin_can_issue_new_backup_codes(env: Env) -> None:
+    add_user(env)
+    old = enrol(env)
+    new = service.new_backup_codes(env.sf, "USR-IO-4491", by=ADMIN, now=env.clock())
+    assert len(new) == 10 and not set(new) & set(old)
+    env.client.post("/auth/logout", headers=CSRF)
+    login(env)
+    assert env.client.post("/auth/mfa", json={"code": old[0]}, headers=CSRF).status_code == 401
+    assert env.client.post("/auth/mfa", json={"code": new[0]}, headers=CSRF).status_code == 200
+
+
+def test_backup_codes_are_stored_with_argon2id(env: Env) -> None:
+    from app.auth.models import BackupCode
+
+    add_user(env)
+    codes = enrol(env)
+    with env.sf() as s:
+        stored = [b.code_hash for b in s.scalars(select(BackupCode))]
+    assert len(stored) == 10 and all(h.startswith("$argon2id$v=19$m=19456,t=2,p=1$") for h in stored)
+    assert not any(c.replace("-", "") in "".join(stored) for c in codes)

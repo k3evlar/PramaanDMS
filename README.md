@@ -15,7 +15,16 @@ docker compose ps                         # all 8 services should show "healthy"
 docker compose exec api python -m app.health_cli    # full dependency report, exit code 0 when all pass
 ```
 
-Then open http://127.0.0.1:8080 and pick a role on the sign-in screen. Sign-in uses a development identity until real login exists (Phase 16), so `.env` must have `PRAMAAN_DEV_IDENTITY=true` (allowed only when `PRAMAAN_ENV=dev`, D82). On an `.env` made before Phase 7, run `python tools/setup_env.py --add-missing` once.
+Then make accounts and sign in (Phase 16, D136). There are no default accounts:
+
+```
+docker compose exec -T api python -m app.auth.cli seed-demo > data/demo_accounts.txt   # the four demo accounts
+docker compose exec api python -m app.auth.cli create-user USR-IO-5120 "Insp. S. Iyer" IO  # or one real account (asks for a password)
+```
+
+`seed-demo` writes each demo account's password, TOTP secret, setup QR code and backup codes once into `data/demo_accounts.txt` (git-ignored). Add each TOTP secret to an authenticator app (Google Authenticator, Microsoft Authenticator, FreeOTP and others), then open http://127.0.0.1:8080 and sign in with the user name, the password and the 6-digit code. An account made with `create-user` sets up its authenticator app at the first sign-in and gets ten backup codes. Other admin commands: `unlock`, `reset-user` (lost password or phone), `new-backup-codes`, `disable`, `enable`, `end-sessions` (see `app/auth/cli.py`).
+
+On an `.env` made before Phase 16, run `python tools/setup_env.py --add-missing` once (it adds `PRAMAAN_AUTH_SECRET_KEY` and the session settings). Sessions end after 15 idle minutes and 8 hours after sign-in; 5 wrong passwords or codes in a row lock an account for 15 minutes.
 
 ### Web UI
 
@@ -54,7 +63,7 @@ Dataset tools (the dataset itself is built by the dataset owner):
 
 ### Evidence intake (Phase 5)
 
-API routes (behind nginx at `/api/`): `POST /cases`, `GET /cases`, `GET /cases/{id}/members`, `POST /cases/{id}/members`, `POST /cases/{id}/documents` (multipart: `file`, `doc_type`, `title`), `POST /documents/{id}/versions` (multipart: `file`, `reason`), `GET /cases/{id}/documents`, `GET /documents/{id}`, `GET /documents/{id}/versions/{n}/pages/{p}` (PNG preview), and for OCR (Phases 6 and 7) `POST /documents/{id}/versions/{n}/ocr`, `GET /documents/{id}/ocr-jobs`, `GET /ocr-jobs/{id}`, `/result` and `/fields`. For verify (Phase 8, `docs/VERIFY_API.md`): `POST /documents/{id}/versions/{n}/verify` (multipart: `files`, `redacted`), `GET /documents/{id}/verifications`, `GET /verifications/{id}`, `POST /verifications/{id}/rerun`, and for the change view (Phase 9) `GET /verifications/{id}/values` and `GET /verifications/{id}/pages/{p}` (PNG). Until login exists (Phase 16), the caller is named by the `X-Pramaan-User` and `X-Pramaan-Role` headers, and only when `PRAMAAN_DEV_IDENTITY=true` in a dev or test environment (D82).
+API routes (behind nginx at `/api/`): `POST /cases`, `GET /cases`, `GET /cases/{id}/members`, `POST /cases/{id}/members`, `POST /cases/{id}/documents` (multipart: `file`, `doc_type`, `title`), `POST /documents/{id}/versions` (multipart: `file`, `reason`), `GET /cases/{id}/documents`, `GET /documents/{id}`, `GET /documents/{id}/versions/{n}/pages/{p}` (PNG preview), and for OCR (Phases 6 and 7) `POST /documents/{id}/versions/{n}/ocr`, `GET /documents/{id}/ocr-jobs`, `GET /ocr-jobs/{id}`, `/result` and `/fields`. For verify (Phase 8, `docs/VERIFY_API.md`): `POST /documents/{id}/versions/{n}/verify` (multipart: `files`, `redacted`), `GET /documents/{id}/verifications`, `GET /verifications/{id}`, `POST /verifications/{id}/rerun`, and for the change view (Phase 9) `GET /verifications/{id}/values` and `GET /verifications/{id}/pages/{p}` (PNG). Sign-in (Phase 16): `POST /auth/login`, `/auth/mfa`, `/auth/enrol/start`, `/auth/enrol/confirm`, `/auth/password`, `/auth/logout`, `/auth/logout-all`, `GET /auth/me`. The caller is the user of the session cookie. Every POST to `/auth/` and every POST sent with the cookie needs the header `X-Pramaan-CSRF: 1`. The `X-Pramaan-User` and `X-Pramaan-Role` headers (D82) work only for automated tests with `PRAMAAN_DEV_IDENTITY=true`; the stack keeps them off (D136).
 
 Status: the app logic is tested without Docker (SQLite and an in-memory write-once store). These parts are **built, unverified until Docker**:
 

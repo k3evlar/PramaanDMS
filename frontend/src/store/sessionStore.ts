@@ -68,7 +68,8 @@ export const useSessionStore = create<SessionState>()(
       signIn: (role: Role) => set({ currentUser: PRESET_USERS[role], signedIn: true }),
       signInAs: (user: UserSession) => set({ currentUser: user, signedIn: true }),
       setRole: (role: Role) => set({ currentUser: PRESET_USERS[role] }),
-      signOut: () => set({ signedIn: false }),
+      // The signed-in profile is not kept in browser storage after sign-out (ASVS V14.3.1).
+      signOut: () => set({ signedIn: false, currentUser: PRESET_USERS.IO }),
     }),
     {
       name: 'pramaan_session',

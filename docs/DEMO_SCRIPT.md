@@ -9,11 +9,16 @@ The result is an aid to investigation, not a legal ruling. Show it that way.
 
 ## Before you start (once)
 
-1. **Start the stack** (local `.env` has `PRAMAAN_DEV_IDENTITY=true`, dev only):
+1. **Start the stack** and make the demo accounts (once; Phase 16):
 
    ```
    docker compose up -d --build --wait
+   docker compose exec -T api python -m app.auth.cli seed-demo > data/demo_accounts.txt
    ```
+
+   Add each account's TOTP secret from `data/demo_accounts.txt` to an authenticator app on the
+   presenter's phone, and keep the passwords in a password manager. Sign in with user name,
+   password and the 6-digit code. Two-factor sign-in stays on for demos (D136).
 
 2. **For the phone**, find the laptop's Wi-Fi address (`ipconfig`, "IPv4 Address" of the Wi-Fi
    adapter) and start the phone overlay. Read the warning at the top of
@@ -38,12 +43,12 @@ The result is an aid to investigation, not a legal ruling. Show it that way.
 
 | Step | Where | Do | You should see |
 |---|---|---|---|
-| 1 | Laptop, `http://127.0.0.1:8080` | Sign in as **Investigating Officer** | The case list |
+| 1 | Laptop, `http://127.0.0.1:8080` | Sign in as **USR-IO-4491** (Investigating Officer): password, then the code from the app | The case list |
 | 2 | Laptop | **Cases**, create a case, for example "Demo: theft at Hospital Road" | The new case page |
 | 3 | Laptop | **Upload**: type FIR, file `dataset_v3/base_docs/FIR-0038.pdf` | Stored write-once (COMPLIANCE lock), SHA-256 shown; then reading starts |
 | 4 | Laptop | Wait for "Read" on the document page | About 30 critical fields, each boxed on the page preview |
 | 5 | Laptop | **Verify a copy**, choose the same `FIR-0038.pdf` | **Identical** in under a second (same SHA-256) |
-| 6 | Phone, `http://<address>:8090` | Sign in as **Investigating Officer**, open **Verify Document**, choose the case and FIR-0038 | The copy form |
+| 6 | Phone, `http://<address>:8090` | Sign in as **USR-IO-4491** (password and code), open **Verify Document**, choose the case and FIR-0038 | The copy form |
 | 7 | Phone | **Take a photo of a page** for page 1, then again for page 2 | "Page 1" and "Page 2" in the file list |
 | 8 | Phone | **Check the copy** | "Reading the copy" for about 20 to 30 seconds |
 | 9 | Phone | Read the result | **Tampered (Major)**. What differs: Date of report, original 08-10-2025, copy 09-10-2025, with a red box on both pages. Tap the row or the box |

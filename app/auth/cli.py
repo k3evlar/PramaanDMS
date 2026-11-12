@@ -7,6 +7,7 @@ Run inside the API container, so it uses the stack's database and server secret:
         (asks for the password twice; it is never taken from the command line or printed)
     docker compose exec api python -m app.auth.cli unlock USR-IO-5120
     docker compose exec api python -m app.auth.cli reset-user USR-IO-5120   (lost password or phone)
+    docker compose exec api python -m app.auth.cli new-backup-codes USR-IO-5120
     docker compose exec api python -m app.auth.cli disable USR-IO-5120      (and: enable)
     docker compose exec api python -m app.auth.cli end-sessions USR-IO-5120 (or --all)
     docker compose exec api python -m app.auth.cli seed-demo
@@ -28,6 +29,7 @@ import sys
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from .. import models as _all_models  # noqa: F401  registers every table (custody events point at documents)
 from ..access.identity import Actor
 from ..config import ConfigError, Settings, load_settings
 from ..db import get_engine, make_session_factory, utcnow
@@ -101,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     ul = sub.add_parser("unlock", help="clear a lock after too many failed attempts")
     ul.add_argument("username")
     sub.add_parser("seed-demo", help="create the four demo accounts with the second factor set up")
+    nb = sub.add_parser("new-backup-codes", help="ten new backup codes for a user (old ones stop working)")
+    nb.add_argument("username")
     rs = sub.add_parser("reset-user", help="lost password or phone: temporary password, second factor set up again")
     rs.add_argument("username")
     for name in ("disable", "enable"):
@@ -121,6 +125,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"No user {args.username}.", file=sys.stderr)
                 return 1
             print(f"Unlocked {args.username}.")
+        elif args.cmd == "new-backup-codes":
+            codes = service.new_backup_codes(sf, args.username, by=CLI_ACTOR, now=utcnow())
+            print(f"New backup codes for {args.username} (shown once): {' '.join(codes)}")
         elif args.cmd == "reset-user":
             temp = service.admin_reset(sf, args.username, by=CLI_ACTOR, now=utcnow())
             print(f"Reset {args.username}. Temporary password (hand it over in person, shown once): {temp}\n"
