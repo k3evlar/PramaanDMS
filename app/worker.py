@@ -51,7 +51,9 @@ def make_celery(settings: Settings) -> Celery:
         from .legalhash.ocr_task import TRANSIENT, _set, run_job
         sf, originals, derived = _resources(settings)
         try:
-            return run_job(uuid.UUID(job_id), sf, originals, derived, field_key=settings.field_key())
+            return run_job(uuid.UUID(job_id), sf, originals, derived, field_key=settings.field_key(),
+                           runtime=_runtime(settings), record_secret=(settings.record_signing_key.get_secret_value()
+                                                                      if settings.record_signing_key else None))
         except TRANSIENT as e:
             if self.request.retries >= self.max_retries:
                 from .db import utcnow
@@ -74,8 +76,15 @@ def make_celery(settings: Settings) -> Celery:
         if key is None:
             _set(sf, uuid.UUID(job_id), status=FAILED, finished_at=utcnow(), error="the worker has no field key")
             return FAILED
+        from .legalhash.registry import RegistryError
         try:
-            return run_verify(uuid.UUID(job_id), sf, originals, key, settings.build_commit)
+            runtime = _runtime(settings)
+        except RegistryError as e:
+            # A changed registry or config, or a swapped model file: nothing is checked with it.
+            _set(sf, uuid.UUID(job_id), status=FAILED, finished_at=utcnow(), error=f"model check failed: {e}"[:500])
+            return FAILED
+        try:
+            return run_verify(uuid.UUID(job_id), sf, originals, key, settings.build_commit, runtime=runtime)
         except TRANSIENT as e:
             if self.request.retries >= self.max_retries:
                 _set(sf, uuid.UUID(job_id), status=FAILED, finished_at=utcnow(),
@@ -84,6 +93,15 @@ def make_celery(settings: Settings) -> Celery:
             raise self.retry(exc=e, countdown=5 * 2 ** self.request.retries) from e
 
     return app
+
+
+def _runtime(settings: Settings):  # type: ignore[no-untyped-def]
+    """The Legal Hash runtime (signed registry and models), loaded once per worker process; None
+    when no model folder is configured. Raises RegistryError for a bad registry or model file."""
+    if not settings.legalhash_model_dir:
+        return None
+    from .legalhash.runtime import load_runtime
+    return load_runtime(settings.legalhash_model_dir)
 
 
 @lru_cache(maxsize=1)

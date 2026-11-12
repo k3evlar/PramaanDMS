@@ -251,7 +251,18 @@ export type ChangeKind =
   | 'entity_changed'
   | 'entity_added'
   | 'entity_removed'
-  | 'page_count';
+  | 'page_count'
+  // Phase 15: narrative wording (N) and stamps and signatures (V)
+  | 'narrative_wording_changed'
+  | 'narrative_sentence_added'
+  | 'narrative_sentence_removed'
+  | 'negation_flipped'
+  | 'narrative_word_swapped'
+  | 'narrative_unreadable'
+  | 'visual_removed'
+  | 'visual_changed'
+  | 'visual_added'
+  | 'visual_unreadable';
 
 export interface ChangeItem {
   kind: ChangeKind;
@@ -279,7 +290,8 @@ export interface VerdictRecord {
   original: { version_no: number; sha256: string; page_count: number; pages?: PageSize[] };
   candidate: { sha256: string; page_count?: number; pages?: PageSize[]; low_quality_pages?: number[] };
   thresholds?: { min_conf: number };
-  versions: Record<string, string>;
+  versions: Record<string, unknown>;
+  warnings?: ChangeItem[];
   ms?: number;
 }
 

@@ -65,7 +65,7 @@ def _set(sf: sessionmaker[Session], job_id: uuid.UUID, **values: Any) -> None:
 def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore, derived: DerivedStore,
             get_engine: Callable[[str], Any] = engine_for,
             get_orientation: Callable[[], Any] | None = orientation_engine,
-            field_key: bytes | None = None) -> str:
+            field_key: bytes | None = None, runtime: Any = None, record_secret: str | None = None) -> str:
     """Run one OCR job, then its field map (when a field key is given); returns the job status.
     Raises a TRANSIENT error to ask for a retry."""
     from .ocr import run_ocr
@@ -126,8 +126,38 @@ def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore
         job = s.get(ProcessingJob, job_id)
         job.status, job.error, job.finished_at = status, None, utcnow()  # type: ignore[union-attr]
     if field_key is not None:
-        build_field_map(job_id, sf, field_key)
+        if build_field_map(job_id, sf, field_key) and record_secret:
+            build_fingerprint_v2(job_id, sf, field_key, data, media, runtime, record_secret)
     return status
+
+
+def build_fingerprint_v2(job_id: uuid.UUID, sf: sessionmaker[Session], key: bytes, data: bytes, media: str,
+                         runtime: Any, secret: str) -> bool:
+    """The signed fingerprint record v2 of an original (Phase 15): F, N codes and V regions.
+    A failure is logged without document data and never undoes the OCR or the field map."""
+    from .fields import extract, pages_from_ocr
+    from .ocr import load_pages
+    from .runtime import fingerprint_v2
+
+    with sf() as s:
+        res = s.scalar(select(OcrResult).where(OcrResult.job_id == job_id))
+        if res is None:
+            return False
+        v = s.get(DocumentVersion, res.document_version_id)
+        doc_type = s.get(Document, v.document_id).doc_type  # type: ignore[union-attr]
+        version_id, sha, ocr = res.document_version_id, v.sha256, res.record  # type: ignore[union-attr]
+    try:
+        rec = extract(pages_from_ocr(ocr), key, doc_type)
+        signed = fingerprint_v2(runtime, document_version_id=str(version_id), sha256=sha,
+                                page_count=len(ocr["pages"]), f_record=rec, ocr=ocr, key=key, doc_type=doc_type,
+                                images=[p[0] for p in load_pages(data, media)], secret=secret)
+        with sf() as s, s.begin():
+            s.add(Fingerprint(document_version_id=version_id, kind="LH2", record=signed))
+    except Exception as e:  # noqa: BLE001 - the error carries no document data
+        log.exception("fingerprint record v2 failed", extra={"job_id": str(job_id)})
+        _set(sf, job_id, error=f"fingerprint record v2 failed ({type(e).__name__})")
+        return False
+    return True
 
 
 def fingerprint_record(job_id: uuid.UUID, engine: str, rec: dict[str, Any]) -> dict[str, Any]:

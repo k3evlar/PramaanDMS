@@ -319,3 +319,33 @@ describe('copies checked on the document page', () => {
     expect(calls.some((c) => c.url.endsWith('/verifications'))).toBe(false);
   });
 });
+
+describe('full Legal Hash result (Phase 15)', () => {
+  it('shows narrative and stamp changes with their boxes', async () => {
+    const neg: ChangeItem = { kind: 'negation_flipped', key: 'narrative', major: true, detail: 'a negation was added or removed', original: [where(2, 0.95, [100, 500, 2000, 560])], candidate: [where(2, 0.95, [120, 640, 2600, 700])] };
+    const stamp: ChangeItem = { kind: 'visual_changed', key: 'stamp', major: true, detail: 'stamp differs on the copy', original: [where(2, 0.9, [1000, 1800, 1500, 2300])], candidate: [where(2, 0.9, [1200, 2100, 1800, 2700])] };
+    serveResult(verification(record({ rule: 'legal_hash_v1', verdict: 'Tampered', severity: 'Major', changes: [neg, stamp] })));
+    renderAt('/verify/ver1', '/verify/:verificationId', <LiveVerificationPage />);
+    expect(await screen.findByRole('heading', { name: 'Tampered (Major)' })).toBeInTheDocument();
+    const list = screen.getByRole('heading', { name: 'What differs' }).parentElement!;
+    expect(within(list).getByText('Narrative')).toBeInTheDocument();
+    expect(within(list).getByText(/A negation was added or removed/)).toBeInTheDocument();
+    expect(within(list).getByText('Stamp')).toBeInTheDocument();
+    expect(within(list).getByText('Differs on the copy')).toBeInTheDocument();
+  });
+
+  it('says what was compared for an Equivalent result, and lists photo warnings apart', async () => {
+    const warn: ChangeItem = { kind: 'visual_changed', key: 'signature', major: true, detail: null, original: [where(2)], candidate: [where(2)] };
+    serveResult(verification(record({ rule: 'legal_hash_v1', warnings: [warn] })));
+    renderAt('/verify/ver1', '/verify/:verificationId', <LiveVerificationPage />);
+    expect(await screen.findByRole('heading', { name: 'Equivalent' })).toBeInTheDocument();
+    expect(screen.getByText(/the narrative wording, the stamps and signatures/)).toBeInTheDocument();
+    const w = screen.getByRole('heading', { name: 'Warnings' }).parentElement!;
+    expect(within(w).getByText('Signature: Differs on the copy (page 2)')).toBeInTheDocument();
+  });
+
+  it('explains a part that could not be checked', () => {
+    const item: ChangeItem = { kind: 'narrative_unreadable', key: 'narrative', major: false, detail: 'narrative wording not checked: the narrative model is not available', original: [], candidate: [] };
+    expect(whyUnsure(item, 0.7)).toBe('narrative wording not checked: the narrative model is not available.');
+  });
+});

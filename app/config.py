@@ -72,6 +72,12 @@ class Settings(BaseSettings):
     # Key for the HMAC field fingerprints (Phase 7, LEGAL_HASH_SPEC.md section 6). Only the
     # worker gets it; the API never fingerprints. Moves to OpenBao in Phase 18 (D57).
     field_hmac_key: SecretStr | None = None
+    # The full Legal Hash (Phase 15): folder of the model files, checked against the signed registry
+    # (app/legalhash/model_registry.json). Unset: verify uses the Phase 8 field rules only.
+    legalhash_model_dir: str | None = Field(None, pattern=r"^/[A-Za-z0-9._/-]{1,200}$")
+    # Ed25519 key (derived from this secret) that signs fingerprint records v2. Worker only; moves to
+    # OpenBao in Phase 18.
+    record_signing_key: SecretStr | None = None
     # Temporary identity from request headers until real login exists (Phase 16, D82).
     # Refused outside the dev and test environments.
     dev_identity: bool = False
@@ -80,6 +86,16 @@ class Settings(BaseSettings):
     @classmethod
     def _strong_secret(cls, v: SecretStr, info) -> SecretStr:  # type: ignore[no-untyped-def]
         return _check_secret(v, f"PRAMAAN_{info.field_name.upper()}")
+
+    @field_validator("record_signing_key")
+    @classmethod
+    def _record_key(cls, v: SecretStr | None) -> SecretStr | None:
+        if v is None:
+            return v
+        _check_secret(v, "PRAMAAN_RECORD_SIGNING_KEY")
+        if len(v.get_secret_value()) < 32:
+            raise ValueError("PRAMAAN_RECORD_SIGNING_KEY must be at least 32 characters (run tools/setup_env.py)")
+        return v
 
     @field_validator("field_hmac_key")
     @classmethod

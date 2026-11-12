@@ -86,15 +86,42 @@ const KIND_TEXT: Record<ChangeItem['kind'], string> = {
   entity_added: 'Only in the copy’s narrative',
   entity_removed: 'Missing from the copy’s narrative',
   page_count: 'Page count differs',
+  narrative_wording_changed: 'Wording differs in these sentences',
+  narrative_sentence_added: 'Sentences only in the copy',
+  narrative_sentence_removed: 'Sentences missing from the copy',
+  negation_flipped: 'A negation was added or removed',
+  narrative_word_swapped: 'A word was replaced',
+  narrative_unreadable: 'Narrative not checked',
+  visual_removed: 'Missing on the copy',
+  visual_changed: 'Differs on the copy',
+  visual_added: 'New on the copy',
+  visual_unreadable: 'Not checked',
 };
 
-export const keyLabel = (key: string) => (key === 'narrative' ? 'Narrative' : key === 'pages' ? 'Pages' : FIELD_LABELS[key] ?? key);
+/** Equivalent with the full Legal Hash (Phase 15): wording, stamps and signatures were compared too. */
+const EQUIVALENT_FULL =
+  'Every critical field, narrative detail, the narrative wording, the stamps and signatures and the page count that were compared match the original. The layout or format may differ.';
+
+const COMPARED_RULES = ['fields_v1', 'legal_hash_v1'];
+
+const OTHER_LABELS: Record<string, string> = {
+  narrative: 'Narrative',
+  pages: 'Pages',
+  stamp: 'Stamp',
+  signature: 'Signature',
+  seal: 'Stamp or signature',
+  seals: 'Stamps and signatures',
+  annotation: 'Pen mark',
+};
+
+export const keyLabel = (key: string) => OTHER_LABELS[key] ?? FIELD_LABELS[key] ?? key;
 
 /** Why an item went to "could not verify" (app/verify/rules.py, D114). */
 export function whyUnsure(item: ChangeItem, minConf: number): string {
   const all = [...item.original, ...item.candidate];
   const low = all.filter((w) => w.conf === null || w.conf < minConf);
   if (item.detail === 'narrative not found') return 'The narrative was not found on one side.';
+  if (item.kind === 'narrative_unreadable' || item.kind === 'visual_unreadable') return `${item.detail ?? 'Not checked'}.`;
   if (low.length > 0) {
     const worst = Math.min(...low.map((w) => w.conf ?? 0));
     return `Read with low confidence (${Math.round(worst * 100)}%, needs ${Math.round(minConf * 100)}%).`;
@@ -210,7 +237,9 @@ export const VerdictPanel: React.FC<{ verdict: LiveVerdict; message: string | nu
         <Icon className={`w-7 h-7 shrink-0 ${look.text}`} aria-hidden="true" />
         <div className="min-w-0">
           <h2 className={`text-headline-lg font-semibold ${look.text}`}>{verdict.verdict}{severityText(verdict.severity)}</h2>
-          <p className="text-body-md text-text mt-1">{message ?? look.explain}</p>
+          <p className="text-body-md text-text mt-1">
+            {message ?? (verdict.verdict === 'Equivalent' && rec.rule === 'legal_hash_v1' ? EQUIVALENT_FULL : look.explain)}
+          </p>
           {verdict.verdict === 'Tampered' && (
             <p className="text-body-md text-text mt-1">
               {rec.changes.length} clear {rec.changes.length === 1 ? 'change' : 'changes'}
@@ -226,7 +255,7 @@ export const VerdictPanel: React.FC<{ verdict: LiveVerdict; message: string | nu
 
 const Result: React.FC<{ data: LiveVerification; verdict: LiveVerdict }> = ({ data, verdict }) => {
   const rec = verdict.record;
-  const compared = rec.rule === 'fields_v1';
+  const compared = COMPARED_RULES.includes(rec.rule);
   const values = useApi(
     () => (compared ? getChangeValues(data.verification_id) : Promise.resolve(null)),
     [data.verification_id, compared]
@@ -237,6 +266,22 @@ const Result: React.FC<{ data: LiveVerification; verdict: LiveVerdict }> = ({ da
       {(compared && (rec.changes.length > 0 || rec.could_not_verify.length > 0)) || rec.redaction.boxes.length > 0 ? (
         <ChangeView data={data} verdict={verdict} texts={values.data?.available ? values.data : null} />
       ) : null}
+      {(rec.warnings?.length ?? 0) > 0 && (
+        <section aria-labelledby="warnings-title" className="border border-border rounded-lg bg-surface p-4 mb-6">
+          <h2 id="warnings-title" className="text-headline-md text-navy mb-2">Warnings</h2>
+          <p className="text-body-sm text-text-secondary mb-2">
+            Possible differences in stamps or signatures on a photo. Photos give more false alarms here, so these do not change the result. Look at the pages.
+          </p>
+          <ul className="list-disc pl-5 text-body-md text-text">
+            {rec.warnings!.map((w, i) => (
+              <li key={i}>
+                {keyLabel(w.key)}: {KIND_TEXT[w.kind]}
+                {w.original[0] ? ` (page ${w.original[0].page})` : w.candidate[0] ? ` (page ${w.candidate[0].page})` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Reruns reruns={data.reruns} />
       <Details data={data} verdict={verdict} />
     </>
@@ -438,7 +483,7 @@ const Details: React.FC<{ data: LiveVerification; verdict: LiveVerdict }> = ({ d
         {Object.entries(rec.versions).map(([k, val]) => (
           <div key={k} className="flex gap-2 min-w-0">
             <dt className="text-text-secondary">{k}</dt>
-            <dd className="font-mono break-all">{val}</dd>
+            <dd className="font-mono break-all">{typeof val === 'string' ? val : JSON.stringify(val)}</dd>
           </div>
         ))}
       </dl>

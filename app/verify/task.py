@@ -6,7 +6,10 @@
 3. OCR each file with the engine and settings used for the original; several page images are
    numbered in the order they were sent. Each cleaned page is also searched for redaction boxes.
 4. A redaction box: Not supported (FR-21). Otherwise extract the candidate's fields with the same
-   key and apply the verdict rules (rules.py).
+   key and apply the verdict rules (rules.py). With the Legal Hash runtime (Phase 15), both field
+   maps are made the same way (with the field tagger), and the narrative hash (N) and the stamp and
+   signature check (V) run too; app/legalhash/verdict.py combines them with the thresholds of the
+   signed registry. Without it (tests), the Phase 8 rules decide alone.
 5. Store one verdict per job, and with it the candidate's field map for the change view (Phase 9;
    not for a redacted copy). A job that already finished is left as it is.
 
@@ -86,7 +89,7 @@ def read_candidate(files: list[tuple[bytes, str]], engine: Any, orientation: Any
 
 def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore, field_key: bytes,
                build_commit: str = "unknown", get_engine: Callable[[str], Any] = engine_for,
-               get_orientation: Callable[[], Any] | None = orientation_engine) -> str:
+               get_orientation: Callable[[], Any] | None = orientation_engine, runtime: Any = None) -> str:
     """Run one verify job; returns the job status. Raises a TRANSIENT error to ask for a retry."""
     from ..legalhash.fields import extract, pages_from_ocr
 
@@ -114,12 +117,15 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
         engine_name, cand_id, cand_sha, declared = job.engine, cand.id, cand.sha256, cand.declared_redacted  # type: ignore[union-attr]
         requested_by = job.created_by
         version_id = v.id  # type: ignore[union-attr]
+        orig_obj = s.get(StorageObject, v.storage_object_id)  # type: ignore[union-attr]
+        orig_src = (orig_obj.object_key, orig_obj.version_id, v.sha256, v.media_type)  # type: ignore[union-attr]
         original = {"document_version_id": str(v.id), "version_no": v.version_no, "sha256": v.sha256,  # type: ignore[union-attr]
                     "page_count": ores.page_count if ores else v.page_count,  # type: ignore[union-attr]
                     "field_map_id": str(fm.id) if fm else None, "ocr_job_id": str(fm.job_id) if fm else None}
         if fm is not None and ores is not None:
             original["pages"] = [_page_size(p) for p in ores.record["pages"]]
             orig_map, orig_low = fm.record, frozenset(ores.record.get("low_quality_pages", []))
+            ores_record = ores.record
     try:
         if fm is None or ores is None:
             raise JobFailed("the original has no field map made with the current field key")
@@ -142,21 +148,53 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
             rec["redaction"]["boxes"] = boxes
             rec["redaction"]["detector"] = describe()
         else:
-            cand_map = extract(pages_from_ocr(ocr), field_key, doc_type)
-            out = decide(orig_map, cand_map, original_pages=original["page_count"],
-                         candidate_pages=candidate["page_count"], min_conf=MIN_CONF, original_low_pages=orig_low,
+            min_conf = MIN_CONF if runtime is None else runtime.config["f"]["min_conf"]
+            if runtime is None:
+                cand_map = extract(pages_from_ocr(ocr), field_key, doc_type)
+                f_orig = orig_map
+            else:
+                from ..legalhash.runtime import field_maps
+
+                f_orig, cand_map = field_maps(runtime, ores_record, ocr, field_key, doc_type)
+            out = decide(f_orig, cand_map, original_pages=original["page_count"],
+                         candidate_pages=candidate["page_count"], min_conf=min_conf, original_low_pages=orig_low,
                          candidate_low_pages=frozenset(ocr["low_quality_pages"]))
             candidate.update({"doc_type": cand_map["doc_type"], "flags": cand_map["flags"],
                               "fields": len(cand_map["fields"]), "entities": len(cand_map["entities"])})
-            rec = base_record(verdict=out.verdict, severity=out.severity, original=original, candidate=candidate,
+            verdict, severity, changes, unsure, warnings, summary = (out.verdict, out.severity, out.changes,
+                                                                     out.could_not_verify, [], None)
+            if runtime is not None:
+                from ..legalhash.ocr import load_pages
+                from ..legalhash.runtime import compare
+
+                okey, over, osha, omedia = orig_src
+                odata = originals.read(okey, over)
+                if hashlib.sha256(odata).hexdigest() != osha:
+                    raise JobFailed("stored original does not match its recorded SHA-256")
+                o_imgs = [p[0] for p in load_pages(odata, omedia)]
+                c_imgs = [p[0] for data, media in files for p in load_pages(data, media)]
+                comb, summary = compare(runtime, f_changes=out.changes, f_unsure=out.could_not_verify,
+                                        original_ocr=ores_record, candidate_ocr=ocr, original_map=f_orig,
+                                        key=field_key, doc_type=doc_type, original_images=o_imgs,
+                                        candidate_images=c_imgs,
+                                        photo=all(m.startswith("image/") for _, m in files))
+                verdict, severity, changes, unsure, warnings = (comb.verdict, comb.severity, comb.changes,
+                                                                comb.could_not_verify, comb.warnings)
+            rec = base_record(verdict=verdict, severity=severity, original=original, candidate=candidate,
                               build_commit=build_commit, declared_redacted=declared)
-            rec.update({"rule": "fields_v1", "changes": out.changes, "could_not_verify": out.could_not_verify})
+            rec.update({"rule": "fields_v1" if runtime is None else "legal_hash_v1", "changes": changes,
+                        "could_not_verify": unsure})
+            if runtime is not None:
+                rec.update({"warnings": warnings, "legal_hash": summary})
             rec["versions"].update({"extractor": cand_map["extractor_version"],
                                     "normalize_rules": cand_map["rules_version"],
                                     "fingerprint": cand_map["fingerprint_version"], "key_id": cand_map["key_id"],
                                     "original_extractor": orig_map["extractor_version"],
                                     "original_normalize_rules": orig_map["rules_version"]})
-        rec["thresholds"] = {"min_conf": MIN_CONF}
+        rec["thresholds"] = {"min_conf": MIN_CONF} if runtime is None else {
+            "min_conf": runtime.config["f"]["min_conf"], **{k: runtime.config[k] for k in ("f", "n", "v")}}
+        if runtime is not None:
+            rec["versions"]["legal_hash"] = runtime.versions()
         rec["versions"].update({"verify_rules": VERIFY_RULES_VERSION, "ocr_engine": ocr["engine"]["name"],
                                 "ocr_engine_version": ocr["engine"]["version"], "preprocess": PREPROCESS_VERSION,
                                 "original_ocr_engine_version": ores.engine_version})
