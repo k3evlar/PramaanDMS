@@ -59,6 +59,8 @@ class NarrativeModel:
             for p in (onnx_file, vocab):
                 if want.get(p.name) != sha256_file(p):
                     raise ModelIntegrityError(f"{p.name} does not match its expected SHA-256; the model is not loaded")
+        if hasattr(ort, "disable_telemetry_events"):
+            ort.disable_telemetry_events()  # evidence software sends nothing out (as the OCR engine, ocr.py)
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
         so.inter_op_num_threads = 1
