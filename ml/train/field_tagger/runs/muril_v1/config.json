@@ -1,0 +1,15 @@
+{
+ "encoder": "muril",
+ "max_len": 256,
+ "stride": 192,
+ "frozen_layers": 6,
+ "lr_encoder": 3e-05,
+ "lr_head": 0.001,
+ "weight_decay": 0.01,
+ "batch": 8,
+ "steps": 900,
+ "warmup": 60,
+ "eval_every": 150,
+ "seed": 20261113,
+ "threads": 8
+}
