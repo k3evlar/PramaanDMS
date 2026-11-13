@@ -22,7 +22,7 @@ Update this at the end of every phase.
 | 14 | Stamp and signature check | Done on val; test run is in Phase 27 | 2026-11-12 | Both exit criteria met on val (30 bases, 990 copies): seals and signatures caught 76 of 90 (stamp removed 24/24, court stamp 24/24, signature swapped 21/21, stamp swapped 7/21) with false alarm 3.6% on honest copies (photos 8.1%); every change is a change list entry with its box on both pages. Pen marks are not caught (0 of 90, D131). Not merged to `main` |
 | 15 | Final verdict logic and model integrity | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met: the full Legal Hash (F+N+V) runs end to end through the UI on the real stack (11 of 11 dataset copies right, verdict and severity, every re-run the same); ablation recorded on val (0.846 caught against 0.611 for verify v1, false alarm 0.109 against 0.083); a swapped model and an edited config are both refused (tests). D132 to D135. Not merged to `main` |
 | 16 | Authentication | Built, awaiting second-person review | 2026-11-12 | Password (Argon2id) plus TOTP for every account, backup codes, lockout, server-side sessions with idle and absolute limits, CSRF header, every step a custody event (D136 to D139). Checked on the real stack: 16 of 16 API checks, 11 of 11 browser checks, lockout logged. ASVS: 38 of 45 Phase 16 items Done, 6 moved to Phases 17 and 22, 1 accepted gap |
-| 17 | Access control and insider controls | Not started | | |
+| 17 | Access control and insider controls | Done | 2026-11-13 | All 3 exit criteria met: every access matrix cell tested (229 tests over 43 routes and 5 roles, IDOR on every case route); Admin evidence access refused and logged (tests and stack); two-person rule on role grants and account resets, and the actions of later phases refused until built on the same module. Real stack: 17 of 17 checks. ASVS: 13 of 14 Phase 17 items Done (D140 to D142) |
 | 18 | Encryption and keys | Not started | | |
 | 19 | Sealing | Not started | | |
 | 20 | Transparency log | Not started | | |
@@ -882,6 +882,47 @@ Known issues:
 - The Settings page still mixes demo tools with the live password section, and the sidebar labels it "Demo".
 - The demo accounts' passwords, TOTP secrets and backup codes are in `data/demo_accounts.txt` on this laptop only (git-ignored). One of the IO backup codes there was used by the stack check.
 - The phone overlay is plain HTTP: anyone on the same Wi-Fi can read the traffic, including the session cookie (warning in `docker/compose.phone.yml`).
+- Not merged to `main`: waiting for the owner.
+
+### Phase 17: Access control and insider controls (2026-11-13, done)
+
+Branch `phase-17` (from `phase-16`; local, not pushed). Owner choices before building: approvers split by action, case members must be real accounts with their account role, approvals as an API now and the screen in Phase 26 (D140, D141).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Access gate | `require_member` raises `AccessDenied`; one error handler writes an `access.denied` custody event (route, method, IDs from the path, never content); upload and verify keep their own refusal events. Case members must be existing, enabled accounts with their account role (D140). `GET /custody/events` for Auditors only, every search logged. `/admin/users` for Admins: list (no secrets), disable (ends sessions), enable, unlock, set IO, Court Clerk or Auditor role | `pytest tests/app/test_access.py` |
+| 2 Two-person rule | `app/access/approvals.py`, `/approvals`, migration 0009: ask with a reason, a different eligible person approves or rejects, the person who asked carries it out once within 24 hours. Built: grant Supervisor or Admin, reset password and second factor. Refused until built: key rotation (18), legal hold release and archive (21), bulk export (not yet planned). The admin tool can no longer grant Supervisor or Admin or reset accounts (D141, D142) | `pytest tests/app/test_approvals.py` |
+| 3 Access matrix | `app/access/matrix.py` (43 routes x 5 roles, field-level rules) generates `docs/ACCESS_MATRIX.md` (`tools/access_matrix.py`); a test sends every route as every role | `pytest tests/app/test_access_matrix.py` |
+
+On the real stack (all 8 services healthy, migrations at 0009, demo Admin `USR-ADM-0001` added with `seed-demo`; the other four demo accounts left as they were):
+
+| Check | Result |
+|---|---|
+| 17 checks through nginx with signed-in demo accounts: Admin lists accounts without password data; Admin refused on a document, a case's document list and a page image, and on the custody log; Auditor reads the log and finds those 4 `access.denied` events; Auditor refused on evidence; a Supervisor outside the case refused (IDOR); role grant asked by the Admin, own approval refused, not carried out before approval, approved by the Supervisor, carried out only by the Admin, once; role put back; the three approval steps in the custody log | 17 of 17 passed |
+| App role rights on `approval_requests` | UPDATE yes, DELETE no |
+| The IO still reads their own cases after the change | 3 cases, documents listed |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Every access matrix cell has a passing test | Met: `tests/app/test_access_matrix.py` sends all 33 guarded routes as all 5 roles (165 cells), every case route as an IO of another case (18 IDOR checks), every route without a session (41), and fails if a route is missing from the matrix or skips `current_actor` (229 tests) |
+| Admin evidence access blocked and logged | Met: tests (`test_an_admin_opening_evidence_is_refused_and_logged`, `test_refusals_are_in_the_custody_log`) and on the stack, read back by the Auditor |
+| Two-person rule enforced on all listed actions | Met for the actions that exist: role grants and account resets (`tests/app/test_approvals.py`, 24 tests, and the stack). Key rotation, legal hold release, archive and bulk export do not exist yet; they are refused through the approval module until their phases build them on it, so nobody can do them alone. The case rule (a Supervisor of the same case) is tested with a stand-in action |
+
+Card tests: IDOR for every resource (every case route), admin content access denied and logged, one person cannot approve their own request.
+
+ASVS: 13 of the 14 items planned for Phase 17 are Done (V2.3.1, V2.3.2, V2.3.4, V6.4.3, V6.4.4, V7.4.2, V8.1.1, V8.1.2, V8.2.1, V8.2.2, V8.2.3, V8.3.1, V16.3.2); V2.2.3 moves to Phase 21 (the legal hold and archive rule). Checklist total: Done 91, Planned 90, Not applicable 69, Accepted gap 3.
+
+Test results (2026-11-13): 1,440 passed, 21 skipped (Docker and model-file tests skip where those are absent); 270 more than at the end of Phase 16 (229 of them the access matrix); frontend 80 of 80; all 9 CI steps pass (tests, ASVS check, frontend tests and build, Bandit, Semgrep, pip-audit, npm audit, gitleaks).
+
+Changes to earlier phases: refused case reads now also write `access.denied`; adding a case member needs a real account with that role (tests make accounts with `Api.account`); the admin tool lost `reset-user` and `new-backup-codes` (now two-person requests) and makes only IO, Court Clerk and Auditor accounts plus the first Admin; `seed-demo` adds `USR-ADM-0001`; new setting `PRAMAAN_APPROVAL_HOURS` (24).
+
+Known issues:
+- No approvals screen yet (owner choice: Phase 26). Approvals are used through the API.
+- In live mode the web app shows an Admin as an Auditor (no Admin screens yet); the Admin's actions are API only.
+- When an account's role changes, its existing case memberships keep the old case role, so the user cannot act in those cases until a member adds them again with the new role. This is deliberate (a role change does not quietly widen case access) but not yet explained in the UI.
+- Someone with shell access to the server or the database can go around these rules; the transparency log (Phase 20) is what detects that.
 - Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)

@@ -240,7 +240,7 @@ def test_asvs_statuses_are_justified() -> None:
         if i.status in ("Not applicable", "Accepted gap"):
             assert len(i.note) > 10, i.req_id
         if i.status == "Done":
-            assert i.phase in {"2", "3", "5", "6", "7", "8", "9", "16"} and i.ref, i.req_id  # done in a phase that has been built, with evidence
+            assert i.phase in {"2", "3", "5", "6", "7", "8", "9", "16", "17"} and i.ref, i.req_id  # done in a phase that has been built, with evidence
 
 
 def _bad_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change) -> None:

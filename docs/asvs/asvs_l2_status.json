@@ -7,7 +7,7 @@
     "1",
     "2"
   ],
-  "status_date": "2026-11-12",
+  "status_date": "2026-11-13",
   "sections": {
     "V1.1": {
       "status": "Planned",
@@ -465,8 +465,8 @@
     },
     "V2.2.3": {
       "status": "Planned",
-      "phase": "17",
-      "note": "Combined-data rules from REQUIREMENTS.md 4.2 enforced server-side."
+      "phase": "21",
+      "note": "Done for versions and verify (a version belongs to one case; verify needs access to it) and for approvals (one action, target and requester; a different approver with the right role). The rule that a legal hold and an archive request cannot both be active comes with legal holds (Phase 21)."
     },
     "V2.3.3": {
       "status": "Done",
@@ -475,9 +475,10 @@
       "note": "Document, version, stored object and custody event commit in one database transaction or not at all. A locked object written before a failed transaction cannot be removed, so it is recorded as storage.orphaned (D83)."
     },
     "V2.3.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "17",
-      "note": "Each two-person approval can be used once only."
+      "ref": "app/access/approvals.py",
+      "note": "An approval is decided once and carried out once: both are conditional updates on the request's status in the same transaction as the action."
     },
     "V3.5.3": {
       "status": "Done",
@@ -515,9 +516,10 @@
       "note": "No federated identity or SSO."
     },
     "V7.4.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "17",
-      "note": "Disabling a user ends all their sessions."
+      "ref": "app/access/admin_api.py",
+      "note": "Disabling an account ends all its sessions at once (POST /admin/users/{u}/disable and the admin tool)."
     },
     "V9.2.1": {
       "status": "Not applicable",
@@ -654,9 +656,10 @@
       "note": "Log scrubbing by data class (REQUIREMENTS.md 4.8)."
     },
     "V16.3.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "17",
-      "note": "Failed authorization attempts logged."
+      "ref": "app/errors.py",
+      "note": "Every refused authorization writes an access.denied custody event (route, method, path IDs, never content); uploads and verify write their own refusal events."
     },
     "V16.3.3": {
       "status": "Planned",
@@ -908,14 +911,16 @@
       "note": "No password hints or secret questions."
     },
     "V6.4.3": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "17",
-      "note": "Reset is admin-only, in person (reset-user): the second factor is cleared and must be set up again, so MFA is not bypassed. The Supervisor second approval for a reset comes with the insider controls."
+      "ref": "app/access/approvals.py",
+      "note": "A password reset is an account.reset request: an Admin asks, a different Supervisor or Admin approves; the second factor is cleared and set up again at the next sign-in, so MFA is not bypassed. The temporary password is shown once, to the Admin, to hand over in person."
     },
     "V6.4.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "17",
-      "note": "Lost phone: an administrator resets the account in person. The Supervisor second approval comes with the insider controls."
+      "ref": "app/access/approvals.py",
+      "note": "A lost phone uses the same account.reset request: two people, and the temporary password is handed over in person, as at account creation."
     },
     "V6.5.1": {
       "status": "Done",
@@ -1034,6 +1039,54 @@
       "phase": "16",
       "ref": "app/custody/models.py",
       "note": "Every sign-in step is a custody event (auth.*): success, failure, code, lock, unlock, logout, expiry, password change, admin actions. Never the password or the code."
+    },
+    "V2.3.1": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/access/approvals.py",
+      "note": "Two-person requests run in order: ask, then a different person approves, then the person who asked carries it out; no step can be skipped. Sign-in runs password, then code. Archive and QR issue (Phases 21 and 23) use the same approval module."
+    },
+    "V2.3.2": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/access/approvals.py",
+      "note": "Limits as documented in docs/ACCESS_MATRIX.md section 3: one open request per action and target, 24-hour expiry, single use, reason of at least 10 characters."
+    },
+    "V8.1.1": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "docs/ACCESS_MATRIX.md#2.",
+      "note": "Function-level and data-specific rules for every route and role, generated from app/access/matrix.py."
+    },
+    "V8.1.2": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "docs/ACCESS_MATRIX.md#4.",
+      "note": "Field-level rules: what each role sees of documents, the custody log, accounts and approvals."
+    },
+    "V8.2.1": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/access/matrix.py",
+      "note": "Every route is in the matrix and every guarded route runs current_actor; a test sends every route as every role (tests/app/test_access_matrix.py)."
+    },
+    "V8.2.2": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/cases/service.py",
+      "note": "Case data needs membership of that case with an allowed role (require_member); a member of another case is refused on every case route (IDOR test)."
+    },
+    "V8.2.3": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/access/matrix.py",
+      "note": "Auditors get event metadata only, Admins get account data without secrets, content only for IO, Supervisor and Court Clerk members (docs/ACCESS_MATRIX.md section 4)."
+    },
+    "V8.3.1": {
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/cases/service.py",
+      "note": "All checks are in the API; the web UI only hides what a role cannot use."
     }
   }
 }

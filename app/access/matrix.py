@@ -1,0 +1,118 @@
+"""The access matrix (Phase 17, ASVS V8.1.1): one row per API route, one column per role.
+
+This list is the single source for `docs/ACCESS_MATRIX.md` (tools/access_matrix.py) and for
+`tests/app/test_access_matrix.py`, which sends every route as every role and checks each cell. A
+route that is not listed here fails the route test, so no new route can skip the access check.
+
+Kinds of row:
+- public: no sign-in (health checks only).
+- sign-in: the sign-in steps; each step checks its own session stage (app/auth).
+- role: any signed-in user whose account role is in `roles`.
+- case: a member of the case acting with their case role, which must be in `roles`. A user who
+  is not a member of that case is refused, whatever their role (IDOR row of the test). An Admin
+  is never a case member (D13, D140).
+- approval: the two-person rules in app/access/approvals.py; `roles` are the roles that may act
+  in the test's set-up (an account request asked by another Admin).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+ROLES_ORDER = ("IO", "SUPERVISOR", "CLERK", "AUDITOR", "ADMIN")
+ALL = frozenset(ROLES_ORDER)
+READ = frozenset({"IO", "SUPERVISOR", "CLERK"})
+UPLOAD = frozenset({"IO", "SUPERVISOR"})
+MEMBERS = frozenset({"IO", "SUPERVISOR", "CLERK", "AUDITOR"})
+NONE: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class Row:
+    method: str
+    path: str
+    kind: str  # public, sign-in, role, case, approval
+    roles: frozenset[str]
+    what: str
+    rule: str = ""
+
+
+ROWS: tuple[Row, ...] = (
+    # health
+    Row("GET", "/health/live", "public", ALL, "Liveness check", "No data"),
+    Row("GET", "/health", "public", ALL, "Dependency health", "Names and status of services only"),
+    # sign-in (Phase 16)
+    Row("POST", "/auth/login", "sign-in", ALL, "Password step"),
+    Row("POST", "/auth/mfa", "sign-in", ALL, "Code step", "Needs the password step's session"),
+    Row("POST", "/auth/enrol/start", "sign-in", ALL, "Set up the authenticator app", "First sign-in only"),
+    Row("POST", "/auth/enrol/confirm", "sign-in", ALL, "Confirm the app, get backup codes", "First sign-in only"),
+    Row("POST", "/auth/logout", "sign-in", ALL, "Sign out"),
+    Row("POST", "/auth/logout-all", "sign-in", ALL, "Sign out on all devices", "Own sessions only"),
+    Row("POST", "/auth/password", "sign-in", ALL, "Change own password", "Needs the current password"),
+    Row("GET", "/auth/me", "sign-in", ALL, "Own account"),
+    # cases
+    Row("POST", "/cases", "role", frozenset({"IO"}), "Create a case", "The creator becomes its first member"),
+    Row("GET", "/cases", "role", ALL, "List cases", "Only cases the user is a member of; empty for an Admin"),
+    Row("GET", "/cases/{case_id}/members", "case", MEMBERS, "List members of a case", "No document data"),
+    Row("POST", "/cases/{case_id}/members", "case", UPLOAD, "Add a member",
+        "An existing, enabled account, with its account role; never ADMIN"),
+    # evidence
+    Row("POST", "/cases/{case_id}/documents", "case", UPLOAD, "Upload a document"),
+    Row("POST", "/documents/{document_id}/versions", "case", UPLOAD, "Add a version", "Needs a reason"),
+    Row("GET", "/cases/{case_id}/documents", "case", READ, "List documents of a case"),
+    Row("GET", "/documents/{document_id}", "case", READ, "Document detail"),
+    Row("GET", "/documents/{document_id}/versions/{version_no}/pages/{page_no}", "case", READ, "Page image"),
+    # OCR and fields
+    Row("POST", "/documents/{document_id}/versions/{version_no}/ocr", "case", UPLOAD, "Start OCR"),
+    Row("GET", "/documents/{document_id}/ocr-jobs", "case", READ, "List OCR jobs"),
+    Row("GET", "/ocr-jobs/{job_id}", "case", READ, "OCR job status"),
+    Row("GET", "/ocr-jobs/{job_id}/result", "case", READ, "OCR text", "Document content"),
+    Row("GET", "/ocr-jobs/{job_id}/fields", "case", READ, "Extracted fields", "Document content"),
+    # verify
+    Row("POST", "/documents/{document_id}/versions/{version_no}/verify", "case", READ, "Check a copy"),
+    Row("GET", "/documents/{document_id}/verifications", "case", READ, "List checks of a document"),
+    Row("GET", "/verifications/{verification_id}", "case", READ, "Check result"),
+    Row("POST", "/verifications/{verification_id}/rerun", "case", READ, "Run a check again"),
+    Row("GET", "/verifications/{verification_id}/values", "case", READ, "Copy's values next to the original's",
+        "Document content"),
+    Row("GET", "/verifications/{verification_id}/pages/{page_no}", "case", READ, "Page image of a copy"),
+    # custody log (Phase 17)
+    Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
+        "IDs, hashes and metadata only, never content"),
+    # account administration (Phase 17)
+    Row("GET", "/admin/users", "role", frozenset({"ADMIN"}), "List accounts", "No password or second-factor data"),
+    Row("POST", "/admin/users/{username}/disable", "role", frozenset({"ADMIN"}), "Disable an account",
+        "Ends its sessions; not on own account"),
+    Row("POST", "/admin/users/{username}/enable", "role", frozenset({"ADMIN"}), "Enable an account",
+        "Not on own account"),
+    Row("POST", "/admin/users/{username}/unlock", "role", frozenset({"ADMIN"}), "Unlock an account"),
+    Row("POST", "/admin/users/{username}/role", "role", frozenset({"ADMIN"}), "Set the IO, CLERK or AUDITOR role",
+        "SUPERVISOR and ADMIN need /approvals; not on own account"),
+    # two-person approvals (Phase 17)
+    Row("POST", "/approvals", "approval", frozenset({"ADMIN"}), "Ask for an account action",
+        "Account actions: an Admin asks. Case actions (from Phase 21): an IO or Supervisor of the case asks"),
+    Row("GET", "/approvals", "role", ALL, "List requests", "Only own requests and requests the user may decide"),
+    Row("GET", "/approvals/{request_id}", "approval", frozenset({"SUPERVISOR", "ADMIN"}), "One request",
+        "The person who asked, or someone who may decide it"),
+    Row("POST", "/approvals/{request_id}/approve", "approval", frozenset({"SUPERVISOR", "ADMIN"}), "Approve",
+        "A different person; never the one who asked or the account it is about"),
+    Row("POST", "/approvals/{request_id}/reject", "approval", frozenset({"SUPERVISOR", "ADMIN"}), "Reject",
+        "Same as approve"),
+    Row("POST", "/approvals/{request_id}/cancel", "approval", NONE, "Cancel", "Only the person who asked"),
+    Row("POST", "/approvals/{request_id}/execute", "approval", NONE, "Carry out, once, before expiry",
+        "Only the person who asked"),
+)
+
+# What each role sees of the data it may read (ASVS V8.1.2, V8.2.3: field-level rules).
+FIELD_RULES: tuple[tuple[str, str], ...] = (
+    ("Document content (page images, OCR text, extracted fields, a copy's values)",
+     "IO, Supervisor and Court Clerk members of the case only. Never an Auditor or an Admin."),
+    ("Document metadata (title, type, hashes, sizes, versions)", "The same members as content."),
+    ("Custody log entries", "Auditors only: IDs, hashes, sizes, event types, user names, times, addresses, reasons. "
+     "Events never hold document content."),
+    ("Accounts", "Admins see user name, display name, role, disabled, locked, second factor set up, dates. "
+     "Never password hashes, TOTP secrets or backup codes."),
+    ("Approval requests", "The person who asked and the people who may decide it. A temporary password from a "
+     "reset is shown once, to the person who carried it out, and is never stored."),
+    ("Case members", "Any member of the case: user names and case roles only."),
+)
