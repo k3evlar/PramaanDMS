@@ -538,7 +538,7 @@ def test_seed_demo_makes_enrolled_accounts_once(env: Env) -> None:
 
     out = io.StringIO()
     made = cli.seed_demo(env.sf, AUTH_KEY, out)
-    assert made == ["USR-IO-4491", "USR-SHO-1002", "USR-CLK-8821", "USR-AUD-3004"]
+    assert made == ["USR-IO-4491", "USR-SHO-1002", "USR-CLK-8821", "USR-AUD-3004", "USR-ADM-0001"]
     text = out.getvalue()
     password = re.search(r"USR-CLK-8821 .*?\n  password:\s+(\S+)\n  TOTP secret:\s+(\S+)", text, re.S)
     assert password
@@ -550,7 +550,7 @@ def test_seed_demo_makes_enrolled_accounts_once(env: Env) -> None:
     again = io.StringIO()
     assert cli.seed_demo(env.sf, AUTH_KEY, again) == []
     assert "exists" in again.getvalue()
-    assert [e.event_type for e in env.events()].count("auth.user_created") == 4
+    assert [e.event_type for e in env.events()].count("auth.user_created") == 5
 
 
 def test_cli_create_user_reads_the_password_from_the_prompt(monkeypatch: pytest.MonkeyPatch, env: Env) -> None:

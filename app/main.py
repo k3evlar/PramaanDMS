@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from . import errors
 from .access.admin_api import router as admin_router
+from .access.approvals_api import router as approvals_router
 from .auth.api import router as auth_router
 from .auth.csrf import csrf_guard
 from .cases.api import router as cases_router
@@ -129,6 +130,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(verify_router)
     app.include_router(custody_router)  # Phase 17: Auditors read the custody log
     app.include_router(admin_router)  # Phase 17: Admins manage accounts, never evidence
+    app.include_router(approvals_router)  # Phase 17: the two-person rule
 
     log.info("api started", extra={"version": APP_VERSION, "commit": s.build_commit, "env": s.env})
     return app

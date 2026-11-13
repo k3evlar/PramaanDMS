@@ -332,23 +332,30 @@ def change_password(sf: sessionmaker[Session], token: str, current: str, new: st
     raise failure
 
 
-def admin_reset(sf: sessionmaker[Session], username: str, *, by: Actor, now: datetime) -> str:
+def reset_in_session(s: Session, username: str, *, by: Actor, now: datetime,
+                     extra: dict[str, Any] | None = None) -> str:
     """Lost password or lost phone: a random temporary password, the second factor and backup codes
     cleared (set up again at the next sign-in), every session ended. Returns the temporary password,
-    to hand to the user in person. The user should change it after signing in."""
+    to hand to the user in person. Since Phase 17 this runs only through an approved two-person
+    request (app/access/approvals.py, action account.reset)."""
     temp = secrets.token_urlsafe(12)
-    with sf() as s, s.begin():
-        u = s.scalar(select(User).where(User.username == username))
-        if u is None:
-            raise ValueError(f"no user {username}")
-        u.password_hash, u.password_changed_at = passwords.hash_password(temp), now
-        u.totp_secret_enc, u.totp_last_step, u.mfa_enrolled = None, None, False
-        u.failed_attempts, u.locked_until = 0, None
-        s.execute(update(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None)).values(used_at=now))
-        n = s.execute(update(AuthSession).where(AuthSession.user_id == u.id, AuthSession.revoked_at.is_(None))
-                      .values(revoked_at=now)).rowcount or 0
-        record(s, "auth.user_reset", by, details={"user": username, "sessions_ended": n})
+    u = s.scalar(select(User).where(User.username == username))
+    if u is None:
+        raise ValueError(f"no user {username}")
+    u.password_hash, u.password_changed_at = passwords.hash_password(temp), now
+    u.totp_secret_enc, u.totp_last_step, u.mfa_enrolled = None, None, False
+    u.failed_attempts, u.locked_until = 0, None
+    s.execute(update(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None)).values(used_at=now))
+    n = s.execute(update(AuthSession).where(AuthSession.user_id == u.id, AuthSession.revoked_at.is_(None))
+                  .values(revoked_at=now)).rowcount or 0
+    record(s, "auth.user_reset", by, details={"user": username, "sessions_ended": n, **(extra or {})})
     return temp
+
+
+def admin_reset(sf: sessionmaker[Session], username: str, *, by: Actor, now: datetime) -> str:
+    """`reset_in_session` in its own transaction (tests and the approval executor's building block)."""
+    with sf() as s, s.begin():
+        return reset_in_session(s, username, by=by, now=now)
 
 
 def set_disabled(sf: sessionmaker[Session], username: str, disabled: bool, *, by: Actor, now: datetime) -> int:
