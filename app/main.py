@@ -22,9 +22,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import errors
+from .access.admin_api import router as admin_router
 from .auth.api import router as auth_router
 from .auth.csrf import csrf_guard
 from .cases.api import router as cases_router
+from .custody.api import router as custody_router
 from .config import Settings, get_settings
 from .db import get_engine, make_session_factory, utcnow
 from .evidence.api import router as evidence_router
@@ -125,6 +127,8 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(evidence_router)
     app.include_router(ocr_router)
     app.include_router(verify_router)
+    app.include_router(custody_router)  # Phase 17: Auditors read the custody log
+    app.include_router(admin_router)  # Phase 17: Admins manage accounts, never evidence
 
     log.info("api started", extra={"version": APP_VERSION, "commit": s.build_commit, "env": s.env})
     return app

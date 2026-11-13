@@ -60,6 +60,14 @@ class Api:
     def as_user(self, user: str, role: str) -> dict[str, str]:
         return {"X-Pramaan-User": user, "X-Pramaan-Role": role}
 
+    def account(self, user: str, role: str) -> None:
+        """An account for `user` (Phase 17: only real accounts can be added to a case). Idempotent."""
+        from app.auth.models import User
+
+        with self.sf() as s, s.begin():
+            if s.scalar(select(User.id).where(User.username == user)) is None:
+                s.add(User(username=user, display_name=user, role=role, password_hash="not-a-hash"))
+
     def events(self, event_type: str | None = None) -> list[CustodyEvent]:
         with self.sf() as s:
             q = select(CustodyEvent).order_by(CustodyEvent.id)

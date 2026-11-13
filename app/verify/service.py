@@ -30,7 +30,7 @@ from ..access.identity import READ_ROLES, Actor
 from ..cases.service import require_member
 from ..config import Settings
 from ..custody.events import record
-from ..errors import ApiError
+from ..errors import AccessDenied, ApiError
 from ..evidence.filetypes import Limits, RejectedFile, inspect
 from ..evidence.intake import Digest, digest
 from ..evidence.models import Document, DocumentVersion, StorageObject, Verdict
@@ -135,6 +135,8 @@ class VerifyService:
                 require_member(s, actor, case_id, READ_ROLES)
             except ApiError as e:
                 self._reject(actor, e.code, client_ip, case_id, document_id)
+                if isinstance(e, AccessDenied):
+                    e.logged = True  # verify.rejected already records it
                 raise
             v = s.scalar(select(DocumentVersion).where(DocumentVersion.document_id == document_id,
                                                        DocumentVersion.version_no == version_no))

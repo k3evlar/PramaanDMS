@@ -28,6 +28,8 @@ USER_RE = re.compile(r"^[A-Za-z0-9._-]{3,64}$")  # REQUIREMENTS.md 4.1, username
 CREATE_CASE_ROLES = frozenset({"IO"})
 UPLOAD_ROLES = frozenset({"IO", "SUPERVISOR"})
 READ_ROLES = frozenset({"IO", "SUPERVISOR", "CLERK"})  # Auditor and Admin see no document data
+AUDIT_ROLES = frozenset({"AUDITOR"})  # read the custody log, never content (Phase 17)
+ADMIN_ROLES = frozenset({"ADMIN"})  # manage accounts; no evidence content (D13)
 ADD_MEMBER_ROLES = frozenset({"IO", "SUPERVISOR"})
 ADDABLE_ROLES = frozenset({"IO", "SUPERVISOR", "CLERK", "AUDITOR"})
 

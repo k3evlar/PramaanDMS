@@ -31,7 +31,11 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                "auth.mfa_enrolled", "auth.backup_code_used", "auth.login_succeeded", "auth.session_expired",
                "auth.logout", "auth.logout_all", "auth.user_created", "auth.unlocked",
                "auth.password_changed", "auth.password_change_failed", "auth.user_reset", "auth.user_disabled",
-               "auth.user_enabled", "auth.sessions_ended", "auth.backup_codes_replaced")
+               "auth.user_enabled", "auth.sessions_ended", "auth.backup_codes_replaced",
+               # Phase 17: refused access, custody log reads, account administration, two-person approvals
+               "access.denied", "custody.searched", "admin.users_listed", "auth.role_changed",
+               "approval.requested", "approval.approved", "approval.rejected", "approval.cancelled",
+               "approval.executed")
 
 
 class CustodyEvent(Base):

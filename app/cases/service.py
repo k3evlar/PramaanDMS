@@ -12,8 +12,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from ..access.identity import ADD_MEMBER_ROLES, ADDABLE_ROLES, CREATE_CASE_ROLES, USER_RE, Actor
 from ..custody.events import record
-from ..errors import ApiError
+from ..errors import AccessDenied, ApiError
 from ..validation import InvalidText, clean_text
+from ..auth.models import User
 from .models import ROLES, Case, CaseMember
 
 
@@ -30,15 +31,15 @@ def require_member(s: Session, actor: Actor, case_id: uuid.UUID, allowed: frozen
         raise ApiError(404, "case_not_found", "No such case.")
     member = s.get(CaseMember, (case_id, actor.user_id))
     if member is None or member.role != actor.role:
-        raise ApiError(403, "not_a_member", "You are not a member of this case.")
+        raise AccessDenied("not_a_member", "You are not a member of this case.", actor, case_id)
     if actor.role not in allowed:
-        raise ApiError(403, "role_not_allowed", "Your role cannot do this.")
+        raise AccessDenied("role_not_allowed", "Your role cannot do this.", actor, case_id)
     return case
 
 
 def create_case(sf: sessionmaker[Session], actor: Actor, title: str, client_ip: str | None) -> Case:
     if actor.role not in CREATE_CASE_ROLES:
-        raise ApiError(403, "role_not_allowed", "Only an Investigating Officer can create a case.")
+        raise AccessDenied("role_not_allowed", "Only an Investigating Officer can create a case.", actor)
     try:
         title = clean_text(title, field="title", max_len=200)
     except InvalidText as e:
@@ -82,6 +83,13 @@ def add_member(sf: sessionmaker[Session], actor: Actor, case_id: uuid.UUID, user
         raise ApiError(422, "invalid_request", "role must be one of " + ", ".join(sorted(ADDABLE_ROLES)) + ".")
     with sf() as s, s.begin():
         require_member(s, actor, case_id, ADD_MEMBER_ROLES)
+        # Phase 17 (D140): only a real, enabled account, acting with its account role. Role grants
+        # happen on the account, under the two-person rule, never through case membership.
+        account = s.scalar(select(User).where(User.username == user_id))
+        if account is None or account.disabled:
+            raise ApiError(422, "no_such_account", "There is no active account with that user name.")
+        if account.role != role:
+            raise ApiError(422, "role_mismatch", f"That account has the role {account.role}; add it with that role.")
         if s.get(CaseMember, (case_id, user_id)) is not None:
             raise ApiError(409, "already_a_member", "That user is already a member of this case.")
         member = CaseMember(case_id=case_id, user_id=user_id, role=role)

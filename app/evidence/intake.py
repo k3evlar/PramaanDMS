@@ -33,7 +33,7 @@ from ..access.identity import UPLOAD_ROLES, Actor
 from ..cases.service import require_member
 from ..config import Settings
 from ..custody.events import record
-from ..errors import ApiError
+from ..errors import AccessDenied, ApiError
 from ..validation import InvalidText, clean_filename, clean_text
 from .filetypes import Limits, RejectedFile, inspect
 from .models import DOC_TYPES, Document, DocumentVersion, StorageObject
@@ -113,6 +113,8 @@ class IntakeService:
                 known_case = case_id if e.code != "case_not_found" else None
                 self._reject(actor, e.code, client_ip, case_id=known_case, document_id=document_id,
                              extra=None if known_case else {"requested_case": str(case_id)})
+                if isinstance(e, AccessDenied):
+                    e.logged = True  # upload.rejected already records it
                 raise
 
     # -- storage then database ------------------------------------------------------------

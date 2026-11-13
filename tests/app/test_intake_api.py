@@ -34,6 +34,7 @@ def new_case(api: Api, user: tuple[str, str] = IO) -> str:
 
 
 def add(api: Api, case_id: str, user_id: str, role: str, by: tuple[str, str] = IO) -> None:
+    api.account(user_id, role)
     r = api.client.post(f"/cases/{case_id}/members", json={"user_id": user_id, "role": role}, headers=api.as_user(*by))
     assert r.status_code == 201, r.text
 
