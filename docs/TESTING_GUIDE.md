@@ -155,6 +155,8 @@ All copy paths are under `dataset_v3\`. These 11 copies were run end to end on t
 | same | `tampered\STM-0052\STM-0052-8498d0605c.pdf` | sentence added | Tampered (Minor) |
 
 **What you should see:**
+- **Pick the matching original.** A copy is always compared with the document you chose, so check a copy of FIR-0038 against FIR-0038. Upload each original with its real type: `FIR-...` is FIR, `CS-...` is Charge sheet, `STM-...` is Statement.
+- **Photos can say Inconclusive.** When a field on a photo cannot be read clearly, the answer is Inconclusive ("can't be sure"), not Tampered. On the validation set about 37% of copies were Inconclusive, mostly photos.
 - **Timing:** a copy that needs reading takes about 12 to 18 seconds. The first verify after the worker starts takes about 100 seconds while it loads the models.
 - **Results** for an original you upload fresh should match the table.
 - **Re-run:** gives the same result.

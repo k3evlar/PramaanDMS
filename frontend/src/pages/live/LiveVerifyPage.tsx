@@ -120,7 +120,10 @@ const CopyForm: React.FC<{ documentId: string; onChangeDocument: () => void }> =
 
   const add = (list: FileList | null) => {
     if (!list) return;
-    setFiles((old) => [...old, ...Array.from(list)]);
+    // Copy now: the input is cleared right after this call (so the same file can be chosen again),
+    // and in Chrome clearing it empties this same FileList before React runs the state update.
+    const picked = Array.from(list);
+    setFiles((old) => [...old, ...picked]);
     setProblem(null);
   };
 

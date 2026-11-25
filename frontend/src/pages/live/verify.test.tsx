@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import type { Role } from '../../types';
@@ -170,6 +170,28 @@ describe('verify a copy', () => {
     const form = calls.find((c) => c.method === 'POST')!.body as FormData;
     expect((form.getAll('files') as File[]).map((x) => x.name)).toEqual(['page1.jpg', 'page2.jpg']);
     expect(form.get('redacted')).toBe('false');
+  });
+
+  it('keeps the chosen files when the browser empties the file list as the input is cleared (Chrome)', async () => {
+    // Chrome empties input.files when the input's value is reset. The form resets it right after a
+    // pick (so the same file can be chosen again), so it must copy the files at once: React may run
+    // the state update later, when other updates are pending (two picks in a row here).
+    routes['GET /api/documents/d1'] = () => ({ body: DOC });
+    renderAt('/verify?document=d1', '/verify', <LiveVerifyPage />);
+    await screen.findByRole('link', { name: 'FIR 142/2026' });
+    const input = screen.getByLabelText('Choose files', { selector: 'input' }) as HTMLInputElement;
+    let live: File[] = [new File(['a'], 'page1.jpg', { type: 'image/jpeg' })];
+    Object.defineProperty(input, 'files', { configurable: true, get: () => live });
+    Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: () => { live.length = 0; } });
+    act(() => {
+      fireEvent.change(input);
+      live = [new File(['b'], 'page2.jpg', { type: 'image/jpeg' })];
+      fireEvent.change(input);
+    });
+    const list = await screen.findByRole('list', { name: 'Files to send' });
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      expect.stringContaining('page1.jpg'), expect.stringContaining('page2.jpg'),
+    ]);
   });
 
   it('stops a mixed set before sending and shows the server refusal in plain words', async () => {
