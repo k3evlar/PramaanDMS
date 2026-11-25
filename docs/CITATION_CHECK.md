@@ -101,4 +101,6 @@ Checked on 24 October 2026 by web search. The official texts (indiacode.nic.in, 
 
 The dataset uses these numbers as example values only (D38). Until the last row is verified, the paper must not describe them as the correct sections for each offence.
 
+Update 2026-11-25: every number in the last row, plus 303, 304, 351 and BSA section 63, was checked by machine against archived byte copies of the official MHA PDFs. All match their dataset use: see `docs/LEGAL_TEXT_CHECK.md`. That is not a person's confirmation; the line below is still for a team member.
+
 Legal facts confirmation: ______________________ (name), date ____________
