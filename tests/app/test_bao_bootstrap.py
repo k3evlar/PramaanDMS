@@ -134,3 +134,30 @@ def test_stops_when_initialised_but_the_unseal_key_is_gone(tmp_path: Path, monke
     (tmp_path / "bootstrap/unseal.key").unlink()
     fake.sealed = True
     assert run(fake, tmp_path, monkeypatch) == 1
+
+
+def test_an_unwritable_folder_stops_before_initialising(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Review finding 6: the unseal key is shown once; never initialise if it cannot be kept."""
+    fake = FakeBao()
+
+    def no_write(path, text):  # type: ignore[no-untyped-def]
+        raise PermissionError("read-only")
+
+    monkeypatch.setattr(bootstrap, "_write_private", no_write)
+    assert run(fake, tmp_path, monkeypatch) == 1
+    assert fake.initialized is False
+
+
+def test_service_tokens_have_no_default_policy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    created: list[dict] = []  # type: ignore[type-arg]
+    fake = FakeBao()
+    original = fake.handler
+
+    def spy(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/v1/auth/token/create":
+            created.append(json.loads(req.content))
+        return original(req)
+
+    fake.handler = spy  # type: ignore[method-assign]
+    assert run(fake, tmp_path, monkeypatch) == 0
+    assert len(created) == 2 and all(c["no_default_policy"] is True for c in created)

@@ -42,6 +42,17 @@ class JobFailed(Exception):
     """A permanent failure with a short, data-free message for the job record."""
 
 
+def read_checked(store: ObjectStore, key: str, version: str, what: str) -> bytes:
+    """Read a stored object; an encrypted object that fails its integrity check is a permanent
+    failure named as such, not a storage outage to retry (Phase 18 review, finding 1)."""
+    from ..crypto.envelope import IntegrityError_
+
+    try:
+        return store.read(key, version)
+    except IntegrityError_:
+        raise JobFailed(f"stored {what} failed its integrity check (changed or swapped in storage)") from None
+
+
 @lru_cache(maxsize=4)
 def engine_for(name: str) -> Any:
     """Each engine is built once per worker process (models load once, not once per job)."""
@@ -91,7 +102,7 @@ def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore
         storage_version, input_key = obj.version_id, job.input_key  # type: ignore[union-attr]
 
     try:
-        data = originals.read(key, storage_version)
+        data = read_checked(originals, key, storage_version, "original")
         if hashlib.sha256(data).hexdigest() != sha:
             raise JobFailed("stored original does not match its recorded SHA-256")
         prefix = f"ocr/{version_id}/{input_key[:16]}"

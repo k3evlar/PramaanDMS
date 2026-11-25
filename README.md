@@ -11,20 +11,22 @@ git clone <repo-url> pramaan-dms
 cd pramaan-dms
 python tools/setup_env.py                 # once: creates .env and docker/secrets/ with random secrets
 docker compose up -d --build --wait       # builds and starts all services, waits until healthy
-docker compose ps                         # all 8 services should show "healthy"
+docker compose ps                         # all 8 services "healthy"; migrate, storage-init, openbao-init "Exited (0)"
 docker compose exec api python -m app.health_cli    # full dependency report, exit code 0 when all pass
 ```
 
 Then make accounts and sign in (Phase 16, D136). There are no default accounts:
 
 ```
-docker compose exec -T api python -m app.auth.cli seed-demo > data/demo_accounts.txt   # the four demo accounts
+docker compose exec -T api python -m app.auth.cli seed-demo > data/demo_accounts.txt   # the five demo accounts
 docker compose exec api python -m app.auth.cli create-user USR-IO-5120 "Insp. S. Iyer" IO  # or one real account (asks for a password)
 ```
 
 `seed-demo` writes each demo account's password, TOTP secret, setup QR code and backup codes once into `data/demo_accounts.txt` (git-ignored). Add each TOTP secret to an authenticator app (Google Authenticator, Microsoft Authenticator, FreeOTP and others), then open http://127.0.0.1:8080 and sign in with the user name, the password and the 6-digit code. An account made with `create-user` sets up its authenticator app at the first sign-in and gets ten backup codes. Other admin commands: `unlock`, `disable`, `enable`, `end-sessions` (see `app/auth/cli.py`). Since Phase 17 the tool makes only IO, Court Clerk and Auditor accounts (and the first Admin). Granting Supervisor or Admin and resetting a lost password or phone need two people: an Admin asks under `/approvals`, a different Supervisor or Admin approves, then the Admin carries it out (D141). `seed-demo` also makes the demo Admin `USR-ADM-0001`.
 
-On an `.env` made before Phase 16, run `python tools/setup_env.py --add-missing` once (it adds `PRAMAAN_AUTH_SECRET_KEY` and the session settings). Sessions end after 15 idle minutes and 8 hours after sign-in; 5 wrong passwords or codes in a row lock an account for 15 minutes.
+Sessions end after 15 idle minutes and 8 hours after sign-in; 5 wrong passwords or codes in a row lock an account for 15 minutes.
+
+**Keys and encryption (Phase 18, `docs/KEY_MANAGEMENT.md`).** Every stored file and every database row with document content is encrypted (AES-256-GCM, one data key each, wrapped by a key that never leaves OpenBao). No key is in `.env`. At every start the short job `openbao-init` unseals OpenBao and gives the API and the worker their own tokens; on the first start it creates the keys. **Back up two things, or the encrypted evidence is lost for good:** the Docker volume `pramaan_baodata` and the file `docker/secrets/openbao/bootstrap/unseal.key` (git-ignored; keep it apart from the data backup and off the laptop). On an `.env` made before Phase 18, run `python tools/setup_env.py --add-missing` once (it creates the `docker/secrets/openbao/` folders) and remove any `PRAMAAN_AUTH_SECRET_KEY`, `PRAMAAN_FIELD_HMAC_KEY`, `PRAMAAN_RECORD_SIGNING_KEY` and `PRAMAAN_OPENBAO_TOKEN` lines; files stored before Phase 18 are encrypted with `docker compose exec api python -m app.crypto.migrate`.
 
 ### Web UI
 

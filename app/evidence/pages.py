@@ -60,7 +60,12 @@ def render_page(sf: sessionmaker[Session], store: ObjectStore, actor: Actor, doc
                details={"version_no": version_no, "page": page_no})
         key, storage_version, sha, media = obj.object_key, obj.version_id, v.sha256, v.media_type  # type: ignore[union-attr]
 
-    data = store.read(key, storage_version)
+    from ..crypto.envelope import IntegrityError_
+
+    try:
+        data = store.read(key, storage_version)
+    except IntegrityError_:
+        raise ApiError(409, "original_changed", "The stored original failed its integrity check (changed or swapped in storage).") from None
     if hashlib.sha256(data).hexdigest() != sha:
         raise ApiError(409, "original_changed", "The stored original does not match its recorded SHA-256.")
     return to_png(data, media, page_no)

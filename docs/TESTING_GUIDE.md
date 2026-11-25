@@ -10,7 +10,7 @@ Commands are for PowerShell in the project folder. `pytest ...` below is short f
 
 ```
 cd C:\ANSH\Work\Projects\Pramaan
-docker compose up -d --wait            # starts all 8 services, waits until healthy
+docker compose up -d --wait            # starts all 8 services (plus 3 short setup jobs), waits until healthy
 docker compose ps                      # every service should say "healthy"
 docker compose exec api python -m app.health_cli    # all dependency checks "ok"
 ```
@@ -265,6 +265,44 @@ These tests:
 - use another signing key;
 and check that every case is refused.
 
+## 11b. Encryption at rest and keys (Phase 18)
+
+**What it does:**
+- Every stored file (originals, verify copies, cleaned page images) is encrypted with its own key before it reaches storage.
+- Database rows that repeat document content are encrypted the same way: OCR text, extracted fields and fingerprint records.
+- The keys are wrapped by a master key that never leaves OpenBao.
+- Rotating that master key needs two people. Every key use is logged.
+
+**Try it:**
+1. **Stored files are unreadable.** After uploading a document, run this in PowerShell. It reads every stored file straight from storage, without decrypting:
+   ```
+   docker compose exec -T api python -c "from app.config import load_settings; from app.evidence.storage import S3ObjectStore; s=S3ObjectStore.from_settings(load_settings()); p=s._s3.get_paginator('list_object_versions'); [print(v['Key'][:40], s.read(v['Key'], v['VersionId'])[:8]) for pg in p.paginate(Bucket=s.bucket) for v in pg.get('Versions', [])]"
+   ```
+   ✅ Every line ends with `b'PRMENC1
+'` (the encryption header), never `b'%PDF-'`.
+2. **The app still shows them.** Open the document page as USR-IO-4491. ✅ The page image appears, decrypted for an allowed reader.
+3. **The database holds no document text.** Run:
+   ```
+   docker compose exec -T postgres pg_dump -U pramaan_admin -d pramaan --data-only --schema=pramaan | findstr /i Rajkhet
+   ```
+   ✅ No output: the place name from FIR-0038 is not in any table.
+4. **Key use is logged.** Open this address as USR-AUD-3004: `http://127.0.0.1:8080/api/custody/events?event_type=key.` ✅ After a rotation, a `key.rotated` event appears. Every wrap and unwrap is in the `key_usage` table:
+   ```
+   docker compose exec -T postgres psql -U pramaan_admin -d pramaan -c "select operation, count(*) from pramaan.key_usage group by 1"
+   ```
+5. **Rotation needs two people.** In the browser console (section 10):
+   1. Admin window: `api('/approvals', {action: 'key.rotate', target: 'pramaan-kek', reason: 'Testing key rotation'})`
+   2. Supervisor window: `api('/approvals/<id>/approve', {note: 'ok'})`
+   3. Admin window: `api('/approvals/<id>/execute', {})`
+   ✅ The result shows the new key version and how many data keys were re-wrapped. Every page still opens.
+6. **Keys survive a restart.**
+   1. Run `docker compose down`, then `docker compose up -d --wait`.
+   2. ✅ `docker compose logs openbao-init` shows "unsealed" and "ready", and documents still open.
+
+**Automated tests:**
+- `pytest tests/app/test_crypto.py tests/app/test_crypto_dbfield.py tests/app/test_crypto_rotate_migrate.py tests/app/test_bao_bootstrap.py -q`
+- Background: `docs/KEY_MANAGEMENT.md`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
@@ -319,7 +357,6 @@ These re-run the experiments behind `docs/RESULTS.md`. They take from minutes to
 ## 15. Not built yet
 
 These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
-- encryption at rest (18);
 - sealing and timestamps (19);
 - the transparency log (20);
 - legal hold, archive and the custody timeline screen (21);

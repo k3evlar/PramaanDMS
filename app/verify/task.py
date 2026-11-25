@@ -36,7 +36,7 @@ from ..evidence.storage import ObjectStore
 from ..legalhash.fingerprint import key_id
 from ..legalhash.models import DONE, FAILED, FINISHED, QUEUED, RUNNING, FieldMap, OcrResult, ProcessingJob
 from ..legalhash.ocr_config import PREPROCESS_VERSION, PreprocessConfig
-from ..legalhash.ocr_task import TRANSIENT, JobFailed, _set, engine_for, orientation_engine
+from ..legalhash.ocr_task import TRANSIENT, JobFailed, _set, engine_for, orientation_engine, read_checked
 from .models import Candidate, CandidateFieldMap
 from .record import base_record
 from .rules import MIN_CONF, VERIFY_RULES_VERSION, decide
@@ -131,7 +131,7 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
             raise JobFailed("the original has no field map made with the current field key")
         files = []
         for key, storage_version, sha, media in sources:
-            data = originals.read(key, storage_version)
+            data = read_checked(originals, key, storage_version, "candidate")
             if hashlib.sha256(data).hexdigest() != sha:
                 raise JobFailed("stored candidate does not match its recorded SHA-256")
             files.append((data, media))
@@ -168,7 +168,7 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
                 from ..legalhash.runtime import compare
 
                 okey, over, osha, omedia = orig_src
-                odata = originals.read(okey, over)
+                odata = read_checked(originals, okey, over, "original")
                 if hashlib.sha256(odata).hexdigest() != osha:
                     raise JobFailed("stored original does not match its recorded SHA-256")
                 o_imgs = [p[0] for p in load_pages(odata, omedia)]

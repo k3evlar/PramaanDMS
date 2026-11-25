@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Integer, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from ..crypto.dbfield import EncryptedJSON
 from ..db import Base, JSONType, UTCDateTime, utcnow
 
 DOC_TYPES = ("FIR", "STATEMENT", "CHARGESHEET")
@@ -88,7 +89,7 @@ class Fingerprint(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     document_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document_versions.id"), index=True)
     kind: Mapped[str] = mapped_column(String(32))
-    record: Mapped[dict[str, Any]] = mapped_column(JSONType)
+    record: Mapped[dict[str, Any]] = mapped_column(EncryptedJSON("fingerprints"))  # Phase 18: encrypted at rest
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

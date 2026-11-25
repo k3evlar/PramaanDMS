@@ -61,12 +61,23 @@ class BootstrapError(RuntimeError):
 
 
 def _write_private(path: Path, text: str) -> None:
+    """Write a file readable only by its owner from the moment it exists."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
-    try:
-        path.chmod(0o600)
-    except OSError:
-        pass
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def check_writable(folder: Path) -> None:
+    """Before initialising (which shows the unseal key once), make sure it can be kept (review finding 6)."""
+    for sub in ("bootstrap", "api", "worker"):
+        probe = folder / sub / ".write-check"
+        try:
+            _write_private(probe, "ok")
+            probe.unlink()
+        except OSError as e:
+            raise BootstrapError(f"cannot write to {sub}/ in the bootstrap folder ({type(e).__name__}); "
+                                 "fix its owner or permissions before the first start") from None
 
 
 class Bao:
@@ -101,6 +112,7 @@ def init_and_unseal(bao: Bao, folder: Path) -> str:
     boot = folder / "bootstrap"
     unseal_file, root_file = boot / "unseal.key", boot / "root.token"
     if not bao.call("GET", "sys/init").json()["initialized"]:
+        check_writable(folder)
         out = bao.call("PUT", "sys/init", {"secret_shares": 1, "secret_threshold": 1}).json()
         _write_private(unseal_file, out["keys_base64"][0])
         _write_private(root_file, out["root_token"])
@@ -166,8 +178,11 @@ def issue_tokens(bao: Bao, folder: Path) -> None:
             if look.status_code == 200 and policy in look.json()["data"].get("policies", []):
                 bao.call("POST", "auth/token/renew", {"token": current})
                 continue
+            if look.status_code == 200:  # a valid token with the wrong policy: revoke it before replacing
+                bao.call("POST", "auth/token/revoke", {"token": current}, ok=(400, 403))
         out = bao.call("POST", "auth/token/create", {"policies": [policy], "period": TOKEN_PERIOD, "renewable": True,
-                                                     "no_parent": True, "display_name": service}).json()
+                                                     "no_parent": True, "no_default_policy": True,
+                                                     "display_name": service}).json()
         _write_private(path, out["auth"]["client_token"])
         print(f"openbao: token for {service} issued")
 
@@ -182,7 +197,7 @@ def main() -> int:
             raise BootstrapError("OpenBao did not become active after unsealing")
         configure(bao)
         issue_tokens(bao, DIR)
-    except (BootstrapError, httpx.HTTPError, KeyError, ValueError) as e:
+    except (BootstrapError, httpx.HTTPError, KeyError, ValueError, OSError) as e:
         print(f"openbao bootstrap failed: {e}", file=sys.stderr)
         return 1
     print("openbao: ready")

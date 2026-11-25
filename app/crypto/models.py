@@ -6,8 +6,9 @@ object is the one used. Rows are never changed or deleted (the app role may only
 The stored location can differ from the reference location: the migration of files stored before
 Phase 18 writes the encrypted copy under a new key, and the row points from the old reference to it.
 
-key_usage: every wrap, unwrap, re-wrap, rotation and secret read, append-only. OpenBao's own audit
-log records the same calls on its side.
+key_usage: every wrap, unwrap and re-wrap of a stored file's data key, every KEK rotation and every
+read of a legacy plaintext file, append-only. Key uses for encrypted database rows and the reads of
+named secrets at start-up are recorded by OpenBao's audit log only.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Wrapped data keys and the key-use log (Phase 18).
 
 Two new tables: object_keys (one row per encrypted object, a new row per re-wrap) and key_usage
-(every wrap, unwrap, re-wrap, rotation and secret read). Both are append-only for the app role:
+(every wrap, unwrap and re-wrap of a stored file's data key, and every rotation). Both are append-only for the app role:
 it loses UPDATE, DELETE and TRUNCATE, like the custody log. Nothing else changes; reversible.
 
 Written from app/crypto/models.py, then checked against Alembic autogenerate.

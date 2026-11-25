@@ -18,7 +18,7 @@ Everything left to finish Pramaan DMS, as of 25 November 2026. Phases 1 to 17 ar
 | 1.4 | 10% human re-check of dataset labels (1,968 rows) | 4 | Automated checks already cover 100% of digital versions (0 failures, `dataset_v3/qa/report.md`). Alternative: an AI-assisted spot check of a stratified sample (2 rows per class per capture type, about 240 rows), with page images read, recorded in `recheck_10pct.csv` as reviewer "AI". The paper must not call it a human re-check | [C, alt] to do |
 | 1.5 | Real phone run and demo recording | 9 | Alternative: run the demo flow on the real stack in headless Chrome as a phone (390 x 844, touch) and record it to MP4 with ffmpeg; it uses the simulated photo copies. Label it "emulated phone". A real phone is still needed later for the Phase 23 exit criterion | [C, alt] to do |
 | 1.6 | 400 real phone and scanner captures | 10 | No honest machine alternative: synthetic photos are not real photos. **[Decide]** recommended: cut the real capture set, report every photo and scan result as "simulated capture", and record the cut in `PROGRESS.md`, `LIMITATIONS.md` and the paper. Better if possible: the team takes a small real set (for example 40 photos of 10 documents) so the paper has one real-capture row | [Decide], [T] optional |
-| 1.7 | Off-laptop copy of the registry signing key (`data/keys/`) and of `data/demo_accounts.txt` | 15, 16 | Alternative: no backup needed if the recovery path is written down. A lost registry key means a new key pair and a re-signed registry (`ml/registry/sign.py`). Lost demo accounts are reset through the two-person flow or re-seeded on a fresh database. To do: write this recovery path into `docs/KEY_MANAGEMENT.md` (Phase 18) | [C] |
+| 1.7 | Off-laptop copies of key material | 15, 16, 18 | Registry signing key and demo passwords: no backup needed, the recovery path is written down (`docs/KEY_MANAGEMENT.md` section 6). **But since Phase 18 the OpenBao volume and its unseal key must be backed up**: if either is lost, all encrypted evidence is unreadable for good | [T] backup needed |
 | 1.8 | How the model files (about 1.8 GB, not in git) reach another machine | 15 | Needed only for the fresh-machine install (Phase 28). **[Decide]** recommended: a GitHub release asset when you push; meanwhile any machine without them runs with the narrative check "could not verify" (D134) | [Decide] |
 | 1.9 | Merge phase branches to `main` | 8 to 17 | `phase-17` contains all of Phases 8 to 17 (36 commits ahead of `main`). Claude can fast-forward `main` locally when you say so | [Decide], then [C] |
 | 1.10 | Push to GitHub | all | Your call only (standing instruction: Claude never pushes) | [T] |
@@ -36,26 +36,18 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ## 3. Stage 4 security (Phases 18 to 22), gate M4 Secure core
 
-### Phase 18: Encryption and keys [C]
+### Phase 18: Encryption and keys: **done 2026-11-25** (PROGRESS.md)
 
-**Decisions first:**
-- [ ] [Decide] OpenBao keeps keys across restarts. Recommended: file storage in a Docker volume, unsealed at start from a git-ignored key file; production path documented. Today it runs in memory, so keys would vanish on restart.
-- [ ] [Decide] Originals already stored unencrypted. Recommended: write encrypted copies and point the database at them; the old plaintext objects stay under the 10-year compliance lock in the dev volume and are listed as "legacy plaintext". The alternative is resetting the dev volumes, which deletes all stored data.
-
-**Build:**
-- [ ] Key hierarchy: master key in OpenBao, key encryption keys, a data key per document
-- [ ] AES-256-GCM on every original before it reaches SeaweedFS
-- [ ] Field HMAC key and Ed25519 signing key moved into OpenBao
-- [ ] Key rotation with re-wrap of data keys, old keys kept for decrypt and verify only; rotation goes through the two-person rule (`key.rotate`, already registered)
-- [ ] Every key use logged
-- [ ] Migration that encrypts originals uploaded before this phase
-
-**Exit:**
-- [ ] Raw stored objects are unreadable
-- [ ] Rotation tested with no data loss
-- [ ] No keys in code or env files except the OpenBao bootstrap
-
-**Docs:** `docs/KEY_MANAGEMENT.md`, including the recovery path from item 1.7.
+- [x] Decided: OpenBao on disk; dev data reset (D145, D148)
+- [x] Key hierarchy, per-object data keys, AES-256-GCM on every original, copy and page image (D146)
+- [x] Field HMAC key, record signing key and sign-in secret in OpenBao, not in `.env`
+- [x] KEK rotation through the two-person rule with re-wrap; every key use logged
+- [x] Migration tool for files stored before Phase 18
+- [x] Document content in the database encrypted (threat T15, D147)
+- [x] Exit: raw objects unreadable; rotation with no data loss; no keys in code or env files
+- [x] `docs/KEY_MANAGEMENT.md`
+- [ ] [T] Back up the OpenBao volume `pramaan_baodata` and `docker/secrets/openbao/bootstrap/unseal.key`, apart from each other and off the laptop
+- [ ] [T] Second team member's review (an independent AI review was done and its findings fixed)
 
 ### Phase 19: Sealing [C]
 

@@ -369,7 +369,12 @@ def render_candidate_page(sf: sessionmaker[Session], store: ObjectStore, actor: 
                details={"candidate_id": str(c.id), "page": page_no})
         key, storage_version, sha, media = so.object_key, so.version_id, f["sha256"], f["media_type"]  # type: ignore[union-attr]
 
-    data = store.read(key, storage_version)
+    from ..crypto.envelope import IntegrityError_
+
+    try:
+        data = store.read(key, storage_version)
+    except IntegrityError_:
+        raise ApiError(409, "candidate_changed", "The stored copy failed its integrity check (changed or swapped in storage).") from None
     if hashlib.sha256(data).hexdigest() != sha:
         raise ApiError(409, "candidate_changed", "The stored copy does not match its recorded SHA-256.")
     return to_png(data, media, local)

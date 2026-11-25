@@ -1088,6 +1088,71 @@
       "phase": "17",
       "ref": "app/cases/service.py",
       "note": "All checks are in the API; the web UI only hides what a role cannot use."
+    },
+    "V11.1.1": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "docs/KEY_MANAGEMENT.md#5.",
+      "note": "Key management policy and lifecycle: generation, storage, use, rotation, retirement, recovery; designed in line with NIST SP 800-57 Part 1."
+    },
+    "V11.1.2": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "docs/KEY_MANAGEMENT.md#3.",
+      "note": "Inventory of every key and secret: algorithm, where kept, who uses it, what it protects, rotation."
+    },
+    "V11.2.1": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/envelope.py",
+      "note": "AES-256-GCM from pyca cryptography and OpenBao Transit; Argon2id from argon2-cffi; no home-made cipher."
+    },
+    "V11.2.2": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/envelope.py",
+      "note": "Every encrypted object and row records its algorithm, KEK name and KEK version; the KEK rotates without rewriting files."
+    },
+    "V11.2.3": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "docs/KEY_MANAGEMENT.md#3.",
+      "note": "AES-256, HMAC-SHA-256, Ed25519 and SHA-256: at least 128-bit security."
+    },
+    "V11.3.1": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/envelope.py",
+      "note": "Only AES-256-GCM; no ECB, no RSA PKCS#1 v1.5 padding."
+    },
+    "V11.3.2": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/envelope.py",
+      "note": "AES-256-GCM only (files, database rows, TOTP secrets, Transit KEK)."
+    },
+    "V11.3.3": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/envelope.py",
+      "note": "Authenticated encryption: a changed, truncated or swapped object or row fails its tag check and is refused (tests/app/test_crypto.py)."
+    },
+    "V13.3.1": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/bootstrap.py",
+      "note": "OpenBao holds the KEK and the named secrets; created inside OpenBao, not in .env or compose; each service has its own token."
+    },
+    "V13.3.2": {
+      "status": "Done",
+      "phase": "18",
+      "ref": "app/crypto/bootstrap.py",
+      "note": "Least-privilege policies: the worker cannot rotate or read the sign-in secret, the API cannot read the field HMAC key (checked on a real OpenBao)."
+    },
+    "V14.2.4": {
+      "status": "Planned",
+      "phase": "21",
+      "note": "Encryption at rest, integrity checks and key-use logging are done (Phase 18, KEY_MANAGEMENT.md). Retention, legal hold and archive controls for sensitive data come with Phase 21."
     }
   }
 }

@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
+from ..crypto.dbfield import EncryptedJSON
 from ..db import Base, JSONType, UTCDateTime, utcnow
 
 
@@ -45,5 +46,5 @@ class CandidateFieldMap(Base):
     job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("processing_jobs.id"), unique=True)
     candidate_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("candidates.id"), index=True)
     key_id: Mapped[str] = mapped_column(String(32))
-    record: Mapped[dict[str, Any]] = mapped_column(JSONType)  # fields.extract output
+    record: Mapped[dict[str, Any]] = mapped_column(EncryptedJSON("candidate_field_maps"))  # encrypted (Phase 18)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

@@ -242,3 +242,77 @@ def test_openbao_client_speaks_transit_and_kv() -> None:
     with pytest.raises(KeyError_) as e:
         ks.rotate()
     assert "permission denied" not in str(e.value) and "403" in str(e.value)  # status only, no echoed details
+
+
+# ---- review fixes (Phase 18 review findings 1, 3, 4) ------------------------------------------
+
+def test_a_tampered_encrypted_original_is_reported_as_changed_not_as_an_outage() -> None:
+    from app.config import Settings
+    from app.main import create_app
+
+    sf, inner, ks = sqlite_sessions(), InMemoryObjectStore(), LocalKeyService()
+    app = create_app(Settings(**settings_kwargs(dev_identity=True, encrypt_at_rest=True, max_upload_bytes=256 * 1024)),
+                     checks={}, session_factory=sf, object_store=inner, key_service=ks,
+                     enqueue_ocr=lambda _: None, enqueue_verify=lambda _: None)
+    c = TestClient(app, raise_server_exceptions=False)
+    io_ = {"X-Pramaan-User": "io.a", "X-Pramaan-Role": "IO"}
+    case = c.post("/cases", json={"title": "Tamper case"}, headers=io_).json()["id"]
+    doc = c.post(f"/cases/{case}/documents", headers=io_, data={"doc_type": "FIR", "title": "FIR 9/2026"},
+                 files={"file": ("fir.pdf", samples.pdf(), "application/pdf")}).json()["document_id"]
+    [key] = inner.keys()
+    v = inner._objects[key][0]
+    v.data = v.data[:-1] + bytes([v.data[-1] ^ 1])
+    r = c.get(f"/documents/{doc}/versions/1/pages/1", headers=io_)
+    assert r.status_code == 409 and r.json()["error"] == "original_changed" and "integrity" in r.json()["message"]
+
+
+def test_the_ocr_job_names_a_tampered_encrypted_original() -> None:
+    import uuid as uuid_
+
+    import pytest as pytest_
+
+    from app.crypto.envelope import IntegrityError_
+    from app.evidence.storage import StorageError
+    from app.legalhash.ocr_task import TRANSIENT, JobFailed, read_checked
+
+    assert not issubclass(IntegrityError_, StorageError) and not issubclass(IntegrityError_, TRANSIENT)
+    sf, inner, ks = sqlite_sessions(), InMemoryObjectStore(), LocalKeyService()
+    store = EncryptingObjectStore(inner, ks, sf)
+    obj = put(store, "originals/d1/1/abc", SECRET_TEXT)
+    inner._objects[obj.key][0].data = inner._objects[obj.key][0].data[:-3]
+    with pytest_.raises(JobFailed, match="integrity check"):
+        read_checked(store, obj.key, obj.version_id, "original")
+    assert uuid_
+
+
+def test_a_page_image_written_encrypted_and_now_plain_is_refused() -> None:
+    sf, ks = sqlite_sessions(), LocalKeyService()
+    inner = InMemoryDerivedStore()
+    d = EncryptingDerivedStore(inner, ks, sf)
+    d.put("pages/v1/1.png", b"\x89PNG real" * 5, "image/png")
+    inner.objects["pages/v1/1.png"] = b"FORGED-PLAINTEXT"
+    with pytest.raises(envelope.IntegrityError_):
+        d.read("pages/v1/1.png")
+
+
+def test_a_page_image_rewritten_during_a_rotation_still_opens() -> None:
+    from app.crypto.rotate import rotate_kek
+
+    sf, ks = sqlite_sessions(), LocalKeyService()
+    inner = InMemoryDerivedStore()
+    d = EncryptingDerivedStore(inner, ks, sf)
+    d.put("pages/v1/1.png", b"\x89PNG first" * 5, "image/png")
+    with sf() as s, s.begin():
+        from app.crypto.rotate import latest_rows
+
+        rows = latest_rows(s)  # the rotation has read the rows ...
+        d.put("pages/v1/1.png", b"\x89PNG second" * 5, "image/png")  # ... an OCR retry re-writes the image ...
+        for row in rows:  # ... then the rotation saves its re-wrap of the first image's key as newest
+            wrapped, version = ks.rewrap(row.wrapped_key)
+            s.add(ObjectKey(bucket=row.bucket, object_key=row.object_key, version_id=row.version_id,
+                            stored_key=row.stored_key, stored_version=row.stored_version, wrapped_key=wrapped,
+                            kek_name=row.kek_name, kek_version=version, alg=row.alg,
+                            ciphertext_sha256=row.ciphertext_sha256, ciphertext_size=row.ciphertext_size,
+                            reason="rotated"))
+    assert d.read("pages/v1/1.png") == b"\x89PNG second" * 5
+    assert rotate_kek

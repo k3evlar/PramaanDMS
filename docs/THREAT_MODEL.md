@@ -131,7 +131,20 @@ Special groups: insider T43 to T49 (7 threats), AI T35 to T42, T58, T59 (10 thre
 | Risk | Why accepted | Where stated |
 |---|---|---|
 | An insider with full server and database access can still destroy data | Detection is guaranteed by the outside tree head copy and signatures; prevention would need hardware and organisational controls we do not have | `LIMITATIONS.md` (Phase 28) |
-| OpenBao runs in dev mode and keys are not in an HSM | No HSM available (SCOPE.md) | `KEY_MANAGEMENT.md` (Phase 18) |
+| OpenBao keeps its data on the same laptop, opened by one unseal key kept there, and keys are not in an HSM (dev mode ended in Phase 18) | No HSM available (SCOPE.md) | `KEY_MANAGEMENT.md` (Phase 18) |
 | Logs are not shipped in full to a separate system | Signed tree heads are exported; full log shipping is out of demo scope (ASVS V16.4.3 accepted gap) | `ASVS_CHECKLIST.md` |
 | The original may have been false before intake | The system checks later copies, not the truth of the original (SCOPE.md) | `SCOPE.md` |
 | FreeTSA has no published terms or SLA | Demo only; the TSA URL is configuration (D64) | `LICENCES.md` |
+
+## 7. Mitigation status
+
+Updated at the end of each security phase (BUILD_PLAN.md quality gate). A row is listed when its phase has run.
+
+| Threat | Phase | Status | Proof |
+|---|---|---|---|
+| T11 Stolen disk or bucket copy | 18 | Mitigated | Raw objects read on the real stack: 3 of 3 originals and copies and 2 of 2 page images encrypted, none readable (PROGRESS.md, Phase 18); `tests/app/test_crypto.py` |
+| T15 Database dump exposes document data | 18 | Mitigated | Real-stack dump: no place name from the uploaded FIR in any table, 5 content rows encrypted; `tests/app/test_crypto_dbfield.py` (D147) |
+| T23 Tree-head signing key misuse | 18, 20 | Partly: key storage done | Signing keys live in OpenBao and rotation needs two people; the tree-head key itself comes with the transparency log (Phase 20) |
+| T27 Decrypted evidence left in worker temp files | 18 | Mitigated | The app writes no temporary files; the worker's `/tmp` is in memory (tmpfs) and held 0 files after OCR and verify jobs on the real stack |
+| T50 Keys taken from OpenBao | 18 | Mitigated for the demo | No root token in the repo or `.env`; each service has a least-privilege token (worker cannot rotate or read the sign-in secret, API cannot read the field key, checked on a real OpenBao); gitleaks clean. The unseal key and root token on the same laptop are the remaining residual risk (section 6) |
+

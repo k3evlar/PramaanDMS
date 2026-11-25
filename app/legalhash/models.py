@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
+from ..crypto.dbfield import EncryptedJSON
 from ..db import Base, JSONType, UTCDateTime, utcnow
 
 JOB_KINDS = ("ocr", "verify")
@@ -61,7 +62,7 @@ class OcrResult(Base):
     page_count: Mapped[int] = mapped_column(Integer)
     word_count: Mapped[int] = mapped_column(Integer)
     derived_keys: Mapped[list[str]] = mapped_column(JSONType)  # cleaned page images in the derived bucket
-    record: Mapped[dict[str, Any]] = mapped_column(JSONType)  # full run_ocr output (schema OCR_SCHEMA_VERSION)
+    record: Mapped[dict[str, Any]] = mapped_column(EncryptedJSON("ocr_results"))  # run_ocr output; encrypted (Phase 18)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
@@ -83,5 +84,5 @@ class FieldMap(Base):
     field_count: Mapped[int] = mapped_column(Integer)
     entity_count: Mapped[int] = mapped_column(Integer)
     flags: Mapped[list[str]] = mapped_column(JSONType)  # homoglyph, zero_width_removed, ...
-    record: Mapped[dict[str, Any]] = mapped_column(JSONType)  # fields.extract output
+    record: Mapped[dict[str, Any]] = mapped_column(EncryptedJSON("field_maps"))  # fields.extract output; encrypted (Phase 18)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

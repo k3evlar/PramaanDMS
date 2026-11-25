@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     # Encrypt every stored file (originals, verify copies, cleaned page images) with a data key wrapped
     # by the KEK in OpenBao (Phase 18). The stack sets it true; tests that look at stored bytes leave it off.
     encrypt_at_rest: bool = False
+    # Accept plain content rows written before Phase 18 while encryption is on (migrated deployments
+    # only; the reset dev stack has none). Off: such a row is refused as tampering.
+    allow_plain_content_rows: bool = False
     clamav_host: str = Field("clamav", pattern=r"^[A-Za-z0-9.-]{1,253}$")
     clamav_port: int = Field(3310, ge=1, le=65535)
     health_timeout_seconds: float = Field(2.0, gt=0, le=10)

@@ -101,8 +101,14 @@ class EncryptingObjectStore:
             key, io.BytesIO(blob), size=len(blob), sha256=hashlib.sha256(blob).hexdigest(),
             md5_b64=b64(hashlib.md5(blob, usedforsecurity=False).digest()),
             media_type="application/octet-stream", retain_until=retain_until)
-        self._env.record_key(bucket=self.bucket, ref_key=key, version_id=obj.version_id, stored_key=key,
-                             stored_version=obj.version_id, wrapped=wrapped, version=version, blob=blob, reason="stored")
+        try:
+            self._env.record_key(bucket=self.bucket, ref_key=key, version_id=obj.version_id, stored_key=key,
+                                 stored_version=obj.version_id, wrapped=wrapped, version=version, blob=blob,
+                                 reason="stored")
+        except Exception:  # noqa: BLE001 - the object is stored and locked; its header still opens it
+            import logging
+
+            logging.getLogger("pramaan.crypto").exception("key row not recorded", extra={"object_key": key})
         # Callers record the plaintext hash and size: the evidence as received.
         return StoredObject(obj.bucket, obj.key, obj.version_id, sha256, size, obj.lock_mode, obj.retain_until)
 
@@ -138,11 +144,21 @@ class EncryptingDerivedStore:
 
     def read(self, key: str) -> bytes:
         blob = self.inner.read(key)
+        with self.sf() as s:
+            row = latest_key_row(s, self.bucket, key, UNVERSIONED)
+            row_wrapped = row.wrapped_key if row is not None else None
         if not envelope.is_encrypted(blob):
+            if row_wrapped is not None:  # written encrypted, now plain: replaced in storage (review finding 3)
+                raise envelope.IntegrityError_("a page image written encrypted is now plain")
             self._env.log.record("plaintext", self._env.ks.kek_name, None, "read_legacy", bucket=self.bucket,
                                  object_key=key)
             return blob
-        with self.sf() as s:
-            row = latest_key_row(s, self.bucket, key, UNVERSIONED)
-            wrapped = row.wrapped_key if row is not None else envelope.parse(blob)[0].wrapped
-        return self._env.decrypt(blob, wrapped, self.bucket, key, "read_derived")
+        header_wrapped = envelope.parse(blob)[0].wrapped
+        try:
+            return self._env.decrypt(blob, row_wrapped or header_wrapped, self.bucket, key, "read_derived")
+        except envelope.IntegrityError_:
+            # The image was re-written while a rotation re-wrapped the previous one (review finding 4):
+            # the object's own header holds the right wrapping. A real change still fails here.
+            if row_wrapped is None or row_wrapped == header_wrapped:
+                raise
+            return self._env.decrypt(blob, header_wrapped, self.bucket, key, "read_derived")

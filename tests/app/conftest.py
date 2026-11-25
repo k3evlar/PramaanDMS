@@ -76,6 +76,16 @@ class Api:
             return list(s.scalars(q))
 
 
+@pytest.fixture(autouse=True)
+def _content_encryption_off_after_each_test():  # type: ignore[no-untyped-def]
+    """An app built with encryption on sets a per-process key service for content columns
+    (app/crypto/dbfield.py); reset it so one test cannot change another's stored rows."""
+    yield
+    from app.crypto.dbfield import set_key_service
+
+    set_key_service(None)
+
+
 def sqlite_sessions() -> sessionmaker[Session]:
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
 

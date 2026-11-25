@@ -117,6 +117,8 @@ def _resources(settings: Settings):  # type: ignore[no-untyped-def]
         from .main import build_key_service
         ks = build_key_service(settings)
         originals, derived = EncryptingObjectStore(originals, ks, sf), EncryptingDerivedStore(derived, ks, sf)
+        from .crypto.dbfield import set_key_service
+        set_key_service(ks, allow_plain_rows=settings.allow_plain_content_rows)  # content rows
     return sf, originals, derived
 
 

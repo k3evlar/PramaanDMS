@@ -21,14 +21,14 @@ from dataclasses import dataclass
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from ..evidence.storage import StorageError
-
 MAGIC = b"PRMENC1\n"
 ALG = "AES-256-GCM"
 
 
-class IntegrityError_(StorageError):
-    """The stored ciphertext does not open: changed, swapped or truncated."""
+class IntegrityError_(Exception):
+    """The stored ciphertext does not open: changed, swapped or truncated. Deliberately not a
+    StorageError: it is a sign of tampering, never retried as an outage (Phase 18 review, finding 1).
+    Readers map it to the same answer as a SHA-256 mismatch."""
 
 
 @dataclass(frozen=True)

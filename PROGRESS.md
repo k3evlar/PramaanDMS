@@ -23,7 +23,7 @@ Update this at the end of every phase.
 | 15 | Final verdict logic and model integrity | Done on val; test run is in Phase 27 | 2026-11-12 | All 3 exit criteria met: the full Legal Hash (F+N+V) runs end to end through the UI on the real stack (11 of 11 dataset copies right, verdict and severity, every re-run the same); ablation recorded on val (0.846 caught against 0.611 for verify v1, false alarm 0.109 against 0.083); a swapped model and an edited config are both refused (tests). D132 to D135. Not merged to `main` |
 | 16 | Authentication | Built; independent AI review done and its 7 findings fixed (2026-11-25); a team member's review is still the BUILD_PLAN gate | 2026-11-12 | Password (Argon2id) plus TOTP for every account, backup codes, lockout, server-side sessions with idle and absolute limits, CSRF header, every step a custody event (D136 to D139). Checked on the real stack: 16 of 16 API checks, 11 of 11 browser checks, lockout logged. ASVS: 38 of 45 Phase 16 items Done, 6 moved to Phases 17 and 22, 1 accepted gap |
 | 17 | Access control and insider controls | Done | 2026-11-13 | All 3 exit criteria met: every access matrix cell tested (229 tests over 43 routes and 5 roles, IDOR on every case route); Admin evidence access refused and logged (tests and stack); two-person rule on role grants and account resets, and the actions of later phases refused until built on the same module. Real stack: 17 of 17 checks. ASVS: 13 of 14 Phase 17 items Done (D140 to D142) |
-| 18 | Encryption and keys | Not started | | |
+| 18 | Encryption and keys | Done | 2026-11-25 | All 3 exit criteria met on the real stack: every stored file and page image encrypted (raw objects read), rotation through two people with no data loss (also after a full restart), no keys in code, `.env` or compose. Document content in the database encrypted too (threat T15). Independent AI review: 6 findings fixed or documented. **Back up the OpenBao volume and unseal key** (D145 to D148) |
 | 19 | Sealing | Not started | | |
 | 20 | Transparency log | Not started | | |
 | 21 | Chain of custody, legal hold, archive | Not started | | |
@@ -942,6 +942,81 @@ The BUILD_PLAN gate for security phases asks for a second team member's review. 
 Migration 0010 adds `users.must_change_password`, `users.temp_password_expires_at` and `approval_requests.sealed_secret`. The access matrix has one more route (`POST /auth/backup-codes`). ASVS V6.4.1 (temporary passwords) is now Done. The reviewer also confirmed the parts it found correct (session fixation, session limits, CSRF, secrets kept out of logs, the approval rules, separation of duties); its full list is summarised in D143 and D144.
 
 Test results (2026-11-25): 1,453 passed, 21 skipped; frontend 81 of 81; all 9 CI steps pass. On the real stack (migrations at 0010, a throwaway account `USR-CHK-0002` made for the check and disabled after it): 15 of 15 checks. 10 wrong passwords sent at the same moment gave 4 x 401 then 6 x 429, with one `auth.locked` event and failure counts 1 to 5 in order; the Admin's half alone, the Supervisor's half alone and the old password were all refused; both halves passed, then app setup, then a session that opened nothing until the password was changed.
+
+### Phase 18: Encryption and keys (2026-11-25, done)
+
+Branch `phase-18` (from `phase-17`; local, not pushed). Owner choices before building: OpenBao on disk, and reset the dev data (D145, D148).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Envelope encryption | `app/crypto/`: a fresh 256-bit data key per stored object, AES-256-GCM, bound to its storage location, wrapped by the KEK in OpenBao Transit; `EncryptingObjectStore` (originals, verify copies) and `EncryptingDerivedStore` (cleaned page images) around the existing stores; `object_keys` and `key_usage` tables, append-only (migration 0011); reads fail closed (D146) | `pytest tests/app/test_crypto.py` |
+| 2 OpenBao for real | OpenBao server with raft storage in a volume and an audit log; `openbao-init` job (initialise once, unseal at every start, KEK, named secrets, policies, one token per service); keys out of `.env` and compose (D145) | `tests/app/test_bao_bootstrap.py`, `tests/infra/test_compose.py` |
+| 3 Rotation and migration | `key.rotate` through the two-person rule re-wraps every file's data key; `python -m app.crypto.migrate` encrypts files stored before Phase 18 | `tests/app/test_crypto_rotate_migrate.py` |
+| 4 Content in the database | OCR text, field maps and fingerprint records encrypted per row inside their JSON columns (threat T15, D147) | `tests/app/test_crypto_dbfield.py` |
+| 5 Docs | `docs/KEY_MANAGEMENT.md` (hierarchy, inventory, rotation, backup and recovery, production path); threat model status section; README; testing guide section 11b | |
+
+Checked by hand against a real OpenBao 2.7.1 before wiring it in:
+- **First run:** set everything up, then two restarts.
+- **Token limits:** the worker cannot rotate the KEK or read the sign-in secret, and the API cannot read the field key.
+- **Rotation:** re-wrapping works, and old wrapped keys still open.
+- **Restarts:** a key wrapped before a restart opens after it.
+- **Audit log:** written.
+
+Along the way, OpenBao 2.7 turned out to have no plain "file" storage (raft is used), and to refuse audit devices through its API (declared in its config instead).
+
+On the real stack, after the dev data reset (all 8 services healthy, 3 setup jobs exited 0, migrations at 0011, demo accounts re-created):
+
+| Check | Result |
+|---|---|
+| Upload FIR-0038, recorded SHA-256 is of the file as received; page preview decrypts for an allowed reader; OCR runs in the worker on the encrypted original | All passed |
+| Untouched copy; date-changed photo pair | Identical; Tampered (Major), `date_of_report` |
+| Raw stored objects, read without decryption | 3 of 3 originals and copies and 2 of 2 page images encrypted; none readable as PDF, JPEG or PNG |
+| Key rotation through two people (own approval refused) | Version 2 to 3, 5 data keys re-wrapped; pages still open |
+| Full `docker compose down` and `up` | `openbao-init` unsealed; page opens; a re-run of the check in the worker gives the same answer; change view values and extracted fields readable for an allowed reader |
+| Database dump searched for the FIR's place names | None in any table; 5 content rows encrypted (before the change: 4 tables held them) |
+| `key_usage` (first run) | wrap 5, unwrap 7, rotate 1, re-wrap 5; app role cannot change or delete rows in `object_keys` or `key_usage` |
+| OpenBao audit log | written (165 lines after the first run) |
+| Worker temp space after jobs | `/tmp` is in memory and held 0 files |
+| `.env` | no key settings left; the OpenBao bootstrap folder is git-ignored |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| All originals encrypted at rest (checked by reading raw objects) | Met: every stored object and page image on the stack starts with the encryption header and contains no readable file; the dev data was reset first, so no plaintext from before is left (D148) |
+| Rotation tested with no data loss | Met: on the stack (version 2 to 3, every page still opens, again after a full restart) and in tests, where KEK version 1 is then retired and every file still opens |
+| No keys in code or env files except the OpenBao bootstrap | Met: `.env` and compose hold no key or token (tests check both); the API's and worker's keys are read from OpenBao at start; only `docker/secrets/openbao/` (git-ignored) holds the unseal key, root token and service tokens |
+
+Card tests: raw stored object not readable; decrypt round trip; rotation leaves all files readable; tampered ciphertext fails authentication (`test_a_changed_stored_object_is_refused`, `test_a_swapped_stored_object_is_refused`).
+
+Independent AI review of the Phase 18 code (an AI reviewer that did not write it, not a team member). It found nothing high-severity and 6 issues, each confirmed by running a probe. All are now fixed or documented, with tests:
+1. **Tampering read as an outage (medium).** A changed encrypted file was reported as "storage unavailable" or a 500. Now an integrity failure is its own error, and it gives the existing "original changed" answer (API 409, job failure without retries).
+2. **Plain or copied database values (low to medium).** A plain value in an encrypted column was accepted. It is now refused unless `PRAMAAN_ALLOW_PLAIN_CONTENT_ROWS` is set. Copying an encrypted value between rows of the same table still opens: documented, and left to the Phase 20 log.
+3. **Page images (low).** A replaced page image with no header was returned. It is now refused.
+4. **Rotation during an OCR retry (low).** A page image could fail to open. Reads now fall back to the object's own header.
+5. **Docs overclaimed the key-use log (low).** Corrected: database-row key uses and start-up secret reads are in OpenBao's audit log only.
+6. **Smaller gaps (low).** An upload no longer fails after its file is stored if only the key row write fails. The setup job checks its folder is writable before initialising, writes private files from the start, gives tokens no default policy and revokes a replaced token. Documented: a restarted OpenBao comes back sealed, and encryption is off by default outside the stack.
+
+ASVS: 10 of the 11 Phase 18 items Done (V11.1.1, V11.1.2, V11.2.1 to V11.2.3, V11.3.1 to V11.3.3, V13.3.1, V13.3.2); V14.2.4 moves to Phase 21 (retention and archive controls). Checklist total: Done 102, Planned 79, Not applicable 69, Accepted gap 3. Threat rows T11, T15, T27 and T50 mitigated, T23 partly (THREAT_MODEL.md section 7).
+
+Test results (2026-11-25): 1,493 passed, 21 skipped (Docker and model-file tests skip where those are absent); 40 more than after the Phase 17 review fixes; frontend 82 of 82; all 9 CI steps pass (tests, ASVS check, frontend tests and build, Bandit, Semgrep, pip-audit, npm audit, gitleaks).
+
+Changes to earlier phases:
+- The stack's API and worker get their keys from OpenBao (the settings still exist for tests).
+- `.env.example` has no key settings.
+- `setup_env.py` creates `docker/secrets/openbao/`.
+- Approval actions receive a context (sign-in secret, key service).
+- The field maps, OCR results and fingerprints models use an encrypted JSON column type.
+- The dev data was reset twice (the second time to drop rows written before content encryption), and the demo accounts have new passwords in `data/demo_accounts.txt`.
+
+Known issues:
+- **Back up the OpenBao volume and the unseal key** (`pramaan_baodata` and `docker/secrets/openbao/bootstrap/unseal.key`). If either is lost, all encrypted evidence is unreadable for good. Today both are on this laptop only.
+- Database rows keep the KEK version they were written with, so old KEK versions are not retired (KEY_MANAGEMENT.md section 5).
+- The sign-in secret, field HMAC key and record signing key rotate only by hand, with side effects.
+- One unseal key and a kept root token are demo simplifications. OpenBao's listener is plain HTTP inside the internal Docker network, with TLS planned for Phase 22.
+- Second-person review of this phase: an independent AI review only (above); a team member's review is still the BUILD_PLAN gate.
+- If OpenBao restarts on its own it comes back sealed; run `docker compose up -d --wait` again (KEY_MANAGEMENT.md section 6).
+- Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)
 

@@ -95,6 +95,9 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
         from .crypto.store import EncryptingObjectStore
 
         store = EncryptingObjectStore(store, app.state.key_service, app.state.session_factory)
+        from .crypto.dbfield import set_key_service
+
+        set_key_service(app.state.key_service, allow_plain_rows=s.allow_plain_content_rows)  # content rows
     app.state.object_store = store
     # OCR runs in the worker; the API only puts the job id on the queue (Phase 6).
     app.state.enqueue_ocr = enqueue_ocr or _celery_enqueue(s)
