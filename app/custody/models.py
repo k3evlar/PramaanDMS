@@ -35,7 +35,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 17: refused access, custody log reads, account administration, two-person approvals
                "access.denied", "custody.searched", "admin.users_listed", "auth.role_changed",
                "approval.requested", "approval.approved", "approval.rejected", "approval.cancelled",
-               "approval.executed")
+               "approval.executed",
+               # Phase 18: the key-encryption key was rotated (through an approved request)
+               "key.rotated")
 
 
 class CustodyEvent(Base):

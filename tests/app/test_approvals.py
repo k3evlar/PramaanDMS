@@ -266,8 +266,7 @@ def test_an_old_request_is_still_found_among_many(env: Env) -> None:
 
 # ---- actions built in later phases -------------------------------------------------------
 
-@pytest.mark.parametrize("action, phase", [("key.rotate", "18"), ("legal_hold.release", "21"),
-                                           ("document.archive", "21")])
+@pytest.mark.parametrize("action, phase", [("legal_hold.release", "21"), ("document.archive", "21")])
 def test_later_actions_are_refused_until_built(env: Env, action: str, phase: str) -> None:
     who = ADMIN if action == "key.rotate" else IO
     r = ask(env, who, action=action, target="x")
@@ -280,7 +279,7 @@ def test_case_actions_need_a_supervisor_of_the_same_case(env: Env, monkeypatch: 
 
     ran: list[str] = []
     rule = replace(approvals.RULES["legal_hold.release"],
-                   executor=lambda s, req, actor, now, key: ran.append(req.target) or {"released": req.target})
+                   executor=lambda s, req, actor, now, ctx: ran.append(req.target) or {"released": req.target})
     monkeypatch.setitem(approvals.RULES, "legal_hold.release", rule)
     other_sho = ("sho.other", "SUPERVISOR")
     with env.sf() as s, s.begin():

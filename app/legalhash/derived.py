@@ -63,6 +63,15 @@ class S3DerivedStore:
         except (ClientError, BotoCoreError) as e:
             raise StorageError("derived store get_object failed") from e
 
+    def keys(self) -> list[str]:
+        """Every key in the bucket (Phase 18 migration)."""
+        from botocore.exceptions import BotoCoreError, ClientError
+        try:
+            pages = self._s3.get_paginator("list_objects_v2").paginate(Bucket=self.bucket)
+            return sorted(o["Key"] for page in pages for o in page.get("Contents", []))
+        except (ClientError, BotoCoreError) as e:
+            raise StorageError("derived store list failed") from e
+
 
 class InMemoryDerivedStore:
     """Test stand-in."""
@@ -84,3 +93,6 @@ class InMemoryDerivedStore:
         if key not in self.objects:
             raise StorageError("no such derived object")
         return self.objects[key]
+
+    def keys(self) -> list[str]:
+        return sorted(self.objects)

@@ -89,4 +89,4 @@ def execute(request_id: uuid.UUID, request: Request, response: Response, actor: 
             sf: SessionsDep) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"  # a reset answers a temporary password, once
     return approvals.execute(sf, actor, request_id, now=now(request), ip=client_ip(request),
-                             server_secret=_server_secret(request))
+                             server_secret=_server_secret(request), key_service=request.app.state.key_service)

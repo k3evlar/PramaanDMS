@@ -46,7 +46,15 @@ from .identity import Actor
 from .models import APPROVED, CANCELLED, DONE, PENDING, REJECTED, ApprovalRequest
 
 ACCOUNT, CASE, SYSTEM = "account", "case", "system"
-Executor = Callable[[Session, ApprovalRequest, Actor, datetime, str], dict[str, Any]]
+@dataclass(frozen=True)
+class Context:
+    """What an action may need from the server: the sign-in secret (resets) and the key service
+    (key rotation). Passed by the API; tests pass their own."""
+    server_secret: str = ""
+    key_service: Any = None
+
+
+Executor = Callable[[Session, ApprovalRequest, Actor, datetime, Context], dict[str, Any]]
 RESET_HALF = b"reset-half"  # purpose bound to the sealed approver half
 
 
@@ -63,7 +71,7 @@ class Rule:
 
 # -- executors -------------------------------------------------------------------------------
 
-def _grant_role(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, server_secret: str) -> dict[str, Any]:
+def _grant_role(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, ctx: Context) -> dict[str, Any]:
     u = s.scalar(select(User).where(User.username == req.target))
     if u is None:
         raise ApiError(404, "user_not_found", "No such user.")
@@ -73,7 +81,8 @@ def _grant_role(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, s
     return {"user_id": u.username, "role": u.role, "previous_role": old}
 
 
-def _reset_account(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, server_secret: str) -> dict[str, Any]:
+def _reset_account(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, ctx: Context) -> dict[str, Any]:
+    server_secret = ctx.server_secret
     if not req.sealed_secret or not server_secret:
         raise ApiError(409, "handover_missing", "The approver's half of the password is missing. Ask again.")
     approver_half = mfa.open_secret(req.sealed_secret, server_secret, RESET_HALF)
@@ -89,6 +98,18 @@ def _reset_account(s: Session, req: ApprovalRequest, actor: Actor, now: datetime
                          f"password at the first sign-in; it stops working after {auth_service.TEMP_PASSWORD_HOURS} hours."}
 
 
+def _rotate_key(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, ctx: Context) -> dict[str, Any]:
+    from ..crypto.rotate import rotate_kek
+
+    if ctx.key_service is None:
+        raise ApiError(409, "no_key_service", "Encryption at rest is not on in this server, so there is no key to rotate.")
+    result = rotate_kek(s, ctx.key_service, actor=actor.user_id)
+    record(s, "key.rotated", actor, details={"approval": str(req.id), "approved_by": req.decided_by,
+                                             "key": result["key"], "new_version": result["new_version"],
+                                             "data_keys_rewrapped": result["data_keys_rewrapped"]})
+    return result
+
+
 ADMIN_ONLY = frozenset({"ADMIN"})
 SUPERVISOR_OR_ADMIN = frozenset({"SUPERVISOR", "ADMIN"})
 CASE_REQUESTERS = frozenset({"IO", "SUPERVISOR"})
@@ -98,7 +119,8 @@ RULES: dict[str, Rule] = {r.action: r for r in (
     Rule("role.grant", ACCOUNT, ADMIN_ONLY, SUPERVISOR_OR_ADMIN, "Grant the Supervisor or Admin role", "17", _grant_role),
     Rule("account.reset", ACCOUNT, ADMIN_ONLY, SUPERVISOR_OR_ADMIN,
          "Reset a password and second factor (lost password or phone)", "17", _reset_account),
-    Rule("key.rotate", SYSTEM, ADMIN_ONLY, SUPERVISOR_OR_ADMIN, "Use or rotate an encryption or signing key", "18"),
+    Rule("key.rotate", SYSTEM, ADMIN_ONLY, SUPERVISOR_OR_ADMIN,
+         "Rotate the key-encryption key and re-wrap every data key", "18", _rotate_key),
     Rule("legal_hold.release", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Release a legal hold", "21"),
     Rule("document.archive", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Archive a document", "21"),
     Rule("export.bulk", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Bulk export of a case",
@@ -165,6 +187,8 @@ def _check_target(s: Session, rule: Rule, actor: Actor, target: str, params: dic
             raise ApiError(422, "invalid_request", "case_id is needed for this action.")
         require_member(s, actor, case_id, rule.request_roles)
         return target, {}, case_id
+    if rule.action == "key.rotate" and target != "pramaan-kek":
+        raise ApiError(422, "invalid_request", "target must be pramaan-kek, the key-encryption key.")
     return target, {}, None
 
 
@@ -271,7 +295,7 @@ def cancel(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, no
 
 
 def execute(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, now: datetime,
-            ip: str | None, server_secret: str = "") -> dict[str, Any]:
+            ip: str | None, server_secret: str = "", key_service: Any = None) -> dict[str, Any]:
     """Carry out an approved request: the person who asked, once, before it expires."""
     with sf() as s, s.begin():
         req = _load(s, request_id)
@@ -289,7 +313,7 @@ def execute(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, n
                          .values(status=DONE, executed_at=now)).rowcount
         if used != 1:
             raise ApiError(409, "not_approved", "This request was already carried out.")
-        result = rule.executor(s, req, actor, now, server_secret)
+        result = rule.executor(s, req, actor, now, Context(server_secret, key_service))
         s.refresh(req)
         record(s, "approval.executed", actor, case_id=req.case_id, client_ip=ip,
                details={"approval": str(req.id), "action": req.action, "target": req.target,
