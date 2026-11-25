@@ -110,8 +110,14 @@ def _resources(settings: Settings):  # type: ignore[no-untyped-def]
     from .db import get_engine, make_session_factory
     from .evidence.storage import S3ObjectStore
     from .legalhash.derived import S3DerivedStore
-    return (make_session_factory(get_engine(settings)), S3ObjectStore.from_settings(settings),
-            S3DerivedStore.from_settings(settings))
+    sf = make_session_factory(get_engine(settings))
+    originals, derived = S3ObjectStore.from_settings(settings), S3DerivedStore.from_settings(settings)
+    if settings.encrypt_at_rest:  # Phase 18: decrypt originals, encrypt and decrypt cleaned page images
+        from .crypto.store import EncryptingDerivedStore, EncryptingObjectStore
+        from .main import build_key_service
+        ks = build_key_service(settings)
+        originals, derived = EncryptingObjectStore(originals, ks, sf), EncryptingDerivedStore(derived, ks, sf)
+    return sf, originals, derived
 
 
 def __getattr__(name: str) -> Celery:

@@ -58,12 +58,23 @@ def _celery_enqueue(s: Settings, task: str = "pramaan.ocr") -> Callable[[uuid.UU
     return enqueue
 
 
+def build_key_service(s: Settings):  # type: ignore[no-untyped-def]
+    """The OpenBao key service for this process (Phase 18); fails closed without a token."""
+    from .config import ConfigError
+    from .crypto.keys import OpenBaoKeyService
+
+    token = s.bao_token()
+    if not token:
+        raise ConfigError("PRAMAAN_ENCRYPT_AT_REST is on but there is no OpenBao token (PRAMAAN_OPENBAO_TOKEN_FILE)")
+    return OpenBaoKeyService(str(s.openbao_addr), token, timeout=s.health_timeout_seconds * 3)
+
+
 def create_app(settings: Settings | None = None, checks: dict[str, Check] | None = None,
                session_factory: sessionmaker[Session] | None = None,
                object_store: ObjectStore | None = None,
                enqueue_ocr: Callable[[uuid.UUID], None] | None = None,
                enqueue_verify: Callable[[uuid.UUID], None] | None = None,
-               clock: Callable[[], datetime] | None = None) -> FastAPI:
+               clock: Callable[[], datetime] | None = None, key_service=None) -> FastAPI:  # type: ignore[no-untyped-def]
     s = settings or get_settings()
     configure_logging(s.log_level)
     app = FastAPI(
@@ -77,7 +88,14 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.state.checks = checks if checks is not None else DEFAULT_CHECKS
     # Neither connects yet: the engine and the S3 client connect on first use.
     app.state.session_factory = session_factory or make_session_factory(get_engine(s))
-    app.state.object_store = object_store or S3ObjectStore.from_settings(s)
+    store = object_store or S3ObjectStore.from_settings(s)
+    # Phase 18: files are encrypted before they reach storage when PRAMAAN_ENCRYPT_AT_REST is on.
+    app.state.key_service = key_service or (build_key_service(s) if s.encrypt_at_rest else None)
+    if s.encrypt_at_rest:
+        from .crypto.store import EncryptingObjectStore
+
+        store = EncryptingObjectStore(store, app.state.key_service, app.state.session_factory)
+    app.state.object_store = store
     # OCR runs in the worker; the API only puts the job id on the queue (Phase 6).
     app.state.enqueue_ocr = enqueue_ocr or _celery_enqueue(s)
     app.state.enqueue_verify = enqueue_verify or _celery_enqueue(s, "pramaan.verify")  # Phase 8

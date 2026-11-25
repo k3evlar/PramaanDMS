@@ -54,7 +54,16 @@ class Settings(BaseSettings):
     s3_access_key: SecretStr
     s3_secret_key: SecretStr
     openbao_addr: AnyHttpUrl
-    openbao_token: SecretStr
+    # Phase 18: each service reads its own limited OpenBao token from a file that the openbao-init
+    # job writes (docker/secrets/openbao/). A token in the environment is for tests only.
+    openbao_token: SecretStr | None = None
+    openbao_token_file: str | None = Field(None, pattern=r"^/[A-Za-z0-9._/-]{1,200}$")
+    # Named secrets this service loads from OpenBao at start (comma list of: auth_secret,
+    # field_hmac, record_signing). Each fills its setting below only when that setting is unset.
+    openbao_secrets: str = Field("", pattern=r"^[a-z_,]{0,100}$")
+    # Encrypt every stored file (originals, verify copies, cleaned page images) with a data key wrapped
+    # by the KEK in OpenBao (Phase 18). The stack sets it true; tests that look at stored bytes leave it off.
+    encrypt_at_rest: bool = False
     clamav_host: str = Field("clamav", pattern=r"^[A-Za-z0-9.-]{1,253}$")
     clamav_port: int = Field(3310, ge=1, le=65535)
     health_timeout_seconds: float = Field(2.0, gt=0, le=10)
@@ -97,8 +106,21 @@ class Settings(BaseSettings):
 
     @field_validator("s3_secret_key", "openbao_token")
     @classmethod
-    def _strong_secret(cls, v: SecretStr, info) -> SecretStr:  # type: ignore[no-untyped-def]
+    def _strong_secret(cls, v: SecretStr | None, info) -> SecretStr | None:  # type: ignore[no-untyped-def]
+        if v is None:
+            return v
         return _check_secret(v, f"PRAMAAN_{info.field_name.upper()}")
+
+    def bao_token(self) -> str | None:
+        """This service's OpenBao token: from the token file (the stack) or the setting (tests)."""
+        if self.openbao_token_file:
+            from pathlib import Path
+
+            try:
+                return Path(self.openbao_token_file).read_text(encoding="utf-8").strip() or None
+            except OSError:
+                return None
+        return self.openbao_token.get_secret_value() if self.openbao_token else None
 
     @field_validator("record_signing_key")
     @classmethod
@@ -166,9 +188,33 @@ class ConfigError(RuntimeError):
     """Raised with a readable message when the environment is not configured correctly."""
 
 
+SECRET_SETTINGS = {"auth_secret": "auth_secret_key", "field_hmac": "field_hmac_key", "record_signing": "record_signing_key"}
+
+
+def with_openbao_secrets(s: Settings, key_service=None) -> Settings:  # type: ignore[no-untyped-def]
+    """Fill the key settings named in PRAMAAN_OPENBAO_SECRETS from OpenBao's KV store (Phase 18).
+    Keys then live only in OpenBao, not in .env or compose. Fails closed when OpenBao does not answer."""
+    names = [n for n in s.openbao_secrets.split(",") if n]
+    missing = [n for n in names if n in SECRET_SETTINGS and getattr(s, SECRET_SETTINGS[n]) is None]
+    if not missing:
+        return s
+    if key_service is None:
+        from .crypto.keys import OpenBaoKeyService
+
+        token = s.bao_token()
+        if not token:
+            raise ConfigError("PRAMAAN_OPENBAO_TOKEN_FILE is unset or unreadable; run the openbao-init service")
+        key_service = OpenBaoKeyService(str(s.openbao_addr), token, timeout=s.health_timeout_seconds * 3)
+    try:
+        values = {SECRET_SETTINGS[n]: SecretStr(key_service.secret(n)) for n in missing}
+    except Exception as e:  # noqa: BLE001 - the message names the secret, never its value
+        raise ConfigError(f"could not read {', '.join(missing)} from OpenBao ({type(e).__name__})") from None
+    return s.model_copy(update=values)
+
+
 def load_settings() -> Settings:
     try:
-        return Settings()  # type: ignore[call-arg]
+        return with_openbao_secrets(Settings())  # type: ignore[call-arg]
     except ValidationError as e:
         problems = []
         for err in e.errors():
