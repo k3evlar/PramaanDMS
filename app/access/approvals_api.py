@@ -30,6 +30,11 @@ ActorDep = Annotated[Actor, Depends(current_actor)]
 SessionsDep = Annotated[sessionmaker[Session], Depends(session_factory)]
 
 
+def _server_secret(request: Request) -> str:
+    key = request.app.state.settings.auth_secret_key
+    return key.get_secret_value() if key is not None else ""
+
+
 class RequestIn(BaseModel):
     action: str = Field(min_length=3, max_length=32)
     target: str = Field(min_length=1, max_length=64)
@@ -62,8 +67,11 @@ def get_request(request_id: uuid.UUID, request: Request, actor: ActorDep, sf: Se
 
 
 @router.post("/{request_id}/approve")
-def approve(request_id: uuid.UUID, body: NoteIn, request: Request, actor: ActorDep, sf: SessionsDep) -> dict[str, Any]:
-    return approvals.decide(sf, actor, request_id, True, body.note, now=now(request), ip=client_ip(request))
+def approve(request_id: uuid.UUID, body: NoteIn, request: Request, response: Response, actor: ActorDep,
+            sf: SessionsDep) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store"  # a reset approval answers the approver's half, once
+    return approvals.decide(sf, actor, request_id, True, body.note, now=now(request), ip=client_ip(request),
+                            server_secret=_server_secret(request))
 
 
 @router.post("/{request_id}/reject")
@@ -80,4 +88,5 @@ def cancel(request_id: uuid.UUID, request: Request, actor: ActorDep, sf: Session
 def execute(request_id: uuid.UUID, request: Request, response: Response, actor: ActorDep,
             sf: SessionsDep) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"  # a reset answers a temporary password, once
-    return approvals.execute(sf, actor, request_id, now=now(request), ip=client_ip(request))
+    return approvals.execute(sf, actor, request_id, now=now(request), ip=client_ip(request),
+                             server_secret=_server_secret(request))

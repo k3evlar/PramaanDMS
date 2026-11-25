@@ -193,26 +193,75 @@ def test_role_grant_is_only_for_privileged_roles(env: Env) -> None:
 
 # ---- account reset (Phase 16 deferral, ASVS V6.4.3 and V6.4.4) ----------------------------
 
-def test_account_reset_needs_a_second_person_and_shows_the_password_once(env: Env) -> None:
+def test_account_reset_splits_the_password_between_the_two_people(env: Env) -> None:
+    """Review finding 2 (D143): neither the Admin who asked nor the approver can sign in as the user."""
+    from app.access.models import ApprovalRequest
+    from app.auth import passwords
+
     with env.sf() as s, s.begin():
         uid = s.scalars(select(User.id).where(User.username == IO[0])).one()
         s.add(AuthSession(token_hash="b" * 64, user_id=uid, stage="full", expires_at=START + timedelta(hours=1)))
     rid = ask(env, action="account.reset", target=IO[0]).json()["id"]
-    env.post(f"/approvals/{rid}/approve", SHO)
+    a = env.post(f"/approvals/{rid}/approve", SHO)
+    assert a.status_code == 200 and a.headers["cache-control"] == "no-store"
+    approver_half = a.json()["your_half"]
+    with env.sf() as s:
+        sealed = s.get(ApprovalRequest, __import__("uuid").UUID(rid)).sealed_secret
+        assert sealed and approver_half not in sealed  # stored sealed, not in clear
+    assert "your_half" not in env.client.get(f"/approvals/{rid}", headers=env.h(ADMIN)).json()
     r = env.post(f"/approvals/{rid}/execute", ADMIN)
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
-    temp = r.json()["result"]["temporary_password"]
-    assert len(temp) >= 16
+    own_half = r.json()["result"]["your_half"]
+    assert "temporary_password" not in r.json()["result"]
     with env.sf() as s:
         u = s.scalars(select(User).where(User.username == IO[0])).one()
         assert not u.mfa_enrolled and u.totp_secret_enc is None  # the app is set up again: MFA is not bypassed
+        assert u.must_change_password and u.temp_password_expires_at == START + timedelta(hours=24)
         assert s.scalars(select(AuthSession)).one().revoked_at is not None
-    from app.auth import passwords
-
-    assert passwords.verify(u.password_hash, temp)
+        assert s.get(ApprovalRequest, __import__("uuid").UUID(rid)).sealed_secret is None  # cleared once used
+    assert passwords.verify(u.password_hash, f"{own_half}-{approver_half}")
+    for alone in (own_half, approver_half):
+        assert not passwords.verify(u.password_hash, alone)
     reset = env.events("auth.user_reset")[0]
-    assert reset.details["approval"] == rid and reset.details["approved_by"] == "sho.patel"
-    assert temp not in json.dumps([[e.details, e.reason] for e in env.events()])
+    assert reset.details["approval"] == rid and reset.details["approved_by"] == "sho.patel" and reset.details["split"]
+    dump = json.dumps([[e.details, e.reason] for e in env.events()])
+    assert own_half not in dump and approver_half not in dump
+
+
+def test_a_rejected_or_cancelled_reset_keeps_no_half(env: Env) -> None:
+    from app.access.models import ApprovalRequest
+
+    rid = ask(env, action="account.reset", target=IO[0]).json()["id"]
+    r = env.post(f"/approvals/{rid}/reject", SHO)
+    assert "your_half" not in r.json()
+    rid2 = ask(env, action="account.reset", target=CLERK[0]).json()["id"]
+    env.post(f"/approvals/{rid2}/approve", SHO)
+    env.post(f"/approvals/{rid2}/cancel", ADMIN)
+    with env.sf() as s:
+        assert [x.sealed_secret for x in s.scalars(select(ApprovalRequest))] == [None, None]
+
+
+def test_a_cancel_cannot_overwrite_a_request_that_was_carried_out(env: Env) -> None:
+    """Review finding 5: cancel is a conditional update like approve and execute."""
+    rid = ask(env).json()["id"]
+    env.post(f"/approvals/{rid}/approve", SHO)
+    assert env.post(f"/approvals/{rid}/execute", ADMIN).status_code == 200
+    assert env.post(f"/approvals/{rid}/cancel", ADMIN).status_code == 409
+    assert env.client.get(f"/approvals/{rid}", headers=env.h(ADMIN)).json()["status"] == "done"
+
+
+def test_an_old_request_is_still_found_among_many(env: Env) -> None:
+    """Review finding 6: one request is looked up directly, not in the newest 500."""
+    from app.access.models import ApprovalRequest
+
+    rid = ask(env).json()["id"]
+    with env.sf() as s, s.begin():
+        for i in range(501):
+            s.add(ApprovalRequest(action="role.grant", target=f"filler.{i}", params={"role": "ADMIN"}, reason="filler rows",
+                                  requested_by="adm.two", requested_role="ADMIN", status="rejected",
+                                  created_at=START + timedelta(minutes=i + 1), expires_at=START + timedelta(days=1)))
+    r = env.client.get(f"/approvals/{rid}", headers=env.h(ADMIN))
+    assert r.status_code == 200 and r.json()["id"] == rid
 
 
 # ---- actions built in later phases -------------------------------------------------------
@@ -231,7 +280,7 @@ def test_case_actions_need_a_supervisor_of_the_same_case(env: Env, monkeypatch: 
 
     ran: list[str] = []
     rule = replace(approvals.RULES["legal_hold.release"],
-                   executor=lambda s, req, actor, now: ran.append(req.target) or {"released": req.target})
+                   executor=lambda s, req, actor, now, key: ran.append(req.target) or {"released": req.target})
     monkeypatch.setitem(approvals.RULES, "legal_hold.release", rule)
     other_sho = ("sho.other", "SUPERVISOR")
     with env.sf() as s, s.begin():

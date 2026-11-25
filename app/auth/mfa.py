@@ -104,16 +104,18 @@ def _key(server_secret: str) -> bytes:
     return hashlib.sha256(("pramaan-totp-secret:" + server_secret).encode()).digest()
 
 
-def seal_secret(secret: str, server_secret: str) -> str:
+def seal_secret(secret: str, server_secret: str, purpose: bytes = b"totp") -> str:
+    """AES-256-GCM with a fresh nonce. `purpose` is bound as associated data, so a value sealed for
+    one use (a TOTP secret, a reset handover half) does not open as another."""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     nonce = os.urandom(12)
-    ct = AESGCM(_key(server_secret)).encrypt(nonce, secret.encode(), b"totp")
+    ct = AESGCM(_key(server_secret)).encrypt(nonce, secret.encode(), purpose)
     return base64.b64encode(nonce + ct).decode()
 
 
-def open_secret(sealed: str, server_secret: str) -> str:
+def open_secret(sealed: str, server_secret: str, purpose: bytes = b"totp") -> str:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     raw = base64.b64decode(sealed)
-    return AESGCM(_key(server_secret)).decrypt(raw[:12], raw[12:], b"totp").decode()
+    return AESGCM(_key(server_secret)).decrypt(raw[:12], raw[12:], purpose).decode()

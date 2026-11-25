@@ -5,6 +5,7 @@ import {
   enrolStart,
   finishSignIn,
   login,
+  replaceTemporaryPassword,
   secondFactor,
   type Enrolment,
 } from '../../api/session';
@@ -13,7 +14,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import type { UserSession } from '../../types';
 
-type Step = 'password' | 'mfa' | 'enrol' | 'codes';
+type Step = 'password' | 'mfa' | 'enrol' | 'codes' | 'change';
 
 interface Props {
   onSignedIn: () => void;
@@ -47,7 +48,14 @@ export const LiveLogin: React.FC<Props> = ({ onSignedIn }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enrolment, setEnrolment] = useState<Enrolment | null>(null);
-  const [done, setDone] = useState<{ user: UserSession; backupCodes: string[] } | null>(null);
+  const [done, setDone] = useState<{
+    user: UserSession;
+    backupCodes: string[];
+    mustChange: boolean;
+  } | null>(null);
+  const [temporary, setTemporary] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [again, setAgain] = useState('');
   const [saved, setSaved] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
 
@@ -90,8 +98,9 @@ export const LiveLogin: React.FC<Props> = ({ onSignedIn }) => {
     void run(async () => {
       try {
         if (step === 'mfa') {
-          await secondFactor(code.trim());
-          onSignedIn();
+          const r = await secondFactor(code.trim());
+          if (r.mustChange) setStep('change');
+          else onSignedIn();
         } else {
           setDone(await enrolConfirm(code.trim()));
           setStep('codes');
@@ -151,6 +160,10 @@ export const LiveLogin: React.FC<Props> = ({ onSignedIn }) => {
           className="mt-4"
           disabled={!saved}
           onClick={() => {
+            if (done.mustChange) {
+              setStep('change');
+              return;
+            }
             finishSignIn(done.user);
             onSignedIn();
           }}
@@ -158,6 +171,88 @@ export const LiveLogin: React.FC<Props> = ({ onSignedIn }) => {
           Continue
         </Button>
       </section>
+    );
+  }
+
+  if (step === 'change') {
+    const mismatch = again.length > 0 && newPassword !== again;
+    const submitChange = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (newPassword !== again) return;
+      void run(async () => {
+        try {
+          await replaceTemporaryPassword(temporary, newPassword);
+          setTemporary('');
+          setNewPassword('');
+          setAgain('');
+          onSignedIn();
+        } catch (err) {
+          if (err instanceof Error && 'code' in err && err.code === 'session_expired') {
+            restart(errorMessage(err));
+            return;
+          }
+          throw err;
+        }
+      });
+    };
+    return (
+      <form
+        onSubmit={submitChange}
+        aria-labelledby="change-title"
+        className="bg-surface border border-border rounded-lg p-6 max-w-lg space-y-4"
+      >
+        <h2 id="change-title" className="text-headline-sm text-navy flex items-center gap-2">
+          <KeyRound className="w-5 h-5 text-teal" aria-hidden="true" /> Choose your own password
+        </h2>
+        <p className="text-body-md text-text-secondary">
+          Your account was reset, so you signed in with a temporary password. Choose a new one now.
+          At least 12 characters; a long phrase is easiest to remember.
+        </p>
+        <Alert text={mismatch ? 'The two new passwords differ.' : error} />
+        <div>
+          <Label htmlFor="tmp-password">Temporary password</Label>
+          <Input
+            id="tmp-password"
+            type="password"
+            autoComplete="current-password"
+            value={temporary}
+            onChange={(e) => setTemporary(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="new-password">New password</Label>
+          <Input
+            id="new-password"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            maxLength={128}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="new-password-again">New password again</Label>
+          <Input
+            id="new-password-again"
+            type="password"
+            autoComplete="new-password"
+            value={again}
+            onChange={(e) => setAgain(e.target.value)}
+            maxLength={128}
+            required
+            hasError={mismatch}
+          />
+        </div>
+        <Button
+          type="submit"
+          isLoading={busy}
+          disabled={!temporary || !newPassword || newPassword !== again}
+        >
+          Save and sign in
+        </Button>
+      </form>
     );
   }
 

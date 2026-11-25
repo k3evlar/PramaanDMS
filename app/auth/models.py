@@ -16,8 +16,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base, UTCDateTime, utcnow
 
-# Session stages: after the password, before the second factor; enrolling the second factor; signed in.
-STAGE_MFA, STAGE_ENROL, STAGE_FULL = "mfa", "enrol", "full"
+# Session stages: after the password, before the second factor; enrolling the second factor; signed in
+# but a temporary password must be changed first (only POST /auth/password works); signed in.
+STAGE_MFA, STAGE_ENROL, STAGE_CHANGE, STAGE_FULL = "mfa", "enrol", "change", "full"
 
 
 class User(Base):
@@ -36,6 +37,10 @@ class User(Base):
     disabled: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     password_changed_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # After a two-person reset (migration 0010): the temporary password must be changed at the next
+    # sign-in and stops working after this time (ASVS V6.4.1).
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
+    temp_password_expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class BackupCode(Base):

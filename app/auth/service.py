@@ -24,16 +24,19 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select, update
+import hmac
+
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..access.identity import USER_RE, Actor
 from ..custody.events import record
 from ..errors import ApiError
 from . import mfa, passwords
-from .models import STAGE_ENROL, STAGE_FULL, STAGE_MFA, AuthSession, BackupCode, User
+from .models import STAGE_CHANGE, STAGE_ENROL, STAGE_FULL, STAGE_MFA, AuthSession, BackupCode, User
 
 PENDING_MINUTES = 5  # between the password and the second factor
+TEMP_PASSWORD_HOURS = 24  # a reset's temporary password stops working after this (ASVS V6.4.1)
 TOUCH_SECONDS = 60  # the idle clock is written at most once a minute
 
 
@@ -49,10 +52,24 @@ def token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _actor(u: User | None, username: str = "") -> Actor:
-    if u is not None:
-        return Actor(u.username, u.role)
-    return Actor(username if USER_RE.match(username) else "invalid", "NONE")
+def _actor(u: User | None) -> Actor:
+    return Actor(u.username, u.role) if u is not None else Actor("unknown", "NONE")
+
+
+def name_tag(username: str, server_secret: str) -> str:
+    """A keyed hash of a user name that matched no account. The custody log keeps this, not the typed
+    text, which could be a password typed into the wrong box (review finding 4). The same wrong name
+    gives the same tag, so repeated guesses still show up."""
+    if not server_secret:
+        return "unkeyed"
+    return hmac.new(server_secret.encode(), b"pramaan-unknown-user:" + username.encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def _user_for_update(s: Session, user_id: uuid.UUID) -> User | None:
+    """The account row, locked until the transaction ends (PostgreSQL), so two sign-in steps for one
+    account run one after the other (review finding 1). SQLite ignores the lock; the counters below
+    are atomic SQL as well, so they stay right there too."""
+    return s.scalar(select(User).where(User.id == user_id).with_for_update().execution_options(populate_existing=True))
 
 
 def _new_session(s: Session, user: User, stage: str, now: datetime, minutes: float, ip: str | None) -> str:
@@ -67,14 +84,18 @@ def _locked(u: User, now: datetime) -> bool:
 
 
 def _fail(s: Session, u: User, policy: Policy, now: datetime, ip: str | None, event: str) -> None:
-    """Count a wrong password or code; lock the account at the threshold."""
-    u.failed_attempts += 1
-    record(s, event, _actor(u), client_ip=ip, details={"failed_in_a_row": u.failed_attempts})
-    if u.failed_attempts >= policy.lockout_threshold:
-        u.locked_until = now + timedelta(minutes=policy.lockout_minutes)
-        u.failed_attempts = 0
-        record(s, "auth.locked", _actor(u), client_ip=ip,
-               details={"until": u.locked_until.isoformat(), "minutes": policy.lockout_minutes})
+    """Count a wrong password or code; lock the account at the threshold. The count is one atomic
+    UPDATE ... SET failed_attempts = failed_attempts + 1, so requests sent at the same moment each
+    count (review finding 1)."""
+    n = s.execute(update(User).where(User.id == u.id).values(failed_attempts=User.failed_attempts + 1)
+                  .returning(User.failed_attempts)).scalar_one()
+    record(s, event, _actor(u), client_ip=ip, details={"failed_in_a_row": n})
+    if n >= policy.lockout_threshold:
+        until = now + timedelta(minutes=policy.lockout_minutes)
+        s.execute(update(User).where(User.id == u.id).values(locked_until=until, failed_attempts=0))
+        record(s, "auth.locked", _actor(u), client_ip=ip, details={"until": until.isoformat(),
+                                                                    "minutes": policy.lockout_minutes})
+    s.refresh(u)
 
 
 def locked(policy: Policy) -> ApiError:
@@ -83,19 +104,25 @@ def locked(policy: Policy) -> ApiError:
 
 
 WRONG_PASSWORD = ApiError(401, "sign_in_failed", "The user name or password is wrong.")
+TEMP_EXPIRED = ApiError(401, "temporary_password_expired",
+                        "This temporary password has expired. Ask an administrator for a new reset.")
 WRONG_CODE = ApiError(401, "code_wrong", "The code is wrong or was already used.")
 SESSION_GONE = ApiError(401, "session_expired", "Your session has ended. Sign in again.")
 
 
 def login(sf: sessionmaker[Session], username: str, password: str, *, policy: Policy, now: datetime,
-          ip: str | None) -> tuple[str, str]:
+          ip: str | None, server_secret: str = "") -> tuple[str, str]:
     """(token, stage) after a right password; raises ApiError otherwise."""
     username = username.strip()
     with sf() as s, s.begin():
-        u = s.scalar(select(User).where(User.username == username)) if USER_RE.match(username) else None
+        found = s.scalar(select(User.id).where(User.username == username)) if USER_RE.match(username) else None
+        u = _user_for_update(s, found) if found is not None else None
         if u is None or u.disabled:
             passwords.verify(passwords.dummy_hash(), password)  # same time as a real check
-            record(s, "auth.login_failed", _actor(u, username), client_ip=ip, details={"reason": "unknown_or_disabled"})
+            details = {"reason": "unknown_or_disabled"}
+            if u is None:
+                details["name_tag"] = name_tag(username, server_secret)
+            record(s, "auth.login_failed", _actor(u), client_ip=ip, details=details)
             failure: ApiError = WRONG_PASSWORD
         elif _locked(u, now):
             passwords.verify(passwords.dummy_hash(), password)  # same time as a real check
@@ -104,6 +131,9 @@ def login(sf: sessionmaker[Session], username: str, password: str, *, policy: Po
         elif not passwords.verify(u.password_hash, password):
             _fail(s, u, policy, now, ip, "auth.login_failed")
             failure = locked(policy) if _locked(u, now) else WRONG_PASSWORD
+        elif u.must_change_password and u.temp_password_expires_at is not None and u.temp_password_expires_at <= now:
+            record(s, "auth.login_failed", _actor(u), client_ip=ip, details={"reason": "temporary_password_expired"})
+            failure = TEMP_EXPIRED
         else:
             if passwords.needs_rehash(u.password_hash):
                 u.password_hash = passwords.hash_password(password)
@@ -120,15 +150,24 @@ def _pending(s: Session, token: str | None, stage: str, now: datetime) -> tuple[
     a = s.scalar(select(AuthSession).where(AuthSession.token_hash == token_hash(token)))
     if a is None or a.revoked_at is not None or a.expires_at <= now or a.stage != stage:
         raise SESSION_GONE
-    u = s.get(User, a.user_id)
+    u = _user_for_update(s, a.user_id)
     if u is None or u.disabled:
         raise SESSION_GONE
+    if stage == STAGE_ENROL and u.mfa_enrolled:
+        # Someone else finished the setup on this account first; this session may not replace it
+        # (review finding 3).
+        a.revoked_at = now
+        raise ApiError(409, "already_enrolled", "The authenticator app is already set up for this account. Sign in again.")
     return a, u
 
 
 def _promote(s: Session, a: AuthSession, u: User, policy: Policy, now: datetime, ip: str | None) -> str:
+    """End the pending session and start the next one: signed in, or (after a reset) a short
+    session that can only change the temporary password."""
     a.revoked_at = now
     u.failed_attempts = 0
+    if u.must_change_password:
+        return _new_session(s, u, STAGE_CHANGE, now, PENDING_MINUTES * 2, ip)
     return _new_session(s, u, STAGE_FULL, now, policy.absolute_hours * 60, ip)
 
 
@@ -144,12 +183,16 @@ def second_factor(sf: sessionmaker[Session], token: str | None, code: str, *, se
         else:
             secret = mfa.open_secret(u.totp_secret_enc, server_secret) if u.totp_secret_enc else ""
             step = mfa.check_totp(secret, code, u.totp_last_step, now) if secret else None
+            if step is not None and not _claim_step(s, u, step):
+                step = None  # the same code was just used by another request
             method = "totp"
             if step is None and mfa.looks_like_backup_code(code):
-                unused = s.scalars(select(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None)))
+                unused = list(s.scalars(select(BackupCode).where(BackupCode.user_id == u.id,
+                                                                 BackupCode.used_at.is_(None))))
                 bc = next((c for c in unused if mfa.backup_code_matches(c.code_hash, code)), None)
-                if bc is not None:
-                    bc.used_at = now
+                # Single use: marked only if still unused at this moment (review finding 1).
+                if bc is not None and s.execute(update(BackupCode).where(
+                        BackupCode.id == bc.id, BackupCode.used_at.is_(None)).values(used_at=now)).rowcount == 1:
                     method = "backup_code"
                     left = s.scalar(select(BackupCode.id).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None),
                                                                  BackupCode.id != bc.id).limit(1))
@@ -159,14 +202,20 @@ def second_factor(sf: sessionmaker[Session], token: str | None, code: str, *, se
                 a.revoked_at = now if _locked(u, now) else None
                 failure = locked(policy) if _locked(u, now) else WRONG_CODE
             else:
-                if step is not None:
-                    u.totp_last_step = step
                 new = _promote(s, a, u, policy, now, ip)
                 record(s, "auth.login_succeeded", _actor(u), client_ip=ip, details={"second_factor": method})
                 s.flush()
                 s.expunge(u)
                 return new, u
     raise failure
+
+
+def _claim_step(s: Session, u: User, step: int) -> bool:
+    """Record the TOTP step as used, only if no request used it or a later one first (atomic)."""
+    done = s.execute(update(User).where(User.id == u.id, or_(User.totp_last_step.is_(None), User.totp_last_step < step))
+                     .values(totp_last_step=step)).rowcount == 1
+    s.refresh(u)
+    return done
 
 
 def enrol_start(sf: sessionmaker[Session], token: str | None, *, server_secret: str, now: datetime) -> dict[str, str]:
@@ -188,12 +237,25 @@ def enrol_confirm(sf: sessionmaker[Session], token: str | None, code: str, *, se
         a, u = _pending(s, token, STAGE_ENROL, now)
         if not u.totp_secret_enc:
             raise ApiError(409, "enrol_not_started", "Start the authenticator setup first.")
-        step = mfa.check_totp(mfa.open_secret(u.totp_secret_enc, server_secret), code, u.totp_last_step, now)
-        if step is None:
-            _fail(s, u, policy, now, ip, "auth.mfa_failed")
-            failure = locked(policy) if _locked(u, now) else WRONG_CODE
+        step = None
+        if _locked(u, now):  # review finding 3: the lock applies here too
+            record(s, "auth.login_blocked", _actor(u), client_ip=ip, details={"step": "enrol"})
+            a.revoked_at = now
+            failure = locked(policy)
         else:
-            u.totp_last_step, u.mfa_enrolled = step, True
+            step = mfa.check_totp(mfa.open_secret(u.totp_secret_enc, server_secret), code, u.totp_last_step, now)
+            if step is not None and not _claim_step(s, u, step):
+                step = None
+            if step is None:
+                _fail(s, u, policy, now, ip, "auth.mfa_failed")
+                if _locked(u, now):
+                    a.revoked_at = now
+                failure = locked(policy) if _locked(u, now) else WRONG_CODE
+        if step is not None:
+            if s.execute(update(User).where(User.id == u.id, User.mfa_enrolled.is_(False))
+                         .values(mfa_enrolled=True)).rowcount != 1:
+                raise ApiError(409, "already_enrolled", "The authenticator app is already set up for this account.")
+            s.refresh(u)
             codes = _replace_backup_codes(s, u, now)
             new = _promote(s, a, u, policy, now, ip)
             record(s, "auth.mfa_enrolled", _actor(u), client_ip=ip, details={"backup_codes": len(codes)})
@@ -212,15 +274,28 @@ def _replace_backup_codes(s: Session, u: User, now: datetime) -> list[str]:
     return codes
 
 
-def new_backup_codes(sf: sessionmaker[Session], username: str, *, by: Actor, now: datetime) -> list[str]:
-    """Admin: ten new backup codes for a user (the old ones stop working). Shown once."""
+def own_backup_codes(sf: sessionmaker[Session], token: str, code: str, *, server_secret: str, policy: Policy,
+                     now: datetime, ip: str | None) -> list[str]:
+    """A signed-in user replaces their own ten backup codes (the old ones stop working). A fresh code
+    from the authenticator app is needed (a backup code is not accepted here), so a stolen session
+    alone cannot do it. Review finding 7: migration 0008 retired the old codes, and nobody else may
+    issue codes for an account."""
+    failure: ApiError
     with sf() as s, s.begin():
-        u = s.scalar(select(User).where(User.username == username))
-        if u is None:
-            raise ValueError(f"no user {username}")
-        codes = _replace_backup_codes(s, u, now)
-        record(s, "auth.backup_codes_replaced", by, details={"user": username, "codes": len(codes)})
-        return codes
+        a = s.scalar(select(AuthSession).where(AuthSession.token_hash == token_hash(token)))
+        if a is None or a.revoked_at is not None or a.stage != STAGE_FULL or a.expires_at <= now:
+            raise SESSION_GONE
+        u = _user_for_update(s, a.user_id)
+        if u is None or u.disabled or not u.totp_secret_enc:
+            raise SESSION_GONE
+        step = mfa.check_totp(mfa.open_secret(u.totp_secret_enc, server_secret), code, u.totp_last_step, now)
+        if step is not None and _claim_step(s, u, step):
+            codes = _replace_backup_codes(s, u, now)
+            record(s, "auth.backup_codes_replaced", _actor(u), client_ip=ip, details={"codes": len(codes)})
+            return codes
+        _fail(s, u, policy, now, ip, "auth.mfa_failed")
+        failure = locked(policy) if _locked(u, now) else WRONG_CODE
+    raise failure
 
 
 def resolve(sf: sessionmaker[Session], token: str, *, policy: Policy, now: datetime) -> User | None:
@@ -259,7 +334,8 @@ def logout(sf: sessionmaker[Session], token: str | None, *, now: datetime, ip: s
 
 
 def me(u: User) -> dict[str, Any]:
-    return {"user_id": u.username, "display_name": u.display_name, "role": u.role}
+    return {"user_id": u.username, "display_name": u.display_name, "role": u.role,
+            "must_change_password": u.must_change_password}
 
 
 def create_user(sf: sessionmaker[Session], username: str, display_name: str, role: str, password: str, *,
@@ -298,16 +374,18 @@ def unlock(sf: sessionmaker[Session], username: str, *, by: Actor, now: datetime
 
 
 def change_password(sf: sessionmaker[Session], token: str, current: str, new: str, *, policy: Policy, now: datetime,
-                    ip: str | None) -> int:
+                    ip: str | None) -> tuple[int, str | None]:
     """A signed-in user sets a new password (ASVS V6.2.2, V6.2.3). The current password must be
     right; a wrong one counts toward the lock. Every other session of the user ends (V7.4.3).
-    Returns how many other sessions were ended."""
+    Also the forced step after a reset (stage "change"): the temporary password is the current one,
+    and success starts a normal session. Returns (other sessions ended, new session token or None)."""
     failure: ApiError
     with sf() as s, s.begin():
         a = s.scalar(select(AuthSession).where(AuthSession.token_hash == token_hash(token)))
-        if a is None or a.revoked_at is not None or a.stage != STAGE_FULL:
+        if (a is None or a.revoked_at is not None or a.stage not in (STAGE_FULL, STAGE_CHANGE)
+                or a.expires_at <= now):
             raise SESSION_GONE
-        u = s.get(User, a.user_id)
+        u = _user_for_update(s, a.user_id)
         if u is None or u.disabled:
             raise SESSION_GONE
         if not passwords.verify(u.password_hash, current):
@@ -324,25 +402,31 @@ def change_password(sf: sessionmaker[Session], token: str, current: str, new: st
                 bad.append("Choose a password different from the current one.")
             if bad:
                 raise ApiError(422, "password_rejected", " ".join(bad))
+            forced = a.stage == STAGE_CHANGE
             u.password_hash, u.password_changed_at, u.failed_attempts = passwords.hash_password(new), now, 0
+            u.must_change_password, u.temp_password_expires_at = False, None
             n = s.execute(update(AuthSession).where(AuthSession.user_id == u.id, AuthSession.revoked_at.is_(None),
                                                     AuthSession.id != a.id).values(revoked_at=now)).rowcount or 0
-            record(s, "auth.password_changed", _actor(u), client_ip=ip, details={"other_sessions_ended": n})
-            return n
+            record(s, "auth.password_changed", _actor(u), client_ip=ip,
+                   details={"other_sessions_ended": n, "after_reset": forced})
+            new_token = _promote(s, a, u, policy, now, ip) if forced else None
+            return n, new_token
     raise failure
 
 
 def reset_in_session(s: Session, username: str, *, by: Actor, now: datetime,
-                     extra: dict[str, Any] | None = None) -> str:
-    """Lost password or lost phone: a random temporary password, the second factor and backup codes
-    cleared (set up again at the next sign-in), every session ended. Returns the temporary password,
-    to hand to the user in person. Since Phase 17 this runs only through an approved two-person
-    request (app/access/approvals.py, action account.reset)."""
-    temp = secrets.token_urlsafe(12)
+                     extra: dict[str, Any] | None = None, temp: str | None = None) -> str:
+    """Lost password or lost phone: a temporary password, the second factor and backup codes cleared
+    (set up again at the next sign-in), every session ended. The temporary password must be changed
+    at the next sign-in and stops working after TEMP_PASSWORD_HOURS (ASVS V6.4.1). Since Phase 17
+    this runs only through an approved two-person request, which passes a password made of two
+    halves, one known to each person (app/access/approvals.py, action account.reset)."""
+    temp = temp or secrets.token_urlsafe(12)
     u = s.scalar(select(User).where(User.username == username))
     if u is None:
         raise ValueError(f"no user {username}")
     u.password_hash, u.password_changed_at = passwords.hash_password(temp), now
+    u.must_change_password, u.temp_password_expires_at = True, now + timedelta(hours=TEMP_PASSWORD_HOURS)
     u.totp_secret_enc, u.totp_last_step, u.mfa_enrolled = None, None, False
     u.failed_attempts, u.locked_until = 0, None
     s.execute(update(BackupCode).where(BackupCode.user_id == u.id, BackupCode.used_at.is_(None)).values(used_at=now))

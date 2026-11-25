@@ -7,7 +7,7 @@
     "1",
     "2"
   ],
-  "status_date": "2026-11-13",
+  "status_date": "2026-11-25",
   "sections": {
     "V1.1": {
       "status": "Planned",
@@ -900,9 +900,10 @@
       "note": "One sign-in path. The header identity is for automated tests only: off in the stack, refused outside dev and test (D82, D136)."
     },
     "V6.4.1": {
-      "status": "Planned",
-      "phase": "22",
-      "note": "Temporary passwords from reset-user are random (96 bits) and follow the rules, but do not yet expire or force a change at first use."
+      "status": "Done",
+      "phase": "17",
+      "ref": "app/auth/service.py",
+      "note": "A reset's temporary password is random (two halves of about 72 bits each, D143), must be changed at the first sign-in (a session that can only change it) and stops working after 24 hours."
     },
     "V6.4.2": {
       "status": "Done",
@@ -926,7 +927,7 @@
       "status": "Done",
       "phase": "16",
       "ref": "app/auth/mfa.py",
-      "note": "A TOTP code is refused for its step and every earlier step after use; a backup code is marked used."
+      "note": "A TOTP step and a backup code are claimed with conditional updates, so a code works once even when sent twice at the same moment (D144, tests/app/test_auth_races.py)."
     },
     "V6.5.2": {
       "status": "Done",

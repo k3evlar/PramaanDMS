@@ -144,4 +144,31 @@ describe('Live sign-in', () => {
     expect(onSignedIn).toHaveBeenCalled();
     expect(useSessionStore.getState().currentUser.id).toBe('USR-CLK-8821');
   });
+  it('after a reset, asks for a new password before signing in', async () => {
+    routes['POST /api/auth/login'] = () => ({ body: { next: 'mfa' } });
+    routes['POST /api/auth/mfa'] = () => ({ body: { ...ME, must_change_password: true } });
+    routes['POST /api/auth/password'] = () => ({
+      body: { other_sessions_ended: 0, signed_in: true },
+    });
+    routes['GET /api/auth/me'] = () => ({ body: { ...ME, must_change_password: false } });
+    const onSignedIn = vi.fn();
+    const user = userEvent.setup();
+    render(<LiveLogin onSignedIn={onSignedIn} />);
+    await passwordStep(user);
+    await user.type(await screen.findByLabelText('Code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Choose your own password')).toBeInTheDocument();
+    expect(useSessionStore.getState().signedIn).toBe(false); // nothing opens before the change
+    expect(onSignedIn).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Temporary password'), 'tmp-half-a-tmp-half-b');
+    await user.type(screen.getByLabelText('New password'), 'dddd-eeee-ffff-2222');
+    await user.type(screen.getByLabelText('New password again'), 'dddd-eeee-ffff-2222');
+    await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalled());
+    expect(useSessionStore.getState().signedIn).toBe(true);
+    expect(calls.find((c) => c.url === '/api/auth/password')?.body).toEqual({
+      current_password: 'tmp-half-a-tmp-half-b',
+      new_password: 'dddd-eeee-ffff-2222',
+    });
+  });
 });

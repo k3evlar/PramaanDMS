@@ -87,7 +87,7 @@ def _send(world: dict[str, Any], row: Row, headers: dict[str, str]) -> Any:
         elif row.path == "/approvals":
             kw.update(json={"action": "role.grant", "target": "tgt.user", "params": {"role": "SUPERVISOR"},
                             "reason": "Acting SHO for the night shift"})
-        elif row.path in ("/auth/mfa", "/auth/enrol/confirm"):
+        elif row.path in ("/auth/mfa", "/auth/enrol/confirm", "/auth/backup-codes"):
             kw.update(json={"code": "123456"})
         elif row.path == "/auth/password":
             kw.update(json={"current_password": "aaaa-bbbb-cccc-1111", "new_password": "dddd-eeee-ffff-2222"})

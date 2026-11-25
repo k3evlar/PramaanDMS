@@ -33,6 +33,8 @@ export interface Me {
   user_id: string;
   display_name: string;
   role: string;
+  /** After a reset: the temporary password must be changed before anything else works. */
+  must_change_password?: boolean;
 }
 
 /** Screen role for each backend role. Admins see no document data, like Auditors. */
@@ -63,12 +65,18 @@ export async function login(username: string, password: string): Promise<NextSte
   return r.next;
 }
 
-/** Step 2: a code from the authenticator app, or a backup code. Signs the app in. */
-export async function secondFactor(code: string): Promise<UserSession> {
+/**
+ * Step 2: a code from the authenticator app, or a backup code. Signs the app in, unless the
+ * account was reset: then the temporary password must be changed first (`mustChange`).
+ */
+export async function secondFactor(
+  code: string
+): Promise<{ user: UserSession; mustChange: boolean }> {
   const me = await http<Me>('/auth/mfa', { method: 'POST', json: { code } });
   const user = toUserSession(me);
-  useSessionStore.getState().signInAs(user);
-  return user;
+  const mustChange = Boolean(me.must_change_password);
+  if (!mustChange) useSessionStore.getState().signInAs(user);
+  return { user, mustChange };
 }
 
 export interface Enrolment {
@@ -88,12 +96,16 @@ export async function enrolStart(): Promise<Enrolment> {
  */
 export async function enrolConfirm(
   code: string
-): Promise<{ user: UserSession; backupCodes: string[] }> {
+): Promise<{ user: UserSession; backupCodes: string[]; mustChange: boolean }> {
   const r = await http<{ user: Me; backup_codes: string[] }>('/auth/enrol/confirm', {
     method: 'POST',
     json: { code },
   });
-  return { user: toUserSession(r.user), backupCodes: r.backup_codes };
+  return {
+    user: toUserSession(r.user),
+    backupCodes: r.backup_codes,
+    mustChange: Boolean(r.user.must_change_password),
+  };
 }
 
 export function finishSignIn(user: UserSession): void {
@@ -105,11 +117,32 @@ export async function changePassword(
   currentPassword: string,
   newPassword: string
 ): Promise<number> {
-  const r = await http<{ other_sessions_ended: number }>('/auth/password', {
+  const r = await http<{ other_sessions_ended: number; signed_in: boolean }>('/auth/password', {
     method: 'POST',
     json: { current_password: currentPassword, new_password: newPassword },
   });
   return r.other_sessions_ended;
+}
+
+/** After a reset: replace the temporary password, then the app is signed in. */
+export async function replaceTemporaryPassword(
+  temporary: string,
+  newPassword: string
+): Promise<UserSession> {
+  await changePassword(temporary, newPassword);
+  const me = await http<Me>('/auth/me');
+  const user = toUserSession(me);
+  useSessionStore.getState().signInAs(user);
+  return user;
+}
+
+/** Ten new backup codes for yourself; needs a fresh code from the authenticator app. */
+export async function renewBackupCodes(code: string): Promise<string[]> {
+  const r = await http<{ backup_codes: string[] }>('/auth/backup-codes', {
+    method: 'POST',
+    json: { code },
+  });
+  return r.backup_codes;
 }
 
 /** On app start in live mode: is the stored session still signed in on the server? */

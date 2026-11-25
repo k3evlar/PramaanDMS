@@ -4,6 +4,11 @@ Flow: `request` (one person, with a reason) -> `approve` or `reject` (a second, 
 allowed to approve this action) -> `execute` (the person who asked, once, before it expires).
 `cancel` lets the person who asked withdraw it. Every step is a custody event.
 
+Split knowledge for resets (D143, review finding 2): an `account.reset` makes a temporary password
+from two halves. The approver sees one half when approving; the person who asked sees the other
+when carrying it out. Neither can sign in as the user alone; both hand their half to the user in
+person. The user must change the password at the first sign-in, and it stops working after a day.
+
 Rules, from the owner's choice (D141):
 - Account actions (grant the SUPERVISOR or ADMIN role, reset a password and second factor) and
   key rotation: an Admin asks; a different Supervisor or Admin approves.
@@ -19,6 +24,7 @@ phases calls `execute` through this module, so the rule stays in one place.
 
 from __future__ import annotations
 
+import secrets
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -28,6 +34,7 @@ from typing import Any
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from ..auth import mfa
 from ..auth import service as auth_service
 from ..auth.models import User
 from ..cases.models import CaseMember
@@ -39,7 +46,8 @@ from .identity import Actor
 from .models import APPROVED, CANCELLED, DONE, PENDING, REJECTED, ApprovalRequest
 
 ACCOUNT, CASE, SYSTEM = "account", "case", "system"
-Executor = Callable[[Session, ApprovalRequest, Actor, datetime], dict[str, Any]]
+Executor = Callable[[Session, ApprovalRequest, Actor, datetime, str], dict[str, Any]]
+RESET_HALF = b"reset-half"  # purpose bound to the sealed approver half
 
 
 @dataclass(frozen=True)
@@ -55,7 +63,7 @@ class Rule:
 
 # -- executors -------------------------------------------------------------------------------
 
-def _grant_role(s: Session, req: ApprovalRequest, actor: Actor, now: datetime) -> dict[str, Any]:
+def _grant_role(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, server_secret: str) -> dict[str, Any]:
     u = s.scalar(select(User).where(User.username == req.target))
     if u is None:
         raise ApiError(404, "user_not_found", "No such user.")
@@ -65,13 +73,20 @@ def _grant_role(s: Session, req: ApprovalRequest, actor: Actor, now: datetime) -
     return {"user_id": u.username, "role": u.role, "previous_role": old}
 
 
-def _reset_account(s: Session, req: ApprovalRequest, actor: Actor, now: datetime) -> dict[str, Any]:
-    temp = auth_service.reset_in_session(s, req.target, by=actor, now=now,
-                                         extra={"approval": str(req.id), "approved_by": req.decided_by})
-    # Shown once, to the Admin who asked and who hands it over in person; never stored or logged.
-    return {"user_id": req.target, "temporary_password": temp,
-            "next_step": "The user signs in with this password, sets up the authenticator app again and "
-                         "should then change the password."}
+def _reset_account(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, server_secret: str) -> dict[str, Any]:
+    if not req.sealed_secret or not server_secret:
+        raise ApiError(409, "handover_missing", "The approver's half of the password is missing. Ask again.")
+    approver_half = mfa.open_secret(req.sealed_secret, server_secret, RESET_HALF)
+    own_half = secrets.token_urlsafe(9)  # 12 characters, about 72 bits
+    auth_service.reset_in_session(s, req.target, by=actor, now=now, temp=f"{own_half}-{approver_half}",
+                                  extra={"approval": str(req.id), "approved_by": req.decided_by, "split": True})
+    # The approver's half is not kept once used (a direct UPDATE: execute reloads the row afterwards).
+    s.execute(update(ApprovalRequest).where(ApprovalRequest.id == req.id).values(sealed_secret=None))
+    # Shown once, to the person who carried it out; never stored or logged.
+    return {"user_id": req.target, "your_half": own_half,
+            "next_step": f"The temporary password is your half, a dash, then the half {req.decided_by} saw when "
+                         "approving. Each of you gives your half to the user in person. The user must change the "
+                         f"password at the first sign-in; it stops working after {auth_service.TEMP_PASSWORD_HOURS} hours."}
 
 
 ADMIN_ONLY = frozenset({"ADMIN"})
@@ -202,24 +217,37 @@ def _may_decide(s: Session, req: ApprovalRequest, actor: Actor) -> None:
 
 
 def decide(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, approve: bool, note: str, *,
-           now: datetime, ip: str | None) -> dict[str, Any]:
+           now: datetime, ip: str | None, server_secret: str = "") -> dict[str, Any]:
     note = _text(note, "note", required=False)
     with sf() as s, s.begin():
         req = _load(s, request_id)
         _may_decide(s, req, actor)
         if _status(req, now) != PENDING:
             raise ApiError(409, "not_pending", f"This request is {_status(req, now)}; it cannot be decided now.")
+        approver_half = None
+        values: dict[str, Any] = {"status": APPROVED if approve else REJECTED, "decided_by": actor.user_id,
+                                  "decided_role": actor.role, "decision_note": note or None, "decided_at": now}
+        if approve and req.action == "account.reset":
+            if not server_secret:
+                raise ApiError(503, "sign_in_unconfigured", "Resets need PRAMAAN_AUTH_SECRET_KEY on the server.")
+            approver_half = secrets.token_urlsafe(9)
+            values["sealed_secret"] = mfa.seal_secret(approver_half, server_secret, RESET_HALF)
         # Only one decision: the update applies only while the row is still pending (ASVS V2.3.4).
         done = s.execute(update(ApprovalRequest).where(ApprovalRequest.id == req.id, ApprovalRequest.status == PENDING)
-                         .values(status=APPROVED if approve else REJECTED, decided_by=actor.user_id,
-                                 decided_role=actor.role, decision_note=note or None, decided_at=now)).rowcount
+                         .values(**values)).rowcount
         if done != 1:
             raise ApiError(409, "not_pending", "This request was decided at the same time by someone else.")
         s.refresh(req)
         record(s, "approval.approved" if approve else "approval.rejected", actor, case_id=req.case_id, client_ip=ip,
                reason=note or None, details={"approval": str(req.id), "action": req.action, "target": req.target,
                                              "requested_by": req.requested_by})
-        return request_out(req, now)
+        out = request_out(req, now)
+        if approver_half is not None:
+            # Shown once, to the approver only; the stored copy is sealed and cleared when used.
+            out["your_half"] = approver_half
+            out["next_step"] = ("Give this half to the user in person. The person who asked gets the other half "
+                                "when carrying out the reset.")
+        return out
 
 
 def cancel(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, now: datetime,
@@ -230,14 +258,20 @@ def cancel(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, no
             raise AccessDenied("not_your_request", "Only the person who asked can cancel a request.", actor, req.case_id)
         if req.status not in (PENDING, APPROVED):
             raise ApiError(409, "not_open", f"This request is {req.status}.")
-        req.status = CANCELLED
+        # Conditional, like decide and execute, so a cancel cannot overwrite a request that was just
+        # carried out (review finding 5).
+        if s.execute(update(ApprovalRequest).where(ApprovalRequest.id == req.id,
+                                                   ApprovalRequest.status.in_((PENDING, APPROVED)))
+                     .values(status=CANCELLED, sealed_secret=None)).rowcount != 1:
+            raise ApiError(409, "not_open", "This request changed at the same time; reload it.")
+        s.refresh(req)
         record(s, "approval.cancelled", actor, case_id=req.case_id, client_ip=ip,
                details={"approval": str(req.id), "action": req.action, "target": req.target})
         return request_out(req, now)
 
 
 def execute(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, now: datetime,
-            ip: str | None) -> dict[str, Any]:
+            ip: str | None, server_secret: str = "") -> dict[str, Any]:
     """Carry out an approved request: the person who asked, once, before it expires."""
     with sf() as s, s.begin():
         req = _load(s, request_id)
@@ -255,7 +289,7 @@ def execute(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, n
                          .values(status=DONE, executed_at=now)).rowcount
         if used != 1:
             raise ApiError(409, "not_approved", "This request was already carried out.")
-        result = rule.executor(s, req, actor, now)
+        result = rule.executor(s, req, actor, now, server_secret)
         s.refresh(req)
         record(s, "approval.executed", actor, case_id=req.case_id, client_ip=ip,
                details={"approval": str(req.id), "action": req.action, "target": req.target,
@@ -263,27 +297,39 @@ def execute(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, n
         return {"request": request_out(req, now), "result": result}
 
 
+def _member_cases(s: Session, actor: Actor) -> set[uuid.UUID]:
+    return {cid for (cid,) in s.execute(select(CaseMember.case_id).where(
+        CaseMember.user_id == actor.user_id, CaseMember.role == actor.role))}
+
+
+def _view(req: ApprovalRequest, actor: Actor, member_cases: set[uuid.UUID], now: datetime) -> dict[str, Any] | None:
+    """The request as this person may see it, or None when it is neither theirs nor theirs to decide."""
+    rule = RULES.get(req.action)
+    mine = req.requested_by == actor.user_id
+    may_decide = (rule is not None and not mine and actor.role in rule.approve_roles
+                  and (rule.scope != CASE or req.case_id in member_cases)
+                  and not (rule.scope == ACCOUNT and req.target == actor.user_id))
+    if not (mine or may_decide):
+        return None
+    return {**request_out(req, now), "you_asked": mine, "you_may_decide": may_decide}
+
+
 def list_for(sf: sessionmaker[Session], actor: Actor, *, now: datetime, status: str | None) -> list[dict[str, Any]]:
-    """Requests this person asked for, and requests they may decide."""
+    """Requests this person asked for, and requests they may decide (newest 500)."""
     with sf() as s:
-        member_cases = {cid for (cid,) in s.execute(select(CaseMember.case_id).where(
-            CaseMember.user_id == actor.user_id, CaseMember.role == actor.role))}
+        cases = _member_cases(s, actor)
         out = []
         for req in s.scalars(select(ApprovalRequest).order_by(ApprovalRequest.created_at.desc()).limit(500)):
-            rule = RULES.get(req.action)
-            mine = req.requested_by == actor.user_id
-            may_decide = (rule is not None and not mine and actor.role in rule.approve_roles
-                          and (rule.scope != CASE or req.case_id in member_cases)
-                          and not (rule.scope == ACCOUNT and req.target == actor.user_id))
-            if (mine or may_decide) and (status is None or _status(req, now) == status):
-                out.append({**request_out(req, now), "you_asked": mine, "you_may_decide": may_decide})
+            item = _view(req, actor, cases, now)
+            if item is not None and (status is None or item["status"] == status):
+                out.append(item)
         return out
 
 
 def get_for(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, now: datetime) -> dict[str, Any]:
-    for item in list_for(sf, actor, now=now, status=None):
-        if item["id"] == str(request_id):
-            return item
+    """One request by id, however old (review finding 6)."""
     with sf() as s:
-        _load(s, request_id)  # 404 when it does not exist
-    raise AccessDenied("not_your_request", "You did not ask for this request and cannot decide it.", actor)
+        item = _view(_load(s, request_id), actor, _member_cases(s, actor), now)
+    if item is None:
+        raise AccessDenied("not_your_request", "You did not ask for this request and cannot decide it.", actor)
+    return item

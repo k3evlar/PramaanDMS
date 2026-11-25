@@ -14,7 +14,7 @@ Everything left to finish Pramaan DMS, as of 25 November 2026. Phases 1 to 17 ar
 |---|---|---|---|---|
 | 1.1 | Official text for the 18 BNS section numbers the dataset uses | 4 | **Done 2026-11-25 by machine** against archived byte copies of the official MHA PDFs: all 18 match their use (`docs/LEGAL_TEXT_CHECK.md`) | [C, alt] done |
 | 1.2 | Citation spot-check sign-off | 1 | 79 references machine-checked in October (0 not found). BSA section 63 and its hash certificate now checked on the archived official text. A person's signature is still the original task; recommended before the paper is submitted | [C, alt] done; [T] signature optional |
-| 1.3 | Second-person review of sign-in and access code | 16, 17 | An independent AI review of `app/auth` and `app/access` is running (a fresh reviewer that did not write the code). Findings get fixed and recorded. The BUILD_PLAN gate asks for a team member; the report must say "AI review" | [C, alt] in progress |
+| 1.3 | Second-person review of sign-in and access code | 16, 17 | **Done 2026-11-25** as an independent AI review: 7 findings (2 medium, 5 low), all fixed with tests and checked on the real stack (`PROGRESS.md`, D143, D144). The BUILD_PLAN gate asks for a team member; the report must say "AI review" | [C, alt] done; [T] optional |
 | 1.4 | 10% human re-check of dataset labels (1,968 rows) | 4 | Automated checks already cover 100% of digital versions (0 failures, `dataset_v3/qa/report.md`). Alternative: an AI-assisted spot check of a stratified sample (2 rows per class per capture type, about 240 rows), with page images read, recorded in `recheck_10pct.csv` as reviewer "AI". The paper must not call it a human re-check | [C, alt] to do |
 | 1.5 | Real phone run and demo recording | 9 | Alternative: run the demo flow on the real stack in headless Chrome as a phone (390 x 844, touch) and record it to MP4 with ffmpeg; it uses the simulated photo copies. Label it "emulated phone". A real phone is still needed later for the Phase 23 exit criterion | [C, alt] to do |
 | 1.6 | 400 real phone and scanner captures | 10 | No honest machine alternative: synthetic photos are not real photos. **[Decide]** recommended: cut the real capture set, report every photo and scan result as "simulated capture", and record the cut in `PROGRESS.md`, `LIMITATIONS.md` and the paper. Better if possible: the team takes a small real set (for example 40 photos of 10 documents) so the paper has one real-capture row | [Decide], [T] optional |
@@ -99,7 +99,6 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 - [ ] Log scrubbing check: no passwords, tokens or content
 - [ ] Moved ASVS items:
   - [ ] longer common-password list (V6.2.4)
-  - [ ] temporary passwords that expire (V6.4.1)
   - [ ] own-session list (V7.5.2)
   - [ ] browser storage review and Clear-Site-Data (V14.3.1)
 - [ ] Exit: ASVS Level 2 items in scope done or justified
@@ -208,7 +207,7 @@ Only if time is left after Phase 27, time-boxed to one week. [C]
 
 ## 7. Order to continue
 
-1. Finish the alternatives now open: item 1.3 (review findings fixed), 1.4 (AI label spot check), 1.5 (emulated phone recording), 1.7 (recovery path written).
+1. Finish the alternatives still open: 1.4 (AI label spot check), 1.5 (emulated phone recording), 1.7 (recovery path written). Item 1.3 is done.
 2. Answer the [Decide] items: 1.6, 1.8, 1.9, and the Phase 18 to 20 choices. Each has a recommended default.
 3. Build Phases 18 to 22 in order, one per session; gate M4.
 4. Build Phases 23, 24 and 26, then 25; gate M5.

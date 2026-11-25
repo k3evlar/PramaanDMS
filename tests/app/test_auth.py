@@ -193,7 +193,8 @@ def test_first_sign_in_enrols_the_second_factor_then_the_session_works(env: Env)
     codes = enrol(env)
     assert len(codes) == 10
     me = env.client.get("/auth/me")
-    assert me.status_code == 200 and me.json() == {"user_id": "USR-IO-4491", "display_name": "Insp. K. Rao", "role": "IO"}
+    assert me.status_code == 200 and me.json() == {"user_id": "USR-IO-4491", "display_name": "Insp. K. Rao", "role": "IO",
+                                               "must_change_password": False}
     # The session is the caller for the case routes: no identity headers needed.
     r = env.client.post("/cases", json={"title": "Theft at Central Market"}, headers=CSRF)
     assert r.status_code == 201, r.text
@@ -256,7 +257,13 @@ def test_wrong_password_and_unknown_user_get_the_same_answer(env: Env) -> None:
         assert r.json()["message"] == "The user name or password is wrong."
         assert "set-cookie" not in r.headers
     assert [e.event_type for e in env.events()][1:] == ["auth.login_failed"] * 3
-    assert env.events()[3].actor_id == "invalid"  # a malformed name is not written to the log
+    # Unknown names are never written as typed (they may be a password typed in the wrong box), only as a
+    # keyed tag, the same for the same name (review finding 4).
+    assert {e.actor_id for e in env.events()[1:]} == {"USR-IO-4491", "unknown"}
+    tags = [e.details.get("name_tag") for e in env.events()[2:]]
+    assert all(t and len(t) == 16 for t in tags) and "USR-NOBODY-1" not in json.dumps([e.details for e in env.events()])
+    login(env, username="USR-NOBODY-1")
+    assert env.events()[-1].details["name_tag"] == tags[0]
 
 
 def test_wrong_totp_code_is_refused(env: Env) -> None:
@@ -588,7 +595,7 @@ def test_password_change_needs_the_current_password_and_ends_other_sessions(env:
     r = env.client.post("/auth/password", json={"current_password": PASSWORD, "new_password": PASSWORD}, headers=CSRF)
     assert r.status_code == 422
     r = env.client.post("/auth/password", json={"current_password": PASSWORD, "new_password": NEW_PASSWORD}, headers=CSRF)
-    assert r.json() == {"other_sessions_ended": 1}
+    assert r.json() == {"other_sessions_ended": 1, "signed_in": False}
     assert env.client.get("/auth/me").status_code == 200 and phone.get("/auth/me").status_code == 401
     env.client.post("/auth/logout", headers=CSRF)
     assert login(env).status_code == 401
@@ -643,15 +650,85 @@ def test_cli_runs_in_a_fresh_interpreter_with_every_model_registered() -> None:
     assert subprocess.run([sys.executable, "-c", code], capture_output=True).returncode == 0
 
 
-def test_admin_can_issue_new_backup_codes(env: Env) -> None:
+def test_a_user_renews_their_own_backup_codes_with_an_app_code(env: Env) -> None:
+    """Review finding 7: after migration 0008 retired old codes, users renew their own."""
     add_user(env)
     old = enrol(env)
-    new = service.new_backup_codes(env.sf, "USR-IO-4491", by=ADMIN, now=env.clock())
+    r = env.client.post("/auth/backup-codes", json={"code": old[1]}, headers=CSRF)
+    assert r.status_code == 401  # a backup code is not enough here
+    env.clock.advance(seconds=30)
+    r = env.client.post("/auth/backup-codes", json={"code": env.code("USR-IO-4491")}, headers=CSRF)
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+    new = r.json()["backup_codes"]
     assert len(new) == 10 and not set(new) & set(old)
     env.client.post("/auth/logout", headers=CSRF)
     login(env)
     assert env.client.post("/auth/mfa", json={"code": old[0]}, headers=CSRF).status_code == 401
     assert env.client.post("/auth/mfa", json={"code": new[0]}, headers=CSRF).status_code == 200
+    assert env.new_client().post("/auth/backup-codes", json={"code": "123456"}, headers=CSRF).status_code == 401
+
+
+# Review finding 2 and ASVS V6.4.1: after a reset the temporary password must be changed, and expires
+
+def test_after_a_reset_the_only_step_is_changing_the_temporary_password(env: Env) -> None:
+    add_user(env)
+    enrol(env)
+    temp = service.admin_reset(env.sf, "USR-IO-4491", by=ADMIN, now=env.clock())
+    c = env.new_client()
+    assert login(env, c, password=temp).json() == {"next": "enrol"}
+    start = c.post("/auth/enrol/start", headers=CSRF).json()
+    env.secrets["USR-IO-4491"] = start["secret"]
+    env.clock.advance(seconds=30)
+    done = c.post("/auth/enrol/confirm", json={"code": env.code("USR-IO-4491")}, headers=CSRF)
+    assert done.status_code == 200 and done.json()["user"]["must_change_password"] is True
+    assert c.get("/auth/me").status_code == 401  # the session opens nothing yet
+    assert c.get("/cases").status_code == 401
+    r = c.post("/auth/password", json={"current_password": temp, "new_password": NEW_PASSWORD}, headers=CSRF)
+    assert r.status_code == 200 and r.json()["signed_in"] is True
+    me = c.get("/auth/me").json()
+    assert me["must_change_password"] is False
+    assert c.get("/cases").status_code == 200
+    assert env.events("auth.password_changed")[-1].details["after_reset"] is True
+
+
+def test_a_temporary_password_expires_after_a_day(env: Env) -> None:
+    add_user(env)
+    temp = service.admin_reset(env.sf, "USR-IO-4491", by=ADMIN, now=env.clock())
+    env.clock.advance(hours=25)
+    r = login(env, password=temp)
+    assert r.status_code == 401 and r.json()["error"] == "temporary_password_expired"
+
+
+# Review finding 3: enrolment cannot replace a finished setup, and the lock applies to it
+
+def test_a_second_enrol_session_cannot_replace_a_finished_setup(env: Env) -> None:
+    add_user(env)
+    other = env.new_client()
+    assert login(env).json() == {"next": "enrol"}
+    assert login(env, other).json() == {"next": "enrol"}  # same password, second person
+    enrol_codes_first = env.client.post("/auth/enrol/start", headers=CSRF).json()["secret"]
+    env.secrets["USR-IO-4491"] = enrol_codes_first
+    assert env.client.post("/auth/enrol/confirm", json={"code": env.code("USR-IO-4491")}, headers=CSRF).status_code == 200
+    r = other.post("/auth/enrol/start", headers=CSRF)
+    assert r.status_code == 409 and r.json()["error"] == "already_enrolled"
+    assert other.post("/auth/enrol/confirm", json={"code": "123456"}, headers=CSRF).status_code == 409
+    with env.sf() as s:
+        from app.auth import mfa as mfa_mod
+
+        stored = s.scalars(select(User)).one().totp_secret_enc
+        assert mfa_mod.open_secret(stored, AUTH_KEY) == enrol_codes_first
+
+
+def test_enrol_confirm_respects_the_lock(env: Env) -> None:
+    add_user(env)
+    login(env)
+    secret = env.client.post("/auth/enrol/start", headers=CSRF).json()["secret"]
+    for _ in range(5):
+        r = env.client.post("/auth/enrol/confirm", json={"code": "000000"}, headers=CSRF)
+    assert r.status_code == 429
+    good = pyotp.TOTP(secret).at(env.clock())
+    assert env.client.post("/auth/enrol/confirm", json={"code": good}, headers=CSRF).status_code == 401
+    assert not env.user("USR-IO-4491").mfa_enrolled
 
 
 def test_backup_codes_are_stored_with_argon2id(env: Env) -> None:

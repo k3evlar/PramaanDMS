@@ -2,7 +2,8 @@
 
 user_backup_codes.code_hash grows from 64 to 255 characters to hold an Argon2id hash. Codes
 stored before this as SHA-256 cannot be checked any more, so the upgrade marks every unused one
-as used; an administrator gives the user new codes (`python -m app.auth.cli new-backup-codes`).
+as used. Since the Phase 17 review a signed-in user renews their own codes (POST /auth/backup-codes,
+with a code from the authenticator app).
 The downgrade shortens the column again and retires the Argon2id codes the same way.
 
 Revision ID: 0008

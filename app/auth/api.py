@@ -6,7 +6,9 @@
     POST /auth/enrol/confirm  {code} -> the signed-in user and ten backup codes (shown once)
     POST /auth/logout         end this session
     POST /auth/logout-all     end every session of this user
-    POST /auth/password       {current_password, new_password}: other sessions end
+    POST /auth/password       {current_password, new_password}: other sessions end; after a reset
+                              this is the only step allowed, and it signs the user in
+    POST /auth/backup-codes   {code}: ten new backup codes for yourself (needs an app code)
     GET  /auth/me             the signed-in user, or 401
 
 The session token lives only in an HttpOnly, SameSite=Strict cookie (Secure in the stack, with the
@@ -29,7 +31,7 @@ from ..config import Settings
 from ..deps import client_ip, session_factory
 from ..errors import ApiError
 from . import service
-from .models import STAGE_FULL
+from .models import STAGE_CHANGE, STAGE_FULL
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 SessionsDep = Annotated[sessionmaker[Session], Depends(session_factory)]
@@ -98,6 +100,12 @@ class MeOut(BaseModel):
     user_id: str
     display_name: str
     role: str
+    # True after a reset: the next and only step is POST /auth/password (the session opens nothing else)
+    must_change_password: bool = False
+
+
+class BackupCodesOut(BaseModel):
+    backup_codes: list[str]
 
 
 class EnrolStartOut(BaseModel):
@@ -116,7 +124,7 @@ def login(body: LoginIn, request: Request, response: Response, sf: SessionsDep) 
     s = _settings(request)
     _no_store(response)
     token, stage = service.login(sf, body.username, body.password, policy=policy(s), now=now(request),
-                                 ip=client_ip(request))
+                                 ip=client_ip(request), server_secret=_secret(s))
     _set_cookie(response, s, token, stage)
     return {"next": stage}
 
@@ -127,7 +135,7 @@ def second_factor(body: CodeIn, request: Request, response: Response, sf: Sessio
     _no_store(response)
     token, user = service.second_factor(sf, _token(request), body.code, server_secret=_secret(s), policy=policy(s),
                                         now=now(request), ip=client_ip(request))
-    _set_cookie(response, s, token, STAGE_FULL)
+    _set_cookie(response, s, token, STAGE_CHANGE if user.must_change_password else STAGE_FULL)
     return service.me(user)
 
 
@@ -144,7 +152,7 @@ def enrol_confirm(body: CodeIn, request: Request, response: Response, sf: Sessio
     _no_store(response)
     token, user, codes = service.enrol_confirm(sf, _token(request), body.code, server_secret=_secret(s),
                                                policy=policy(s), now=now(request), ip=client_ip(request))
-    _set_cookie(response, s, token, STAGE_FULL)
+    _set_cookie(response, s, token, STAGE_CHANGE if user.must_change_password else STAGE_FULL)
     return {"user": service.me(user), "backup_codes": codes}
 
 
@@ -169,15 +177,30 @@ def logout_all(request: Request, response: Response, sf: SessionsDep) -> dict[st
 
 
 @router.post("/password")
-def change_password(body: PasswordIn, request: Request, response: Response, sf: SessionsDep) -> dict[str, int]:
+def change_password(body: PasswordIn, request: Request, response: Response, sf: SessionsDep) -> dict[str, Any]:
     s = _settings(request)
     _no_store(response)
     token = _token(request)
-    if not token or session_user(request) is None:
+    if not token or len(token) > 128:
         raise service.SESSION_GONE
-    n = service.change_password(sf, token, body.current_password, body.new_password, policy=policy(s),
-                                now=now(request), ip=client_ip(request))
-    return {"other_sessions_ended": n}
+    # The service checks the session: a normal one, or the short one after a reset.
+    n, new_token = service.change_password(sf, token, body.current_password, body.new_password, policy=policy(s),
+                                           now=now(request), ip=client_ip(request))
+    if new_token is not None:
+        _set_cookie(response, s, new_token, STAGE_FULL)
+    return {"other_sessions_ended": n, "signed_in": new_token is not None}
+
+
+@router.post("/backup-codes", response_model=BackupCodesOut)
+def backup_codes(body: CodeIn, request: Request, response: Response, sf: SessionsDep) -> dict[str, Any]:
+    s = _settings(request)
+    _no_store(response)
+    token = _token(request)
+    if not token or len(token) > 128:
+        raise service.SESSION_GONE
+    codes = service.own_backup_codes(sf, token, body.code, server_secret=_secret(s), policy=policy(s),
+                                     now=now(request), ip=client_ip(request))
+    return {"backup_codes": codes}
 
 
 @router.get("/me", response_model=MeOut)

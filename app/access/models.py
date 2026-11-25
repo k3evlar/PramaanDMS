@@ -38,3 +38,6 @@ class ApprovalRequest(Base):
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
     decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     executed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # account.reset only: the approver's half of the temporary password, sealed with the server
+    # secret, kept from approval until the request is carried out, then cleared (migration 0010).
+    sealed_secret: Mapped[str | None] = mapped_column(String(255), nullable=True)
