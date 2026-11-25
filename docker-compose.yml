@@ -4,6 +4,8 @@
 #
 # Eight long-running services, each with a health check:
 #   frontend, api, worker, postgres, seaweedfs, valkey, openbao, clamav
+# plus a third short job, "openbao-init", that unseals OpenBao and gives each app service its own
+# key-service token (Phase 18, docs/KEY_MANAGEMENT.md).
 # plus two short jobs that run and exit: "migrate" (database migrations) and
 # "storage-init" (creates the write-once originals bucket, Phase 5).
 #
@@ -28,7 +30,6 @@ x-app-env: &app-env
   PRAMAAN_S3_ACCESS_KEY: ${PRAMAAN_S3_APP_ACCESS_KEY:?run tools/setup_env.py}
   PRAMAAN_S3_SECRET_KEY: ${PRAMAAN_S3_APP_SECRET_KEY:?run tools/setup_env.py}
   PRAMAAN_OPENBAO_ADDR: http://openbao:8200
-  PRAMAAN_OPENBAO_TOKEN: ${PRAMAAN_OPENBAO_TOKEN:?run tools/setup_env.py}
   PRAMAAN_CLAMAV_HOST: clamav
   PRAMAAN_CLAMAV_PORT: "3310"
   PRAMAAN_S3_BUCKET: ${PRAMAAN_S3_BUCKET:-pramaan-originals}
@@ -107,18 +108,51 @@ services:
 
   openbao:
     image: openbao/openbao:2.7.1
-    # Dev mode for the demo only (in-memory, auto-unsealed). Phase 18 documents the
-    # production path. The root token comes from .env, never from the repo.
+    # Phase 18: a real server (no dev mode). Keys and secrets are kept on disk in baodata (integrated
+    # raft storage), so they survive a restart; every request is written to the audit log in
+    # baologs. It starts sealed; openbao-init unseals it. Config: docker/openbao/pramaan.hcl.
+    command: ["server"]
     environment:
-      BAO_DEV_ROOT_TOKEN_ID: ${PRAMAAN_OPENBAO_TOKEN:?run tools/setup_env.py}
-    cap_add: [IPC_LOCK]
+      SKIP_CHOWN: "true"
+    volumes:
+      - ./docker/openbao/pramaan.hcl:/openbao/config/pramaan.hcl:ro
+      - baodata:/openbao/file
+      - baologs:/openbao/logs
     networks: [backend]
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8200/v1/sys/health"]
+      # "Server answers", sealed or not; the app services wait for openbao-init instead.
+      test: ["CMD-SHELL", "wget -q -O /dev/null 'http://127.0.0.1:8200/v1/sys/health?uninitcode=200&sealedcode=200&standbycode=200'"]
       interval: 10s
       timeout: 5s
       retries: 10
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+
+  openbao-init:
+    # One-shot job (app/crypto/bootstrap.py): initialise once, unseal at every start, check the KEK,
+    # the named secrets and the audit log, and renew or issue the API's and the worker's tokens.
+    # Only this job mounts the whole docker/secrets/openbao folder (unseal key and root token).
+    image: pramaan-api:dev
+    command: ["python", "-m", "app.crypto.bootstrap"]
+    environment:
+      PRAMAAN_OPENBAO_ADDR: http://openbao:8200
+      PRAMAAN_BAO_BOOTSTRAP_DIR: /run/bao-bootstrap
+    volumes:
+      - ./docker/secrets/openbao:/run/bao-bootstrap
+    depends_on:
+      openbao:
+        condition: service_healthy
+    networks: [backend]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
 
   clamav:
     image: clamav/clamav:1.4.6
@@ -184,8 +218,11 @@ services:
     image: pramaan-api:dev
     environment:
       <<: *app-env
-      # Sign-in (Phase 16): encrypts the stored TOTP secrets. API only; moves to OpenBao in Phase 18.
-      PRAMAAN_AUTH_SECRET_KEY: ${PRAMAAN_AUTH_SECRET_KEY:?run tools/setup_env.py --add-missing}
+      # Phase 18: the API's own OpenBao token (written by openbao-init), the sign-in secret loaded
+      # from OpenBao at start, and every stored file encrypted.
+      PRAMAAN_OPENBAO_TOKEN_FILE: /run/secrets/openbao/token
+      PRAMAAN_OPENBAO_SECRETS: auth_secret
+      PRAMAAN_ENCRYPT_AT_REST: "true"
       PRAMAAN_SESSION_COOKIE_SECURE: ${PRAMAAN_SESSION_COOKIE_SECURE:-true}
       PRAMAAN_SESSION_IDLE_MINUTES: ${PRAMAAN_SESSION_IDLE_MINUTES:-15}
       PRAMAAN_SESSION_ABSOLUTE_HOURS: ${PRAMAAN_SESSION_ABSOLUTE_HOURS:-8}
@@ -203,10 +240,12 @@ services:
         condition: service_healthy
       seaweedfs:
         condition: service_healthy
-      openbao:
-        condition: service_healthy
+      openbao-init:
+        condition: service_completed_successfully
       clamav:
         condition: service_started
+    volumes:
+      - ./docker/secrets/openbao/api:/run/secrets/openbao:ro
     networks: [backend, web]
     healthcheck:
       test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
@@ -228,17 +267,22 @@ services:
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--without-gossip", "--without-mingle"]
     environment:
       <<: *app-env
-      # Only the worker fingerprints fields (Phase 7); the API does not get this key.
-      PRAMAAN_FIELD_HMAC_KEY: ${PRAMAAN_FIELD_HMAC_KEY:?run tools/setup_env.py --add-missing}
-      # Phase 15: the Legal Hash models (checked against the signed registry) and the record key.
+      # Phase 15: the Legal Hash models (checked against the signed registry).
       PRAMAAN_LEGALHASH_MODEL_DIR: /opt/legalhash-models
-      PRAMAAN_RECORD_SIGNING_KEY: ${PRAMAAN_RECORD_SIGNING_KEY:?run tools/setup_env.py --add-missing}
+      # Phase 18: the worker's own OpenBao token, the field HMAC key (only the worker fingerprints
+      # fields) and the record signing key loaded from OpenBao at start, and stored files encrypted.
+      PRAMAAN_OPENBAO_TOKEN_FILE: /run/secrets/openbao/token
+      PRAMAAN_OPENBAO_SECRETS: field_hmac,record_signing
+      PRAMAAN_ENCRYPT_AT_REST: "true"
     volumes:
       # Model files (not in git, docs/MODEL_CARD.md), read-only. A missing model is reported as
       # "could not verify" for its part; a changed file is refused by the registry check.
       - ./data/models:/opt/legalhash-models:ro
+      - ./docker/secrets/openbao/worker:/run/secrets/openbao:ro
     depends_on:
       migrate:
+        condition: service_completed_successfully
+      openbao-init:
         condition: service_completed_successfully
       valkey:
         condition: service_healthy
@@ -279,3 +323,5 @@ volumes:
   valkeydata: {}
   seaweeddata: {}
   clamdb: {}
+  baodata: {}
+  baologs: {}

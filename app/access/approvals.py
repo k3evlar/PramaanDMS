@@ -229,7 +229,7 @@ def decide(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, appro
                                   "decided_role": actor.role, "decision_note": note or None, "decided_at": now}
         if approve and req.action == "account.reset":
             if not server_secret:
-                raise ApiError(503, "sign_in_unconfigured", "Resets need PRAMAAN_AUTH_SECRET_KEY on the server.")
+                raise ApiError(503, "sign_in_unconfigured", "Resets need the sign-in secret: check that openbao-init ran (docs/KEY_MANAGEMENT.md).")
             approver_half = secrets.token_urlsafe(9)
             values["sealed_secret"] = mfa.seal_secret(approver_half, server_secret, RESET_HALF)
         # Only one decision: the update applies only while the row is still pending (ASVS V2.3.4).

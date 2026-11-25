@@ -18,8 +18,8 @@ COMPOSE = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8
 SERVICES = COMPOSE["services"]
 LONG_RUNNING = ["frontend", "api", "worker", "postgres", "seaweedfs", "valkey", "openbao", "clamav"]
 APP_SERVICES = ["api", "worker", "frontend"]
-ONE_SHOT = ["migrate", "storage-init"]
-BACKING = ["postgres", "valkey", "seaweedfs", "openbao"]
+ONE_SHOT = ["migrate", "storage-init", "openbao-init"]
+BACKING = ["postgres", "valkey", "seaweedfs"]
 ENV_EXAMPLE = {line.split("=", 1)[0] for line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
                if line and not line.startswith("#") and "=" in line}
 
@@ -103,6 +103,9 @@ def test_no_literal_secrets_in_compose() -> None:
             for v in node:
                 yield from walk(v)
     for key, value in walk(COMPOSE):
+        # A token file path and the list of secret names are not secrets (Phase 18).
+        if key in ("PRAMAAN_OPENBAO_TOKEN_FILE", "PRAMAAN_OPENBAO_SECRETS"):
+            continue
         if isinstance(key, str) and re.search(r"PASSWORD|TOKEN|SECRET", key) and isinstance(value, str):
             assert "${" in value, f"{key} has a literal value"
 
@@ -113,6 +116,10 @@ def test_startup_order_and_migrations() -> None:
     assert SERVICES["api"]["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
     for dep in BACKING:
         assert SERVICES["api"]["depends_on"][dep]["condition"] == "service_healthy"
+    # Phase 18: the app services start only after OpenBao is unsealed and their tokens are issued.
+    for name in ("api", "worker"):
+        assert SERVICES[name]["depends_on"]["openbao-init"]["condition"] == "service_completed_successfully"
+    assert SERVICES["openbao-init"]["depends_on"]["openbao"]["condition"] == "service_healthy"
     # The app connects as the least-privilege role; only migrate knows the owner password.
     assert "pramaan_app:" in SERVICES["api"]["environment"]["PRAMAAN_DATABASE_URL"]
     assert "pramaan_owner:" in SERVICES["migrate"]["environment"]["PRAMAAN_MIGRATION_DATABASE_URL"]
@@ -159,10 +166,44 @@ def test_dev_identity_is_off_in_the_stack_and_sign_in_is_configured() -> None:
     api = SERVICES["api"]["environment"]
     assert api["PRAMAAN_DEV_IDENTITY"] == "false"
     assert SERVICES["worker"]["environment"]["PRAMAAN_DEV_IDENTITY"] == "false"
-    assert api["PRAMAAN_AUTH_SECRET_KEY"].startswith("${PRAMAAN_AUTH_SECRET_KEY:?")
-    assert "PRAMAAN_AUTH_SECRET_KEY" not in SERVICES["worker"]["environment"]  # API only
+    assert api["PRAMAAN_OPENBAO_SECRETS"] == "auth_secret"  # the sign-in secret comes from OpenBao (Phase 18)
     env = (ROOT / ".env.example").read_text(encoding="utf-8")
     assert "PRAMAAN_DEV_IDENTITY" not in env
-    assert re.search(r"^PRAMAAN_AUTH_SECRET_KEY=change-me$", env, re.M)
     phone = (ROOT / "docker/compose.phone.yml").read_text(encoding="utf-8")
     assert "PRAMAAN_DEV_IDENTITY" not in phone
+
+
+KEY_SETTINGS = ("PRAMAAN_AUTH_SECRET_KEY", "PRAMAAN_FIELD_HMAC_KEY", "PRAMAAN_RECORD_SIGNING_KEY", "PRAMAAN_OPENBAO_TOKEN")
+
+
+def test_no_keys_in_env_files_or_compose_only_the_openbao_bootstrap() -> None:
+    """Phase 18 exit criterion: keys live in OpenBao; .env and compose name none of them."""
+    env = (ROOT / ".env.example").read_text(encoding="utf-8")
+    compose_text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    for key in KEY_SETTINGS:
+        assert not re.search(rf"^{key}=", env, re.M), key
+        assert f"{key}:" not in compose_text and f"${{{key}" not in compose_text, key
+    assert SERVICES["api"]["environment"]["PRAMAAN_OPENBAO_SECRETS"] == "auth_secret"
+    assert SERVICES["worker"]["environment"]["PRAMAAN_OPENBAO_SECRETS"] == "field_hmac,record_signing"
+
+
+def test_openbao_runs_as_a_real_server_with_its_data_on_disk() -> None:
+    bao = SERVICES["openbao"]
+    assert bao["command"] == ["server"] and "BAO_DEV_ROOT_TOKEN_ID" not in bao.get("environment", {})
+    assert "baodata:/openbao/file" in bao["volumes"] and "baologs:/openbao/logs" in bao["volumes"]
+    assert {"baodata", "baologs"} <= set(COMPOSE["volumes"])
+    conf = (ROOT / "docker/openbao/pramaan.hcl").read_text(encoding="utf-8")
+    assert 'storage "raft"' in conf and 'audit "file"' in conf and "tls_disable" in conf
+    assert bao["read_only"] is True and bao["cap_drop"] == ["ALL"] and "ports" not in bao
+
+
+def test_each_service_mounts_only_its_own_openbao_token() -> None:
+    assert SERVICES["api"]["volumes"] == ["./docker/secrets/openbao/api:/run/secrets/openbao:ro"]
+    assert "./docker/secrets/openbao/worker:/run/secrets/openbao:ro" in SERVICES["worker"]["volumes"]
+    assert not any("openbao/api" in v for v in SERVICES["worker"]["volumes"])
+    assert SERVICES["openbao-init"]["volumes"] == ["./docker/secrets/openbao:/run/bao-bootstrap"]
+    for name in ("api", "worker"):
+        assert SERVICES[name]["environment"]["PRAMAAN_ENCRYPT_AT_REST"] == "true"
+        assert SERVICES[name]["environment"]["PRAMAAN_OPENBAO_TOKEN_FILE"] == "/run/secrets/openbao/token"
+    for name in ("migrate", "storage-init", "frontend", "postgres", "valkey", "seaweedfs", "clamav"):
+        assert not any("openbao" in str(v) for v in SERVICES[name].get("volumes", [])), name

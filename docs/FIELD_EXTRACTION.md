@@ -12,7 +12,7 @@ Status: done on clean input; numbers through OCR are reported, not gated (D108).
 | Storage | migration 0004, `app/legalhash/ocr_task.py` | After every OCR job the worker stores the full field map (`field_maps`) and its content-free fingerprint part (`fingerprints`, kind `F`) (D106) |
 | API | `GET /ocr-jobs/{id}/fields` | The field map, for case members |
 
-The key `PRAMAAN_FIELD_HMAC_KEY` is given to the worker only and moves to OpenBao in Phase 18.
+The key is given to the worker only. Since Phase 18 it lives in OpenBao (named secret `field_hmac`), not in `.env` (docs/KEY_MANAGEMENT.md).
 
 ## 2. How it was measured
 

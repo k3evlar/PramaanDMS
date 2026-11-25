@@ -10,7 +10,7 @@ OWASP Password Storage Cheat Sheet minimum (19 MiB memory, 2 iterations, 1 lane)
 the password setting because ten are checked at most per attempt.
 
 The TOTP secret is stored encrypted with AES-256-GCM under a key derived from the server secret
-PRAMAAN_AUTH_SECRET_KEY (moves to OpenBao in Phase 18).
+the sign-in secret, which lives in OpenBao since Phase 18 (named secret auth_secret).
 """
 
 from __future__ import annotations

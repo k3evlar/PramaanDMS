@@ -9,6 +9,7 @@ Writes (all git-ignored):
     .env                          copy of .env.example with every "change-me" replaced
     docker/secrets/valkey.conf    Valkey config holding the queue password
     docker/secrets/seaweedfs_s3.json   S3 identities for SeaweedFS
+    docker/secrets/openbao/            empty folders that openbao-init fills (Phase 18)
 
 Secrets come from Python's `secrets` module (a CSPRNG, ASVS V11.5.1): 256-bit URL-safe
 values for passwords and tokens. Nothing is printed to the screen.
@@ -96,7 +97,15 @@ def build(root: Path, force: bool = False) -> dict[str, str]:
          "actions": ["Read", "List", "Tagging", "Write", "PutObjectRetention", "GetObjectRetention"]},
     ]}
     _write_private(secrets_dir / "seaweedfs_s3.json", json.dumps(s3, indent=2) + "\n")
+    make_openbao_dirs(root)
     return values
+
+
+def make_openbao_dirs(root: Path) -> None:
+    """Empty folders the openbao-init job fills (Phase 18): its unseal key and root token, and one
+    token per app service. Docker needs them to exist before it mounts them."""
+    for sub in ("bootstrap", "api", "worker"):
+        (root / "docker" / "secrets" / "openbao" / sub).mkdir(parents=True, exist_ok=True)
 
 
 def add_missing(root: Path) -> list[str]:
@@ -117,6 +126,7 @@ def add_missing(root: Path) -> list[str]:
     if lines:
         text = env_path.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(lines) + "\n"
         _write_private(env_path, text)
+    make_openbao_dirs(root)
     return added
 
 

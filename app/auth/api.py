@@ -55,7 +55,7 @@ def now(request: Request) -> datetime:
 def _settings(request: Request) -> Settings:
     s: Settings = request.app.state.settings
     if s.auth_secret_key is None:
-        raise ApiError(503, "sign_in_unconfigured", "Sign-in is not set up on this server. Set PRAMAAN_AUTH_SECRET_KEY.")
+        raise ApiError(503, "sign_in_unconfigured", "Sign-in is not set up on this server: the sign-in secret did not load from OpenBao (docs/KEY_MANAGEMENT.md).")
     return s
 
 

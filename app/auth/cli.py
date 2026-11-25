@@ -57,7 +57,7 @@ CLI_ROLES = frozenset({"IO", "CLERK", "AUDITOR"})
 
 def _secret(s: Settings) -> str:
     if s.auth_secret_key is None:
-        raise ConfigError("PRAMAAN_AUTH_SECRET_KEY is not set; run tools/setup_env.py --add-missing")
+        raise ConfigError("the sign-in secret did not load: run this inside the api container after openbao-init (docs/KEY_MANAGEMENT.md)")
     return s.auth_secret_key.get_secret_value()
 
 
