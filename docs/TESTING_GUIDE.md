@@ -1,0 +1,329 @@
+# Testing guide: every built component
+
+How to start Pramaan DMS and check, by hand and with the automated tests, each part built in Phases 1 to 17. Each section says what the part does, how to try it, what you should see, and which tests cover it.
+
+Time needed: about 45 minutes for the hand checks, plus about 10 minutes for the full automated run.
+
+Commands are for PowerShell in the project folder. `pytest ...` below is short for `.venv\Scripts\python -m pytest ...`.
+
+## 0. Start the system
+
+```
+cd C:\ANSH\Work\Projects\Pramaan
+docker compose up -d --wait            # starts all 8 services, waits until healthy
+docker compose ps                      # every service should say "healthy"
+docker compose exec api python -m app.health_cli    # all dependency checks "ok"
+```
+
+Then open **http://127.0.0.1:8080** in Chrome or Edge.
+
+**Notes:**
+- **Starting:** Docker Desktop must be running first.
+- **Rebuilding after code changes:**
+  ```
+  docker build -f docker/api.Dockerfile --target api -t pramaan-api:dev .
+  docker build -f docker/api.Dockerfile --target worker -t pramaan-worker:dev .
+  docker build -t pramaan-frontend:dev frontend
+  docker compose up -d --wait
+  ```
+  This is D135: `docker compose build` asks for an extra permission on this Docker version.
+- **Stopping:** `docker compose down` stops the services and keeps all data.
+- **Never** run `docker compose down -v`: it deletes the stored evidence, the database and the queue.
+
+## 1. Accounts for testing
+
+`data/demo_accounts.txt` holds five demo accounts. The file is git-ignored and stays on this laptop.
+
+| User | Role | Use it to test |
+|---|---|---|
+| USR-IO-4491 | Investigating Officer | Cases, upload, OCR, verify |
+| USR-SHO-1002 | Supervisor | Approvals, upload |
+| USR-CLK-8821 | Court Clerk | Verify only |
+| USR-AUD-3004 | Auditor | Custody log, no documents |
+| USR-ADM-0001 | Admin | Accounts, no evidence |
+
+**To sign in:**
+1. Copy the user name and password from the file.
+2. For the 6-digit code, use either:
+   - an authenticator app on your phone, with the account's TOTP secret added; or
+   - on the laptop: `.venv\Scripts\python tools\demo_code.py USR-IO-4491`, which prints the current code.
+
+**Be careful with demo accounts:**
+- **Five wrong tries in a row lock an account for 15 minutes.** To unlock:
+  `docker compose exec api python -m app.auth.cli unlock USR-IO-4491`
+- **Changing a demo password in Settings** means the file is out of date. Write the new password into the file yourself.
+
+To sign in as two people at once (needed for approvals), use one normal window and one private (InPrivate or Incognito) window. Each window holds its own session.
+
+## 2. Sign-in (Phase 16)
+
+**What it does:** every account needs a password and then a code from an authenticator app. Other protections:
+- wrong tries lock the account;
+- a session ends after 15 idle minutes, or 8 hours after sign-in.
+
+**Try it:**
+1. **Normal sign-in.** Sign in as USR-IO-4491: user name and password, then the code. You land on the Cases page.
+2. **Wrong password.** Sign out, then sign in with a wrong password. You see "The user name or password is wrong." An unknown user name gives the same message.
+3. **Wrong code.** Enter the right password, then `000000` as the code. You see "The code is wrong or was already used."
+4. **Replay.** Sign in, sign out, and sign in again within 30 seconds using the same code. It is refused; each code works once.
+5. **Lockout** (optional). Use USR-CLK-8821, then unlock it with the command in section 1.
+   - Five wrong passwords lock the account.
+   - The sixth try, even with the right password, says the account is locked.
+6. **Sign out on all devices.** Sign in as the same user in two windows. In one window, open the account menu (top right) and choose "Sign out on all devices". The other window goes back to the sign-in page on its next action.
+7. **Idle timeout** (slow). Leave a signed-in window alone for 16 minutes, then click anything. You are sent back to sign in.
+
+**Automated tests:** `pytest tests/app/test_auth.py tests/app/test_auth_races.py -q`
+- 49 tests.
+- They cover lockout, expiry, replay, CSRF, cookie flags, the forced password change after a reset, and requests sent at the same moment.
+
+## 3. Cases and members (Phase 5, checks from Phase 17)
+
+**What it does:**
+- A case is visible only to its members.
+- An Investigating Officer creates cases and adds members.
+- A member must be a real account, added with that account's role.
+
+**Try it** (as USR-IO-4491):
+1. **Create a case.** Cases, type a title, Create case. The new case opens and shows a case number like `PRM-2026-XXXXXXXX`.
+2. **Add a member.** In the case, add `USR-CLK-8821` with role Court Clerk. It is accepted.
+3. **Role must match.** Add `USR-CLK-8821` as Investigating Officer. It is refused, because that account's role is CLERK.
+4. **Cases are private.** Sign in as USR-SHO-1002. That case is not in their list.
+
+**Automated tests:** `pytest tests/app/test_intake_api.py tests/app/test_ui_endpoints.py tests/app/test_access.py -q`
+
+## 4. Upload and write-once storage (Phase 5)
+
+**What it does:**
+- Checks the file: type by its first bytes, size, and page count.
+- Takes a SHA-256 hash at intake.
+- Stores the original in storage that refuses changes and deletes for 10 years.
+- Records a custody event for every upload.
+
+**Try it** (as USR-IO-4491, in your case):
+1. **Upload a document.** Upload `dataset_v3\base_docs\FIR-0038.pdf` as type FIR. The document page shows:
+   - the SHA-256;
+   - the size and page count;
+   - lock mode COMPLIANCE;
+   - a "retain until" date 10 years ahead.
+2. **Check the hash.** Compare it with `certutil -hashfile dataset_v3\base_docs\FIR-0038.pdf SHA256`. They match.
+3. **Wrong file type.** Upload a `.txt` file renamed to `.pdf`. It is refused with a clear message.
+4. **Wrong role.** Sign in as USR-CLK-8821, a member of the case. There is no upload option, and the API refuses one.
+
+**Automated tests:** `pytest tests/app/test_intake_api.py tests/app/test_filetypes.py tests/app/test_storage.py -q`. Against the real storage, see section 13.
+
+## 5. OCR and field extraction (Phases 6, 7, 13)
+
+**What it does:**
+- The worker reads the text from each page.
+- It extracts the critical fields: FIR number, dates, sections, names and so on.
+- Rules and a trained tagger model are combined for the extraction.
+
+**Try it** (as USR-IO-4491, on the uploaded FIR-0038):
+1. Start the OCR job on version 1. It moves from queued to done, usually under a minute.
+2. Open the extracted fields: FIR number, dates, BNS sections, police station, names. Each has a confidence.
+
+**Automated tests:** `pytest tests/app/test_ocr.py tests/app/test_ocr_jobs.py tests/app/test_preprocess.py tests/app/test_fields.py tests/app/test_normalize.py tests/app/test_tagger_merge.py -q`
+
+## 6. Verify with the Legal Hash (Phases 8, 12, 14, 15)
+
+**What it does:** compares a copy with the stored original, using three parts:
+- **F:** the critical fields.
+- **N:** the narrative wording (a trained model).
+- **V:** stamps and signatures.
+
+It answers Identical, Equivalent (same content, for example a scan or photo), Tampered (Major or Minor) or Inconclusive. The answer is an aid to investigation, not a legal ruling.
+
+**Try it:**
+1. As USR-IO-4491, upload the original named in the table below.
+2. Open Verify Document, choose the document and version 1, and upload the copy.
+3. Copies with two files are two page photos: select both, page 1 first.
+
+All copy paths are under `dataset_v3\`. These 11 copies were run end to end on this system in Phase 15, with the results shown.
+
+| Original to upload | Copy to verify | What was done to it | Expected answer |
+|---|---|---|---|
+| `base_docs\FIR-0038.pdf` | `tampered\FIR-0038\FIR-0038-8bc99b3355.pdf` | nothing (digital copy) | Identical |
+| same | `captures\scan_sim\FIR-0038\FIR-0038-8bc99b3355.pdf` | nothing, simulated scan | Equivalent |
+| same | `captures\photo_sim\FIR-0038\FIR-0038-8bc99b3355_p1.jpg` + `_p2.jpg` | nothing, simulated phone photo | Equivalent |
+| same | `captures\photo_sim\FIR-0038\FIR-0038-ce452679d8_p1.jpg` + `_p2.jpg` | date of report changed | Tampered (Major), date boxed |
+| same | `captures\photo_sim\FIR-0038\FIR-0038-d2d608813d_p1.jpg` + `_p2.jpg` | negation added to the narrative | Tampered (Major) |
+| same | `captures\scan_sim\FIR-0038\FIR-0038-f2bcfa6bdf.pdf` | stamp removed | Tampered (Major), stamp boxed |
+| `base_docs\FIR-0010.pdf` | `tampered\FIR-0010\FIR-0010-02ddb9a5e5.pdf` | signature swapped | Tampered (Major) |
+| same | `captures\scan_sim\FIR-0010\FIR-0010-ce076e0575.pdf` | one modal verb in the narrative changed | Tampered (Minor) |
+| same | `tampered\FIR-0010\FIR-0010-60fa8a6f8a.pdf` | names in capitals only | Equivalent |
+| `base_docs\STM-0052.pdf` (type: statement) | `captures\photo_sim\STM-0052\STM-0052-e08ee5dee1_p1.jpg` + `_p2.jpg` | court stamp added | Tampered (Major) |
+| same | `tampered\STM-0052\STM-0052-8498d0605c.pdf` | sentence added | Tampered (Minor) |
+
+**What you should see:**
+- **Timing:** a copy that needs reading takes about 12 to 18 seconds. The first verify after the worker starts takes about 100 seconds while it loads the models.
+- **Results** for an original you upload fresh should match the table.
+- **Re-run:** gives the same result.
+
+**Automated tests:** `pytest tests/app/test_verify_api.py tests/app/test_verify_rules.py tests/app/test_verdict.py tests/app/test_narrative.py tests/app/test_visual.py tests/app/test_runtime.py -q`
+
+## 7. Change view (Phase 9, 15)
+
+**What it does:** shows the original and the copy side by side, with each change boxed on both pages.
+
+**Try it:**
+1. Open the Tampered (date changed) result from section 6.
+2. The changes list names "date of report".
+3. Clicking it shows the box on both pages, and the copy opens at the same page.
+4. On a phone-width window (or Chrome's phone view, F12 then the phone icon), the page fits with no sideways scrolling.
+
+**Automated tests:** `pytest tests/app/test_change_view_api.py -q` and the frontend tests (section 12).
+
+## 8. Who sees what (Phase 17)
+
+**What it does:**
+- Each role sees only what it needs.
+- Refused access is written to the custody log.
+- The full table is in `docs/ACCESS_MATRIX.md`.
+
+**Try it:**
+1. **Court Clerk** (add USR-CLK-8821 to your case first). Can open the case's documents and verify copies; cannot upload.
+2. **Auditor** (USR-AUD-3004). Sees no documents. Open `http://127.0.0.1:8080/api/documents/<document id>` in the address bar (the ID is in the document page's address): you get `{"error":"not_a_member", ...}` or `role_not_allowed`.
+3. **Admin** (USR-ADM-0001). The web app shows the Admin like an Auditor, because the Admin screens come in Phase 26.
+   - `http://127.0.0.1:8080/api/admin/users` lists the accounts, with no password data.
+   - `http://127.0.0.1:8080/api/documents/<document id>` is refused, and the refusal is logged.
+4. **Outsider.** USR-SHO-1002, not a member of your case, opening the same document address is refused.
+
+**Automated tests:**
+- `pytest tests/app/test_access.py tests/app/test_access_matrix.py -q`
+- 229 tests send every API route as every role and check each cell of the access matrix.
+
+## 9. Custody log (Phases 5 to 17)
+
+**What it does:** records who did what, when and from where:
+- uploads, views, verifies;
+- sign-in steps;
+- refusals;
+- approvals.
+
+It never stores document content. Only Auditors read it.
+
+**Try it** (as USR-AUD-3004), open these addresses:
+1. `http://127.0.0.1:8080/api/custody/events?limit=50` shows the newest events.
+2. `http://127.0.0.1:8080/api/custody/events?event_type=access.denied` shows the refusals from section 8, including the Admin's.
+3. `http://127.0.0.1:8080/api/custody/events?event_type=auth.` shows every sign-in step: wrong passwords, locks, codes.
+4. `http://127.0.0.1:8080/api/custody/events?actor=USR-IO-4491` shows one person's actions.
+
+Each search is itself logged as `custody.searched`. The timeline screen per document comes in Phase 21.
+
+## 10. Two-person approvals (Phase 17)
+
+**What it does:** sensitive actions need two different people.
+- **Account actions** (granting the Supervisor or Admin role, resetting a lost password or phone):
+  - An Admin asks.
+  - A different Supervisor or Admin approves.
+  - The Admin who asked carries it out, once, within 24 hours.
+- **Resets:** the temporary password comes in two halves, one per person. Neither can sign in as the user alone, and the user must change it at first sign-in.
+
+There is no screen yet (Phase 26), so use the browser console:
+- Sign in as **USR-ADM-0001** in one window and **USR-SHO-1002** in a private window.
+- In each, press **F12** and open **Console**.
+- Paste this helper first, in both windows:
+
+```js
+const api = (path, body) => fetch('/api' + path, {method: body === undefined ? 'GET' : 'POST',
+  headers: {'Content-Type': 'application/json', 'X-Pramaan-CSRF': '1'},
+  body: body === undefined ? undefined : JSON.stringify(body)}).then(r => r.json()).then(j => (console.log(j), j));
+```
+
+**Try it:**
+1. **Admin window, ask:**
+   `api('/approvals', {action: 'role.grant', target: 'USR-CLK-8821', params: {role: 'SUPERVISOR'}, reason: 'Testing the two-person rule'})`
+   You get `status: "pending"`. Note its `id`.
+2. **Admin window, approve your own request:** `api('/approvals/<id>/approve', {note: ''})`. Refused: `own_request`.
+3. **Supervisor window, list and approve:**
+   - `api('/approvals?status=pending')` shows the request with `you_may_decide: true`.
+   - `api('/approvals/<id>/approve', {note: 'ok'})` gives `status: "approved"`.
+4. **Supervisor window, carry out:** `api('/approvals/<id>/execute', {})`. Refused: only the person who asked.
+5. **Admin window, carry out:**
+   - `api('/approvals/<id>/execute', {})` gives role SUPERVISOR.
+   - Running it again is refused; it works once.
+6. **Put the role back** (Admin window): `api('/admin/users/USR-CLK-8821/role', {role: 'CLERK'})`
+
+Don't test `account.reset` on a demo account: it clears that account's phone setup and password. The automated tests and the Phase 17 stack check cover it.
+
+**Automated tests:** `pytest tests/app/test_approvals.py -q`
+
+## 11. Model integrity (Phase 15)
+
+**What it does:**
+- The Legal Hash models and thresholds are listed in a signed registry (`app/legalhash/model_registry.json` and `.sig`).
+- The worker refuses to verify if a model file is swapped or a threshold is edited.
+
+**Try it** (safe; it does not touch the running stack):
+`pytest tests/app/test_registry.py tests/app/test_runtime.py -q`
+These tests:
+- edit a threshold;
+- change a hash;
+- swap and remove model files;
+- use another signing key;
+and check that every case is refused.
+
+## 12. Web app (Phases 9, 16)
+
+**Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
+
+```
+cd C:\ANSH\Work\Projects\Pramaan\frontend
+npx vitest run
+```
+
+## 13. Everything at once
+
+The same 9 checks as GitHub CI: tests, the ASVS checklist, the frontend tests and build, and the scanners Bandit, Semgrep, pip-audit, npm audit and gitleaks. About 10 minutes:
+
+```
+cd C:\ANSH\Work\Projects\Pramaan
+.venv\Scripts\python tools\ci.py
+```
+
+At the last run: 1,453 passed, 21 skipped (those need Docker test services or model files), and frontend 81 of 81.
+
+**Tests against the real stack** (optional):
+- They need the integration overlay, which turns on the test-only header identity and opens the database and storage ports on 127.0.0.1.
+- Afterwards, run plain `docker compose up -d --wait` again to turn that off.
+
+```
+docker compose -f docker-compose.yml -f docker/compose.integration.yml up -d --wait
+$env:PRAMAAN_IT = "1"
+.venv\Scripts\python -m pytest tests/integration -v
+docker compose up -d --wait
+```
+
+## 14. Research results (Phases 4, 10 to 15)
+
+These re-run the experiments behind `docs/RESULTS.md`. They take from minutes to hours, so they are not needed for checking the system works.
+
+**Dataset QA:**
+- Read `dataset_v3/qa/report.md`: labels, text layers, no real personal data, no leakage between splits.
+
+**Baselines** (`docs/RESULTS.md` section 1):
+- `python -m ml.eval.baselines.run evaluate --tune val_sample --eval val_sample`
+
+**Narrative model** (section 2):
+- `python -m ml.train.narrative_hash.run_eval --model data/models/narrative_hash/muril_v1/narrative_hash.onnx`
+
+**Legal Hash evaluation (F, N and V together)** (section 5):
+- `analysis/legal_hash/stack_samples.py` runs the 11 copies of section 6 through the real stack.
+- The full commands are listed next to each table in `docs/RESULTS.md`.
+
+**Legal texts:**
+- `docs/LEGAL_TEXT_CHECK.md` shows the BNS and BSA sections checked against archived official PDFs.
+
+## 15. Not built yet
+
+These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
+- encryption at rest (18);
+- sealing and timestamps (19);
+- the transparency log (20);
+- legal hold, archive and the custody timeline screen (21);
+- TLS, rate limits and virus quarantine (22);
+- QR-sealed copies (23);
+- tamper window (24);
+- backdating checks (25);
+- reports, dashboards and the approvals screen (26);
+- final evaluation and the attack demo (27).
