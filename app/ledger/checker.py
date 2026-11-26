@@ -13,6 +13,13 @@ For the tree heads:
 - each head is consistent with the one before it (a consistency proof from the current leaves,
   checked against the two stored roots);
 - the leaves do not outnumber the latest head, and no head claims more leaves than exist.
+Outside the database (M4 review fix, app/ledger/checkpoint.py), when the worker gives it the checkpoint:
+- the database still holds the checkpointed tree head, all leaves up to it, and is consistent with
+  it (`log_truncated`, `log_rewritten`, `checkpoint_invalid`).
+Health of the sequencer (`ledger_state`):
+- `future_timestamp`: a custody row whose time is more than a few minutes after it was sequenced;
+- `sequencer_stalled`: committed events stay without a leaf for more than `stall_minutes`;
+- `signing_failed`: signing has failed for more than `stall_minutes`.
 
 Each problem becomes one row in `ledger_alerts` (once: the fingerprint is unique), is logged as an
 error, and is returned. Alert details hold indices, event ids and hashes, never document content.
@@ -26,27 +33,31 @@ import base64
 import binascii
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..crypto.keys import LEDGER_KEY_NAME, KeyError_, KeyService
 from ..custody.models import CustodyEvent
 from ..db import utcnow
+from .alerts import Problem, store_alerts
+from .checkpoint import Checkpoints, check_checkpoints
 from .entries import entry_message, event_dict, hash_of, head_message, leaf_data
 from .merkle import MerkleTree, verify_consistency
-from .models import LedgerAlert, LedgerLeaf, TreeHead
+from .models import LedgerLeaf, LedgerState, TreeHead
 
 log = logging.getLogger("pramaan.ledger")
 CHUNK = 1000
 
 KINDS = ("index_gap", "leaf_edited", "entry_signature_invalid", "row_deleted", "row_edited",
          "head_signature_invalid", "head_root_mismatch", "head_inconsistent", "leaves_missing",
-         "leaves_beyond_head")
+         "leaves_beyond_head", "log_truncated", "log_rewritten", "checkpoint_invalid", "future_timestamp",
+         "sequencer_stalled", "signing_failed")
+FUTURE_SLACK = timedelta(minutes=5)  # the app sets occurred_at on the server, so more than this is not clock drift
 
 
 @dataclass
@@ -79,7 +90,8 @@ def _hex_ok(s: str) -> bool:
         return False
 
 
-def run_check(sf: sessionmaker[Session], ks: KeyService | None, *, now: datetime | None = None) -> CheckResult:
+def run_check(sf: sessionmaker[Session], ks: KeyService | None, *, now: datetime | None = None,
+              checkpoints: Checkpoints | None = None, stall_minutes: float = 10.0) -> CheckResult:
     res = CheckResult()
     now = now or utcnow()
     problems: list[tuple[str, str, dict[str, Any]]] = []  # kind, fingerprint, details
@@ -131,6 +143,9 @@ def run_check(sf: sessionmaker[Session], ks: KeyService | None, *, now: datetime
                     flag("entry_signature_invalid", f"entry_signature_invalid:{lf.leaf_index}",
                          leaf_index=lf.leaf_index, key_version=lf.key_version)
                 e = events.get(lf.custody_event_id)
+                if e is not None and e.occurred_at > lf.sequenced_at + FUTURE_SLACK:
+                    flag("future_timestamp", f"future_timestamp:{e.id}", custody_event_id=e.id,
+                         leaf_index=lf.leaf_index, occurred_at=e.occurred_at.isoformat())
                 if e is None:
                     flag("row_deleted", f"row_deleted:{lf.custody_event_id}", leaf_index=lf.leaf_index,
                          custody_event_id=lf.custody_event_id, leaf_hash=lf.leaf_hash)
@@ -166,24 +181,36 @@ def run_check(sf: sessionmaker[Session], ks: KeyService | None, *, now: datetime
             flag("leaves_beyond_head", f"leaves_beyond_head:{tree.size}", leaves=tree.size,
                  latest_head_size=previous.tree_size)
 
+        if checkpoints is not None:
+            try:
+                cps = checkpoints.read()
+            except KeyError_:
+                res.complete = False
+                res.errors.append("the checkpoint could not be read, so it was not checked")
+            else:
+                problems.extend(check_checkpoints(sf, cps, keys if check_sigs else None))
+
+        st = s.get(LedgerState, 1)
+        if st is not None:
+            limit = timedelta(minutes=stall_minutes)
+            if st.signing_failed_since is not None and now - st.signing_failed_since > limit:
+                flag("signing_failed", f"signing_failed:{st.signing_failed_since.isoformat()}",
+                     since=st.signing_failed_since.isoformat())
+            if st.last_clean_at is not None and now - st.last_clean_at > limit:
+                has_leaf = select(LedgerLeaf.custody_event_id).where(
+                    LedgerLeaf.custody_event_id == CustodyEvent.id).exists()
+                waiting = s.scalar(select(CustodyEvent.id).where(CustodyEvent.id <= st.prev_max_id, ~has_leaf)
+                                   .order_by(CustodyEvent.id).limit(1))
+                if waiting is not None:
+                    flag("sequencer_stalled", f"sequencer_stalled:{waiting}", first_waiting_event_id=waiting,
+                         last_clean_at=st.last_clean_at.isoformat())
+
     _store(sf, problems, res, now)
     return res
 
 
-def _store(sf: sessionmaker[Session], problems: list[tuple[str, str, dict[str, Any]]], res: CheckResult,
-           now: datetime) -> None:
-    with sf() as s, s.begin():
-        known = set(s.scalars(select(LedgerAlert.fingerprint)))
-        for kind, fp, details in problems:
-            res.problems.append({"kind": kind, "details": details})
-            if fp in known:
-                continue
-            known.add(fp)
-            s.add(LedgerAlert(kind=kind, fingerprint=fp, details=details, first_seen=now))
-            res.new_alerts += 1
-            log.error("ledger: the transparency log check found a problem",
-                      extra={"event": "ledger.alert", "kind": kind, **{k: v for k, v in details.items()
-                                                                       if isinstance(v, int | str)}})
-        s.flush()
-        res.alerts_total = s.scalar(select(func.count()).select_from(LedgerAlert)) or 0
+def _store(sf: sessionmaker[Session], problems: list[Problem], res: CheckResult, now: datetime) -> None:
+    for kind, _, details in problems:
+        res.problems.append({"kind": kind, "details": details})
+    res.new_alerts, res.alerts_total = store_alerts(sf, problems, now)
     res.ok = not problems and res.complete

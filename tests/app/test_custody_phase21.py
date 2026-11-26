@@ -101,7 +101,7 @@ def test_timeline_has_labels_actor_reason_and_log_index(w: World) -> None:
 def test_sequenced_events_show_their_log_index(w: World) -> None:
     ks = LocalKeyService()
     w.get(f"/documents/{w.doc}", IO)
-    sequence_new(w.api.sf, ks, settle_seconds=0)
+    sequence_new(w.api.sf, ks, immediate=True)
     ev = w.get(f"/documents/{w.doc}/custody", IO).json()["events"]
     up = next(e for e in ev if e["event_type"] == "document.uploaded")
     assert isinstance(up["log_index"], int) and up["log_status"] == "in the log"

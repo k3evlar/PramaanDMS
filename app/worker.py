@@ -110,19 +110,20 @@ def make_celery(settings: Settings) -> Celery:
     @app.task(name="pramaan.ledger_sequence")
     def ledger_sequence() -> str:
         """Turn new custody events into signed log leaves and a signed tree head (Phase 20)."""
-        from .ledger.sequencer import sequence_new
-        r = sequence_new(_ledger_sessions(settings), _ledger_keys(settings),
-                         settle_seconds=settings.ledger_settle_seconds)
+        from .ledger.sequencer import checkpoint_store, sequence_new
+        ks = _ledger_keys(settings)
+        r = sequence_new(_ledger_sessions(settings), ks, checkpoints=checkpoint_store(ks, settings.ledger_export_dir))
         return f"{r.status}: {r.added} added, tree size {r.tree_size}"
 
     @app.task(name="pramaan.ledger_check")
     def ledger_check() -> str:
         """Sequence late events, then check the whole log against the rows and the public keys (Phase 20)."""
         from .ledger.checker import run_check
-        from .ledger.sequencer import sequence_late
+        from .ledger.sequencer import checkpoint_store, sequence_late
         sf, ks = _ledger_sessions(settings), _ledger_keys(settings)
-        late = sequence_late(sf, ks)
-        r = run_check(sf, ks)
+        cps = checkpoint_store(ks, settings.ledger_export_dir)
+        late = sequence_late(sf, ks, checkpoints=cps)
+        r = run_check(sf, ks, checkpoints=cps, stall_minutes=settings.ledger_stall_minutes)
         return (f"{'ok' if r.ok else 'PROBLEMS'}: {r.leaves_checked} leaves, {r.heads_checked} heads, "
                 f"{r.new_alerts} new alerts, {late.late} late entries sequenced")
 

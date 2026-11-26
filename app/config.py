@@ -114,10 +114,11 @@ class Settings(BaseSettings):
     tsa_cert_dir: str | None = Field(None, min_length=1, max_length=300)
     # Transparency log (Phase 20). ledger_enabled: the worker runs the sequencer, the checker and the
     # daily export (Celery beat inside the worker). Needs the worker's OpenBao token for `pramaan-ledger`.
-    # ledger_settle_seconds: an event must be this old before it is sequenced (ids can commit out of order).
+    # The sequencer takes events up to the highest id the previous run saw (ids can commit out of order): no clock window.
+    # ledger_stall_minutes: the checker alerts when events wait, or signing fails, for longer than this.
     # ledger_export_dir: where the daily signed tree head files go (a host folder mounted into the worker).
     ledger_enabled: bool = False
-    ledger_settle_seconds: float = Field(5.0, ge=0, le=300)
+    ledger_stall_minutes: float = Field(10.0, ge=1, le=1440)
     ledger_sequence_seconds: int = Field(10, ge=2, le=3600)
     ledger_check_minutes: int = Field(5, ge=1, le=1440)
     ledger_export_dir: str | None = Field(None, pattern=r"^/[A-Za-z0-9._/-]{1,200}$")

@@ -58,3 +58,22 @@ class LedgerAlert(Base):
     fingerprint: Mapped[str] = mapped_column(String(200), unique=True)
     details: Mapped[dict] = mapped_column(JSONType, default=dict)  # type: ignore[type-arg]
     first_seen: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class LedgerState(Base):
+    """One row (id 1): what the sequencer needs to remember between runs (M4 review fix).
+
+    `prev_max_id`: the highest custody event id the previous run saw. A run sequences events up to
+    that id, so every event has had one full run interval to commit before it is taken (ids can
+    commit out of order). It does not depend on the clock or on `occurred_at`.
+    `last_clean_at`: the last time a run finished with nothing waiting.
+    `signing_failed_since`: when signing started to fail; cleared by the next good run.
+    Not part of the proof: the checkpoint and the tree heads are.
+    """
+
+    __tablename__ = "ledger_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    prev_max_id: Mapped[int] = mapped_column(BIGINT, default=0)
+    last_clean_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    signing_failed_since: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)

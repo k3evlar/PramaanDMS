@@ -16,6 +16,7 @@ AES-256-GCM comes from the `cryptography` library and Transit.
 from __future__ import annotations
 
 import base64
+import json
 import os
 import re
 from typing import Any, Protocol
@@ -25,6 +26,7 @@ from ..evidence.storage import StorageError
 KEK_NAME = "pramaan-kek"
 SEAL_KEY_NAME = "pramaan-seal"  # Transit ed25519 key that signs intake seals (Phase 19)
 LEDGER_KEY_NAME = "pramaan-ledger"  # Transit ed25519 key that signs transparency log entries and tree heads (Phase 20)
+CHECKPOINT_PATH = "ledger_checkpoint"  # KV v2 name of the ledger checkpoint (the worker writes it)
 _VERSION_RE = re.compile(r"^[a-z]+:v(\d+):")
 
 
@@ -53,6 +55,8 @@ class KeyService(Protocol):
     def sign_batch(self, key_name: str, messages: list[bytes]) -> tuple[list[str], int]: ...
     def public_keys(self, key_name: str) -> dict[int, bytes]: ...
     def rotate_key(self, key_name: str) -> int: ...
+    def checkpoint_read(self) -> dict[str, Any] | None: ...
+    def checkpoint_write(self, data: dict[str, Any]) -> None: ...
 
 
 class LocalKeyService:
@@ -65,6 +69,7 @@ class LocalKeyService:
         self._secrets = dict(secrets or {})
         self.min_decryption_version = 1
         self._signing: dict[str, dict[int, Any]] = {}
+        self._checkpoint: dict[str, Any] | None = None
 
     def _sign_versions(self, key_name: str) -> dict[int, Any]:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -94,6 +99,12 @@ class LocalKeyService:
         v = max(versions) + 1
         versions[v] = Ed25519PrivateKey.generate()
         return v
+
+    def checkpoint_read(self) -> dict[str, Any] | None:
+        return dict(self._checkpoint) if self._checkpoint is not None else None
+
+    def checkpoint_write(self, data: dict[str, Any]) -> None:
+        self._checkpoint = dict(data)
 
     def _aes(self, v: int):  # type: ignore[no-untyped-def]
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -227,6 +238,28 @@ class OpenBaoKeyService:
             return {int(v): base64.b64decode(k["public_key"]) for v, k in keys.items()}
         except (KeyError, TypeError, ValueError) as e:
             raise KeyError_("the key service returned public keys in an unknown format") from e
+
+    # -- ledger checkpoint (M4 review fix): only the worker token may write it ------------------
+    def checkpoint_read(self) -> dict[str, Any] | None:
+        """The ledger checkpoint kept in KV, or None if none was written yet (404)."""
+        import httpx
+
+        try:
+            r = self._http.request("GET", f"/v1/{self._kv}/data/{CHECKPOINT_PATH}")
+        except httpx.HTTPError as e:
+            raise KeyError_("key service unreachable") from e
+        if r.status_code == 404:
+            return None
+        if r.status_code >= 400:
+            raise KeyError_(f"key service refused the request ({r.status_code})")
+        try:
+            value = json.loads(r.json()["data"]["data"]["value"])
+        except (KeyError, TypeError, ValueError):
+            return {}  # present but unreadable: the guard reports it
+        return value if isinstance(value, dict) else {}
+
+    def checkpoint_write(self, data: dict[str, Any]) -> None:
+        self._call("POST", f"{self._kv}/data/{CHECKPOINT_PATH}", {"data": {"value": json.dumps(data, sort_keys=True)}})
 
     def rotate_key(self, key_name: str) -> int:
         self._call("POST", f"{self._transit}/keys/{key_name}/rotate")

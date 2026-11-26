@@ -22,6 +22,7 @@ from app.crypto.keys import LEDGER_KEY_NAME, KeyError_, LocalKeyService
 from app.custody.events import record
 from app.custody.models import CustodyEvent
 from app.ledger.checker import run_check
+from app.ledger.checkpoint import Checkpoints
 from app.ledger.entries import canonical, event_dict, iso
 from app.ledger.export import export_latest_head
 from app.ledger.merkle import MerkleTree
@@ -54,7 +55,8 @@ class Log:
         return ids
 
     def sequence(self, **kw: Any):  # type: ignore[no-untyped-def]
-        return sequence_new(self.sf, self.ks, settle_seconds=kw.pop("settle_seconds", 0), **kw)
+        kw.setdefault("immediate", True)  # take everything committed now (the real task waits one run)
+        return sequence_new(self.sf, self.ks, **kw)
 
     def check(self):  # type: ignore[no-untyped-def]
         return run_check(self.sf, self.ks)
@@ -119,19 +121,18 @@ def test_big_backlogs_are_taken_in_batches(log: Log) -> None:
     assert log.check().ok
 
 
-def test_new_events_wait_for_the_settle_window_and_order_is_kept(log: Log) -> None:
-    log.add(2)  # old
-    fresh = log.add(1, old=False)  # just now
-    later_old = log.add(1)  # a higher id that looks old: it must not jump the queue
-    r = sequence_new(log.sf, log.ks, settle_seconds=60)
-    assert r.added == 2
-    r = sequence_new(log.sf, log.ks, settle_seconds=60)
-    assert r.status == "idle"
-    r = log.sequence()  # window of 0: the rest
-    assert r.added == 2
+def test_new_events_wait_one_run_and_order_is_kept(log: Log) -> None:
+    first = log.add(2)
+    r = sequence_new(log.sf, log.ks)  # first run: it only learns the highest id
+    assert (r.added, r.status) == (0, "idle")
+    second = log.add(1, old=False)  # committed after the first run saw its maximum
+    r = sequence_new(log.sf, log.ks)
+    assert r.added == 2  # the two events the first run saw, not the new one
+    r = sequence_new(log.sf, log.ks)
+    assert r.added == 1
     with log.sf() as s:
         ids = list(s.scalars(select(LedgerLeaf.custody_event_id).order_by(LedgerLeaf.leaf_index)))
-    assert ids[-2:] == [fresh[0], later_old[0]] and ids == sorted(ids)
+    assert ids == first + second and ids == sorted(ids)
 
 
 def test_a_late_committed_event_is_sequenced_late_and_is_not_an_alert(log: Log) -> None:
@@ -620,14 +621,17 @@ def test_the_worker_schedules_the_log_jobs_only_when_the_log_is_on(make_settings
         assert name in on.tasks
 
 
-def test_the_check_task_sequences_late_events_then_checks(log: Log, make_settings, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
+def test_the_check_task_sequences_late_events_then_checks(log: Log, make_settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
     import app.worker as w
 
-    settings = make_settings(ledger_enabled=True, ledger_settle_seconds=0, ledger_export_dir="/tmp/x")
+    settings = make_settings(ledger_enabled=True, ledger_export_dir="/exports/sth")
     monkeypatch.setattr(w, "_ledger_sessions", lambda s: log.sf)
     monkeypatch.setattr(w, "_ledger_keys", lambda s: log.ks)
+    import app.ledger.sequencer as seqmod
+    monkeypatch.setattr(seqmod, "checkpoint_store", lambda ks, d: Checkpoints(ks, tmp_path / "heads.jsonl"))
     celery = w.make_celery(settings)
     log.add(3)
+    celery.tasks["pramaan.ledger_sequence"]()  # the first run learns the highest id
     assert celery.tasks["pramaan.ledger_sequence"]().startswith("sequenced: 3 added")
     assert celery.tasks["pramaan.ledger_check"]().startswith("ok: 3 leaves")
     log.sql(update(CustodyEvent).where(CustodyEvent.id == 1).values(actor_id="x"))

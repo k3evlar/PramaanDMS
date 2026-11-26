@@ -16,7 +16,9 @@ Every step is idempotent, so it runs on every `docker compose up`:
    with and rotate `pramaan-seal`; the worker may wrap and unwrap, and read the field HMAC and record
    signing keys (it has no access to `pramaan-seal`). Phase 20: the log key `pramaan-ledger` is the other
    way round: only the worker signs with it (the sequencer runs there); the API may read its public keys
-   and rotate it (an approved two-person request), and has no right to sign with it.
+   and rotate it (an approved two-person request), and has no right to sign with it. M4 review fix: only the
+   worker may create, update and read the KV path `ledger_checkpoint` (the transparency log checkpoint that is
+   kept outside the database); the API has no access to it.
 
 Dev and demo only: one unseal key and a kept root token. docs/KEY_MANAGEMENT.md describes the
 production path (several unseal key holders or an external auto-unseal, no kept root token).
@@ -64,6 +66,7 @@ path "{KV}/data/field_hmac" {{ capabilities = ["read"] }}
 path "{KV}/data/record_signing" {{ capabilities = ["read"] }}
 path "transit/sign/{LEDGER}" {{ capabilities = ["update"] }}
 path "transit/keys/{LEDGER}" {{ capabilities = ["read"] }}
+path "{KV}/data/ledger_checkpoint" {{ capabilities = ["create", "update", "read"] }}
 ''',
 }
 SERVICES = {"api": "pramaan-api", "worker": "pramaan-worker"}
