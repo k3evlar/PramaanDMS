@@ -46,7 +46,7 @@ OpenBao unseal key  (opens OpenBao's own master key at start)
 | Model registry key | Ed25519 | Private key offline in `data/keys/` (git-ignored); public key in the repo | The ML owner, offline | The signed model registry (Phase 15) | New key pair and a re-signed registry (`ml/registry/sign.py`) |
 | API and worker tokens | OpenBao periodic tokens, 32-day period | `docker/secrets/openbao/api/` and `.../worker/` (git-ignored), each mounted only by its own service | The API and the worker | Access to OpenBao under a least-privilege policy | Renewed by `openbao-init` at every start; reissued if lost |
 
-Sign-in secrets (Argon2id password hashes, TOTP, backup codes, session tokens) are described in Phase 16 (D136 to D139, D143, D144). TLS keys come with Phase 22.
+Sign-in secrets (Argon2id password hashes, TOTP, backup codes, session tokens) are described in Phase 16 (D136 to D139, D143, D144). The HTTPS certificate and key of the web server are in `docker/secrets/tls/` (git-ignored, mounted read-only into the frontend container only, D168); they are not in OpenBao.
 
 Algorithms used: AES-256-GCM, SHA-256, HMAC-SHA-256, Ed25519 and Argon2id. All come from well-known libraries (`cryptography`, `argon2-cffi`) or from OpenBao Transit. No cipher is implemented in this project. Each encrypted object and row records its algorithm, KEK name and KEK version, so the algorithm can be changed later (crypto agility).
 
@@ -122,7 +122,7 @@ This build is a demo on one laptop. A real deployment would change the following
 
 1. **Unseal:** several unseal key holders (for example 3 of 5 Shamir shares, held by different officers), or auto-unseal through a hardware security module or another key service. No single unseal key file.
 2. **Root token:** revoke it after setup, and generate a new one only when needed, with the unseal key holders present.
-3. **TLS:** on OpenBao's listener (planned with Phase 22), `mlock` on, and OpenBao on its own host.
+3. **TLS:** on OpenBao's listener, `mlock` on, and OpenBao on its own host. In Phase 22 the browser side got HTTPS, but the hop from the API and the worker to OpenBao stays plain HTTP on the internal Docker network (accepted limit, D169). Add an internal certificate authority and a TLS listener before any shared deployment.
 4. **Audit log:** sent to a separate log store that the OpenBao administrators cannot change.
 5. **Backups:** scheduled raft snapshots, kept encrypted and off site, with a tested restore (Phase 28).
 6. **Tokens:** shorter token periods, with a renewal job inside the services.

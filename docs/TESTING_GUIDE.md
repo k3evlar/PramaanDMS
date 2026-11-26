@@ -15,7 +15,7 @@ docker compose ps                      # every service should say "healthy"
 docker compose exec api python -m app.health_cli    # all dependency checks "ok"
 ```
 
-Then open **http://127.0.0.1:8080** in Chrome or Edge.
+Then open **https://127.0.0.1:8443** in Chrome or Edge. The certificate is self-signed: choose Advanced, then Continue (README.md, Security).
 
 **Notes:**
 - **Starting:** Docker Desktop must be running first.
@@ -184,10 +184,10 @@ All copy paths are under `dataset_v3\`. These 11 copies were run end to end on t
 
 **Try it:**
 1. **Court Clerk** (add USR-CLK-8821 to your case first). Can open the case's documents and verify copies; cannot upload.
-2. **Auditor** (USR-AUD-3004). Sees no documents. Open `http://127.0.0.1:8080/api/documents/<document id>` in the address bar (the ID is in the document page's address): you get `{"error":"not_a_member", ...}` or `role_not_allowed`.
+2. **Auditor** (USR-AUD-3004). Sees no documents. Open `https://127.0.0.1:8443/api/documents/<document id>` in the address bar (the ID is in the document page's address): you get `{"error":"not_a_member", ...}` or `role_not_allowed`.
 3. **Admin** (USR-ADM-0001). The web app shows the Admin like an Auditor, because the Admin screens come in Phase 26.
-   - `http://127.0.0.1:8080/api/admin/users` lists the accounts, with no password data.
-   - `http://127.0.0.1:8080/api/documents/<document id>` is refused, and the refusal is logged.
+   - `https://127.0.0.1:8443/api/admin/users` lists the accounts, with no password data.
+   - `https://127.0.0.1:8443/api/documents/<document id>` is refused, and the refusal is logged.
 4. **Outsider.** USR-SHO-1002, not a member of your case, opening the same document address is refused.
 
 **Automated tests:**
@@ -205,10 +205,10 @@ All copy paths are under `dataset_v3\`. These 11 copies were run end to end on t
 It never stores document content. Only Auditors read it.
 
 **Try it** (as USR-AUD-3004), open these addresses:
-1. `http://127.0.0.1:8080/api/custody/events?limit=50` shows the newest events.
-2. `http://127.0.0.1:8080/api/custody/events?event_type=access.denied` shows the refusals from section 8, including the Admin's.
-3. `http://127.0.0.1:8080/api/custody/events?event_type=auth.` shows every sign-in step: wrong passwords, locks, codes.
-4. `http://127.0.0.1:8080/api/custody/events?actor=USR-IO-4491` shows one person's actions.
+1. `https://127.0.0.1:8443/api/custody/events?limit=50` shows the newest events.
+2. `https://127.0.0.1:8443/api/custody/events?event_type=access.denied` shows the refusals from section 8, including the Admin's.
+3. `https://127.0.0.1:8443/api/custody/events?event_type=auth.` shows every sign-in step: wrong passwords, locks, codes.
+4. `https://127.0.0.1:8443/api/custody/events?actor=USR-IO-4491` shows one person's actions.
 
 Each search is itself logged as `custody.searched`. The timeline screen per document comes in Phase 21.
 
@@ -286,7 +286,7 @@ and check that every case is refused.
    docker compose exec -T postgres pg_dump -U pramaan_admin -d pramaan --data-only --schema=pramaan | findstr /i Rajkhet
    ```
    ✅ No output: the place name from FIR-0038 is not in any table.
-4. **Key use is logged.** Open this address as USR-AUD-3004: `http://127.0.0.1:8080/api/custody/events?event_type=key.` ✅ After a rotation, a `key.rotated` event appears. Every wrap and unwrap is in the `key_usage` table:
+4. **Key use is logged.** Open this address as USR-AUD-3004: `https://127.0.0.1:8443/api/custody/events?event_type=key.` ✅ After a rotation, a `key.rotated` event appears. Every wrap and unwrap is in the `key_usage` table:
    ```
    docker compose exec -T postgres psql -U pramaan_admin -d pramaan -c "select operation, count(*) from pramaan.key_usage group by 1"
    ```
@@ -314,7 +314,7 @@ and check that every case is refused.
 **Try it:**
 1. **A new upload is sealed.** Sign in as USR-IO-4491, upload FIR-0038.pdf into a case, open the document. ✅ A "Seal" box shows "Sealed", "Signature checked: OK (Ed25519, key version N)" and, after a few seconds, the time-stamp time and "local test TSA, not a trusted authority".
 2. **An older document says so.** Open a document uploaded before Phase 19. ✅ It shows "Not sealed (stored before sealing existed)".
-3. **Check a seal offline.** In the browser console (section 10), run `api('/documents/<id>/versions/1/seal')` and copy the answer into a file `seal.json`. Open `http://127.0.0.1:8080/api/seal/public-keys` (no sign-in needed) and save `seal_key.versions[0].public_key_pem` as `key.pem`, and the two TSA certificates as `tsa.pem` and `ca.pem`. Then in PowerShell:
+3. **Check a seal offline.** In the browser console (section 10), run `api('/documents/<id>/versions/1/seal')` and copy the answer into a file `seal.json`. Open `https://127.0.0.1:8443/api/seal/public-keys` (no sign-in needed) and save `seal_key.versions[0].public_key_pem` as `key.pem`, and the two TSA certificates as `tsa.pem` and `ca.pem`. Then in PowerShell:
    ```
    .venv\Scripts\python tools\verify_seal.py --seal seal.json --public-key key.pem --tsa-cert tsa.pem --root-cert ca.pem
    ```
@@ -352,6 +352,18 @@ and check that every case is refused.
 5. Ask to archive (`document.archive`, target the document id), approve as the Supervisor, carry out as the IO. The page shows "Archived". It still opens and verifies. Adding a version gives 409.
 6. `DELETE`, `PUT` and `PATCH` on any route give 404 or 405.
 7. Automated: `pytest tests/app/test_custody_phase21.py tests/app/test_access_matrix.py`.
+
+## 11f. Hardening (Phase 22)
+
+Run these from a terminal. `-k` accepts the local self-signed certificate.
+
+1. **HTTPS only.** `curl -sI http://127.0.0.1:8080/` shows `301` and a `Location: https://127.0.0.1:8443/` line. `curl -skI https://127.0.0.1:8443/` shows the headers: Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy. Check an API answer too: `curl -skI https://127.0.0.1:8443/api/auth/me` (status 401, the same headers, `Cache-Control: no-store`).
+2. **Old TLS refused.** `curl -sk --tlsv1.1 --tls-max 1.1 https://127.0.0.1:8443/` fails; `curl -sk --tlsv1.2 https://127.0.0.1:8443/` works.
+3. **Rate limit.** Send ten wrong sign-ins quickly with a made-up user name: `for i in $(seq 1 12); do curl -sk -o /dev/null -w "%{http_code} " -H "X-Pramaan-CSRF: 1" -H "Content-Type: application/json" -d '{"username":"nobody.here","password":"not-a-real-password"}' https://127.0.0.1:8443/api/auth/login; done` gives `401` for the first nine and then `429`. Wait a minute before the next test.
+4. **Virus scan.** The EICAR test string is never kept in a file in this project (your antivirus would remove it). Use the automated test, which builds it in memory: `.venv\Scripts\python -m pytest -q tests/app/test_hardening.py -k "infected or quarantined"`. On the running stack the same check was done in Phase 22 (PROGRESS.md): the file was refused with `virus_found` and is in the `pramaan-quarantine` bucket, encrypted.
+5. **Malformed files.** Upload a PDF that you cut in half with any tool (or a text file renamed `.pdf`). The answer is a plain message (`malformed` or `unsupported_type`), never an error page.
+6. **Your own sessions.** Sign in on two browsers. In the console of the first, run `api('/auth/sessions')` to see both, then end the other one with `api('/auth/sessions/<id>/end', {current_password: '...'})`. The second browser is signed out. There is no screen for this yet.
+7. **Sign out clears the browser.** The response of Sign out carries `Clear-Site-Data: "cache", "storage"` (browser developer tools, Network tab).
 
 ## 12. Web app (Phases 9, 16)
 
@@ -410,7 +422,6 @@ These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
 - sealing and timestamps (19);
 - the transparency log (20);
 - legal hold, archive and the custody timeline screen (21);
-- TLS, rate limits and virus quarantine (22);
 - QR-sealed copies (23);
 - tamper window (24);
 - backdating checks (25);

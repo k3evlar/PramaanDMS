@@ -25,11 +25,12 @@ The result is an aid to investigation, not a legal ruling. Show it that way.
    `docker/compose.phone.yml` first: anyone on the same Wi-Fi can use the app while it runs.
 
    ```
+   .venv\Scripts\python tools\setup_env.py --lan-ip 192.168.1.33   # once: adds the address to the certificate
    $env:PRAMAAN_LAN_IP = "192.168.1.33"     # PowerShell; use your own address
    docker compose -f docker-compose.yml -f docker/compose.phone.yml up -d --wait
    ```
 
-   The phone opens `http://<that address>:8090`. If Windows asks, allow Docker on private
+   The phone opens `https://<that address>:8443` and shows a certificate warning (the certificate is self-signed): accept it for the demo. If Windows asks, allow Docker on private
    networks only.
 
 3. **Print the changed copy**: `dataset_v3/tampered/FIR-0038/FIR-0038-ce452679d8.pdf`, both
@@ -43,12 +44,12 @@ The result is an aid to investigation, not a legal ruling. Show it that way.
 
 | Step | Where | Do | You should see |
 |---|---|---|---|
-| 1 | Laptop, `http://127.0.0.1:8080` | Sign in as **USR-IO-4491** (Investigating Officer): password, then the code from the app | The case list |
+| 1 | Laptop, `https://127.0.0.1:8443` | Sign in as **USR-IO-4491** (Investigating Officer): password, then the code from the app | The case list |
 | 2 | Laptop | **Cases**, create a case, for example "Demo: theft at Hospital Road" | The new case page |
 | 3 | Laptop | **Upload**: type FIR, file `dataset_v3/base_docs/FIR-0038.pdf` | Stored write-once (COMPLIANCE lock), SHA-256 shown; then reading starts |
 | 4 | Laptop | Wait for "Read" on the document page | About 30 critical fields, each boxed on the page preview |
 | 5 | Laptop | **Verify a copy**, choose the same `FIR-0038.pdf` | **Identical** in under a second (same SHA-256) |
-| 6 | Phone, `http://<address>:8090` | Sign in as **USR-IO-4491** (password and code), open **Verify Document**, choose the case and FIR-0038 | The copy form |
+| 6 | Phone, `https://<address>:8443` | Sign in as **USR-IO-4491** (password and code), open **Verify Document**, choose the case and FIR-0038 | The copy form |
 | 7 | Phone | **Take a photo of a page** for page 1, then again for page 2 | "Page 1" and "Page 2" in the file list |
 | 8 | Phone | **Check the copy** | "Reading the copy" for about 20 to 30 seconds |
 | 9 | Phone | Read the result | **Tampered (Major)**. What differs: Date of report, original 08-10-2025, copy 09-10-2025, with a red box on both pages. Tap the row or the box |

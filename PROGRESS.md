@@ -27,7 +27,7 @@ Update this at the end of every phase.
 | 19 | Sealing | Done | 2026-11-26 | Both exit criteria met on the real stack: a new upload gets an Ed25519-signed intake record (OpenBao key `pramaan-seal`) whose signature verifies, and an RFC 3161 token from the local test TSA that verifies against the TSA certificate (also with `openssl ts -verify`); a changed seal fails in tests and in the offline tool. With the TSA stopped the upload shows "timestamp pending" and is stamped after it restarts. **The default TSA is a local test TSA, not a trusted authority.** Seal key rotation needs two people and old seals still verify (D149 to D155) |
 | 20 | Transparency log | Done | 2026-11-27 | All 3 exit criteria met on the real stack: a direct edit and a delete of custody rows were flagged by the checker; inclusion and consistency proofs verify with `tools/verify_ledger.py` (a changed proof fails); a daily signed tree head file is written to `data/sth_exports`. Two-person rotation of `pramaan-ledger` works and old heads still verify (D156 to D161). No UI (Phase 26) |
 | 21 | Chain of custody, legal hold, archive | Done | 2026-11-27 | All 3 exit criteria met on the real stack: the custody timeline lists every event of an uploaded FIR with labels and log indexes; a hold blocks archive; a release asked and approved by the same person is refused, then done by two people; the archived document still opens, verifies and refuses a new version; no DELETE, PUT or PATCH route exists |
-| 22 | App hardening | Not started | | |
+| 22 | App hardening | Done | 2026-11-27 | All 3 exit criteria met on the real stack: HTTPS on 8443 with the security headers and an enforced CSP (zero violations on 7 live screens in headless Chrome); EICAR built in memory was refused with `virus_found` and is in the encrypted `pramaan-quarantine` bucket; scanners in CI clean. Rate limits, per-address client address, PDF decompression guard, log scrubbing, session list and Clear-Site-Data built (D168 to D178). Limits: hops inside Docker stay plain HTTP (D169); the session list has no screen yet |
 | 23 | QR certificate | Not started | | |
 | 24 | Tamper window | Not started | | |
 | 25 | Backdating checks | Not started | | |
@@ -1203,3 +1203,57 @@ Known issues and limits:
 - The timeline is capped at 1,000 items per page (default 500); there is no query timeout yet (Phase 22).
 - A hold does not stop new versions or reading. It blocks archive only (REQUIREMENTS.md 4.2).
 - Secure cookies: over plain http on 127.0.0.1 a script has to send the session cookie by hand (browsers do it on their own).
+
+### Phase 22: App hardening (2026-11-27, done)
+
+Branch `phase-22` (from `phase-21`; local, not pushed). Design from the architect (D168 to D178).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Backend | `app/evidence/scan.py` (clamd INSTREAM client, quarantine, fail closed); PDF decompression and page-pixel guards in `filetypes.py`; `client_ip` behind trusted proxies (`app/deps.py`); `GET /auth/sessions` and `POST /auth/sessions/{id}/end`; `Clear-Site-Data` on logout; wider log redaction; `no-store` on every API response; second common-password list (5,000 entries of 12 or more characters) | `tests/app/test_hardening.py` (30 tests) |
+| 2 Web server | `frontend/nginx.conf`: HTTPS (TLS 1.2 and 1.3, ECDHE only), 301 from 8080, security headers on every response, CSP, TRACE refused, rate limits, forwarding headers replaced; certificate made by `tools/setup_env.py` into `docker/secrets/tls/` (`--lan-ip` for the phone); phone overlay now HTTPS with the Secure cookie kept | `tests/infra/test_compose.py` (6 new tests) |
+| 3 Stack | clamd `StreamMaxLength` 128M; `storage-init` makes the locked `pramaan-quarantine` bucket; new settings in `.env.example` | `docker compose up -d --wait` |
+| 4 Docs | ASVS, threat model, decisions, README (certificate, real certificate, limits, scan), testing guide section 11f, demo script, key management | |
+
+New library: none. Data added: `app/auth/common_passwords_12plus.txt` (SecLists, MIT; `docs/LICENCES.md`).
+
+Real stack (9 services healthy; images rebuilt with plain `docker build`; no volumes touched; `setup_env.py --add-missing` added 6 settings and the certificate, existing values kept). Run with a script that reads the demo accounts itself and prints no secret:
+
+| Check | Result |
+|---|---|
+| `http://127.0.0.1:8080/some/page?x=1` | 301 to `https://127.0.0.1:8443/some/page?x=1`; `/healthz` 200; `/api/...` 421 (no silent redirect) |
+| TLS handshakes | TLS 1.3 (`TLS_AES_256_GCM_SHA384`) and TLS 1.2 (`ECDHE-ECDSA-AES256-GCM-SHA384`) accepted; TLS 1.1 and 1.0 refused |
+| Headers on `/`, `/cases`, `/api/auth/me` (401), `/api/health/live` | CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, COOP all present; API answer `Cache-Control: no-store`; no CORS header; `/api/health` 404; TRACE 405; no `/api/docs` |
+| Request with both Content-Length and Transfer-Encoding | 400 from nginx |
+| CSP report-only first, then enforced, headless Chrome over HTTPS with `--ignore-certificate-errors` | Sign-in page, sign-in to dashboard, cases, a case, a document (page image shown), a verification result (2 page images), upload, verify form: 0 violations in both modes. A deliberate canary (fetch and image from another site) was logged in report-only mode and blocked when enforced, so the detector works |
+| Sign-in over HTTPS | 200, cookie `__Host-pramaan_session`, `/auth/me` 200 |
+| Rate limit | 16 wrong sign-ins from one address: 9 times 401, then 429 (burst 8 plus the first); 429 body `{"error":"rate_limited",...}` with the security headers |
+| Real client address | Custody events of the IO hold `172.20.0.1`, the Docker gateway. nginx is `172.20.0.3`. On Docker Desktop for Windows the gateway is what Docker shows nginx for a connection from the laptop, so this is the nearest real address available here |
+| Clean upload `dataset_v3/base_docs/FIR-0038.pdf` | 201, SHA-256 matches, seal 200 |
+| EICAR (68 bytes, built in memory, placed as the page content stream of a valid PDF) as an upload | 422 `virus_found`; signature `Eicar-Signature` |
+| Same bytes as a verify copy | 422 `virus_found` |
+| Custody (Auditor) | Two `upload.quarantined` events (`source` upload and verify) with signature, SHA-256, size, bucket `pramaan-quarantine`, key; no content |
+| Quarantine bucket, read with the app key | 2 objects, both start with the encryption header `PRMENC1`, EICAR text not found in the stored bytes, Object Lock COMPLIANCE |
+| Truncated PDF, random bytes after `%PDF-` | 422 `malformed` each, no trace |
+| PDF of 398 KB that expands to 400 MB | 422 `decompressed_too_large` in 0.16 s; a 20,000-point page: 422 `image_too_large`; `/health/live` 200 and the worker stayed healthy |
+| Session list; end another session | list shows 2; ending with a wrong password 401; with the password 200; the ended session got 401 |
+| Logout | `Clear-Site-Data: "cache", "storage"` |
+| Containers | API and worker run as user 10001; writing to `/srv/app` fails (read-only file system) |
+| ClamAV | `StreamMaxLength 128M`, `MaxFileSize 128M`, `MaxScanSize 256M` read from `clamd.conf` |
+
+Exit criteria: ASVS Level 2 items for this scope marked Done or justified: met (43 items, below). EICAR quarantined: met (real stack, test). Security scanners in CI clean or documented: met (Bandit, Semgrep, pip-audit, npm audit, gitleaks all pass).
+
+Earlier-phase changes: the integration tests use `https://127.0.0.1:8443` and accept the local certificate; `tests/app/conftest.py` gives apps a clean scanner stand-in (a real scan attempt waited about 4 seconds per upload for a refused connection) and sets `PRAMAAN_CLAMAV_REQUIRED=false`; page previews changed from `private, max-age=300` to `no-store`; `docker/compose.phone.yml` no longer publishes plain HTTP or turns the Secure cookie off; the two new session routes are in the access matrix (58 routes).
+
+TESTNUMS
+
+ASVS: of the 43 items planned for Phase 22, 37 are Done (V1.3.3, V2.4.1, V3.4.1 to V3.4.6, V3.5.1, V3.5.2, V4.1.1 to V4.1.3, V4.2.1, V5.2.3, V5.4.3, V6.2.4, V7.5.2, V12.1.1, V12.1.2, V12.2.1, V13.2.1, V13.2.4, V13.2.5, V13.4.2 to V13.4.5, V14.2.2, V14.3.1, V14.3.2, V15.2.2, V15.3.4, V15.3.7, V16.2.5, V16.3.3, V16.3.4), 2 are Not applicable with a reason (V5.4.1, V5.4.2: no route serves a user-named file) and 4 are an Accepted gap (V12.3.1 to V12.3.4: hops inside Docker are plain HTTP, D169). None moved. Checklist total: Done 151, Planned 24, Not applicable 71, Accepted gap 7. Threat rows T08, T25, T55 (mitigated), T26, T32, T22, T54 (partly) in THREAT_MODEL.md section 7.
+
+Known issues and limits:
+- Hops inside the Docker network are plain HTTP (D169); OpenBao TLS was not built.
+- The certificate is self-signed: the browser warns until it is trusted. The HTTP to HTTPS redirect names port 8443; change it in `frontend/nginx.conf` if HTTPS is published on another host port.
+- Custody events and rate limits see the Docker gateway address on Docker Desktop for Windows, not the laptop's own address.
+- The public verify page does not exist yet (Phase 23); it needs its own rate limit there. Rate-limited requests are in the nginx access log, not in the custody log.
+- PDF streams with filters other than Flate are not counted in the 200 MB limit (the page and pixel limits still apply). ClamAV found the EICAR text only inside a PDF stream, not as a trailing comment: a scan is a second line, not a guarantee.
+- The session list has no screen (API only). No query timeout on custody searches yet. No test with a script tag inside OCR text (T54 is partly met).
+- Quarantined files are locked for 30 days (COMPLIANCE) and cannot be removed earlier. My first real-stack try put the EICAR text after the end marker of a PDF; ClamAV did not flag that, so it was stored as normal evidence (a document titled "eicar", encrypted at rest). Two documents titled "FIR-0038 clean upload" and the test cases are also in the demo database. None can be deleted, by design (Object Lock).

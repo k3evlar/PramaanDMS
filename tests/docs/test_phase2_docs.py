@@ -252,13 +252,13 @@ def _bad_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change) -> None
 
 
 def test_asvs_generator_refuses_missing_status(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _bad_config(tmp_path, monkeypatch, lambda c: c["sections"].pop("V3.4"))
+    _bad_config(tmp_path, monkeypatch, lambda c: c["sections"].pop("V3.2"))
     with pytest.raises(asvs_checklist.ChecklistError, match="no status"):
         asvs_checklist.load_items()
 
 
 def test_asvs_generator_refuses_planned_without_phase(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _bad_config(tmp_path, monkeypatch, lambda c: c["sections"]["V3.4"].pop("phase"))
+    _bad_config(tmp_path, monkeypatch, lambda c: c["sections"]["V3.2"].pop("phase"))
     with pytest.raises(asvs_checklist.ChecklistError, match="valid phase"):
         asvs_checklist.load_items()
 

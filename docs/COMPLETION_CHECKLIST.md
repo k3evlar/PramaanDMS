@@ -85,19 +85,19 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 22: App hardening [C]
 
-- [ ] TLS in Compose: self-signed for local use, documented for real certificates
-- [ ] Security headers: CSP (report-only first, then enforced), HSTS, nosniff, frame-ancestors
-- [ ] Rate limits on sign-in, upload and the public verify page (also closes the "no per-address limit" gap, D139)
-- [ ] ClamAV scan with quarantine before intake; EICAR test file
-- [ ] Decompression and zip-bomb limits; malformed PDFs rejected cleanly
-- [ ] Log scrubbing check: no passwords, tokens or content
-- [ ] Moved ASVS items:
-  - [ ] longer common-password list (V6.2.4)
-  - [ ] own-session list (V7.5.2)
-  - [ ] browser storage review and Clear-Site-Data (V14.3.1)
-- [ ] Exit: ASVS Level 2 items in scope done or justified
-- [ ] Exit: EICAR quarantined
-- [ ] Exit: CI scanners clean
+- [x] TLS in Compose: self-signed for local use, documented for real certificates
+- [x] Security headers: CSP (report-only first, then enforced), HSTS, nosniff, frame-ancestors
+- [x] Rate limits on sign-in, upload and the public verify page (also closes the "no per-address limit" gap, D139)
+- [x] ClamAV scan with quarantine before intake; EICAR test file
+- [x] Decompression and zip-bomb limits; malformed PDFs rejected cleanly
+- [x] Log scrubbing check: no passwords, tokens or content
+- [x] Moved ASVS items:
+  - [x] longer common-password list (V6.2.4)
+  - [x] own-session list (V7.5.2)
+  - [x] browser storage review and Clear-Site-Data (V14.3.1)
+- [x] Exit: ASVS Level 2 items in scope done or justified
+- [x] Exit: EICAR quarantined
+- [x] Exit: CI scanners clean
 
 **Gate M4 for Phases 16 to 22:**
 - [ ] Review by a second team member; alternative [C, alt]: independent AI review per phase

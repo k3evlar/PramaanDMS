@@ -499,14 +499,16 @@
       "note": "No postMessage use."
     },
     "V5.2.3": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Archives are not accepted; PDF decompressed size is capped at 200 MB."
+      "ref": "app/evidence/filetypes.py",
+      "note": "Archives are not accepted. For PDFs the Flate streams may not expand past 200 MB in total (counted with a hard stop while decompressing), and a page may not exceed the pixel limit at 300 dpi. Images are checked before decoding. Tests: `tests/app/test_hardening.py`. Streams with other filters are bounded by the page and pixel limits only."
     },
     "V5.4.3": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "ClamAV scan with quarantine before intake."
+      "ref": "app/evidence/scan.py",
+      "note": "Every upload and every verify copy is streamed to ClamAV before anything is stored. An infected file is refused (422 virus_found), kept encrypted in the separate quarantine bucket, and logged as `upload.quarantined`. ClamAV down means refusal (503, fail closed). EICAR checked on the stack in Phase 22."
     },
     "V6.3.2": {
       "status": "Done",
@@ -577,9 +579,10 @@
       "note": "URLs carry only server-generated UUIDs; identity travels in headers and content in the body."
     },
     "V14.2.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Cache-Control: no-store on all authenticated and evidence responses."
+      "ref": "app/main.py",
+      "note": "Every API response carries `Cache-Control: no-store` (set in the request middleware unless a route sets it itself). Page previews are `no-store` too. Test: `tests/app/test_hardening.py`."
     },
     "V14.2.3": {
       "status": "Planned",
@@ -587,9 +590,10 @@
       "note": "No third-party trackers, analytics or CDNs in the UI."
     },
     "V14.3.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Cache-Control: no-store on sensitive responses."
+      "ref": "app/main.py",
+      "note": "Same as V14.2.2."
     },
     "V14.3.3": {
       "status": "Planned",
@@ -609,9 +613,10 @@
       "note": "Resource-heavy functions and their controls documented in REQUIREMENTS.md 4.10."
     },
     "V15.2.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Limits from REQUIREMENTS.md 4.10 enforced."
+      "ref": "app/evidence/filetypes.py",
+      "note": "Limits enforced: 25 MB and 30 pages per upload, 40 megapixels per page, 200 MB decompressed PDF, nginx request rates and body size, OCR and verify work bounded by the queue. Tests: `tests/app/test_filetypes.py`, `tests/app/test_hardening.py`."
     },
     "V15.2.3": {
       "status": "Planned",
@@ -630,9 +635,10 @@
       "note": "The TSA client does not follow redirects; a redirect answer fails the attempt (tests/app/test_seal.py)."
     },
     "V15.3.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "nginx sets the client address; the API trusts it only from nginx."
+      "ref": "app/deps.py",
+      "note": "nginx sets the client address; the API believes the forwarding headers only from the trusted proxy ranges (`PRAMAAN_TRUSTED_PROXIES`). Custody events and rate limits see that address. On Docker Desktop for Windows the address is the one Docker presents to nginx (see PROGRESS.md). Tests: `tests/app/test_hardening.py`."
     },
     "V15.3.6": {
       "status": "Planned",
@@ -640,9 +646,10 @@
       "note": "Map and Set used for user-keyed data in the UI."
     },
     "V15.3.7": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Each parameter read from one explicit source only."
+      "ref": "app/evidence/api.py",
+      "note": "Each parameter is declared with one source (path, query, form, JSON body or header) in the route signature; the code never merges request sources. Tests: `tests/app/test_access_matrix.py`."
     },
     "V16.2.2": {
       "status": "Planned",
@@ -656,9 +663,10 @@
       "note": "One JSON object per log line with UTC timestamps and request IDs."
     },
     "V16.2.5": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Log scrubbing by data class (REQUIREMENTS.md 4.8)."
+      "ref": "app/logs.py",
+      "note": "The log formatter redacts fields named like passwords, tokens, secrets, cookies, authorization, one-time codes, session and CSRF values; document content is never logged (IDs and hashes only). Test: a sign-in, upload and verify run is captured and scanned for every secret and document text (`tests/app/test_hardening.py`)."
     },
     "V16.3.2": {
       "status": "Done",
@@ -667,14 +675,16 @@
       "note": "Every refused authorization writes an access.denied custody event (route, method, path IDs, never content); uploads and verify write their own refusal events."
     },
     "V16.3.3": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Security events and bypass attempts logged."
+      "ref": "app/errors.py",
+      "note": "Refused access (`access.denied`), refused uploads and copies (`upload.rejected`, `verify.rejected`, `upload.quarantined`), sign-in failures and locks (`auth.*`) are custody events. Requests refused by the rate limit are in the nginx access log (status 429), not in the custody log."
     },
     "V16.3.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Unexpected errors and control failures logged."
+      "ref": "app/main.py",
+      "note": "Unexpected errors are logged with the full trace on the server (`unhandled error`); control failures such as an unreachable scanner, a failed seal or a storage outage are logged and refused (fail closed)."
     },
     "V16.4.1": {
       "status": "Done",
@@ -836,9 +846,10 @@
       "note": "Password change needs the current password; a wrong one counts toward the lock."
     },
     "V6.2.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Checked against the SecLists 10k most common passwords (offline), but only 10 of them have 12 or more characters. A list with at least 3,000 entries that meet the length rule is still to be added."
+      "ref": "app/auth/passwords.py",
+      "note": "New passwords are checked against two offline SecLists lists (MIT): the 10,000 most common, and 5,000 entries of 12 or more characters, so 5,000 entries meet the 12-character rule. Source, licence, date and SHA-256 are in `app/auth/passwords.py` and `docs/LICENCES.md`. Test: `tests/app/test_hardening.py`."
     },
     "V6.2.5": {
       "status": "Done",
@@ -1026,9 +1037,10 @@
       "note": "Password change needs the current password. Users cannot change the second factor themselves; an admin reset is needed."
     },
     "V7.5.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "Users can end all their sessions (sign out on all devices) but cannot yet list them or end one at a time."
+      "ref": "app/auth/service.py",
+      "note": "A signed-in user lists their own sessions (GET /auth/sessions: created, last seen, address, current) and ends one other session (POST /auth/sessions/{id}/end), which asks for the current password again. A wrong password counts toward the lock. Sign out on all devices stays. Tests: `tests/app/test_hardening.py`. No screen for it yet: API only."
     },
     "V11.5.1": {
       "status": "Done",
@@ -1037,9 +1049,10 @@
       "note": "Session tokens: 256 bits from the secrets module; TOTP secrets and backup codes from the OS CSPRNG; setup secrets from secrets.token_urlsafe(32) (tools/setup_env.py). Record ids are UUIDs and are not relied on as secrets: every request is checked against the session and case membership."
     },
     "V14.3.1": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "22",
-      "note": "The signed-in profile is cleared from browser storage at sign-out. A full review of what the live screens keep, and a Clear-Site-Data header, come with hardening."
+      "ref": "app/auth/api.py",
+      "note": "Sign out and sign out everywhere send `Clear-Site-Data: \"cache\", \"storage\"`, and the UI also clears its profile. Review: the live screens keep only one item in browser storage, `pramaan_session` (display name, user ID, role), and no token and no document data (the session cookie is HttpOnly). The demo-data store `pramaan_db` is not used in live mode. Test: `tests/app/test_hardening.py`."
     },
     "V16.3.1": {
       "status": "Done",
@@ -1190,6 +1203,180 @@
       "phase": "20",
       "ref": "docs/TRANSPARENCY_LOG.md",
       "note": "Custody events are append-only for the app role and every one is a signed leaf of a Merkle tree; a direct edit or delete is flagged by the checker. An insider with full database and key access is covered only by the exported tree heads the Auditor keeps."
+    },
+    "V1.3.3": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "app/validation.py",
+      "note": "Text and file names pass `app/validation.py` (length, control characters, path parts). SQL uses bound parameters only; object keys are server-made; no shell, template or eval use. Tests: `tests/app/test_intake_api.py`, `tests/app/test_hardening.py`."
+    },
+    "V2.4.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "nginx limits per client address: sign-in steps 10 a minute (burst 8), uploads and verify copies 30 a minute (burst 10), other /api 20 a second (burst 60); answer 429 with a JSON body. Upload size, page and pixel limits and the queue are bounded in the app. Checked on the stack in Phase 22 (PROGRESS.md). The public verify page gets its own limit in Phase 23."
+    },
+    "V3.4.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "`Strict-Transport-Security: max-age=31536000; includeSubDomains` on every HTTPS response, error pages included. The plain HTTP port only redirects, and a browser ignores HSTS sent over HTTP."
+    },
+    "V3.4.2": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "app/main.py",
+      "note": "The API sets no CORS headers at all: the app and the API share one origin behind nginx, so no cross-origin access is allowed. No `Access-Control-Allow-Origin` is sent, and no preflight is answered."
+    },
+    "V3.4.3": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "Enforced CSP on every response: `default-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, `form-action 'self'`, no `unsafe-eval`, scripts only from the same origin. Styles need `style-src-attr 'unsafe-inline'` because React sets a few style attributes. Zero violations on the main live screens in headless Chrome (PROGRESS.md, Phase 22). It is an allowlist policy; nonces are an L3 item."
+    },
+    "V3.4.4": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "`X-Content-Type-Options: nosniff` on every response."
+    },
+    "V3.4.5": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "`Referrer-Policy: no-referrer` on every response."
+    },
+    "V3.4.6": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "`frame-ancestors 'none'` in the CSP on every response."
+    },
+    "V3.5.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "app/auth/csrf.py",
+      "note": "Every state-changing request with the session cookie, and every POST to /auth/, must carry `X-Pramaan-CSRF: 1`, a header a cross-origin page cannot add without a preflight that the API never answers. The cookie is also `SameSite=Strict`. Tests: `tests/app/test_auth.py`, access matrix tests."
+    },
+    "V3.5.2": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "app/auth/csrf.py",
+      "note": "The API does not rely on a preflight alone: the custom header is checked on the server for every state-changing request that carries the cookie, whatever its content type. Tests: `tests/app/test_auth.py`."
+    },
+    "V4.1.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "JSON answers are `application/json`; pages are served with `charset utf-8` by nginx; page previews are `image/png`. Every response also has `nosniff`."
+    },
+    "V4.1.2": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "Only browser pages on plain HTTP get a 301 to HTTPS. A plain HTTP call to /api/ gets a 421 error, not a redirect, so a client sending unencrypted requests notices."
+    },
+    "V4.1.3": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "nginx replaces X-Forwarded-For and X-Real-IP with the address it saw (it never appends), and the API believes them only from the trusted proxy ranges (`app/deps.py`). Tests: `tests/app/test_hardening.py`."
+    },
+    "V4.2.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "nginx is the only entry point. It sends requests upstream as clean HTTP/1.0 with its own framing, and Uvicorn (h11) is strict. A request with both Transfer-Encoding and Content-Length is refused by nginx; checked on the stack in Phase 22."
+    },
+    "V5.4.1": {
+      "status": "Not applicable",
+      "phase": "-",
+      "note": "No route serves a file under a user-submitted name. Page previews are PNG images made by the server with no file name. The uploader file name is cleaned (`app/validation.py`) and stored as metadata only. Any future download must set a server-chosen Content-Disposition."
+    },
+    "V5.4.2": {
+      "status": "Not applicable",
+      "phase": "-",
+      "note": "No file name is ever put in a response header. Same reason as V5.4.1."
+    },
+    "V12.1.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "TLS 1.2 and 1.3 only; only ECDHE ciphers with AES-GCM or ChaCha20 (forward secrecy); the server chooses; session tickets off. Handshake checked on the stack in Phase 22."
+    },
+    "V12.1.2": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "TLS 1.2 and 1.3 only; only ECDHE ciphers with AES-GCM or ChaCha20 (forward secrecy); the server chooses; session tickets off. Handshake checked on the stack in Phase 22."
+    },
+    "V12.2.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "The browser connects over HTTPS (port 8443). Plain HTTP on 8080 only redirects pages and answers the container health check."
+    },
+    "V12.3.1": {
+      "status": "Accepted gap",
+      "phase": "-",
+      "note": "The hops inside the Docker network (nginx to the API, the API and the worker to PostgreSQL, SeaweedFS, Valkey and OpenBao, and the API to ClamAV) are plain, on internal networks with no internet route and no published port. Encrypting them needs an internal certificate authority and certificates for each service; it was not built in this phase (D169). Add it before any deployment on shared infrastructure."
+    },
+    "V12.3.2": {
+      "status": "Accepted gap",
+      "phase": "-",
+      "note": "The hops inside the Docker network (nginx to the API, the API and the worker to PostgreSQL, SeaweedFS, Valkey and OpenBao, and the API to ClamAV) are plain, on internal networks with no internet route and no published port. Encrypting them needs an internal certificate authority and certificates for each service; it was not built in this phase (D169). Add it before any deployment on shared infrastructure."
+    },
+    "V12.3.3": {
+      "status": "Accepted gap",
+      "phase": "-",
+      "note": "The hops inside the Docker network (nginx to the API, the API and the worker to PostgreSQL, SeaweedFS, Valkey and OpenBao, and the API to ClamAV) are plain, on internal networks with no internet route and no published port. Encrypting them needs an internal certificate authority and certificates for each service; it was not built in this phase (D169). Add it before any deployment on shared infrastructure."
+    },
+    "V12.3.4": {
+      "status": "Accepted gap",
+      "phase": "-",
+      "note": "The hops inside the Docker network (nginx to the API, the API and the worker to PostgreSQL, SeaweedFS, Valkey and OpenBao, and the API to ClamAV) are plain, on internal networks with no internet route and no published port. Encrypting them needs an internal certificate authority and certificates for each service; it was not built in this phase (D169). Add it before any deployment on shared infrastructure."
+    },
+    "V13.2.1": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "docker-compose.yml",
+      "note": "Each service has its own account: separate OpenBao tokens for the API and the worker, a schema-owner role for migrations and a limited app role for the database, separate S3 admin and app identities, a queue password. All are generated at set-up. They are long-lived secrets in git-ignored files, not short-term tokens or certificates."
+    },
+    "V13.2.4": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "docker-compose.yml",
+      "note": "The backend network is internal: no service on it can reach the internet. The API and the worker are on no egress network. Only ClamAV has one, to download virus signatures; it is not limited by host name (accepted limit). Test: `tests/infra/test_compose.py`."
+    },
+    "V13.2.5": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "docker-compose.yml",
+      "note": "Same as V13.2.4: the API and the worker can only reach the other services in the compose networks."
+    },
+    "V13.4.2": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "docker-compose.yml",
+      "note": "No debug mode or reload in any container; API docs and the OpenAPI file are off (`PRAMAAN_EXPOSE_API_DOCS=false`); stack traces go to the server log only. Tests: `tests/infra/test_compose.py`, `tests/app/test_hardening.py`."
+    },
+    "V13.4.3": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "nginx serves only the built app folder; autoindex is off (the default), so no directory listing."
+    },
+    "V13.4.4": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "nginx answers 405 to TRACE and any method outside GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS. Checked on the stack in Phase 22."
+    },
+    "V13.4.5": {
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "/api/health (dependency report) is hidden by nginx; /docs and /openapi.json are off. Only the bare liveness answer is reachable."
     }
   }
 }
