@@ -339,8 +339,8 @@ and check that every case is refused.
 1. Sign in as the Auditor. `GET /api/ledger/tree-head` gives a signed tree head. `POST /api/ledger/check` gives `ok: true`.
 2. As an IO, `GET /api/ledger/tree-head` is refused (403).
 3. Edit a custody row as the database admin (`docker compose exec -T postgres psql -U pramaan_admin -d pramaan`, table `pramaan.custody_events`). `POST /api/ledger/check` gives `row_edited`. Delete a row: `row_deleted`. The app login cannot do either.
-4. Save `/ledger/proof/inclusion?index=0` and `/ledger/public-keys` to files and run `python tools/verify_ledger.py inclusion --proof p.json --keys k.json`. It prints OK. Change one character in the proof: FAIL.
-5. A dated file appears in `data/sth_exports`. `python tools/verify_ledger.py export --file <file>` prints OK.
+4. Save `/ledger/proof/inclusion?index=0` and `/ledger/public-keys` to files and run `python tools/verify_ledger.py inclusion --proof p.json --pubkey k.json`. It prints OK. (`--pubkey` should be a key file you saved earlier or got from another channel; `--keys` still works and warns.) Change one character in the proof: FAIL.
+5. A dated file appears in `data/sth_exports`. `python tools/verify_ledger.py export --file <file> --pubkey k.json` prints OK, and with `--kept <an older file or data/sth_exports/heads.jsonl>` it also compares with the head you kept. `data/sth_exports/heads.jsonl` gets one line per new tree head.
 6. Alerts stay after a restore. That is expected (the table is append-only).
 
 ## 11e. Custody, legal hold, archive (Phase 21)

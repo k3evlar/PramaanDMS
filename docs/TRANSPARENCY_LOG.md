@@ -2,7 +2,7 @@
 
 The custody log records every action on evidence. This phase makes that log hard to rewrite without being caught. The log is tamper-evident, not tamper-proof: it cannot stop a change, it makes a change show up.
 
-Short version: every custody event becomes a signed leaf in a Merkle tree. After each batch the system signs a tree head. A checker compares the tree with the database. A standalone script lets anyone check proofs without our code. A signed tree head goes to a file every day, and the Auditor keeps copies off the machine.
+Short version: every custody event becomes a signed leaf in a Merkle tree. After each batch the system signs a tree head. A checker compares the tree with the database. After each new tree head a checkpoint is also kept outside the database (OpenBao and a host file), so a log cut short by someone with database access is caught (section 7a). A standalone script lets anyone check proofs without our code, and pin them to a head the Auditor kept (section 5). A signed tree head goes to a file every day, and the Auditor keeps copies off the machine.
 
 Design in line with RFC 6962 section 2.1 (Certificate Transparency, hashes and proofs) and RFC 9162 section 2.1 (the proof checking steps). It is a design in line with those documents, not a Certificate Transparency log: there is no public submission, gossip or monitor protocol.
 
@@ -86,23 +86,29 @@ Proofs are given only for the sizes of signed tree heads, so every proof ties to
 `tools/verify_ledger.py` checks API output without the server code. It needs Python 3.11 and the `cryptography` package (Ed25519 only). It prints `OK ...` or `FAIL: reason` and exits 0 or 1 (2 for a file problem).
 
 ```
-python tools/verify_ledger.py head --head head.json --keys keys.json
-python tools/verify_ledger.py inclusion --proof proof.json --keys keys.json
-python tools/verify_ledger.py consistency --proof consistency.json --keys keys.json
-python tools/verify_ledger.py leaves --entries e0.json e500.json --head head.json --keys keys.json
-python tools/verify_ledger.py export --file sth_2026-11-27.json
+python tools/verify_ledger.py head --head head.json --pubkey keys.json
+python tools/verify_ledger.py inclusion --proof proof.json --pubkey keys.json
+python tools/verify_ledger.py consistency --proof consistency.json --pubkey keys.json --kept sth_2026-11-27.json
+python tools/verify_ledger.py leaves --entries e0.json e500.json --head head.json --pubkey keys.json
+python tools/verify_ledger.py export --file sth_2026-11-28.json --pubkey keys.json --kept sth_2026-11-27.json
 ```
 
-Save the API answers to files first (`head.json` from `/ledger/tree-head`, `keys.json` from `/ledger/public-keys`, and so on). `leaves` rebuilds the root from all entries from index 0 to the head's size and checks every entry signature. A changed proof, leaf, root, timestamp or signature fails (tests and real stack, `PROGRESS.md`).
+Save the API answers to files first (`head.json` from `/ledger/tree-head`, `consistency.json` from `/ledger/proof/consistency`, and so on). `leaves` rebuilds the root from all entries from index 0 to the head's size and checks every entry signature. A changed proof, leaf, root, timestamp or signature fails (tests and real stack, `PROGRESS.md`).
 
-## 6. Ordering: the settle window and late entries
+What the check is pinned to (M4 review fix, D183):
+
+- `--pubkey` is a public key file you trust: one saved when the log started, or got from a channel other than the server being checked. Taking the key from the server's own answer, or from inside the file under test, proves nothing about that server. `--keys` is the old name and still works, with a warning. `export` and `consistency` refuse to run without `--pubkey`; the key inside an export file is used only with the explicit flag `--use-embedded-key`, with a warning.
+- `--kept` is a tree head the Auditor kept earlier: a daily export file, a tree head file, or `heads.jsonl` (the last line, or the line of `--kept-size N`). With `consistency`, the first size and root come from that file, not from the server's answer. A log that was rewritten and signed again gives a consistency answer that is correct on its own terms, but it fails against the head you kept. With `export`, a head of the same size must have the same root; a newer export that is smaller than the kept head fails ("the log shrank").
+
+## 6. Ordering: the settle rule and late entries
 
 Database ids can be committed out of order and can have gaps (a rolled-back insert uses up an id). So:
 
-- The sequencer takes events with an id above the last sequenced one, in id order, that are older than the **settle window** (`PRAMAAN_LEDGER_SETTLE_SECONDS`, 5 seconds). It stops at the first event that is too new, so order is kept.
-- If the checker later finds a committed event with an id **below** the last sequenced one and no leaf, it gives it the next index and marks the leaf `late`. A late entry is shown in the open (`late_entries` in the check result, a warning in the log). It is not treated as tampering. A row inserted by hand with a low id would also appear as a late entry; the leaf shows when it was added.
+- The sequencer takes events with an id above the last sequenced one, in id order, **up to the highest id the previous run saw**. That highest id is kept in the small table `ledger_state` (migration 0015), so a worker restart is safe. Every event has therefore had one full run interval to commit before it is taken. The clock and the `occurred_at` column play no part (M4 review fix, D180: the old rule compared `occurred_at` with the clock and stopped at the first newer row, so one row with a far-future time stopped the log for good).
+- A custody row whose `occurred_at` is more than 5 minutes after the time it was sequenced (the app always sets it on the server) is sequenced like any other and the checker raises a `future_timestamp` alert.
+- If the checker later finds a committed event with an id **below** the last sequenced one and no leaf, it gives it the next index and marks the leaf `late`. A late entry is shown in the open (`late_entries` in the check result, a warning in the log). It is not treated as tampering. A row inserted by hand with a low id would also appear as a late entry; the leaf shows when it was added. It is only done while the log still matches the checkpoint (section 7a): a log that was cut short is never "caught up" by signing the removed events again.
 
-**Limit:** an event can still be edited in the seconds before it is sequenced (the settle window plus up to 10 seconds). After that its leaf pins it. A row deleted before it is sequenced leaves no trace in the log.
+**Limit:** an event can still be edited until it is sequenced: one to two sequencer runs, 10 to 20 seconds with the default schedule (not "seconds" in general: the window is that, and it grows if the worker is slow or down). After that its leaf pins it, and once the checkpoint covers it, removing the leaf is caught too. A row deleted before it is sequenced leaves no trace in the log.
 
 ## 7. The checker
 
@@ -120,6 +126,12 @@ Database ids can be committed out of order and can have gaps (a rolled-back inse
 | `head_inconsistent` | A tree head is not consistent with the one before it (consistency proof from the current leaves) |
 | `leaves_missing` | A tree head claims more leaves than exist |
 | `leaves_beyond_head` | There are more leaves than the latest tree head covers |
+| `log_truncated` | The database has fewer leaves than a checkpoint, or no tree head of the checkpoint's size (section 7a) |
+| `log_rewritten` | The leaves up to a checkpoint's size give another root, another last event id, or are not consistent with the current tree |
+| `checkpoint_invalid` | A checkpoint's signature does not verify, or it cannot be read |
+| `future_timestamp` | A custody row's time is more than 5 minutes after it was sequenced |
+| `sequencer_stalled` | Committed events have stayed without a leaf for more than `PRAMAAN_LEDGER_STALL_MINUTES` (default 10) |
+| `signing_failed` | Signing has been failing for more than that many minutes (OpenBao down, or the key refused) |
 
 Each problem is written once to the append-only `ledger_alerts` table (kind, details, first seen), logged as an error (`ledger.alert`), returned by `POST /ledger/check` and shown by `GET /ledger/alerts` to Auditors. A repeat of the same problem is not written again (the fingerprint is unique). Details hold indices, event IDs and hashes, never document content. **Alerts stay after the cause is fixed**: the table is append-only, so a restored row does not erase the record that it was changed.
 
@@ -127,15 +139,35 @@ If the key service cannot be reached, signatures cannot be checked. The result s
 
 The table `ledger_leaves` has no foreign key to `custody_events` on purpose. The log does not depend on the table it watches, and a deleted custody row is caught by the checker instead of being blocked by the database (the app role cannot delete it anyway).
 
+## 7a. The checkpoint outside the database (M4 review fix, D179)
+
+The problem found in review: someone who can write to the database but has no key could delete the end of `ledger_leaves` and `tree_heads`, edit the matching custody rows, and wait. The sequencer would sign the edited rows as if they were new events, and every check passed, because everything it looked at was in the database.
+
+The fix: after every new signed tree head the **worker** keeps a checkpoint in two places the database does not control.
+
+1. OpenBao KV `pramaan-kv/data/ledger_checkpoint`. Only the worker policy may create, update and read it (`app/crypto/bootstrap.py`). The API policy has no access.
+2. One JSON line appended to `heads.jsonl` in the export folder (`./data/sth_exports` on the host, mounted into the worker).
+
+A checkpoint holds the tree size, the root hash, the last custody event id in the tree, and the head's time, key version and signature. Before every sequencer run, before late events are sequenced, and in every check, the database must still have: a tree head with the checkpoint's size and root; all leaves up to that size, giving that root; the same last event id; and a tree that is consistent with the checkpoint (a consistency proof). If not, a `log_truncated` or `log_rewritten` alert is written, an error is logged (`ledger.halted`), and **the sequencer stops** (fail closed). It signs nothing until an operator acts. If OpenBao cannot be read, it also waits (`checkpoint_unavailable`), with no false alert.
+
+Recovery: restore the database from a backup that contains the checkpointed tree head, then let the sequencer run. The alert stays (the table is append-only). Do not delete the checkpoint to "unblock" the log; that removes the thing that caught the change. A deliberate reset needs OpenBao administration and should itself be recorded.
+
+What this catches: a log that is shorter than, or different from, what was checkpointed. Every checkpoint that exists is checked, so hiding a rewrite needs the database **and** OpenBao **and** the host file (or the same change to all three). What it does not catch:
+
+- Events that are not yet in a checkpointed tree head (the first one or two sequencer runs, section 6).
+- An attacker who controls the database, OpenBao and the host folder together, or who holds the log key and the Auditor's kept copies too. The files the Auditor keeps off the machine, and `verify_ledger.py --kept`, remain the check for that.
+- The API's own `POST /ledger/check` cannot read the checkpoint (the API has no access to it), so it does not run this check. The worker's check (every 5 minutes) does.
+
 ## 8. Tables
 
-All three are append-only for the app role (migration 0013 revokes UPDATE, DELETE and TRUNCATE, like migrations 0009 to 0012).
+`ledger_leaves`, `tree_heads` and `ledger_alerts` are append-only for the app role (migration 0013 revokes UPDATE, DELETE and TRUNCATE, like migrations 0009 to 0012). `ledger_state` (migration 0015) is one row the sequencer updates: it is not part of the proof.
 
 | Table | Holds |
 |---|---|
 | `ledger_leaves` | leaf index (contiguous), custody event id (unique), leaf data, leaf hash, entry signature, key name and version, `late`, time sequenced |
 | `tree_heads` | tree size (unique), root hash, time, key name and version, signature |
 | `ledger_alerts` | kind, fingerprint (unique), details, first seen |
+| `ledger_state` | one row: highest event id the previous run saw, when the log was last clean, when signing started to fail |
 
 ## 9. Daily export
 
@@ -143,16 +175,18 @@ The task `pramaan.ledger_export` writes the latest signed tree head, with the pu
 
 **The Auditor copies these files off the machine** (a USB stick, another computer, a mail to themselves, or later a public git repository; none is set up here). On a Linux host, the folder must be writable by the container user (uid 10001).
 
+`heads.jsonl` in the same folder gets one line per new tree head (the checkpoint, section 7a). It is a running copy for the operator; the Auditor still copies the dated files and the jsonl off the machine.
+
 Why it matters: a person with full database access and full OpenBao access could rewrite the whole log and sign a new tree head. The files kept outside are what catch that. Compare the newest tree head the system serves with a file the Auditor kept: if the system's log is the same history, `consistency` between the two sizes verifies. If it does not, the history was rewritten. Two signed heads of the same size with different roots cannot both come from one log (threat T19).
 
 ## 10. Scheduling
 
-Celery beat runs **inside the worker** (`-B`), not as a separate process (D158). One container, no second scheduler to keep running, and the schedule is only set when `PRAMAAN_LEDGER_ENABLED` is true. Sequencer every 10 seconds, checker every 5 minutes, export every hour (once a day in effect). Stale scheduled runs expire so they do not pile up. A database advisory lock lets only one sequencer run at a time.
+Celery beat runs **inside the worker** (`-B`), not as a separate process (D158). One container, no second scheduler to keep running, and the schedule is only set when `PRAMAAN_LEDGER_ENABLED` is true. Sequencer every 10 seconds, checker every 5 minutes, export every hour (once a day in effect). Without a running worker nothing is sequenced; after `PRAMAAN_LEDGER_STALL_MINUTES` the checker (if it runs) raises `sequencer_stalled`. Stale scheduled runs expire so they do not pile up. A database advisory lock lets only one sequencer run at a time.
 
 ## 11. Limits, stated plainly
 
-- **Insider with full access.** Someone with the database admin account and OpenBao access to the log key could rewrite the log and re-sign it. The log alone cannot stop that. The files the Auditor keeps outside the system can show it.
-- **Settle window.** An event can be edited before it is sequenced (section 6).
+- **Insider with full access.** Someone with the database admin account and OpenBao access to the log key could rewrite the log and re-sign it. A rewrite of history that is already checkpointed also needs a change to OpenBao KV and to the host file (section 7a), or it is caught. The files the Auditor keeps outside the system can show the rest.
+- **Before sequencing.** An event can be edited until it is sequenced, 10 to 20 seconds with the default schedule (section 6).
 - **Nothing proves the first entry.** The log shows that what was recorded did not change afterwards. It does not show that every real action was recorded.
 - **Key compromise.** If the log key leaks, an attacker can sign. Rotation limits future damage; it does not undo earlier signatures.
 - **Scale.** Each sequencer run and each proof request reads all leaf hashes. That is fine for a demo and a pilot, not for millions of entries (a compact range or a stored tree would fix it).
