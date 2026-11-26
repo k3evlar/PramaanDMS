@@ -142,12 +142,18 @@ Updated at the end of each security phase (BUILD_PLAN.md quality gate). A row is
 
 | Threat | Phase | Status | Proof |
 |---|---|---|---|
+| T03 A user denies an action | 20 | Mitigated | Every custody event becomes a signed log leaf; `tests/app/test_ledger.py` |
+| T14 A DBA edits a custody row | 20 | Partly | Edit and delete of custody rows were flagged by the checker on the real stack. Fingerprint and verdict rows are not in the log (only custody events are) |
+| T18 An admin rewrites or deletes log entries | 20 | Mitigated, with a limit | Edited and deleted leaves, heads and rows are flagged (tests, real stack). An insider with full database and key access could re-sign; the exported tree heads the Auditor keeps catch that (`docs/TRANSPARENCY_LOG.md` section 11) |
+| T19 Split view | 20 | Partly | Daily export of signed heads plus `consistency` against a kept file; there is no outside monitor, so it depends on the Auditor keeping the files |
+| T20 Entry claims another actor | 20 | Mitigated | Test: an `actor` in the request body is ignored; entries are signed |
+| T21 Log entries carry content | 20 | Mitigated | Test: leaf fields are exactly the custody columns |
 | T10 Someone swaps a stored file | 19 | Partly | Every new version has an Ed25519-signed intake record with the file's SHA-256; the seal endpoint rechecks the signature and that the record matches the stored version; one changed byte fails (`tests/app/test_seal.py`, real stack). The scheduled integrity re-check of stored files is not built yet |
 | T47 A document is backdated | 19 | Partly | Each seal gets an RFC 3161 token over the record hash, checked against the TSA certificate. **The default TSA is a local test TSA, not a trusted authority**: it shows when that container's clock said the record existed, not independent proof of time. Backdating rules come in Phase 25 |
 | T52 The TSA is unreachable | 19 | Mitigated | Real stack with the `tsa` container stopped: the upload succeeded, the seal showed "timestamp pending" (3 attempts in 25 seconds), and it was stamped after the TSA started again (PROGRESS.md, Phase 19); `tests/app/test_seal.py` |
 | T11 Stolen disk or bucket copy | 18 | Mitigated | Raw objects read on the real stack: 3 of 3 originals and copies and 2 of 2 page images encrypted, none readable (PROGRESS.md, Phase 18); `tests/app/test_crypto.py` |
 | T15 Database dump exposes document data | 18 | Mitigated | Real-stack dump: no place name from the uploaded FIR in any table, 5 content rows encrypted; `tests/app/test_crypto_dbfield.py` (D147) |
-| T23 Tree-head signing key misuse | 18, 20 | Partly: key storage done | Signing keys live in OpenBao and rotation needs two people; the tree-head key itself comes with the transparency log (Phase 20) |
+| T23 Tree-head signing key misuse | 18, 20 | Mitigated for the demo | `pramaan-ledger` lives in OpenBao, not exportable; only the worker may sign with it (API sign: 403 on the real stack); rotation needs two people and old heads still verify (PROGRESS.md, Phase 20) |
 | T27 Decrypted evidence left in worker temp files | 18 | Mitigated | The app writes no temporary files; the worker's `/tmp` is in memory (tmpfs) and held 0 files after OCR and verify jobs on the real stack |
 | T50 Keys taken from OpenBao | 18 | Mitigated for the demo | No root token in the repo or `.env`; each service has a least-privilege token (worker cannot rotate or read the sign-in secret, API cannot read the field key, checked on a real OpenBao); gitleaks clean. The unseal key and root token on the same laptop are the remaining residual risk (section 6) |
 

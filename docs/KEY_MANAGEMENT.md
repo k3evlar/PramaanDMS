@@ -165,3 +165,7 @@ In this project the dev data was reset instead (owner decision, D148), so the st
 **Backup.** The OpenBao volume (`baodata`) holds `pramaan-seal`. Losing it makes new signing impossible, and old seals could no longer be checked unless the public keys were saved. Save the output of `GET /seal/public-keys` with each backup. The TSA key folder (`docker/secrets/tsa/`) is not needed to check old tokens, only the certificates are. Keep the certificates.
 
 **Not covered.** The record proves what the system recorded at intake. It does not prove the file was original before upload. A local test TSA does not give independent proof of time.
+
+## 11. The transparency log key (Phase 20)
+
+`pramaan-ledger` is an Ed25519 Transit key (not exportable), made by `openbao-init`. It signs transparency log entries and tree heads (`docs/TRANSPARENCY_LOG.md`). Only the worker's token may sign with it (the sequencer runs there). The API's token may read the public keys and rotate it, and may not sign. Rotation is the two-person `key.rotate` action with target `pramaan-ledger`; old versions stay, so old entries and tree heads still verify. `GET /ledger/public-keys` (no sign-in) lists every version. **Backup:** save the OpenBao volume, and keep the exported tree head files (`data/sth_exports`) and the public keys off the machine.

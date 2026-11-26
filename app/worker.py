@@ -154,7 +154,7 @@ def make_celery(settings: Settings) -> Celery:
 
         @worker_ready.connect(weak=False)
         def _export_at_start(**_: object) -> None:
-            app.send_task("pramaan.ledger_export")  # today's file at start if it is missing
+            app.send_task("pramaan.ledger_export", countdown=30)  # today's file after start if it is missing (the sequencer has run by then)
 
     return app
 

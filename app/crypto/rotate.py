@@ -68,4 +68,4 @@ def rotate_signing_key(s: Session, ks: KeyService, key_name: str, *, actor: str)
     new = ks.rotate_key(key_name)
     s.add(KeyUsage(operation="rotate", key_name=key_name, key_version=new, purpose="rotate", actor=actor))
     return {"key": key_name, "previous_version": old, "new_version": new,
-            "note": "Seals signed with older versions still verify; new seals use the new version."}
+            "note": "Signatures made with older versions still verify; new signatures use the new version."}

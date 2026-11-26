@@ -62,15 +62,15 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 20: Transparency log [C]
 
-- [ ] [Decide] Where the daily signed tree head goes. Recommended: a dated file in an export folder that the Auditor copies. A public git repo needs you to push
-- [ ] Append-only Merkle tree (RFC 6962 style), each entry signed
-- [ ] Signed tree head per batch; inclusion and consistency proof APIs
-- [ ] Every custody event routed through the log
-- [ ] Background checker that alerts on a mismatch
-- [ ] Exit: a direct database edit and a delete are both caught
-- [ ] Exit: proofs verify with a standalone script
-- [ ] Exit: the daily export runs
-- [ ] Docs: `docs/TRANSPARENCY_LOG.md`
+- [x] [Decide] Where the daily signed tree head goes. Recommended: a dated file in an export folder that the Auditor copies. A public git repo needs you to push
+- [x] Append-only Merkle tree (RFC 6962 style), each entry signed
+- [x] Signed tree head per batch; inclusion and consistency proof APIs
+- [x] Every custody event routed through the log
+- [x] Background checker that alerts on a mismatch
+- [x] Exit: a direct database edit and a delete are both caught
+- [x] Exit: proofs verify with a standalone script
+- [x] Exit: the daily export runs
+- [x] Docs: `docs/TRANSPARENCY_LOG.md`
 
 ### Phase 21: Chain of custody, legal hold, archive [C]
 

@@ -1163,6 +1163,30 @@
       "phase": "19",
       "ref": "docs/KEY_MANAGEMENT.md#10.",
       "note": "Signatures are Ed25519 from the cryptography library and OpenBao Transit; time-stamp tokens use RSA with SHA-256 from OpenSSL. No home-made algorithm."
+    },
+    "V16.1.1": {
+      "status": "Done",
+      "phase": "20",
+      "ref": "docs/TRANSPARENCY_LOG.md",
+      "note": "The log inventory is in docs/TRANSPARENCY_LOG.md section 12."
+    },
+    "V16.2.1": {
+      "status": "Done",
+      "phase": "20",
+      "ref": "docs/TRANSPARENCY_LOG.md",
+      "note": "Each custody event carries when, who, where and what (occurred_at, actor, client IP and request ID, event type and IDs); each becomes a signed log entry."
+    },
+    "V16.2.3": {
+      "status": "Done",
+      "phase": "20",
+      "ref": "docs/TRANSPARENCY_LOG.md",
+      "note": "Logs go only to the places in the inventory (container output, the custody tables, the transparency log tables, the OpenBao audit file, the export folder)."
+    },
+    "V16.4.2": {
+      "status": "Done",
+      "phase": "20",
+      "ref": "docs/TRANSPARENCY_LOG.md",
+      "note": "Custody events are append-only for the app role and every one is a signed leaf of a Merkle tree; a direct edit or delete is flagged by the checker. An insider with full database and key access is covered only by the exported tree heads the Auditor keeps."
     }
   }
 }

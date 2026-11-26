@@ -334,6 +334,15 @@ and check that every case is refused.
 - `pytest tests/app/test_seal.py -q` (needs the `openssl` program on the PATH; Git for Windows has one)
 - Background: `docs/KEY_MANAGEMENT.md` section 10.
 
+## 11d. Transparency log (Phase 20)
+
+1. Sign in as the Auditor. `GET /api/ledger/tree-head` gives a signed tree head. `POST /api/ledger/check` gives `ok: true`.
+2. As an IO, `GET /api/ledger/tree-head` is refused (403).
+3. Edit a custody row as the database admin (`docker compose exec -T postgres psql -U pramaan_admin -d pramaan`, table `pramaan.custody_events`). `POST /api/ledger/check` gives `row_edited`. Delete a row: `row_deleted`. The app login cannot do either.
+4. Save `/ledger/proof/inclusion?index=0` and `/ledger/public-keys` to files and run `python tools/verify_ledger.py inclusion --proof p.json --keys k.json`. It prints OK. Change one character in the proof: FAIL.
+5. A dated file appears in `data/sth_exports`. `python tools/verify_ledger.py export --file <file>` prints OK.
+6. Alerts stay after a restore. That is expected (the table is append-only).
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
