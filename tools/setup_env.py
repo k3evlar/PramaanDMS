@@ -14,6 +14,9 @@ Writes (all git-ignored):
                                        (Phase 19); mounted only into the tsa container
     docker/secrets/tsa/public/         the TSA and root certificates only (no key); mounted into the
                                        api and the worker, and what a verifier needs
+    docker/secrets/tls/                self-signed HTTPS certificate and key for localhost and 127.0.0.1
+                                       (Phase 22); mounted read-only into the frontend container only.
+                                       --lan-ip 192.168.x.y adds that address (phone overlay).
 
 Secrets come from Python's `secrets` module (a CSPRNG, ASVS V11.5.1): 256-bit URL-safe
 values for passwords and tokens. Nothing is printed to the screen.
@@ -103,6 +106,7 @@ def build(root: Path, force: bool = False) -> dict[str, str]:
     _write_private(secrets_dir / "seaweedfs_s3.json", json.dumps(s3, indent=2) + "\n")
     make_openbao_dirs(root)
     make_tsa(root, replace=True)
+    make_tls(root, replace=True)
     return values
 
 
@@ -155,6 +159,45 @@ def make_tsa(root: Path, replace: bool = False) -> bool:
     return True
 
 
+def make_tls(root: Path, replace: bool = False, lan_ip: str | None = None) -> bool:
+    """A self-signed HTTPS certificate for the frontend container (Phase 22, D168): ECDSA P-256, valid 825 days,
+    names localhost, 127.0.0.1 and ::1, plus `lan_ip` for the phone overlay. Browsers warn about it until it is
+    trusted on that machine. A deployment replaces tls.crt and tls.key with a real certificate (README.md).
+    Returns True when it wrote them."""
+    import ipaddress
+    from datetime import datetime, timedelta, timezone
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+
+    tls = root / "docker" / "secrets" / "tls"
+    if (tls / "tls.key").exists() and not replace:
+        return False
+    names: list[x509.GeneralName] = [x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1")),
+                                     x509.IPAddress(ipaddress.ip_address("::1"))]
+    if lan_ip:
+        names.append(x509.IPAddress(ipaddress.ip_address(lan_ip)))  # ValueError for a bad address
+    key = ec.generate_private_key(ec.SECP256R1())
+    now = datetime.now(timezone.utc) - timedelta(minutes=5)
+    subject = x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Pramaan DMS local"),
+                         x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    cert = (x509.CertificateBuilder().subject_name(subject).issuer_name(subject).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now).not_valid_after(now + timedelta(days=825))
+            .add_extension(x509.SubjectAlternativeName(names), critical=False)
+            .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+            .sign(key, hashes.SHA256()))
+    pem = serialization.Encoding.PEM
+    _write_private(tls / "tls.crt", cert.public_bytes(pem).decode())
+    _write_private(tls / "tls.key", key.private_bytes(pem, serialization.PrivateFormat.PKCS8,
+                                                       serialization.NoEncryption()).decode())
+    if os.name == "posix":  # nginx runs as a non-root user in the container and must be able to read the key
+        (tls / "tls.key").chmod(0o644)
+    return True
+
+
 def make_openbao_dirs(root: Path) -> None:
     """Empty folders the openbao-init job fills (Phase 18): its unseal key and root token, and one
     token per app service. Docker needs them to exist before it mounts them."""
@@ -183,6 +226,8 @@ def add_missing(root: Path) -> list[str]:
     make_openbao_dirs(root)
     if make_tsa(root):
         added.append("(local test TSA key and certificates in docker/secrets/tsa)")
+    if make_tls(root):
+        added.append("(self-signed HTTPS certificate and key in docker/secrets/tls)")
     return added
 
 
@@ -191,8 +236,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--force", action="store_true", help="replace existing secrets")
     ap.add_argument("--add-missing", action="store_true",
                     help="only add settings that are new in .env.example; keep every existing value")
+    ap.add_argument("--lan-ip", help="also name this Wi-Fi IPv4 address in the HTTPS certificate (phone overlay); "
+                                    "replaces only the certificate in docker/secrets/tls")
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = ap.parse_args(argv)
+    if args.lan_ip:
+        try:
+            make_tls(args.root, replace=True, lan_ip=args.lan_ip)
+        except ValueError:
+            print("error: --lan-ip must be an IP address such as 192.168.1.33", file=sys.stderr)
+            return 1
+        print(f"wrote a new HTTPS certificate in docker/secrets/tls that also names {args.lan_ip}")
+        return 0
     if args.add_missing:
         try:
             added = add_missing(args.root)

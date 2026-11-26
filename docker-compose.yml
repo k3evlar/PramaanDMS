@@ -32,6 +32,10 @@ x-app-env: &app-env
   PRAMAAN_OPENBAO_ADDR: http://openbao:8200
   PRAMAAN_CLAMAV_HOST: clamav
   PRAMAAN_CLAMAV_PORT: "3310"
+  PRAMAAN_CLAMAV_REQUIRED: ${PRAMAAN_CLAMAV_REQUIRED:-true}
+  PRAMAAN_QUARANTINE_BUCKET: ${PRAMAAN_QUARANTINE_BUCKET:-pramaan-quarantine}
+  PRAMAAN_QUARANTINE_RETENTION_DAYS: ${PRAMAAN_QUARANTINE_RETENTION_DAYS:-30}
+  PRAMAAN_TRUSTED_PROXIES: ${PRAMAAN_TRUSTED_PROXIES:-127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
   PRAMAAN_S3_BUCKET: ${PRAMAAN_S3_BUCKET:-pramaan-originals}
   PRAMAAN_DERIVED_BUCKET: ${PRAMAAN_DERIVED_BUCKET:-pramaan-derived}
   PRAMAAN_OCR_ENGINE: ${PRAMAAN_OCR_ENGINE:-ppocrv5_mobile}
@@ -183,6 +187,12 @@ services:
     image: clamav/clamav:1.4.6
     # First start downloads the virus signature database (about 300 MB), which needs
     # internet and several minutes; the health check allows for that.
+    environment:
+      # clamd refuses a stream larger than StreamMaxLength, so it must be above the largest upload
+      # (PRAMAAN_MAX_UPLOAD_BYTES, 25 MB by default, up to 100 MB). The image turns CLAMD_CONF_* into clamd.conf.
+      CLAMD_CONF_StreamMaxLength: 128M
+      CLAMD_CONF_MaxFileSize: 128M
+      CLAMD_CONF_MaxScanSize: 256M
     volumes:
       - clamdb:/var/lib/clamav
     networks: [backend, egress]
@@ -227,6 +237,8 @@ services:
       PRAMAAN_S3_BUCKET: ${PRAMAAN_S3_BUCKET:-pramaan-originals}
       PRAMAAN_RETENTION_DAYS: ${PRAMAAN_RETENTION_DAYS:-3650}
       PRAMAAN_DERIVED_BUCKET: ${PRAMAAN_DERIVED_BUCKET:-pramaan-derived}
+      PRAMAAN_QUARANTINE_BUCKET: ${PRAMAAN_QUARANTINE_BUCKET:-pramaan-quarantine}
+      PRAMAAN_QUARANTINE_RETENTION_DAYS: ${PRAMAAN_QUARANTINE_RETENTION_DAYS:-30}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -335,7 +347,12 @@ services:
       context: ./frontend
     image: pramaan-frontend:dev
     ports:
+      # HTTPS is the app. Plain HTTP on 8080 only redirects to it (frontend/nginx.conf).
+      - "${PRAMAAN_HTTP_BIND:-127.0.0.1}:${PRAMAAN_HTTPS_PORT:-8443}:8443"
       - "${PRAMAAN_HTTP_BIND:-127.0.0.1}:${PRAMAAN_HTTP_PORT:-8080}:8080"
+    volumes:
+      # Certificate and key, read-only, in this container only (docker/secrets/tls, made by tools/setup_env.py).
+      - ./docker/secrets/tls:/etc/nginx/tls:ro
     depends_on:
       api:
         condition: service_healthy

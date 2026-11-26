@@ -34,6 +34,20 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(skip)
 
 
+@pytest.fixture(autouse=True)
+def _accept_the_local_certificate(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The stack serves HTTPS with a self-signed certificate (Phase 22): these tests accept it explicitly."""
+    import httpx
+
+    original = httpx.Client.__init__
+
+    def init(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+        kwargs.setdefault("verify", False)
+        original(self, *args, **kwargs)
+
+    monkeypatch.setattr(httpx.Client, "__init__", init)
+
+
 @pytest.fixture(scope="session")
 def dotenv() -> dict[str, str]:
     path = ROOT / ".env"

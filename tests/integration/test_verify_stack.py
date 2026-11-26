@@ -17,7 +17,7 @@ HEADERS = {"X-Pramaan-User": "it.verifier", "X-Pramaan-Role": "IO"}
 
 @pytest.fixture(scope="module")
 def base(dotenv: dict[str, str]) -> str:
-    return f"http://127.0.0.1:{dotenv.get('PRAMAAN_HTTP_PORT', '8080')}/api"
+    return f"https://127.0.0.1:{dotenv.get('PRAMAAN_HTTPS_PORT', '8443')}/api"
 
 
 def page_png(fir: str = "142/2026", noise: int = 0) -> bytes:

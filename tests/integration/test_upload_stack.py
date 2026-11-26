@@ -19,7 +19,7 @@ HEADERS = {"X-Pramaan-User": "it.officer", "X-Pramaan-Role": "IO"}
 
 @pytest.fixture(scope="module")
 def base(dotenv: dict[str, str]) -> str:
-    return f"http://127.0.0.1:{dotenv.get('PRAMAAN_HTTP_PORT', '8080')}/api"
+    return f"https://127.0.0.1:{dotenv.get('PRAMAAN_HTTPS_PORT', '8443')}/api"
 
 
 def test_upload_end_to_end_stores_sha256_and_a_locked_original(base: str, dotenv, s3_admin) -> None:  # type: ignore[no-untyped-def]

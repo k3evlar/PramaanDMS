@@ -64,7 +64,8 @@ def test_api_image_runs_as_non_root() -> None:
 def test_only_the_frontend_publishes_a_port_on_localhost_by_default() -> None:
     published = {n for n, s in SERVICES.items() if s.get("ports")}
     assert published == {"frontend"}
-    assert SERVICES["frontend"]["ports"] == ["${PRAMAAN_HTTP_BIND:-127.0.0.1}:${PRAMAAN_HTTP_PORT:-8080}:8080"]
+    assert SERVICES["frontend"]["ports"] == ["${PRAMAAN_HTTP_BIND:-127.0.0.1}:${PRAMAAN_HTTPS_PORT:-8443}:8443",
+                                             "${PRAMAAN_HTTP_BIND:-127.0.0.1}:${PRAMAAN_HTTP_PORT:-8080}:8080"]
 
 
 def test_backing_services_have_no_internet() -> None:
@@ -233,3 +234,70 @@ def test_the_freetsa_overlay_gives_only_the_worker_the_internet() -> None:
     assert overlay["worker"]["networks"] == ["backend", "egress"]
     assert "networks" not in overlay["api"] and set(overlay) == {"worker", "api"}
     assert overlay["worker"]["environment"]["PRAMAAN_TSA_URL"].startswith("https://")
+
+
+NGINX = (ROOT / "frontend/nginx.conf").read_text(encoding="utf-8")
+
+
+def test_nginx_serves_https_with_tls_12_and_13_only_and_plain_http_only_redirects() -> None:
+    assert "listen 8443 ssl;" in NGINX
+    assert "ssl_protocols TLSv1.2 TLSv1.3;" in NGINX and "TLSv1 " not in NGINX and "TLSv1.1" not in NGINX
+    assert "ssl_prefer_server_ciphers on;" in NGINX and "ssl_session_tickets off;" in NGINX
+    ciphers = re.search(r"ssl_ciphers (\S+);", NGINX).group(1).split(":")  # type: ignore[union-attr]
+    assert ciphers and all(c.startswith("ECDHE-") for c in ciphers)  # forward secrecy only
+    assert not any(w in NGINX for w in ("RC4", "3DES", "MD5", "NULL", "EXPORT"))
+    http = NGINX.split("listen 8443")[0]
+    assert "return 301 https://$host:8443$request_uri;" in http
+    assert "location = /healthz" in http
+    assert "return 421" in http  # an API client on plain HTTP is not silently redirected (ASVS V4.1.2)
+
+
+def test_nginx_sets_the_security_headers_on_every_response() -> None:
+    for header in ("Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options",
+                   "Referrer-Policy", "Permissions-Policy", "Cross-Origin-Opener-Policy"):
+        assert re.search(rf"add_header {header}\S* .* always;", NGINX), header
+    assert "max-age=31536000" in NGINX and "nosniff" in NGINX and "no-referrer" in NGINX
+    csp = re.search(r'default "(default-src [^"]*)";', NGINX).group(1)  # type: ignore[union-attr]
+    for part in ("default-src 'self'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'",
+                 "object-src 'none'", "img-src 'self' data: blob:"):
+        assert part in csp, part
+    assert "unsafe-eval" not in csp and "script-src 'self'" in csp
+    assert "unsafe-inline" not in csp.replace("style-src-attr 'unsafe-inline'", "")
+    assert "$request_method !~ ^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$" in NGINX  # no TRACE (ASVS V13.4.4)
+
+
+def test_nginx_replaces_the_forwarding_headers_and_rate_limits_sign_in_uploads_and_the_rest() -> None:
+    assert "proxy_set_header X-Forwarded-For $remote_addr;" in NGINX  # replaces, never appends
+    assert "proxy_set_header X-Real-IP $remote_addr;" in NGINX
+    assert "$proxy_add_x_forwarded_for" not in NGINX
+    zones = dict(re.findall(r"limit_req_zone \S+ zone=(\w+):\w+ rate=(\w+/\w);", NGINX))
+    assert set(zones) == {"pramaan_login", "pramaan_upload", "pramaan_api"}
+    assert zones["pramaan_login"] == "10r/m" and zones["pramaan_upload"] == "30r/m"
+    assert "limit_req_status 429;" in NGINX and "error_page 429 = @too_many;" in NGINX
+    for zone in zones:
+        assert f"limit_req zone={zone}" in NGINX
+    assert "auth/(login|mfa|password|backup-codes)" in NGINX and "auth/enrol/" in NGINX
+    assert "/versions/[^/]+/verify" in NGINX and "/cases/[^/]+/documents" in NGINX
+
+
+def test_tls_files_are_mounted_read_only_into_the_frontend_only_and_stay_out_of_git() -> None:
+    assert "./docker/secrets/tls:/etc/nginx/tls:ro" in SERVICES["frontend"]["volumes"]
+    for name, svc in SERVICES.items():
+        if name != "frontend":
+            assert not any("secrets/tls" in v for v in svc.get("volumes", [])), name
+    assert "docker/secrets/" in (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "EXPOSE 8080 8443" in (ROOT / "frontend/Dockerfile").read_text(encoding="utf-8")
+
+
+def test_phone_overlay_uses_https_and_keeps_the_secure_cookie() -> None:
+    overlay = yaml.safe_load((ROOT / "docker/compose.phone.yml").read_text(encoding="utf-8"))
+    ports = overlay["services"]["frontend"]["ports"]
+    assert len(ports) == 1 and ports[0].endswith(":8443") and ":8080" not in ports[0]
+    assert "api" not in overlay["services"]  # no PRAMAAN_SESSION_COOKIE_SECURE=false any more
+
+
+def test_clamav_accepts_streams_larger_than_the_upload_limit_and_the_quarantine_bucket_is_made() -> None:
+    env = SERVICES["clamav"]["environment"]
+    assert env["CLAMD_CONF_StreamMaxLength"] == "128M"  # above the 100 MB setting maximum
+    assert SERVICES["api"]["environment"]["PRAMAAN_CLAMAV_REQUIRED"] == "${PRAMAAN_CLAMAV_REQUIRED:-true}"
+    assert "PRAMAAN_QUARANTINE_BUCKET" in SERVICES["storage-init"]["environment"]
