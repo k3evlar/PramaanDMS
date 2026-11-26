@@ -1089,6 +1089,56 @@ Known issues:
 - The seal tests that make tokens need the `openssl` program (found on the PATH or in a usual Git for Windows folder; otherwise those tests are skipped). A first CI run on this machine skipped all 23 seal tests because of a module-wide skip; this was fixed so that only the token tests depend on it.
 - Not merged to `main`: waiting for the owner.
 
+### Phase 20: Transparency log (2026-11-27, done)
+
+Branch `phase-20` (from `phase-19`; local, not pushed). Design from the architect (D156 to D161). Details: `docs/TRANSPARENCY_LOG.md`.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Tree | `app/ledger/merkle.py`: RFC 6962 hashes, any tree size, inclusion and consistency proofs and their checks | `tests/app/test_ledger_merkle.py` |
+| 2 Log | Sequencer (worker task, every 10 s, settle window 5 s, late entries), signed entries (one Transit batch call) and a signed tree head per batch; `ledger_leaves`, `tree_heads`, `ledger_alerts` (migration 0013, append-only for the app role) | `tests/app/test_ledger.py` |
+| 3 Checker | `app/ledger/checker.py`: flags an edited or deleted custody row, an edited or missing leaf, bad signatures, wrong roots, inconsistent heads; alerts written once; every 5 minutes and `POST /ledger/check` | `tests/app/test_ledger.py` |
+| 4 API | Auditor routes under `/ledger/` and public `GET /ledger/public-keys`; access matrix regenerated | `tests/app/test_access_matrix.py` |
+| 5 Verifier | `tools/verify_ledger.py`, no imports from `app/` | `python tools/verify_ledger.py --help` |
+| 6 Export | Daily `sth_YYYY-MM-DD.json` in `data/sth_exports` | real stack below |
+| 7 Keys | `pramaan-ledger` made by `openbao-init`; worker signs, API reads and rotates; `key.rotate` accepts it | `tests/app/test_bao_bootstrap.py` |
+
+No new libraries (licences unchanged). Celery beat runs inside the worker (`-B`).
+
+Real stack (9 services healthy, migration 0013):
+
+| Check | Result |
+|---|---|
+| Backfill | First sequencer run added 103 earlier events: tree size 103, signed head |
+| New actions | An IO action reached the log in about 14 s (settle 5 s plus the 10 s schedule); a head is signed per batch |
+| Proofs with `tools/verify_ledger.py` | Inclusion (entries 0, 57, 131 of 132): OK. Consistency 103 to 132: OK. Root rebuilt from all 132 leaves: OK. Head signature: OK |
+| Changed proof, changed leaf data, shortened consistency proof | All FAIL (exit 1) |
+| Export | `data/sth_exports/sth_2026-11-26.json` written by the worker; `verify_ledger.py export` OK |
+| Two-person rotation of `pramaan-ledger` | Own approval 403; Supervisor approved; version 1 to 2; next head signed with version 2; all 6 heads verify with keys 1 and 2; consistency across the rotation OK; 165 leaves rebuild OK; the old export file still verifies |
+| Key rights | API sign `pramaan-ledger`: 403 (can read public keys); worker sign: OK; worker on `pramaan-seal`: 403 |
+| Attack 1: edit custody event 20 in PostgreSQL as the admin | Worker check logged `ledger.alert` `row_edited`; `POST /ledger/check` as Auditor: `ok=false`, `row_edited` with leaf 19 and both hashes |
+| Attack 2: delete custody event 25 | `ok=false`, `row_deleted` (leaf 24); `ledger_alerts` has 2 rows |
+| App login on those tables | UPDATE, DELETE and TRUNCATE on `custody_events`, `ledger_leaves`, `tree_heads`, `ledger_alerts`: all `permission denied`; SELECT works |
+| After restoring both rows as the admin | Check `ok=true`; **the 2 alerts stay** (append-only). This is expected |
+| Access | IO and no-session routes: 403 and 401; public keys need no sign-in |
+
+Exit criteria: direct DB edits and deletes detected: met (tests and real stack). Proofs verify with a standalone script: met. Daily export runs: met (task, file written on the real stack; the schedule is hourly and writes once a day).
+
+Test results (2026-11-27): 1,620 passed, 21 skipped (92 more than after Phase 19: 1,528); frontend 86 of 86; all 9 CI steps pass.
+
+ASVS: V16.1.1, V16.2.1, V16.2.3 and V16.4.2 are Done. Checklist total: Done 111, Planned 70, Not applicable 69, Accepted gap 3. Threat rows T03, T20, T21, T23 mitigated; T14, T18, T19 with limits (THREAT_MODEL.md section 7).
+
+Changes to earlier phases: new custody event types `ledger.viewed`, `ledger.checked`; `key.rotate` accepts `pramaan-ledger`; the worker now starts with `-B`; the worker and API policies gained the log key paths; the worker mounts `./data/sth_exports`; the rotate result note is generic.
+
+Known issues and limits:
+- No UI: left for Phase 26.
+- Only custody events are in the log. Fingerprint and verdict rows are signed (Phase 7, 19) but not logged.
+- An event can be edited in the settle window before it is sequenced; an insider with full database and key access could re-sign the whole log. Only the exported heads the Auditor keeps outside catch that.
+- Each sequencer run and proof request reads all leaf hashes (fine at this scale).
+- No published Certificate Transparency test vectors are used. TODO: verify with authoritative vectors.
+- The first export at worker start finds no head on a fresh install; the hourly job writes it within the hour.
+- Not merged to `main`.
+
 ### Verify when Docker is on (running list)
 
 One session with Docker clears these. Phase 4 adds nothing to this list. Phase 5 adds five rows.
