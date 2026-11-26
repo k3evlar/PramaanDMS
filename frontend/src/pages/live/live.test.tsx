@@ -418,4 +418,63 @@ describe('Live document', () => {
       ).toBe(true)
     );
   });
+  it('shows a sealed version with its checked signature and the time-stamp with the local TSA label (Phase 19)', async () => {
+    routes['GET /api/documents/d1/versions/1/seal'] = () => ({
+      body: {
+        sealed: true,
+        algorithm: 'Ed25519',
+        key: { name: 'pramaan-seal', version: 2 },
+        signature_check: { ok: true, reasons: [] },
+        timestamp: {
+          status: 'stamped',
+          gen_time: '2026-10-29T10:05:03Z',
+          tsa: 'local test TSA, not a trusted authority',
+          check: { ok: true, reasons: [] },
+        },
+      },
+    });
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    expect(await screen.findByText('Sealed')).toBeInTheDocument();
+    expect(screen.getByText(/Signature checked: OK \(Ed25519, key version 2\)/)).toBeInTheDocument();
+    expect(screen.getByText(/local test TSA, not a trusted authority/)).toBeInTheDocument();
+    expect(screen.queryByText(/Timestamp pending/)).not.toBeInTheDocument();
+  });
+
+  it('says "Timestamp pending" while the time-stamp has not arrived', async () => {
+    routes['GET /api/documents/d1/versions/1/seal'] = () => ({
+      body: {
+        sealed: true,
+        algorithm: 'Ed25519',
+        key: { name: 'pramaan-seal', version: 1 },
+        signature_check: { ok: true, reasons: [] },
+        timestamp: { status: 'pending', tsa: 'local test TSA, not a trusted authority', attempts: 2, last_error: null },
+      },
+    });
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    expect(await screen.findByText(/Timestamp pending/)).toBeInTheDocument();
+    expect(screen.getByText('Sealed')).toBeInTheDocument();
+  });
+
+  it('shows a failed seal check and a document stored before sealing', async () => {
+    routes['GET /api/documents/d1/versions/1/seal'] = () => ({
+      body: {
+        sealed: true,
+        algorithm: 'Ed25519',
+        key: { name: 'pramaan-seal', version: 1 },
+        signature_check: { ok: false, reasons: ['the signature does not match the record'] },
+        timestamp: { status: 'pending', tsa: 'local test TSA, not a trusted authority', attempts: 0, last_error: null },
+      },
+    });
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    expect(await screen.findByText('Seal check failed')).toBeInTheDocument();
+    expect(screen.getByText(/the signature does not match the record/)).toBeInTheDocument();
+  });
+
+  it('says a document stored before sealing existed is not sealed', async () => {
+    routes['GET /api/documents/d1/versions/1/seal'] = () => ({
+      body: { sealed: false, status: 'not_sealed', message: 'Not sealed (stored before sealing existed)' },
+    });
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    expect(await screen.findByText('Not sealed (stored before sealing existed)')).toBeInTheDocument();
+  });
 });

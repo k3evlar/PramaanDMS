@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ChevronLeft, ChevronRight, FileQuestion, Fingerprint, Lock, ScanText } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, FileQuestion, Fingerprint, Lock, ScanText, Stamp } from 'lucide-react';
 import {
   DOC_TYPE_LABELS,
   FIELD_LABELS,
@@ -10,6 +10,7 @@ import {
   getOcrJob,
   getOcrResult,
   getPageImage,
+  getSeal,
   isFinished,
   listOcrJobs,
   listVerifications,
@@ -142,6 +143,8 @@ export const LiveDocumentPage: React.FC = () => {
         </dl>
       </section>
 
+      <SealStatus documentId={d.id} versionNo={version.version_no} />
+
       <Verifications documentId={d.id} canVerify={READ_ROLES.includes(BACKEND_ROLE[user.role])} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')} />
 
       {jobs.error ? (
@@ -157,6 +160,61 @@ export const LiveDocumentPage: React.FC = () => {
         <Reading documentId={d.id} versionNo={version.version_no} pageCount={version.page_count} job={job} canRetry={canRun} onRetry={start} />
       )}
     </>
+  );
+};
+
+/** The signed intake record and the time-stamp of this version (Phase 19). Asks again every 5 s while the time-stamp is pending. */
+const SealStatus: React.FC<{ documentId: string; versionNo: number }> = ({ documentId, versionNo }) => {
+  const seal = useApi(() => getSeal(documentId, versionNo), [documentId, versionNo]);
+  const reload = seal.reload;
+  const pending = seal.data?.sealed === true && seal.data.timestamp?.status === 'pending';
+  useEffect(() => {
+    if (!pending) return;
+    const t = setTimeout(reload, 5000);
+    return () => clearTimeout(t);
+  }, [pending, seal.data, reload]);
+
+  const s = seal.data;
+  return (
+    <section aria-labelledby="seal-title" className="bg-surface border border-border rounded-lg p-4 mb-6">
+      <h2 id="seal-title" className="text-headline-md text-navy mb-2">Seal</h2>
+      {seal.error ? (
+        <p className="text-body-md text-text-secondary">The seal could not be loaded: {errorMessage(seal.error)}</p>
+      ) : !s ? (
+        <p className="text-body-md text-text-secondary">Loading.</p>
+      ) : !s.sealed ? (
+        <p className="text-body-md text-text-secondary">{s.message ?? 'Not sealed (stored before sealing existed)'}</p>
+      ) : (
+        <ul className="space-y-1 text-body-md text-text">
+          <li className="flex flex-wrap items-center gap-2">
+            <Badge variant={s.signature_check?.ok ? 'identical' : 'altered'} icon={<Stamp className="w-3 h-3" aria-hidden="true" />}>
+              {s.signature_check?.ok ? 'Sealed' : 'Seal check failed'}
+            </Badge>
+            <span>
+              {s.signature_check?.ok
+                ? `Signature checked: OK (${s.algorithm}, key version ${s.key?.version}).`
+                : `Signature check failed: ${(s.signature_check?.reasons ?? []).join('; ')}`}
+            </span>
+          </li>
+          <li>
+            {s.timestamp?.status === 'stamped' ? (
+              s.timestamp.check.ok ? (
+                <>
+                  Time-stamped <time dateTime={s.timestamp.gen_time} className="font-mono text-code-md">{formatDateTimeIST(s.timestamp.gen_time)}</time> by{' '}
+                  <span>{s.timestamp.tsa}</span>.
+                </>
+              ) : (
+                <span role="alert" className="text-altered-text">Time-stamp check failed: {s.timestamp.check.reasons.join('; ')}</span>
+              )
+            ) : (
+              <>
+                Timestamp pending. The time-stamp service has not answered yet ({s.timestamp?.tsa}); it is tried again on its own.
+              </>
+            )}
+          </li>
+        </ul>
+      )}
+    </section>
   );
 };
 

@@ -199,6 +199,28 @@ export const FLAG_LABELS: Record<string, string> = {
   unknown_rank: 'Unknown rank',
 };
 
+/** The seal of one version (app/seal/api.py): a signed intake record and a time-stamp. */
+export interface SealInfo {
+  sealed: boolean;
+  /** Set when the version was stored before sealing existed. */
+  message?: string;
+  record_sha256?: string;
+  algorithm?: string;
+  key?: { name: string; version: number };
+  signature_check?: { ok: boolean; reasons: string[] };
+  timestamp?:
+    | { status: 'pending'; tsa: string; attempts: number; last_error: string | null }
+    | {
+        status: 'stamped';
+        gen_time: string;
+        tsa: string;
+        check: { ok: boolean; reasons: string[] };
+      };
+}
+
+export const getSeal = (documentId: string, versionNo: number) =>
+  http<SealInfo>(`/documents/${documentId}/versions/${versionNo}/seal`);
+
 export const listCases = () => http<LiveCase[]>('/cases');
 export const createCase = (title: string) => http<LiveCase>('/cases', { method: 'POST', json: { title } });
 export const listMembers = (caseId: string) => http<LiveMember[]>(`/cases/${caseId}/members`);
