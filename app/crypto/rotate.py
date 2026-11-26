@@ -62,7 +62,8 @@ def rotate_kek(s: Session, ks: KeyService, *, actor: str) -> dict[str, Any]:
 
 def rotate_signing_key(s: Session, ks: KeyService, key_name: str, *, actor: str) -> dict[str, Any]:
     """Rotate a signing key such as `pramaan-seal` (Phase 19). A new version signs new seals; old versions
-    stay in the key service, so every seal signed earlier still verifies (it names its key version)."""
+    stay in the key service, so every seal signed earlier still verifies (it names its key version).
+    Phase 20: the same for `pramaan-ledger`; old tree heads and log entries still verify the same way."""
     old = max(ks.public_keys(key_name))
     new = ks.rotate_key(key_name)
     s.add(KeyUsage(operation="rotate", key_name=key_name, key_version=new, purpose="rotate", actor=actor))

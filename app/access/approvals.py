@@ -103,7 +103,7 @@ def _rotate_key(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, c
 
     if ctx.key_service is None:
         raise ApiError(409, "no_key_service", "There is no key service in this server, so there is no key to rotate.")
-    if req.target == "pramaan-seal":  # Phase 19: the key that signs intake seals
+    if req.target in ("pramaan-seal", "pramaan-ledger"):  # signing keys: intake seals (19), the log (20)
         result = rotate_signing_key(s, ctx.key_service, req.target, actor=actor.user_id)
         record(s, "key.rotated", actor, details={"approval": str(req.id), "approved_by": req.decided_by,
                                                  "key": result["key"], "new_version": result["new_version"]})
@@ -192,9 +192,10 @@ def _check_target(s: Session, rule: Rule, actor: Actor, target: str, params: dic
             raise ApiError(422, "invalid_request", "case_id is needed for this action.")
         require_member(s, actor, case_id, rule.request_roles)
         return target, {}, case_id
-    if rule.action == "key.rotate" and target not in ("pramaan-kek", "pramaan-seal"):
-        raise ApiError(422, "invalid_request", "target must be pramaan-kek (the key-encryption key) or "
-                                               "pramaan-seal (the key that signs intake seals).")
+    if rule.action == "key.rotate" and target not in ("pramaan-kek", "pramaan-seal", "pramaan-ledger"):
+        raise ApiError(422, "invalid_request", "target must be pramaan-kek (the key-encryption key), "
+                                               "pramaan-seal (the key that signs intake seals) or "
+                                               "pramaan-ledger (the key that signs the transparency log).")
     return target, {}, None
 
 

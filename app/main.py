@@ -34,6 +34,7 @@ from .evidence.api import router as evidence_router
 from .evidence.storage import ObjectStore, S3ObjectStore
 from .health import DEFAULT_CHECKS, Check, run_checks
 from .legalhash.api import router as ocr_router
+from .ledger.api import router as ledger_router
 from .seal.api import router as seal_router
 from .verify.api import router as verify_router
 from .limits import FORM_OVERHEAD, BodySizeLimit
@@ -159,6 +160,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(ocr_router)
     app.include_router(verify_router)
     app.include_router(seal_router)  # Phase 19
+    app.include_router(ledger_router)  # Phase 20: Auditors read the transparency log
     app.include_router(custody_router)  # Phase 17: Auditors read the custody log
     app.include_router(admin_router)  # Phase 17: Admins manage accounts, never evidence
     app.include_router(approvals_router)  # Phase 17: the two-person rule

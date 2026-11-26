@@ -59,3 +59,6 @@ data/field_tagger/
 data/keys/
 # Demo account passwords and TOTP secrets from 'app.auth.cli seed-demo' (Phase 16)
 data/demo_accounts.txt
+
+# Daily signed tree head exports of the transparency log (Phase 20): copies are kept by the Auditor
+data/sth_exports/

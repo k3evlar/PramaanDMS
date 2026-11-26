@@ -292,7 +292,7 @@ services:
       args:
         BUILD_COMMIT: ${PRAMAAN_BUILD_COMMIT:-unknown}
     image: pramaan-worker:dev
-    command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--without-gossip", "--without-mingle"]
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "-B", "--loglevel=INFO", "--concurrency=2", "--without-gossip", "--without-mingle"]
     environment:
       <<: *app-env
       # Phase 15: the Legal Hash models (checked against the signed registry).
@@ -302,7 +302,13 @@ services:
       PRAMAAN_OPENBAO_TOKEN_FILE: /run/secrets/openbao/token
       PRAMAAN_OPENBAO_SECRETS: field_hmac,record_signing
       PRAMAAN_ENCRYPT_AT_REST: "true"
+      # Phase 20: the transparency log. Celery beat runs inside the worker (-B): the sequencer every
+      # 10 s, the checker every 5 minutes, the daily signed tree head file in ./data/sth_exports.
+      PRAMAAN_LEDGER_ENABLED: "true"
+      PRAMAAN_LEDGER_EXPORT_DIR: /exports/sth
     volumes:
+      # Daily signed tree head files: the Auditor copies them off this machine (docs/TRANSPARENCY_LOG.md).
+      - ./data/sth_exports:/exports/sth
       # Model files (not in git, docs/MODEL_CARD.md), read-only. A missing model is reported as
       # "could not verify" for its part; a changed file is refused by the registry check.
       - ./data/models:/opt/legalhash-models:ro

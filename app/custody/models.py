@@ -39,7 +39,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 18: the key-encryption key was rotated (through an approved request)
                "key.rotated",
                # Phase 19: an intake record was signed, its time-stamp stored, or a seal read
-               "seal.created", "seal.timestamped", "seal.viewed")
+               "seal.created", "seal.timestamped", "seal.viewed",
+               # Phase 20: an Auditor read the transparency log or ran its checker
+               "ledger.viewed", "ledger.checked")
 
 
 class CustodyEvent(Base):

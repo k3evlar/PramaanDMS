@@ -82,6 +82,20 @@ ROWS: tuple[Row, ...] = (
         "The signed intake record, hashes and IDs only; no document content"),
     Row("GET", "/seal/public-keys", "public", ALL, "Public keys that check seals, and the TSA certificate",
         "Public data only; anyone can check a seal offline with it"),
+    # transparency log (Phase 20)
+    Row("GET", "/ledger/public-keys", "public", ALL, "Public keys that check the transparency log",
+        "Public data only; anyone can check a tree head with it"),
+    Row("GET", "/ledger/tree-head", "role", frozenset({"AUDITOR"}), "Latest signed tree head",
+        "Size, root hash, time, signature; no content"),
+    Row("GET", "/ledger/tree-heads", "role", frozenset({"AUDITOR"}), "List signed tree heads"),
+    Row("GET", "/ledger/entries", "role", frozenset({"AUDITOR"}), "Log entries (leaf data and hashes)",
+        "The same fields as the custody log: IDs, hashes, metadata, never content"),
+    Row("GET", "/ledger/proof/inclusion", "role", frozenset({"AUDITOR"}), "Inclusion proof of an entry"),
+    Row("GET", "/ledger/proof/consistency", "role", frozenset({"AUDITOR"}), "Consistency proof between two tree heads"),
+    Row("GET", "/ledger/alerts", "role", frozenset({"AUDITOR"}), "Problems the checker found",
+        "Indices, event IDs and hashes only"),
+    Row("POST", "/ledger/check", "role", frozenset({"AUDITOR"}), "Run the log checker now",
+        "Read-only on the log; adds alerts and one custody event"),
     # custody log (Phase 17)
     Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
         "IDs, hashes and metadata only, never content"),
@@ -119,6 +133,8 @@ FIELD_RULES: tuple[tuple[str, str], ...] = (
      "The public keys that check seals are public."),
     ("Custody log entries", "Auditors only: IDs, hashes, sizes, event types, user names, times, addresses, reasons. "
      "Events never hold document content."),
+    ("Transparency log (entries, tree heads, proofs, alerts)", "Auditors only. Entries hold the same fields as the "
+     "custody log, never document content. The public keys that check tree heads are public."),
     ("Accounts", "Admins see user name, display name, role, disabled, locked, second factor set up, dates. "
      "Never password hashes, TOTP secrets or backup codes."),
     ("Approval requests", "The person who asked and the people who may decide it. A temporary password from a "

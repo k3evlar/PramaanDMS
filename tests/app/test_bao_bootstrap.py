@@ -96,7 +96,7 @@ def test_first_run_sets_everything_up_and_a_second_run_changes_nothing(tmp_path:
     assert run(fake, tmp_path, monkeypatch) == 0
     assert (tmp_path / "bootstrap/unseal.key").read_text() == "unseal-key"
     assert (tmp_path / "bootstrap/root.token").read_text() == fake.root
-    assert fake.keys == {"pramaan-kek", "pramaan-seal"} and set(fake.kv) == {"auth_secret", "field_hmac", "record_signing"}
+    assert fake.keys == {"pramaan-kek", "pramaan-seal", "pramaan-ledger"} and set(fake.kv) == {"auth_secret", "field_hmac", "record_signing"}
     assert all(len(v) >= 40 for v in fake.kv.values())
     api_tok, worker_tok = (tmp_path / "api/token").read_text(), (tmp_path / "worker/token").read_text()
     assert fake.tokens[api_tok] == ["pramaan-api"] and fake.tokens[worker_tok] == ["pramaan-worker"]
@@ -107,6 +107,12 @@ def test_first_run_sets_everything_up_and_a_second_run_changes_nothing(tmp_path:
     # Phase 19: only the API signs with and rotates the seal key; the worker has no access to it
     assert "transit/sign/pramaan-seal" in fake.policies["pramaan-api"]
     assert "pramaan-seal" not in fake.policies["pramaan-worker"]
+    # Phase 20: only the worker signs with the log key; the API reads its public keys and rotates it
+    assert "transit/sign/pramaan-ledger" in fake.policies["pramaan-worker"]
+    assert "transit/sign/pramaan-ledger" not in fake.policies["pramaan-api"]
+    assert "transit/keys/pramaan-ledger/rotate" in fake.policies["pramaan-api"]
+    assert "transit/keys/pramaan-ledger/rotate" not in fake.policies["pramaan-worker"]
+    assert "pramaan-ledger" in fake.keys
     out = capsys.readouterr().out
     for secret in [fake.root, "unseal-key", api_tok, *fake.kv.values()]:
         assert secret not in out  # nothing secret printed

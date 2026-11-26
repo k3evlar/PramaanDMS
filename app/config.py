@@ -99,6 +99,15 @@ class Settings(BaseSettings):
     tsa_url: str = Field("http://tsa:3161/", pattern=r"^https?://[A-Za-z0-9./:_-]{1,200}$")
     tsa_label: str = Field("local test TSA, not a trusted authority", min_length=3, max_length=120)
     tsa_cert_dir: str | None = Field(None, min_length=1, max_length=300)
+    # Transparency log (Phase 20). ledger_enabled: the worker runs the sequencer, the checker and the
+    # daily export (Celery beat inside the worker). Needs the worker's OpenBao token for `pramaan-ledger`.
+    # ledger_settle_seconds: an event must be this old before it is sequenced (ids can commit out of order).
+    # ledger_export_dir: where the daily signed tree head files go (a host folder mounted into the worker).
+    ledger_enabled: bool = False
+    ledger_settle_seconds: float = Field(5.0, ge=0, le=300)
+    ledger_sequence_seconds: int = Field(10, ge=2, le=3600)
+    ledger_check_minutes: int = Field(5, ge=1, le=1440)
+    ledger_export_dir: str | None = Field(None, pattern=r"^/[A-Za-z0-9._/-]{1,200}$")
     # Header identity (D82). Since Phase 16 it is for automated tests only: the stack signs users in
     # with a password and a second factor. Refused outside the dev and test environments.
     dev_identity: bool = False

@@ -107,7 +107,68 @@ def make_celery(settings: Settings) -> Celery:
                 return "pending"  # still pending; `python -m app.seal.requeue` queues it again
             raise self.retry(exc=e, countdown=min(5 * 2 ** self.request.retries, 300)) from e
 
+    @app.task(name="pramaan.ledger_sequence")
+    def ledger_sequence() -> str:
+        """Turn new custody events into signed log leaves and a signed tree head (Phase 20)."""
+        from .ledger.sequencer import sequence_new
+        r = sequence_new(_ledger_sessions(settings), _ledger_keys(settings),
+                         settle_seconds=settings.ledger_settle_seconds)
+        return f"{r.status}: {r.added} added, tree size {r.tree_size}"
+
+    @app.task(name="pramaan.ledger_check")
+    def ledger_check() -> str:
+        """Sequence late events, then check the whole log against the rows and the public keys (Phase 20)."""
+        from .ledger.checker import run_check
+        from .ledger.sequencer import sequence_late
+        sf, ks = _ledger_sessions(settings), _ledger_keys(settings)
+        late = sequence_late(sf, ks)
+        r = run_check(sf, ks)
+        return (f"{'ok' if r.ok else 'PROBLEMS'}: {r.leaves_checked} leaves, {r.heads_checked} heads, "
+                f"{r.new_alerts} new alerts, {late.late} late entries sequenced")
+
+    @app.task(name="pramaan.ledger_export")
+    def ledger_export() -> str:
+        """Write today's signed tree head file if it is not there yet (Phase 20). Runs hourly, so a day
+        with no tree head at midnight, or a worker that was down, still gets its file."""
+        from .ledger.export import export_latest_head
+        if not settings.ledger_export_dir:
+            return "no export folder set"
+        p = export_latest_head(_ledger_sessions(settings), _ledger_keys(settings), settings.ledger_export_dir)
+        return f"exported {p.name}" if p else "no tree head yet"
+
+    if settings.ledger_enabled:
+        import tempfile
+
+        from celery.schedules import crontab
+        from celery.signals import worker_ready
+
+        # Celery beat runs inside the worker (`-B`): one container, no second scheduler to keep running (D158).
+        app.conf.beat_schedule = {
+            "ledger-sequence": {"task": "pramaan.ledger_sequence", "schedule": float(settings.ledger_sequence_seconds),
+                                "options": {"expires": 30}},
+            "ledger-check": {"task": "pramaan.ledger_check", "schedule": 60.0 * settings.ledger_check_minutes,
+                             "options": {"expires": 240}},
+            "ledger-export": {"task": "pramaan.ledger_export", "schedule": crontab(minute="7")},
+        }
+        app.conf.beat_schedule_filename = f"{tempfile.gettempdir()}/celerybeat-schedule"
+
+        @worker_ready.connect(weak=False)
+        def _export_at_start(**_: object) -> None:
+            app.send_task("pramaan.ledger_export")  # today's file at start if it is missing
+
     return app
+
+
+@lru_cache(maxsize=1)
+def _ledger_sessions(settings: Settings):  # type: ignore[no-untyped-def]
+    from .db import get_engine, make_session_factory
+    return make_session_factory(get_engine(settings))
+
+
+@lru_cache(maxsize=1)
+def _ledger_keys(settings: Settings):  # type: ignore[no-untyped-def]
+    from .main import build_key_service
+    return build_key_service(settings)
 
 
 def _runtime(settings: Settings):  # type: ignore[no-untyped-def]

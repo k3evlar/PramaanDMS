@@ -24,6 +24,7 @@ from ..evidence.storage import StorageError
 
 KEK_NAME = "pramaan-kek"
 SEAL_KEY_NAME = "pramaan-seal"  # Transit ed25519 key that signs intake seals (Phase 19)
+LEDGER_KEY_NAME = "pramaan-ledger"  # Transit ed25519 key that signs transparency log entries and tree heads (Phase 20)
 _VERSION_RE = re.compile(r"^[a-z]+:v(\d+):")
 
 
@@ -49,6 +50,7 @@ class KeyService(Protocol):
     def secret(self, name: str) -> str: ...
     # Phase 19: signing keys. The private key never leaves the key service.
     def sign(self, key_name: str, message: bytes) -> tuple[str, int]: ...
+    def sign_batch(self, key_name: str, messages: list[bytes]) -> tuple[list[str], int]: ...
     def public_keys(self, key_name: str) -> dict[int, bytes]: ...
     def rotate_key(self, key_name: str) -> int: ...
 
@@ -73,6 +75,11 @@ class LocalKeyService:
         versions = self._sign_versions(key_name)
         v = max(versions)
         return base64.b64encode(versions[v].sign(message)).decode(), v
+
+    def sign_batch(self, key_name: str, messages: list[bytes]) -> tuple[list[str], int]:
+        versions = self._sign_versions(key_name)
+        v = max(versions)
+        return [base64.b64encode(versions[v].sign(m)).decode() for m in messages], v
 
     def public_keys(self, key_name: str) -> dict[int, bytes]:
         from cryptography.hazmat.primitives import serialization
@@ -187,6 +194,30 @@ class OpenBaoKeyService:
         if not m:
             raise KeyError_("the key service returned a signature in an unknown format")
         return m.group(2), int(m.group(1))
+
+    def sign_batch(self, key_name: str, messages: list[bytes]) -> tuple[list[str], int]:
+        """Many Ed25519 signatures in one Transit call (batch input): ([base64], version)."""
+        if not messages:
+            return [], self.latest_key_version(key_name)
+        out = self._call("POST", f"{self._transit}/sign/{key_name}",
+                         {"batch_input": [{"input": base64.b64encode(m).decode()} for m in messages]})
+        results = out["data"].get("batch_results") or []
+        if len(results) != len(messages):
+            raise KeyError_("the key service returned the wrong number of signatures")
+        sigs: list[str] = []
+        versions: set[int] = set()
+        for r in results:
+            m = re.match(r"^vault:v(\d+):(.+)$", r.get("signature") or "")
+            if not m:
+                raise KeyError_("the key service returned a signature in an unknown format")
+            sigs.append(m.group(2))
+            versions.add(int(m.group(1)))
+        if len(versions) != 1:
+            raise KeyError_("the key service signed one batch with different key versions")
+        return sigs, versions.pop()
+
+    def latest_key_version(self, key_name: str) -> int:
+        return int(self._call("GET", f"{self._transit}/keys/{key_name}")["data"]["latest_version"])
 
     def public_keys(self, key_name: str) -> dict[int, bytes]:
         """Raw 32-byte public key of every version of a signing key."""
