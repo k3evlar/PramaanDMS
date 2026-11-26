@@ -248,3 +248,100 @@ def test_the_checker_alerts_when_signing_keeps_failing(log: Log, monkeypatch: py
     with log.sf() as s:
         assert s.get(LedgerState, 1).signing_failed_since is None  # type: ignore[union-attr]
         assert s.query(LedgerAlert).filter(LedgerAlert.kind == "signing_failed").count() == 1  # written once
+
+
+# ---- finding 5: verify_ledger.py pinned to a kept tree head -------------------------------------------
+
+def rewrite_and_resign(log: Log) -> None:
+    """An attacker with the database AND the signing key rewrites old history and signs everything again."""
+    from app.crypto.keys import LEDGER_KEY_NAME
+    from app.ledger.entries import canonical, entry_message, event_dict, hash_of, head_message, leaf_data
+    from app.ledger.merkle import MerkleTree
+
+    with log.sf() as s, s.begin():
+        leaves = list(s.scalars(select(LedgerLeaf).order_by(LedgerLeaf.leaf_index)))
+        hashes: list[bytes] = []
+        for lf in leaves:
+            e = s.get(CustodyEvent, lf.custody_event_id)
+            assert e is not None
+            if lf.leaf_index < 5:
+                e.reason = "history rewritten"
+            lf.leaf_data = leaf_data(lf.leaf_index, event_dict(e), lf.late).decode("ascii")
+            lf.leaf_hash = hash_of(lf.leaf_data.encode("ascii"))
+            lf.signature, _ = log.ks.sign(LEDGER_KEY_NAME, entry_message(lf.leaf_index, lf.leaf_hash))
+            hashes.append(bytes.fromhex(lf.leaf_hash))
+        tree = MerkleTree(hashes)
+        for h in s.scalars(select(TreeHead)):
+            h.root_hash = tree.root(h.tree_size).hex()
+            h.signature, _ = log.ks.sign(LEDGER_KEY_NAME, head_message(h.tree_size, h.root_hash, h.head_time))
+    assert canonical({}) == b"{}"
+
+
+def test_a_resigned_rewritten_log_passes_the_servers_own_consistency_answer_but_fails_the_kept_head(
+        log: Log, tmp_path: Path) -> None:
+    from .test_ledger import get, save, tool
+
+    log.add(5)
+    log.sequence()
+    log.add(4)
+    log.sequence()
+    log.add(6)
+    log.sequence()  # heads of size 5, 9, 15
+    keys = save(tmp_path, "trusted_keys.json", log.api.client.get("/ledger/public-keys").json())
+    kept = save(tmp_path, "kept.json", get(log, "/ledger/proof/consistency", first=5, second=9).json()["first_head"])  # kept at size 5
+    proof_before = get(log, "/ledger/proof/consistency", first=5, second=15).json()
+    good = tool("consistency", "--proof", save(tmp_path, "c0.json", proof_before), "--pubkey", keys, "--kept", kept)
+    assert good.returncode == 0 and good.stdout.startswith("OK") and "the kept one" in good.stdout, good.stdout + good.stderr
+
+    rewrite_and_resign(log)
+    proof = get(log, "/ledger/proof/consistency", first=5, second=15).json()
+    own = tool("consistency", "--proof", save(tmp_path, "c1.json", proof), "--pubkey", keys)
+    assert own.returncode == 0, own.stdout  # the server's answer is consistent with itself and correctly signed
+    pinned = tool("consistency", "--proof", save(tmp_path, "c2.json", proof), "--pubkey", keys, "--kept", kept)
+    assert pinned.returncode == 1 and pinned.stdout.startswith("FAIL"), pinned.stdout
+
+
+def test_an_export_of_the_same_size_with_another_root_fails_the_kept_head(log: Log, tmp_path: Path) -> None:
+    from app.ledger.export import export_latest_head
+
+    from .test_ledger import save, tool
+
+    log.add(5)
+    log.sequence()
+    day1 = export_latest_head(log.sf, log.ks, tmp_path / "a", now=datetime(2026, 11, 27, tzinfo=timezone.utc))
+    assert day1 is not None
+    keys = save(tmp_path, "k.json", json.loads(day1.read_text())["public_keys"])
+    assert tool("export", "--file", str(day1), "--pubkey", keys, "--kept", str(day1)).returncode == 0
+    rewrite_and_resign(log)
+    day2 = export_latest_head(log.sf, log.ks, tmp_path / "b", now=datetime(2026, 11, 28, tzinfo=timezone.utc))
+    assert day2 is not None
+    assert tool("export", "--file", str(day2), "--pubkey", keys).returncode == 0  # signed correctly
+    r = tool("export", "--file", str(day2), "--pubkey", keys, "--kept", str(day1))
+    assert r.returncode == 1 and "different roots" in r.stdout
+
+
+def test_the_kept_file_can_be_heads_jsonl_and_the_embedded_key_needs_an_explicit_flag(
+        log: Log, cps: Checkpoints, tmp_path: Path) -> None:
+    from app.ledger.export import export_latest_head
+
+    from .test_ledger import save, tool
+
+    log.add(3)
+    seq(log, cps)
+    log.add(2)
+    seq(log, cps)
+    p = export_latest_head(log.sf, log.ks, tmp_path / "e", now=datetime(2026, 11, 27, tzinfo=timezone.utc))
+    assert p is not None
+    keys = save(tmp_path, "k.json", json.loads(p.read_text())["public_keys"])
+    jl = str(cps.jsonl)
+    assert tool("export", "--file", str(p), "--pubkey", keys, "--kept", jl).returncode == 0  # last line: same size
+    r = tool("export", "--file", str(p), "--pubkey", keys, "--kept", jl, "--kept-size", "3")
+    assert r.returncode == 0 and "size 3" in r.stdout
+    # no trusted key: refused (2), not silently taken from the file; with the flag it works and warns
+    r = tool("export", "--file", str(p))
+    assert r.returncode == 2 and "--pubkey" in r.stderr
+    r = tool("export", "--file", str(p), "--use-embedded-key")
+    assert r.returncode == 0 and "WARNING" in r.stderr
+    # a kept head that was signed by another key fails
+    other = save(tmp_path, "other.json", {"versions": [{"version": 1, "public_key_base64": "A" * 43 + "="}]})
+    assert tool("export", "--file", str(p), "--pubkey", other).returncode == 1

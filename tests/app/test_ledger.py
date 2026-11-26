@@ -575,7 +575,7 @@ def test_the_daily_export_writes_once_a_day_and_the_file_verifies(grown: Log, tm
     doc = json.loads(p.read_text())
     assert doc["format"] == "pramaan-sth-export-v1" and doc["tree_head"]["tree_size"] == 15
     assert [v["version"] for v in doc["public_keys"]["versions"]] == [1]
-    r = tool("export", "--file", str(p))
+    r = tool("export", "--file", str(p), "--use-embedded-key")
     assert r.returncode == 0 and r.stdout.startswith("OK"), r.stdout + r.stderr
     # the same day again: the file is kept, not rewritten
     grown.add(1)
@@ -589,7 +589,7 @@ def test_the_daily_export_writes_once_a_day_and_the_file_verifies(grown: Log, tm
     # a changed export fails the standalone check
     doc["tree_head"]["tree_size"] = 99
     p.write_text(json.dumps(doc))
-    assert tool("export", "--file", str(p)).returncode == 1
+    assert tool("export", "--file", str(p), "--use-embedded-key").returncode == 1
 
 
 def test_a_split_view_is_visible_by_comparing_exported_heads(grown: Log, tmp_path: Path) -> None:

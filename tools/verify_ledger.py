@@ -8,11 +8,23 @@ not be repeated here. It needs Python 3.11+ and the `cryptography` package for E
 Each command reads JSON files saved from the API (or an exported tree head file) and prints
 `OK ...` or `FAIL: <reason>`. Exit code 0 for OK, 1 for FAIL, 2 for a usage or file error.
 
-    verify_ledger.py head        --head H.json --keys K.json
-    verify_ledger.py export      --file sth_2026-11-27.json
-    verify_ledger.py inclusion   --proof P.json --keys K.json
-    verify_ledger.py consistency --proof C.json --keys K.json
-    verify_ledger.py leaves      --entries E.json [E2.json ...] --head H.json --keys K.json
+    verify_ledger.py head        --head H.json --pubkey K.json
+    verify_ledger.py export      --file sth_2026-11-27.json --pubkey K.json [--kept KEPT]
+    verify_ledger.py inclusion   --proof P.json --pubkey K.json
+    verify_ledger.py consistency --proof C.json --pubkey K.json [--kept KEPT]
+    verify_ledger.py leaves      --entries E.json [E2.json ...] --head H.json --pubkey K.json
+
+Trust (M4 review fix). A check is only as good as what it is pinned to:
+- `--pubkey K.json` is the public key file you trust: one you saved when the log started, or got from a
+  channel other than the server. `--keys` is the old name; it is still accepted and prints a warning,
+  because a key file fetched from the server being checked proves nothing about that server.
+  `export` and `consistency` need `--pubkey`. The key inside an export file is used only with the explicit
+  flag `--use-embedded-key`, with a warning (the file under test would vouch for itself).
+- `--kept KEPT` is a tree head the Auditor kept earlier: an export file `sth_*.json`, a tree head file, or
+  `heads.jsonl` (the last line, or the line of `--kept-size N`). With `consistency`, the first size and
+  root come from this file, not from the server's answer: a log that was rewritten and signed again gives
+  a proof that is consistent with itself, but not with the head you kept. With `export`, a head of the same
+  size must have the same root.
 
 Inputs
 - H.json: GET /ledger/tree-head (or an object with "tree_head"), or the tree head itself.
@@ -185,8 +197,57 @@ def check_head(head: dict[str, Any], keys: dict[int, bytes]) -> bytes:
 
 # -- commands --------------------------------------------------------------------------------------
 
+class Usage(Exception):
+    pass
+
+
+def trusted_keys(a: argparse.Namespace, embedded: Any = None) -> dict[int, bytes]:
+    """The public keys to check with: the trusted file, or (with a warning) the old --keys, or (only with the
+    explicit flag, and with a warning) the keys inside the file under test."""
+    if a.pubkey:
+        return find_keys(_load(a.pubkey))
+    if a.keys:
+        print("WARNING: --keys was used. A key file taken from the server being checked proves nothing about it; "
+              "use --pubkey with a file from a trusted source.", file=sys.stderr)
+        return find_keys(_load(a.keys))
+    if embedded is not None and a.use_embedded_key:
+        print("WARNING: the public key inside the file under test was used, so the file vouches for itself. "
+              "Use --pubkey with a file from a trusted source.", file=sys.stderr)
+        return find_keys(embedded)
+    raise Usage("give --pubkey FILE: a public key file from a trusted source")
+
+
+def load_kept(a: argparse.Namespace, keys: dict[int, bytes]) -> dict[str, Any]:
+    """The head the Auditor kept: an export file, a tree head file, or heads.jsonl. Its signature is checked."""
+    try:
+        with open(a.kept, encoding="utf-8") as f:
+            text = f.read()
+    except OSError as e:
+        print(f"cannot read {a.kept}: {type(e).__name__}", file=sys.stderr)
+        raise SystemExit(2) from None
+    try:
+        head = as_head(json.loads(text))
+    except ValueError:
+        heads = []
+        for line in text.splitlines():
+            if line.strip():
+                try:
+                    heads.append(as_head(json.loads(line)))
+                except (ValueError, Fail):
+                    raise Fail("the kept file has a line that is not a tree head") from None
+        if a.kept_size is not None:
+            heads = [h for h in heads if int(h["tree_size"]) == a.kept_size]
+        if not heads:
+            raise Fail("the kept file has no tree head" + (f" of size {a.kept_size}" if a.kept_size else ""))
+        head = heads[-1]
+    if int(head["tree_size"]) < 1:
+        raise Fail("the kept tree head is empty")
+    check_head(head, keys)
+    return head
+
+
 def cmd_head(a: argparse.Namespace) -> str:
-    head, keys = as_head(_load(a.head)), find_keys(_load(a.keys))
+    head, keys = as_head(_load(a.head)), trusted_keys(a)
     check_head(head, keys)
     return f"tree head of size {head['tree_size']} has a valid signature (key version {head['key_version']})"
 
@@ -195,14 +256,29 @@ def cmd_export(a: argparse.Namespace) -> str:
     doc = _load(a.file)
     if doc.get("format") != "pramaan-sth-export-v1":
         raise Fail("not a Pramaan tree head export file")
-    head, keys = as_head(doc), find_keys(doc["public_keys"])
+    head = as_head(doc)
+    keys = trusted_keys(a, doc.get("public_keys"))
     check_head(head, keys)
+    note = ""
+    if a.kept:
+        kept = load_kept(a, keys)
+        ks, es = int(kept["tree_size"]), int(head["tree_size"])
+        if ks == es:
+            if kept["root_hash"] != head["root_hash"]:
+                raise Fail(f"the kept head and this export are both of size {es} but have different roots: "
+                           "two different histories were signed")
+            note = f"; same size and root as the kept head of size {ks}"
+        elif es < ks and head["timestamp"] > kept["timestamp"]:
+            raise Fail(f"this export is newer than the kept head but smaller ({es} against {ks}): the log shrank")
+        else:
+            note = (f"; the kept head is of size {ks}: run `consistency --kept` with a proof between the two "
+                    "sizes to connect them")
     return (f"export of {doc['exported_at']}: tree head of size {head['tree_size']}, root {head['root_hash']}, "
-            "signature valid")
+            f"signature valid{note}")
 
 
 def cmd_inclusion(a: argparse.Namespace) -> str:
-    proof, keys = _load(a.proof), find_keys(_load(a.keys))
+    proof, keys = _load(a.proof), trusted_keys(a)
     head = as_head(proof)
     size, index = int(proof["tree_size"]), int(proof["index"])
     if int(head["tree_size"]) != size:
@@ -230,23 +306,31 @@ def cmd_inclusion(a: argparse.Namespace) -> str:
 
 
 def cmd_consistency(a: argparse.Namespace) -> str:
-    proof, keys = _load(a.proof), find_keys(_load(a.keys))
+    proof, keys = _load(a.proof), trusted_keys(a)
     m, n = int(proof["first"]), int(proof["second"])
     h1, h2 = proof["first_head"], proof["second_head"]
     if int(h1["tree_size"]) != m or int(h2["tree_size"]) != n or not 1 <= m <= n:
         raise Fail("the tree heads are not of the sizes the proof is for")
     r1, r2 = check_head(h1, keys), check_head(h2, keys)
+    pinned = ""
+    if a.kept:
+        # The first size and root come from the head the Auditor kept, not from the server's answer.
+        kept = load_kept(a, keys)
+        if int(kept["tree_size"]) != m:
+            raise Fail(f"the proof starts at size {m} but the kept head is of size {kept['tree_size']}")
+        r1 = _hex32(kept["root_hash"], "the kept root_hash")
+        pinned = f" (the first root is the kept one, {kept['root_hash']})"
     p = _Proof([_hex32(x, "a proof hash") for x in proof["proof"]])
     old, new = roots_from_consistency(m, n, r1, p)
     if not p.done():
         raise Fail("the proof is too long")
     if old != r1 or new != r2:
         raise Fail("the proof does not connect the two signed roots")
-    return f"the tree of size {n} extends the tree of size {m}; both roots are signed"
+    return f"the tree of size {n} extends the tree of size {m}; both roots are signed{pinned}"
 
 
 def cmd_leaves(a: argparse.Namespace) -> str:
-    head, keys = as_head(_load(a.head)), find_keys(_load(a.keys))
+    head, keys = as_head(_load(a.head)), trusted_keys(a)
     size = int(head["tree_size"])
     root = check_head(head, keys)
     entries: dict[int, dict[str, Any]] = {}
@@ -284,18 +368,33 @@ def _load(path: str) -> Any:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Check the Pramaan transparency log without the server code.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn, opts in (("head", cmd_head, ("head", "keys")), ("export", cmd_export, ("file",)),
-                           ("inclusion", cmd_inclusion, ("proof", "keys")),
-                           ("consistency", cmd_consistency, ("proof", "keys")),
-                           ("leaves", cmd_leaves, ("entries", "head", "keys"))):
+    for name, fn, opts, kept in (("head", cmd_head, ("head",), False), ("export", cmd_export, ("file",), True),
+                                 ("inclusion", cmd_inclusion, ("proof",), False),
+                                 ("consistency", cmd_consistency, ("proof",), True),
+                                 ("leaves", cmd_leaves, ("entries", "head"), False)):
         p = sub.add_parser(name)
         for o in opts:
             p.add_argument(f"--{o}", required=True, nargs="+" if o == "entries" else None)
+        p.add_argument("--pubkey", help="public key file you trust")
+        p.add_argument("--keys", help="old name of --pubkey (prints a warning)")
+        if name == "export":
+            p.add_argument("--use-embedded-key", action="store_true",
+                           help="trust the key inside the export file itself (prints a warning)")
+        else:
+            p.set_defaults(use_embedded_key=False)
+        if kept:
+            p.add_argument("--kept", help="a tree head you kept: export file, tree head file or heads.jsonl")
+            p.add_argument("--kept-size", type=int, help="with heads.jsonl: use the line of this tree size")
+        else:
+            p.set_defaults(kept=None, kept_size=None)
         p.set_defaults(fn=fn)
     args = ap.parse_args(argv)
     try:
         print("OK " + args.fn(args))
         return 0
+    except Usage as e:
+        print(f"usage error: {e}", file=sys.stderr)
+        return 2
     except Fail as e:
         print(f"FAIL: {e}")
         return 1
