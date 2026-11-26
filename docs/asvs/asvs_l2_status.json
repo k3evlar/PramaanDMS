@@ -115,8 +115,8 @@
     },
     "V5.4": {
       "status": "Planned",
-      "phase": "21",
-      "note": "Downloads served with a server-chosen, encoded file name."
+      "phase": "22",
+      "note": "There is no file download route yet (page images only). Checked again in Phase 22 and whenever a download is added."
     },
     "V6.1": {
       "status": "Done",
@@ -408,9 +408,10 @@
       "note": "The system does not use LaTeX."
     },
     "V1.2.9": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "21",
-      "note": "Custody search escapes user text before any regular expression use."
+      "ref": "docs/CUSTODY.md",
+      "note": "Custody search and the timeline use exact and prefix matches in SQL with bound parameters; no user text reaches a regular expression."
     },
     "V1.3.1": {
       "status": "Not applicable",
@@ -465,9 +466,10 @@
       "note": "No XML parser reads user input. Uploads are parsed only by pdfium and Pillow, for type and page checks."
     },
     "V2.2.3": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "21",
-      "note": "Done for versions and verify (a version belongs to one case; verify needs access to it) and for approvals (one action, target and requester; a different approver with the right role). The rule that a legal hold and an archive request cannot both be active comes with legal holds (Phase 21)."
+      "ref": "docs/CUSTODY.md",
+      "note": "A legal hold blocks archive, and a hold cannot be placed while an archive request is open; both are checked at request time and again when carried out (tests/app/test_custody_phase21.py)."
     },
     "V2.3.3": {
       "status": "Done",
@@ -1154,9 +1156,10 @@
       "note": "Least-privilege policies: the worker cannot rotate or read the sign-in secret, the API cannot read the field HMAC key (checked on a real OpenBao)."
     },
     "V14.2.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "21",
-      "note": "Encryption at rest, integrity checks and key-use logging are done (Phase 18, KEY_MANAGEMENT.md). Retention, legal hold and archive controls for sensitive data come with Phase 21."
+      "ref": "docs/CUSTODY.md",
+      "note": "Retention (Object Lock), legal hold, archive and the custody timeline are in place; hold and archive tables are append-only for the app role. Encryption at rest is Phase 18."
     },
     "V11.6.1": {
       "status": "Done",
