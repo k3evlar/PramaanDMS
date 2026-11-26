@@ -301,3 +301,48 @@ def test_clamav_accepts_streams_larger_than_the_upload_limit_and_the_quarantine_
     assert env["CLAMD_CONF_StreamMaxLength"] == "128M"  # above the 100 MB setting maximum
     assert SERVICES["api"]["environment"]["PRAMAAN_CLAMAV_REQUIRED"] == "${PRAMAAN_CLAMAV_REQUIRED:-true}"
     assert "PRAMAAN_QUARANTINE_BUCKET" in SERVICES["storage-init"]["environment"]
+
+
+# ---- M4 review fix 4: rate-limit keys use the normalised path -------------------------------------
+
+def _map_rules(name: str) -> list[tuple[re.Pattern[str], str]]:
+    body = re.search(r'map "\$request_method:\$api_path" \$' + name + r" \{(.*?)\n\}", NGINX, re.S)
+    assert body, f"the {name} map must key on $request_method:$api_path"
+    rules = re.findall(r'"~([^"]+)"\s+\$binary_remote_addr;', body.group(1))
+    return [(re.compile(r), "") for r in rules]
+
+
+def _nginx_uri(raw_path: str) -> str:
+    """What nginx's $uri holds: percent-escapes decoded, repeated slashes merged (merge_slashes is on)."""
+    from urllib.parse import unquote
+    return re.sub(r"/{2,}", "/", unquote(raw_path))
+
+
+def test_the_rate_limit_maps_use_the_normalised_path_captured_before_the_location_rewrite() -> None:
+    assert not re.search(r"map \"[^\"]*\$request_uri", NGINX)  # the raw URI is what the bypass used
+    server = NGINX[NGINX.index("listen 8443"):]
+    assert server.index("set $api_path $uri;") < server.index("location /api/ {")  # before the rewrite changes $uri
+    assert "merge_slashes off" not in NGINX
+
+
+@pytest.mark.parametrize("raw", ["/api/auth/login", "/api//auth/login", "/api///auth//login", "/api/auth/log%69n",
+                                 "/api/auth/%6Cogin", "/api/%61uth/login", "/api/auth/login/"])
+def test_every_spelling_of_the_sign_in_path_lands_in_the_sign_in_limit(raw: str) -> None:
+    key = f"POST:{_nginx_uri(raw)}"
+    assert any(r.search(key) for r, _ in _map_rules("login_key")), raw
+
+
+@pytest.mark.parametrize("raw", ["/api//cases/abc/documents", "/api/cases/abc/docum%65nts", "/api/documents/x//versions/y/verify"])
+def test_every_spelling_of_an_upload_path_lands_in_the_upload_limit(raw: str) -> None:
+    key = f"POST:{_nginx_uri(raw)}"
+    assert any(r.search(key) for r, _ in _map_rules("upload_key")), raw
+
+
+def test_encoded_slashes_and_nul_in_an_api_path_are_refused() -> None:
+    m = re.search(r'if \(\$request_uri ~\* "([^"]+)"\) \{\s*return 400;', NGINX)
+    assert m
+    rule = re.compile(m.group(1), re.I)
+    for bad in ("/api/auth%2flogin", "/api/auth%2Flogin", "/api/a%5cb", "/api/x%00y"):
+        assert rule.search(bad), bad
+    for good in ("/api/auth/login", "/api/auth/login?next=%2Fcases", "/assets/a%2fb.js"):
+        assert not rule.search(good), good
