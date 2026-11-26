@@ -99,10 +99,15 @@ def _reset_account(s: Session, req: ApprovalRequest, actor: Actor, now: datetime
 
 
 def _rotate_key(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, ctx: Context) -> dict[str, Any]:
-    from ..crypto.rotate import rotate_kek
+    from ..crypto.rotate import rotate_kek, rotate_signing_key
 
     if ctx.key_service is None:
-        raise ApiError(409, "no_key_service", "Encryption at rest is not on in this server, so there is no key to rotate.")
+        raise ApiError(409, "no_key_service", "There is no key service in this server, so there is no key to rotate.")
+    if req.target == "pramaan-seal":  # Phase 19: the key that signs intake seals
+        result = rotate_signing_key(s, ctx.key_service, req.target, actor=actor.user_id)
+        record(s, "key.rotated", actor, details={"approval": str(req.id), "approved_by": req.decided_by,
+                                                 "key": result["key"], "new_version": result["new_version"]})
+        return result
     result = rotate_kek(s, ctx.key_service, actor=actor.user_id)
     record(s, "key.rotated", actor, details={"approval": str(req.id), "approved_by": req.decided_by,
                                              "key": result["key"], "new_version": result["new_version"],
@@ -120,7 +125,7 @@ RULES: dict[str, Rule] = {r.action: r for r in (
     Rule("account.reset", ACCOUNT, ADMIN_ONLY, SUPERVISOR_OR_ADMIN,
          "Reset a password and second factor (lost password or phone)", "17", _reset_account),
     Rule("key.rotate", SYSTEM, ADMIN_ONLY, SUPERVISOR_OR_ADMIN,
-         "Rotate the key-encryption key and re-wrap every data key", "18", _rotate_key),
+         "Rotate a key: the key-encryption key (re-wraps every data key) or the seal signing key", "18", _rotate_key),
     Rule("legal_hold.release", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Release a legal hold", "21"),
     Rule("document.archive", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Archive a document", "21"),
     Rule("export.bulk", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Bulk export of a case",
@@ -187,8 +192,9 @@ def _check_target(s: Session, rule: Rule, actor: Actor, target: str, params: dic
             raise ApiError(422, "invalid_request", "case_id is needed for this action.")
         require_member(s, actor, case_id, rule.request_roles)
         return target, {}, case_id
-    if rule.action == "key.rotate" and target != "pramaan-kek":
-        raise ApiError(422, "invalid_request", "target must be pramaan-kek, the key-encryption key.")
+    if rule.action == "key.rotate" and target not in ("pramaan-kek", "pramaan-seal"):
+        raise ApiError(422, "invalid_request", "target must be pramaan-kek (the key-encryption key) or "
+                                               "pramaan-seal (the key that signs intake seals).")
     return target, {}, None
 
 

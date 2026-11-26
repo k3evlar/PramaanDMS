@@ -174,6 +174,11 @@ def fingerprint_v2(rt: Runtime | None, *, document_version_id: str, sha256: str,
             "page_count": page_count, "F": {k: f_record[k] for k in ("fields", "entities", "key_id", "extractor_version",
                                                                      "rules_version", "fingerprint_version")},
             "N": n_part, "V": v_part, "versions": rt.versions() if rt is not None else {}}
+    return sign_record(body, secret)
+
+
+def sign_record(body: dict[str, Any], secret: str) -> dict[str, Any]:
+    """Wrap a fingerprint record body with its Ed25519 signature (Phase 19: used for every kind)."""
     k = signing_key(secret)
     return {"record": body, "signature": base64.b64encode(k.sign(reg_mod.canonical(body))).decode(),
             "public_key": public_key_text(k), "algorithm": "Ed25519"}

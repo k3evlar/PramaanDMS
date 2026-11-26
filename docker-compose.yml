@@ -2,8 +2,8 @@
 #   python tools/setup_env.py      (once: writes .env and docker/secrets/*, all git-ignored)
 #   docker compose up -d --build --wait
 #
-# Eight long-running services, each with a health check:
-#   frontend, api, worker, postgres, seaweedfs, valkey, openbao, clamav
+# Nine long-running services, each with a health check:
+#   frontend, api, worker, postgres, seaweedfs, valkey, openbao, clamav, tsa (local test TSA, Phase 19)
 # plus a third short job, "openbao-init", that unseals OpenBao and gives each app service its own
 # key-service token (Phase 18, docs/KEY_MANAGEMENT.md).
 # plus two short jobs that run and exit: "migrate" (database migrations) and
@@ -36,6 +36,12 @@ x-app-env: &app-env
   PRAMAAN_DERIVED_BUCKET: ${PRAMAAN_DERIVED_BUCKET:-pramaan-derived}
   PRAMAAN_OCR_ENGINE: ${PRAMAAN_OCR_ENGINE:-ppocrv5_mobile}
   PRAMAAN_RETENTION_DAYS: ${PRAMAAN_RETENTION_DAYS:-3650}
+  # Phase 19: the time-stamp authority. The default is the LOCAL TEST container "tsa" (not a trusted
+  # authority; docker/compose.freetsa.yml switches the worker to a public TSA). Only certificates are
+  # mounted into the api and the worker, never the TSA key.
+  PRAMAAN_TSA_URL: http://tsa:3161/
+  PRAMAAN_TSA_LABEL: "local test TSA, not a trusted authority"
+  PRAMAAN_TSA_CERT_DIR: /run/secrets/tsa
   # Header identity: automated tests only since Phase 16, always off in the stack (D82, D136).
   PRAMAAN_DEV_IDENTITY: "false"
 
@@ -154,6 +160,25 @@ services:
     security_opt: ["no-new-privileges:true"]
     restart: "no"
 
+  tsa:
+    # Phase 19: LOCAL TEST time-stamp authority (RFC 3161), NOT a trusted authority (D64). A Python
+    # standard-library server that calls `openssl ts -reply`. Its key is made by tools/setup_env.py and is
+    # mounted only here. Internal network only; stop it to see "timestamp pending".
+    build:
+      context: .
+      dockerfile: docker/tsa.Dockerfile
+    image: pramaan-tsa:dev
+    volumes:
+      - ./docker/secrets/tsa/server:/run/tsa:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3161/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    <<: *app-hardening
+
   clamav:
     image: clamav/clamav:1.4.6
     # First start downloads the virus signature database (about 300 MB), which needs
@@ -223,6 +248,8 @@ services:
       PRAMAAN_OPENBAO_TOKEN_FILE: /run/secrets/openbao/token
       PRAMAAN_OPENBAO_SECRETS: auth_secret
       PRAMAAN_ENCRYPT_AT_REST: "true"
+      # Phase 19: sign every new version with the OpenBao key pramaan-seal before it is saved.
+      PRAMAAN_SEAL_AT_INTAKE: "true"
       PRAMAAN_SESSION_COOKIE_SECURE: ${PRAMAAN_SESSION_COOKIE_SECURE:-true}
       PRAMAAN_SESSION_IDLE_MINUTES: ${PRAMAAN_SESSION_IDLE_MINUTES:-15}
       PRAMAAN_SESSION_ABSOLUTE_HOURS: ${PRAMAAN_SESSION_ABSOLUTE_HOURS:-8}
@@ -246,6 +273,7 @@ services:
         condition: service_started
     volumes:
       - ./docker/secrets/openbao/api:/run/secrets/openbao:ro
+      - ./docker/secrets/tsa/public:/run/secrets/tsa:ro
     networks: [backend, web]
     healthcheck:
       test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
@@ -279,6 +307,7 @@ services:
       # "could not verify" for its part; a changed file is refused by the registry check.
       - ./data/models:/opt/legalhash-models:ro
       - ./docker/secrets/openbao/worker:/run/secrets/openbao:ro
+      - ./docker/secrets/tsa/public:/run/secrets/tsa:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

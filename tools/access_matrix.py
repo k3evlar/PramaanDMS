@@ -44,8 +44,8 @@ def render() -> str:
         "- **yes**: allowed for a signed-in user with that account role.",
         "- **no**: refused with 403 and an `access.denied` custody event (or the flow's own refusal event).",
         "- **self**: sign-in steps; each acts only on the caller's own session or account.",
-        "- **anyone**: no sign-in (health checks).",
-        "- Without a session every route except the health checks and the sign-in steps answers 401.",
+        "- **anyone**: no sign-in (health checks and the public keys that check seals).",
+        "- Without a session every route except the health checks, the public keys and the sign-in steps answers 401.",
         "- Deny by default: every route needs a session and passes through one check (`current_actor`, then "
         "`require_member` for case data).",
         "",

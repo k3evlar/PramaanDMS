@@ -56,6 +56,7 @@ class Api:
     sf: sessionmaker[Session]
     queued: list[uuid.UUID] = field(default_factory=list)  # job ids the API put on the OCR queue
     verify_queued: list[uuid.UUID] = field(default_factory=list)  # and on the verify queue (Phase 8)
+    seal_queued: list[uuid.UUID] = field(default_factory=list)  # seals waiting for a time-stamp (Phase 19)
 
     def as_user(self, user: str, role: str) -> dict[str, str]:
         return {"X-Pramaan-User": user, "X-Pramaan-Role": role}
@@ -104,8 +105,10 @@ def make_api(make_settings):  # type: ignore[no-untyped-def]
         overrides.setdefault("max_upload_bytes", 256 * 1024)
         overrides.setdefault("max_pages", 3)
         overrides.setdefault("max_image_pixels", 1_000_000)
-        store, sf, queued, verify_queued = InMemoryObjectStore(), sqlite_sessions(), [], []
+        key_service = overrides.pop("key_service", None)  # Phase 19: tests pass a LocalKeyService to seal
+        store, sf, queued, verify_queued, seal_queued = InMemoryObjectStore(), sqlite_sessions(), [], [], []
         app = create_app(make_settings(**overrides), checks={}, session_factory=sf, object_store=store,
-                         enqueue_ocr=queued.append, enqueue_verify=verify_queued.append)
-        return Api(TestClient(app, raise_server_exceptions=False), store, sf, queued, verify_queued)
+                         enqueue_ocr=queued.append, enqueue_verify=verify_queued.append,
+                         enqueue_seal=seal_queued.append, key_service=key_service)
+        return Api(TestClient(app, raise_server_exceptions=False), store, sf, queued, verify_queued, seal_queued)
     return _make

@@ -18,11 +18,12 @@ from __future__ import annotations
 import base64
 import os
 import re
-from typing import Protocol
+from typing import Any, Protocol
 
 from ..evidence.storage import StorageError
 
 KEK_NAME = "pramaan-kek"
+SEAL_KEY_NAME = "pramaan-seal"  # Transit ed25519 key that signs intake seals (Phase 19)
 _VERSION_RE = re.compile(r"^[a-z]+:v(\d+):")
 
 
@@ -46,6 +47,10 @@ class KeyService(Protocol):
     def rotate(self) -> int: ...
     def latest_version(self) -> int: ...
     def secret(self, name: str) -> str: ...
+    # Phase 19: signing keys. The private key never leaves the key service.
+    def sign(self, key_name: str, message: bytes) -> tuple[str, int]: ...
+    def public_keys(self, key_name: str) -> dict[int, bytes]: ...
+    def rotate_key(self, key_name: str) -> int: ...
 
 
 class LocalKeyService:
@@ -57,6 +62,31 @@ class LocalKeyService:
         self._versions: dict[int, bytes] = {1: os.urandom(32)}
         self._secrets = dict(secrets or {})
         self.min_decryption_version = 1
+        self._signing: dict[str, dict[int, Any]] = {}
+
+    def _sign_versions(self, key_name: str) -> dict[int, Any]:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        return self._signing.setdefault(key_name, {1: Ed25519PrivateKey.generate()})
+
+    def sign(self, key_name: str, message: bytes) -> tuple[str, int]:
+        versions = self._sign_versions(key_name)
+        v = max(versions)
+        return base64.b64encode(versions[v].sign(message)).decode(), v
+
+    def public_keys(self, key_name: str) -> dict[int, bytes]:
+        from cryptography.hazmat.primitives import serialization
+
+        return {v: k.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+                for v, k in self._sign_versions(key_name).items()}
+
+    def rotate_key(self, key_name: str) -> int:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        versions = self._sign_versions(key_name)
+        v = max(versions) + 1
+        versions[v] = Ed25519PrivateKey.generate()
+        return v
 
     def _aes(self, v: int):  # type: ignore[no-untyped-def]
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -147,3 +177,27 @@ class OpenBaoKeyService:
     def secret(self, name: str) -> str:
         out = self._call("GET", f"{self._kv}/data/{name}")
         return str(out["data"]["data"]["value"])
+
+    # -- signing keys (Phase 19) -------------------------------------------------------------
+    def sign(self, key_name: str, message: bytes) -> tuple[str, int]:
+        """Ed25519 signature by the latest version of a Transit signing key: (base64, version)."""
+        out = self._call("POST", f"{self._transit}/sign/{key_name}",
+                         {"input": base64.b64encode(message).decode()})
+        m = re.match(r"^vault:v(\d+):(.+)$", out["data"]["signature"])
+        if not m:
+            raise KeyError_("the key service returned a signature in an unknown format")
+        return m.group(2), int(m.group(1))
+
+    def public_keys(self, key_name: str) -> dict[int, bytes]:
+        """Raw 32-byte public key of every version of a signing key."""
+        out = self._call("GET", f"{self._transit}/keys/{key_name}")
+        keys = out["data"]["keys"]
+        try:
+            return {int(v): base64.b64decode(k["public_key"]) for v, k in keys.items()}
+        except (KeyError, TypeError, ValueError) as e:
+            raise KeyError_("the key service returned public keys in an unknown format") from e
+
+    def rotate_key(self, key_name: str) -> int:
+        self._call("POST", f"{self._transit}/keys/{key_name}/rotate")
+        out = self._call("GET", f"{self._transit}/keys/{key_name}")
+        return int(out["data"]["latest_version"])

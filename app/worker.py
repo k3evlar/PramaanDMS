@@ -92,6 +92,21 @@ def make_celery(settings: Settings) -> Celery:
                 return FAILED
             raise self.retry(exc=e, countdown=5 * 2 ** self.request.retries) from e
 
+    @app.task(name="pramaan.seal_timestamp", bind=True, max_retries=60)
+    def seal_timestamp(self, seal_id: str) -> str:  # type: ignore[no-untyped-def]
+        """Time-stamp one seal (Phase 19). While the TSA is down the seal stays "timestamp pending" and the
+        task retries with backoff (5 s, doubling, at most 5 minutes), for about 5 hours."""
+        import uuid
+
+        from .seal.service import TsaUnavailable, stamp_seal
+        sf, _, _ = _resources(settings)
+        try:
+            return stamp_seal(uuid.UUID(seal_id), sf, settings)
+        except TsaUnavailable as e:
+            if self.request.retries >= self.max_retries:
+                return "pending"  # still pending; `python -m app.seal.requeue` queues it again
+            raise self.retry(exc=e, countdown=min(5 * 2 ** self.request.retries, 300)) from e
+
     return app
 
 

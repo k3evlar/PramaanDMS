@@ -96,7 +96,7 @@ def test_first_run_sets_everything_up_and_a_second_run_changes_nothing(tmp_path:
     assert run(fake, tmp_path, monkeypatch) == 0
     assert (tmp_path / "bootstrap/unseal.key").read_text() == "unseal-key"
     assert (tmp_path / "bootstrap/root.token").read_text() == fake.root
-    assert fake.keys == {"pramaan-kek"} and set(fake.kv) == {"auth_secret", "field_hmac", "record_signing"}
+    assert fake.keys == {"pramaan-kek", "pramaan-seal"} and set(fake.kv) == {"auth_secret", "field_hmac", "record_signing"}
     assert all(len(v) >= 40 for v in fake.kv.values())
     api_tok, worker_tok = (tmp_path / "api/token").read_text(), (tmp_path / "worker/token").read_text()
     assert fake.tokens[api_tok] == ["pramaan-api"] and fake.tokens[worker_tok] == ["pramaan-worker"]
@@ -104,6 +104,9 @@ def test_first_run_sets_everything_up_and_a_second_run_changes_nothing(tmp_path:
     assert "rotate" in fake.policies["pramaan-api"] and "rotate" not in fake.policies["pramaan-worker"]
     assert "auth_secret" in fake.policies["pramaan-api"] and "field_hmac" not in fake.policies["pramaan-api"]
     assert "field_hmac" in fake.policies["pramaan-worker"] and "auth_secret" not in fake.policies["pramaan-worker"]
+    # Phase 19: only the API signs with and rotates the seal key; the worker has no access to it
+    assert "transit/sign/pramaan-seal" in fake.policies["pramaan-api"]
+    assert "pramaan-seal" not in fake.policies["pramaan-worker"]
     out = capsys.readouterr().out
     for secret in [fake.root, "unseal-key", api_tok, *fake.kv.values()]:
         assert secret not in out  # nothing secret printed

@@ -6,8 +6,11 @@ Order of work for one upload:
    anything else reads the file. The size limit is enforced while reading.
 3. Type and limit checks (filetypes.py).
 4. Write the original to locked storage under a server-chosen key.
-5. One database transaction: document (for a new upload), stored object, version row and
-   the custody event. They commit together or not at all.
+5. One database transaction: document (for a new upload), stored object, version row, the
+   signed intake seal (Phase 19, when sealing is on) and the custody events. They commit together
+   or not at all. If signing fails the upload fails (fail closed).
+6. After the commit, the time-stamp job is put on the queue (Phase 19). If that fails the seal
+   stays "timestamp pending" and `python -m app.seal.requeue` queues it again.
 
 Storage comes first because a locked object cannot be removed. If step 5 fails, the
 object stays in storage with no row pointing at it; a `storage.orphaned` custody event
@@ -23,7 +26,8 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import BinaryIO
+from collections.abc import Callable
+from typing import Any, BinaryIO
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -41,6 +45,15 @@ from .storage import ObjectExists, ObjectStore, StorageError, StoredObject, b64
 
 log = logging.getLogger("pramaan.intake")
 CHUNK = 1024 * 1024
+
+
+class _SealFailed(Exception):
+    """Signing failed inside the transaction (internal): the upload is refused after the rollback."""
+
+
+def _sealing_down() -> ApiError:
+    return ApiError(503, "sealing_unavailable", "The file could not be sealed, so it was not accepted. Try again later.")
+
 
 
 @dataclass(frozen=True)
@@ -80,8 +93,10 @@ def object_key(document_id: uuid.UUID, version_no: int, sha256: str) -> str:
 
 
 class IntakeService:
-    def __init__(self, sf: sessionmaker[Session], store: ObjectStore, settings: Settings) -> None:
+    def __init__(self, sf: sessionmaker[Session], store: ObjectStore, settings: Settings, sealer: Any = None,
+                 enqueue_seal: Callable[[uuid.UUID], None] | None = None) -> None:
         self.sf, self.store, self.s = sf, store, settings
+        self.sealer, self.enqueue_seal = sealer, enqueue_seal
         self.limits = Limits(settings.max_upload_bytes, settings.max_pages, settings.max_image_pixels)
 
     # -- refusals -------------------------------------------------------------------------
@@ -152,6 +167,26 @@ class IntakeService:
         s.flush()
         return v
 
+    def _seal(self, s: Session, v: DocumentVersion, case_id: uuid.UUID, obj: StoredObject, actor: Actor,
+              client_ip: str | None) -> uuid.UUID | None:
+        if self.sealer is None:
+            return None
+        from ..seal.service import SealError
+
+        try:
+            return self.sealer.seal_version(s, v, case_id, obj, actor, client_ip).id  # type: ignore[no-any-return]
+        except SealError:
+            log.error("intake record could not be signed", extra={"key": obj.key})
+            raise _SealFailed from None
+
+    def _queue_timestamp(self, seal_id: uuid.UUID | None) -> None:
+        if seal_id is None or self.enqueue_seal is None:
+            return
+        try:
+            self.enqueue_seal(seal_id)
+        except Exception:  # noqa: BLE001 - the upload is saved; the seal stays "timestamp pending"
+            log.exception("could not queue the time-stamp job", extra={"seal_id": str(seal_id)})
+
     # -- public operations ----------------------------------------------------------------
     def upload_new(self, actor: Actor, case_id: uuid.UUID, doc_type: str, title: str, fp: BinaryIO,
                    raw_filename: str | None, client_ip: str | None) -> IntakeResult:
@@ -177,9 +212,14 @@ class IntakeService:
                 v = self._rows(s, obj, document_id, 1, media_type, pages, filename, actor, None)
                 record(s, "document.uploaded", actor, case_id=case_id, document_id=document_id, version_id=v.id,
                        client_ip=client_ip, details=_event_details(v, obj))
+                seal_id = self._seal(s, v, case_id, obj, actor, client_ip)
+        except _SealFailed:
+            self._orphaned(actor, obj, case_id, client_ip)
+            raise _sealing_down() from None
         except Exception:
             self._orphaned(actor, obj, case_id, client_ip)
             raise
+        self._queue_timestamp(seal_id)
         return IntakeResult(document_id, v.id, 1, d.sha256, d.size, media_type, pages)
 
     def add_version(self, actor: Actor, document_id: uuid.UUID, reason: str, fp: BinaryIO,
@@ -216,12 +256,17 @@ class IntakeService:
                 v = self._rows(s, obj, document_id, version_no, media_type, pages, filename, actor, reason)
                 record(s, "document.version_added", actor, case_id=case_id, document_id=document_id,
                        version_id=v.id, reason=reason, client_ip=client_ip, details=_event_details(v, obj))
+                seal_id = self._seal(s, v, case_id, obj, actor, client_ip)
+        except _SealFailed:
+            self._orphaned(actor, obj, case_id, client_ip)
+            raise _sealing_down() from None
         except IntegrityError:
             self._orphaned(actor, obj, case_id, client_ip)
             raise ApiError(409, "version_conflict", "Another version was added at the same time. Reload and try again.") from None
         except Exception:
             self._orphaned(actor, obj, case_id, client_ip)
             raise
+        self._queue_timestamp(seal_id)
         return IntakeResult(document_id, v.id, version_no, d.sha256, d.size, media_type, pages)
 
 

@@ -89,7 +89,7 @@ def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore
         finished = job.status if job.status in FINISHED else None
     if finished:
         if field_key is not None:
-            build_field_map(job_id, sf, field_key)  # a field map missing from an earlier run is made now
+            build_field_map(job_id, sf, field_key, record_secret)  # a field map missing from an earlier run is made now
         return finished  # already done: the OCR is not run again
     with sf() as s, s.begin():
         job = s.get(ProcessingJob, job_id)
@@ -137,7 +137,7 @@ def run_job(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore
         job = s.get(ProcessingJob, job_id)
         job.status, job.error, job.finished_at = status, None, utcnow()  # type: ignore[union-attr]
     if field_key is not None:
-        if build_field_map(job_id, sf, field_key) and record_secret:
+        if build_field_map(job_id, sf, field_key, record_secret) and record_secret:
             build_fingerprint_v2(job_id, sf, field_key, data, media, runtime, record_secret)
     return status
 
@@ -182,12 +182,14 @@ def fingerprint_record(job_id: uuid.UUID, engine: str, rec: dict[str, Any]) -> d
             "name_index": rec["name_index"], "flags": rec["flags"]}
 
 
-def build_field_map(job_id: uuid.UUID, sf: sessionmaker[Session], key: bytes) -> bool:
+def build_field_map(job_id: uuid.UUID, sf: sessionmaker[Session], key: bytes, record_secret: str | None = None) -> bool:
     """Extract, normalize and fingerprint the fields of a finished OCR job (Phase 7).
 
     Runs right after OCR, and again when a finished job is run again but has no field map yet.
     A failure here never undoes the OCR result: it is logged with a data-free message and the
     job keeps its status. Returns True when a field map exists afterwards.
+    Phase 19: with a record signing secret, the content-free fingerprint record (kind "F") is stored
+    signed, in the same envelope as kind "LH2" ({"record", "signature", "public_key", "algorithm"}).
     """
     from .fields import extract, pages_from_ocr
 
@@ -213,8 +215,11 @@ def build_field_map(job_id: uuid.UUID, sf: sessionmaker[Session], key: bytes) ->
                            fingerprint_version=rec["fingerprint_version"], key_id=rec["key_id"],
                            field_count=len(rec["fields"]), entity_count=len(rec["entities"]), flags=rec["flags"],
                            record=rec))
-            s.add(Fingerprint(document_version_id=version_id, kind="F",
-                              record=fingerprint_record(job_id, engine, rec)))
+            f_part = fingerprint_record(job_id, engine, rec)
+            if record_secret:
+                from .runtime import sign_record
+                f_part = sign_record(f_part, record_secret)
+            s.add(Fingerprint(document_version_id=version_id, kind="F", record=f_part))
     except IntegrityError:
         return True  # another run stored it first
     return True

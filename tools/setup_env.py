@@ -10,6 +10,10 @@ Writes (all git-ignored):
     docker/secrets/valkey.conf    Valkey config holding the queue password
     docker/secrets/seaweedfs_s3.json   S3 identities for SeaweedFS
     docker/secrets/openbao/            empty folders that openbao-init fills (Phase 18)
+    docker/secrets/tsa/server/         key and certificates of the LOCAL TEST time-stamp authority
+                                       (Phase 19); mounted only into the tsa container
+    docker/secrets/tsa/public/         the TSA and root certificates only (no key); mounted into the
+                                       api and the worker, and what a verifier needs
 
 Secrets come from Python's `secrets` module (a CSPRNG, ASVS V11.5.1): 256-bit URL-safe
 values for passwords and tokens. Nothing is printed to the screen.
@@ -98,7 +102,57 @@ def build(root: Path, force: bool = False) -> dict[str, str]:
     ]}
     _write_private(secrets_dir / "seaweedfs_s3.json", json.dumps(s3, indent=2) + "\n")
     make_openbao_dirs(root)
+    make_tsa(root, replace=True)
     return values
+
+
+def make_tsa(root: Path, replace: bool = False) -> bool:
+    """A self-signed root and a time-stamping leaf for the local test TSA (Phase 19, D64). Made with the
+    `cryptography` library. The leaf has the critical timeStamping extended key usage that RFC 3161 needs.
+    Not a trusted authority: it only lets the demo run with no internet. Returns True when it wrote them."""
+    from datetime import datetime, timedelta, timezone
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+
+    server, public = root / "docker" / "secrets" / "tsa" / "server", root / "docker" / "secrets" / "tsa" / "public"
+    if (server / "tsa.key").exists() and not replace:
+        return False
+    now = datetime.now(timezone.utc) - timedelta(minutes=5)
+
+    def name(cn: str) -> x509.Name:
+        return x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Pramaan DMS demo"),
+                          x509.NameAttribute(NameOID.COMMON_NAME, cn)])
+
+    ca_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+    ca = (x509.CertificateBuilder().subject_name(name("Pramaan LOCAL TEST root (not a trusted authority)"))
+          .issuer_name(name("Pramaan LOCAL TEST root (not a trusted authority)")).public_key(ca_key.public_key())
+          .serial_number(x509.random_serial_number()).not_valid_before(now).not_valid_after(now + timedelta(days=3650))
+          .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+          .add_extension(x509.KeyUsage(False, False, False, False, False, True, True, False, False), critical=True)
+          .add_extension(x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()), critical=False)
+          .sign(ca_key, hashes.SHA256()))
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    leaf = (x509.CertificateBuilder().subject_name(name("Pramaan LOCAL TEST TSA (not a trusted authority)"))
+            .issuer_name(ca.subject).public_key(key.public_key()).serial_number(x509.random_serial_number())
+            .not_valid_before(now).not_valid_after(now + timedelta(days=1825))
+            .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(x509.KeyUsage(True, False, False, False, False, False, False, False, False), critical=True)
+            .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.TIME_STAMPING]), critical=True)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False)
+            .sign(ca_key, hashes.SHA256()))
+    pem = serialization.Encoding.PEM
+    leaf_pem, ca_pem = leaf.public_bytes(pem), ca.public_bytes(pem)
+    key_pem = key.private_bytes(pem, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    _write_private(server / "tsa.key", key_pem.decode())
+    _write_private(server / "tsa.pem", leaf_pem.decode())
+    _write_private(server / "chain.pem", ca_pem.decode())
+    _write_private(public / "tsa.pem", leaf_pem.decode())
+    _write_private(public / "ca.pem", ca_pem.decode())
+    return True
 
 
 def make_openbao_dirs(root: Path) -> None:
@@ -127,6 +181,8 @@ def add_missing(root: Path) -> list[str]:
         text = env_path.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(lines) + "\n"
         _write_private(env_path, text)
     make_openbao_dirs(root)
+    if make_tsa(root):
+        added.append("(local test TSA key and certificates in docker/secrets/tsa)")
     return added
 
 

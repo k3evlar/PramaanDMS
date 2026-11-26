@@ -34,6 +34,7 @@ from .evidence.api import router as evidence_router
 from .evidence.storage import ObjectStore, S3ObjectStore
 from .health import DEFAULT_CHECKS, Check, run_checks
 from .legalhash.api import router as ocr_router
+from .seal.api import router as seal_router
 from .verify.api import router as verify_router
 from .limits import FORM_OVERHEAD, BodySizeLimit
 from .logs import configure_logging, request_id_var
@@ -74,6 +75,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
                object_store: ObjectStore | None = None,
                enqueue_ocr: Callable[[uuid.UUID], None] | None = None,
                enqueue_verify: Callable[[uuid.UUID], None] | None = None,
+               enqueue_seal: Callable[[uuid.UUID], None] | None = None,
                clock: Callable[[], datetime] | None = None, key_service=None) -> FastAPI:  # type: ignore[no-untyped-def]
     s = settings or get_settings()
     configure_logging(s.log_level)
@@ -90,7 +92,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.state.session_factory = session_factory or make_session_factory(get_engine(s))
     store = object_store or S3ObjectStore.from_settings(s)
     # Phase 18: files are encrypted before they reach storage when PRAMAAN_ENCRYPT_AT_REST is on.
-    app.state.key_service = key_service or (build_key_service(s) if s.encrypt_at_rest else None)
+    app.state.key_service = key_service or (build_key_service(s) if (s.encrypt_at_rest or s.seal_at_intake) else None)
     if s.encrypt_at_rest:
         from .crypto.store import EncryptingObjectStore
 
@@ -102,6 +104,13 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     # OCR runs in the worker; the API only puts the job id on the queue (Phase 6).
     app.state.enqueue_ocr = enqueue_ocr or _celery_enqueue(s)
     app.state.enqueue_verify = enqueue_verify or _celery_enqueue(s, "pramaan.verify")  # Phase 8
+    # Phase 19: sign every new version at intake; the worker time-stamps it (task pramaan.seal_timestamp).
+    app.state.sealer = None
+    app.state.enqueue_seal = enqueue_seal or _celery_enqueue(s, "pramaan.seal_timestamp")
+    if s.seal_at_intake:
+        from .seal.service import Sealer
+
+        app.state.sealer = Sealer(app.state.key_service)
     app.state.clock = clock or utcnow  # sign-in and session times (Phase 16); tests pass their own
     errors.install(app)
     # Added first, so it runs inside the request-ID middleware below.
@@ -149,6 +158,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(evidence_router)
     app.include_router(ocr_router)
     app.include_router(verify_router)
+    app.include_router(seal_router)  # Phase 19
     app.include_router(custody_router)  # Phase 17: Auditors read the custody log
     app.include_router(admin_router)  # Phase 17: Admins manage accounts, never evidence
     app.include_router(approvals_router)  # Phase 17: the two-person rule

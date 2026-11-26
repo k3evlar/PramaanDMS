@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 COMPOSE = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
 SERVICES = COMPOSE["services"]
-LONG_RUNNING = ["frontend", "api", "worker", "postgres", "seaweedfs", "valkey", "openbao", "clamav"]
+LONG_RUNNING = ["frontend", "api", "worker", "postgres", "seaweedfs", "valkey", "openbao", "clamav", "tsa"]
 APP_SERVICES = ["api", "worker", "frontend"]
 ONE_SHOT = ["migrate", "storage-init", "openbao-init"]
 BACKING = ["postgres", "valkey", "seaweedfs"]
@@ -26,7 +26,7 @@ ENV_EXAMPLE = {line.split("=", 1)[0] for line in (ROOT / ".env.example").read_te
 
 def test_exactly_the_planned_services() -> None:
     assert set(SERVICES) == set(LONG_RUNNING) | set(ONE_SHOT)
-    assert len(LONG_RUNNING) == 8
+    assert len(LONG_RUNNING) == 9
 
 
 @pytest.mark.parametrize("name", LONG_RUNNING)
@@ -198,7 +198,8 @@ def test_openbao_runs_as_a_real_server_with_its_data_on_disk() -> None:
 
 
 def test_each_service_mounts_only_its_own_openbao_token() -> None:
-    assert SERVICES["api"]["volumes"] == ["./docker/secrets/openbao/api:/run/secrets/openbao:ro"]
+    assert SERVICES["api"]["volumes"] == ["./docker/secrets/openbao/api:/run/secrets/openbao:ro",
+                                          "./docker/secrets/tsa/public:/run/secrets/tsa:ro"]
     assert "./docker/secrets/openbao/worker:/run/secrets/openbao:ro" in SERVICES["worker"]["volumes"]
     assert not any("openbao/api" in v for v in SERVICES["worker"]["volumes"])
     assert SERVICES["openbao-init"]["volumes"] == ["./docker/secrets/openbao:/run/bao-bootstrap"]
@@ -207,3 +208,28 @@ def test_each_service_mounts_only_its_own_openbao_token() -> None:
         assert SERVICES[name]["environment"]["PRAMAAN_OPENBAO_TOKEN_FILE"] == "/run/secrets/openbao/token"
     for name in ("migrate", "storage-init", "frontend", "postgres", "valkey", "seaweedfs", "clamav"):
         assert not any("openbao" in str(v) for v in SERVICES[name].get("volumes", [])), name
+
+
+def test_the_local_tsa_is_internal_hardened_and_its_key_goes_nowhere_else() -> None:
+    """Phase 19: a local test TSA on the backend network only; the key folder is mounted only into it."""
+    tsa = SERVICES["tsa"]
+    assert tsa["networks"] == ["backend"] and "ports" not in tsa
+    assert tsa["read_only"] is True and tsa["cap_drop"] == ["ALL"] and "no-new-privileges:true" in tsa["security_opt"]
+    assert tsa["volumes"] == ["./docker/secrets/tsa/server:/run/tsa:ro"]
+    for name, s in SERVICES.items():
+        if name != "tsa":
+            assert not any("tsa/server" in str(v) for v in s.get("volumes", [])), name
+    for name in ("api", "worker"):  # certificates only
+        assert "./docker/secrets/tsa/public:/run/secrets/tsa:ro" in SERVICES[name]["volumes"]
+        assert SERVICES[name]["environment"]["PRAMAAN_TSA_URL"] == "http://tsa:3161/"
+        assert "local test TSA" in SERVICES[name]["environment"]["PRAMAAN_TSA_LABEL"]
+    assert SERVICES["api"]["environment"]["PRAMAAN_SEAL_AT_INTAKE"] == "true"
+    # The worker must keep running when the TSA is down: no hard dependency on it
+    assert "tsa" not in SERVICES["worker"].get("depends_on", {}) and "tsa" not in SERVICES["api"].get("depends_on", {})
+
+
+def test_the_freetsa_overlay_gives_only_the_worker_the_internet() -> None:
+    overlay = yaml.safe_load((ROOT / "docker/compose.freetsa.yml").read_text(encoding="utf-8"))["services"]
+    assert overlay["worker"]["networks"] == ["backend", "egress"]
+    assert "networks" not in overlay["api"] and set(overlay) == {"worker", "api"}
+    assert overlay["worker"]["environment"]["PRAMAAN_TSA_URL"].startswith("https://")

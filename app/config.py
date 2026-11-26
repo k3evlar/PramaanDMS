@@ -90,6 +90,15 @@ class Settings(BaseSettings):
     # Ed25519 key (derived from this secret) that signs fingerprint records v2. Worker only; moves to
     # OpenBao in Phase 18.
     record_signing_key: SecretStr | None = None
+    # Seals (Phase 19). seal_at_intake: sign every new document version with the OpenBao key
+    # `pramaan-seal` before it is saved (the upload fails if signing fails). The worker asks the TSA
+    # for a time-stamp token. The default TSA is the local test container (docker-compose.yml); it is
+    # not a trusted authority and the label says so. tsa_cert_dir holds tsa.pem (the TSA certificate)
+    # and ca.pem (its root): certificates only, never the TSA key.
+    seal_at_intake: bool = False
+    tsa_url: str = Field("http://tsa:3161/", pattern=r"^https?://[A-Za-z0-9./:_-]{1,200}$")
+    tsa_label: str = Field("local test TSA, not a trusted authority", min_length=3, max_length=120)
+    tsa_cert_dir: str | None = Field(None, min_length=1, max_length=300)
     # Header identity (D82). Since Phase 16 it is for automated tests only: the stack signs users in
     # with a password and a second factor. Refused outside the dev and test environments.
     dev_identity: bool = False

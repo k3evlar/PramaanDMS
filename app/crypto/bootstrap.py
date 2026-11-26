@@ -7,12 +7,14 @@ Runs as the one-shot `openbao-init` service before the API and the worker start:
 Every step is idempotent, so it runs on every `docker compose up`:
 1. First run: initialise OpenBao (1 unseal key, 1 root token) and keep both in the git-ignored
    bootstrap folder. Later runs: unseal with the kept key.
-2. Enable the Transit engine with the KEK `pramaan-kek` (AES-256-GCM, not exportable), a KV v2 store
+2. Enable the Transit engine with the KEK `pramaan-kek` (AES-256-GCM, not exportable) and the seal
+   signing key `pramaan-seal` (Ed25519, not exportable, Phase 19), a KV v2 store
    `pramaan-kv` with the named secrets (generated here; they are not in .env), and a file audit
    device (declared in docker/openbao/pramaan.hcl) that logs every request is checked to be on.
 3. Write two policies and give the API and the worker each their own periodic token, in a folder only
-   that service mounts. The API may wrap, unwrap, re-wrap and rotate, and read the sign-in secret;
-   the worker may wrap and unwrap, and read the field HMAC and record signing keys.
+   that service mounts. The API may wrap, unwrap, re-wrap and rotate, read the sign-in secret, and sign
+   with and rotate `pramaan-seal`; the worker may wrap and unwrap, and read the field HMAC and record
+   signing keys (it has no access to `pramaan-seal`).
 
 Dev and demo only: one unseal key and a kept root token. docs/KEY_MANAGEMENT.md describes the
 production path (several unseal key holders or an external auto-unseal, no kept root token).
@@ -32,6 +34,7 @@ import httpx
 ADDR = os.environ.get("PRAMAAN_OPENBAO_ADDR", "http://openbao:8200").rstrip("/")
 DIR = Path(os.environ.get("PRAMAAN_BAO_BOOTSTRAP_DIR", "/run/bao-bootstrap"))
 KEK = "pramaan-kek"
+SEAL = "pramaan-seal"  # Phase 19: Ed25519 key that signs intake seals
 KV = "pramaan-kv"
 SECRETS = ("auth_secret", "field_hmac", "record_signing")
 TOKEN_PERIOD = "768h"  # renewed at every start; a token not renewed for 32 days stops working
@@ -44,6 +47,9 @@ path "transit/rewrap/{KEK}" {{ capabilities = ["update"] }}
 path "transit/keys/{KEK}/rotate" {{ capabilities = ["update"] }}
 path "transit/keys/{KEK}" {{ capabilities = ["read"] }}
 path "{KV}/data/auth_secret" {{ capabilities = ["read"] }}
+path "transit/sign/{SEAL}" {{ capabilities = ["update"] }}
+path "transit/keys/{SEAL}/rotate" {{ capabilities = ["update"] }}
+path "transit/keys/{SEAL}" {{ capabilities = ["read"] }}
 ''',
     "pramaan-worker": f'''
 path "transit/encrypt/{KEK}" {{ capabilities = ["update"] }}
@@ -158,6 +164,10 @@ def configure(bao: Bao) -> None:
         bao.call("POST", f"transit/keys/{KEK}", {"type": "aes256-gcm96", "exportable": False,
                                                  "allow_plaintext_backup": False})
         print(f"openbao: key {KEK} created")
+    if bao.call("GET", f"transit/keys/{SEAL}", ok=(404,)).status_code == 404:
+        bao.call("POST", f"transit/keys/{SEAL}", {"type": "ed25519", "exportable": False,
+                                                  "allow_plaintext_backup": False})
+        print(f"openbao: key {SEAL} created")
     # A new KV v2 store answers 400 for a few seconds while it finishes setting up.
     if not _eventually(lambda: bao.call("GET", f"{KV}/config", ok=(400,)).status_code == 200):
         raise BootstrapError(f"the {KV} store did not become ready")

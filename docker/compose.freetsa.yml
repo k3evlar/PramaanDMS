@@ -1,0 +1,26 @@
+# OPTIONAL overlay (Phase 19): time-stamps from FreeTSA, a public TSA, instead of the local test TSA.
+# Not the default: the demo works with no internet, and a public service may be unreachable on a
+# college network. Only the worker gets the egress network; the api, the database and the rest stay
+# internal.
+#
+#   1. Download the FreeTSA certificates into docker/secrets/tsa-freetsa/ as tsa.pem (the TSA
+#      certificate) and ca.pem (its root). Check them against what freetsa.org publishes.
+#      TODO: verify the current URLs and the certificate fingerprints on freetsa.org before using.
+#   2. docker compose -f docker-compose.yml -f docker/compose.freetsa.yml up -d --wait
+#
+# Seals stamped before the switch keep the token and the TSA label they were stamped with.
+services:
+  worker:
+    environment:
+      PRAMAAN_TSA_URL: https://freetsa.org/tsr
+      PRAMAAN_TSA_LABEL: FreeTSA (public time-stamp service)
+    volumes:
+      - ./docker/secrets/tsa-freetsa:/run/secrets/tsa:ro
+    networks: [backend, egress]
+  api:
+    # The api only checks tokens: it needs the same certificates and the same label.
+    environment:
+      PRAMAAN_TSA_URL: https://freetsa.org/tsr
+      PRAMAAN_TSA_LABEL: FreeTSA (public time-stamp service)
+    volumes:
+      - ./docker/secrets/tsa-freetsa:/run/secrets/tsa:ro

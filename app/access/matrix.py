@@ -5,7 +5,7 @@ This list is the single source for `docs/ACCESS_MATRIX.md` (tools/access_matrix.
 route that is not listed here fails the route test, so no new route can skip the access check.
 
 Kinds of row:
-- public: no sign-in (health checks only).
+- public: no sign-in (health checks and the public keys that check seals).
 - sign-in: the sign-in steps; each step checks its own session stage (app/auth).
 - role: any signed-in user whose account role is in `roles`.
 - case: a member of the case acting with their case role, which must be in `roles`. A user who
@@ -77,6 +77,11 @@ ROWS: tuple[Row, ...] = (
     Row("GET", "/verifications/{verification_id}/values", "case", READ, "Copy's values next to the original's",
         "Document content"),
     Row("GET", "/verifications/{verification_id}/pages/{page_no}", "case", READ, "Page image of a copy"),
+    # seals (Phase 19)
+    Row("GET", "/documents/{document_id}/versions/{version_no}/seal", "case", READ, "Seal and time-stamp of a version",
+        "The signed intake record, hashes and IDs only; no document content"),
+    Row("GET", "/seal/public-keys", "public", ALL, "Public keys that check seals, and the TSA certificate",
+        "Public data only; anyone can check a seal offline with it"),
     # custody log (Phase 17)
     Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
         "IDs, hashes and metadata only, never content"),
@@ -109,6 +114,9 @@ FIELD_RULES: tuple[tuple[str, str], ...] = (
     ("Document content (page images, OCR text, extracted fields, a copy's values)",
      "IO, Supervisor and Court Clerk members of the case only. Never an Auditor or an Admin."),
     ("Document metadata (title, type, hashes, sizes, versions)", "The same members as content."),
+    ("Seals (signed intake record, signature, time-stamp)", "The same members as document metadata. The record holds "
+     "IDs, the file's SHA-256, size, media type, uploader, upload time and storage location, never content. "
+     "The public keys that check seals are public."),
     ("Custody log entries", "Auditors only: IDs, hashes, sizes, event types, user names, times, addresses, reasons. "
      "Events never hold document content."),
     ("Accounts", "Admins see user name, display name, role, disabled, locked, second factor set up, dates. "

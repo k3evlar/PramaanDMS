@@ -79,7 +79,8 @@ def _document_out(d: Document) -> DocumentOut:
 
 
 def _service(request: Request, sf: sessionmaker[Session], store: ObjectStore) -> IntakeService:
-    return IntakeService(sf, store, request.app.state.settings)
+    return IntakeService(sf, store, request.app.state.settings, sealer=request.app.state.sealer,
+                         enqueue_seal=request.app.state.enqueue_seal)
 
 
 @router.post("/cases/{case_id}/documents", status_code=201)
