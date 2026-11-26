@@ -20,6 +20,7 @@ from pathlib import Path
 KEY_DIR = Path(os.environ.get("TSA_KEY_DIR", "/run/tsa"))
 WORK = Path(os.environ.get("TSA_WORK_DIR", "/tmp/tsa"))
 PORT = int(os.environ.get("TSA_PORT", "3161"))
+OPENSSL = os.environ.get("TSA_OPENSSL", "openssl")  # tests point it at the program they found
 MAX_QUERY = 4096
 LOCK = threading.Lock()  # openssl updates the serial file, so one reply at a time
 
@@ -57,7 +58,7 @@ def reply(query: bytes, cnf: Path) -> bytes:
     with LOCK, tempfile.TemporaryDirectory(dir=WORK) as d:
         q, out = Path(d, "q.tsq"), Path(d, "r.tsr")
         q.write_bytes(query)
-        subprocess.run(["openssl", "ts", "-reply", "-config", str(cnf), "-section", "tsa_config1",
+        subprocess.run([OPENSSL, "ts", "-reply", "-config", str(cnf), "-section", "tsa_config1",
                         "-queryfile", str(q), "-out", str(out)], check=True, capture_output=True, timeout=10)
         return out.read_bytes()
 

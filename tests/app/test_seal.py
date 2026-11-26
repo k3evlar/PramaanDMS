@@ -31,7 +31,21 @@ from .conftest import Api
 
 ROOT = Path(__file__).resolve().parents[2]
 IO = ("io.a", "IO")
-pytestmark = pytest.mark.skipif(shutil.which("openssl") is None, reason="the openssl program is not installed")
+
+
+def find_openssl() -> str | None:
+    """The openssl program: on the PATH, or in a usual Git for Windows folder (it is not always on the PATH)."""
+    found = shutil.which("openssl")
+    if found:
+        return found
+    for p in ("C:/Program Files/Git/mingw64/bin/openssl.exe", "C:/Program Files/Git/usr/bin/openssl.exe"):
+        if Path(p).is_file():
+            return p
+    return None
+
+
+OPENSSL = find_openssl()
+needs_openssl = pytest.mark.skipif(OPENSSL is None, reason="the openssl program is not installed")
 
 
 def _load(name: str, path: Path) -> Any:
@@ -50,9 +64,12 @@ def tsa(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     server = _load("tsa_server", ROOT / "docker" / "tsa" / "server.py")
     server.KEY_DIR = root / "docker/secrets/tsa/server"
     server.WORK = root / "work"
+    server.OPENSSL = OPENSSL or "openssl"
     cnf = server.setup()
 
     def get_token(url: str, record_hash: str, **_: Any) -> bytes:
+        if OPENSSL is None:
+            pytest.skip("the openssl program is not installed")
         query, nonce = build_query(record_hash)
         return token_from_reply(server.reply(query, cnf), nonce)
 
@@ -116,6 +133,7 @@ def test_every_byte_of_the_canonical_record_is_covered() -> None:
         assert not sv.verify_signature(other, sig, keys, ver).ok, i
 
 
+@needs_openssl
 def test_a_token_verifies_against_the_tsa_certificate(tsa: dict[str, Any]) -> None:
     h = record_sha256(_record())
     token = tsa["get_token"]("", h)
@@ -126,6 +144,7 @@ def test_a_token_verifies_against_the_tsa_certificate(tsa: dict[str, Any]) -> No
     assert sv.verify_token(token, h, tsa_cert_pem=tsa["tsa_pem"]).ok
 
 
+@needs_openssl
 def test_a_token_fails_for_another_record_another_certificate_or_a_changed_byte(tsa: dict[str, Any]) -> None:
     h = record_sha256(_record())
     token = tsa["get_token"]("", h)
@@ -151,6 +170,7 @@ def test_a_token_fails_for_another_record_another_certificate_or_a_changed_byte(
         assert not sv.verify_token(bytes(raw), h, tsa_cert_pem=tsa["tsa_pem"], root_pem=tsa["root_pem"]).ok, i
 
 
+@needs_openssl
 def test_the_tsa_refuses_junk_and_the_reply_parser_refuses_a_bad_status(tsa: dict[str, Any]) -> None:
     junk = tsa["server"].reply(b"not a time-stamp request", tsa["cnf"])  # OpenSSL answers with a "rejected" reply
     with pytest.raises(TsaError, match="refused"):

@@ -24,7 +24,7 @@ Update this at the end of every phase.
 | 16 | Authentication | Built; independent AI review done and its 7 findings fixed (2026-11-25); a team member's review is still the BUILD_PLAN gate | 2026-11-12 | Password (Argon2id) plus TOTP for every account, backup codes, lockout, server-side sessions with idle and absolute limits, CSRF header, every step a custody event (D136 to D139). Checked on the real stack: 16 of 16 API checks, 11 of 11 browser checks, lockout logged. ASVS: 38 of 45 Phase 16 items Done, 6 moved to Phases 17 and 22, 1 accepted gap |
 | 17 | Access control and insider controls | Done | 2026-11-13 | All 3 exit criteria met: every access matrix cell tested (229 tests over 43 routes and 5 roles, IDOR on every case route); Admin evidence access refused and logged (tests and stack); two-person rule on role grants and account resets, and the actions of later phases refused until built on the same module. Real stack: 17 of 17 checks. ASVS: 13 of 14 Phase 17 items Done (D140 to D142) |
 | 18 | Encryption and keys | Done | 2026-11-25 | All 3 exit criteria met on the real stack: every stored file and page image encrypted (raw objects read), rotation through two people with no data loss (also after a full restart), no keys in code, `.env` or compose. Document content in the database encrypted too (threat T15). Independent AI review: 6 findings fixed or documented. **Back up the OpenBao volume and unseal key** (D145 to D148) |
-| 19 | Sealing | Not started | | |
+| 19 | Sealing | Done | 2026-11-26 | Both exit criteria met on the real stack: a new upload gets an Ed25519-signed intake record (OpenBao key `pramaan-seal`) whose signature verifies, and an RFC 3161 token from the local test TSA that verifies against the TSA certificate (also with `openssl ts -verify`); a changed seal fails in tests and in the offline tool. With the TSA stopped the upload shows "timestamp pending" and is stamped after it restarts. **The default TSA is a local test TSA, not a trusted authority.** Seal key rotation needs two people and old seals still verify (D149 to D155) |
 | 20 | Transparency log | Not started | | |
 | 21 | Chain of custody, legal hold, archive | Not started | | |
 | 22 | App hardening | Not started | | |
@@ -1016,6 +1016,77 @@ Known issues:
 - One unseal key and a kept root token are demo simplifications. OpenBao's listener is plain HTTP inside the internal Docker network, with TLS planned for Phase 22.
 - Second-person review of this phase: an independent AI review only (above); a team member's review is still the BUILD_PLAN gate.
 - If OpenBao restarts on its own it comes back sealed; run `docker compose up -d --wait` again (KEY_MANAGEMENT.md section 6).
+- Not merged to `main`: waiting for the owner.
+
+### Phase 19: Sealing (2026-11-26, done)
+
+Branch `phase-19` (from `phase-18`; local, not pushed). The design came from the architect (D149 to D155).
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Seals | `app/seal/`: canonical intake record (IDs, plaintext SHA-256, size, media type, uploader, time, storage place), signed through the OpenBao Transit key `pramaan-seal` inside the upload transaction (fail closed), stored in append-only `seals`; time-stamp attempts in append-only `seal_timestamps` (migration 0012) | `tests/app/test_seal.py` |
+| 2 Time-stamps | RFC 3161 request and token check (`asn1crypto` and `cryptography`); Celery task `pramaan.seal_timestamp` with backoff and "timestamp pending"; `python -m app.seal.requeue`; local test TSA container `tsa` (`docker/tsa/`, OpenSSL makes the replies); optional `docker/compose.freetsa.yml` | `tests/app/test_seal.py`, `tests/infra/test_compose.py` |
+| 3 Verify | Pure functions in `app/seal/verify.py`; offline tool `tools/verify_seal.py`; live check in the seal endpoint (signature, record matches the stored version, token against the TSA certificate) | `python tools/verify_seal.py --help` |
+| 4 API and UI | `GET /documents/{id}/versions/{n}/seal` and `GET /seal/public-keys` (no sign-in); access matrix and its document regenerated; custody events `seal.created`, `seal.timestamped`, `seal.viewed`; "Seal" box on the live document page | `tests/app/test_access_matrix.py`, frontend tests |
+| 5 Keys | `pramaan-seal` made by `openbao-init`; the API policy may sign, read and rotate it, the worker has no access; `key.rotate` accepts target `pramaan-seal`; TSA key and certificates made by `tools/setup_env.py` | `tests/app/test_bao_bootstrap.py` |
+| 6 Fingerprints | Every kind the worker writes is signed: kind F is now stored in the same signed envelope as kind LH2 (D154) | `test_the_fingerprint_record_is_signed_like_the_other_kind` |
+| 7 Docs | `docs/KEY_MANAGEMENT.md` (inventory, rotation, backup, section 10), threat model rows T10, T47, T52, ASVS items, README, testing guide section 11c, licences | |
+
+Libraries added (pinned; licences in `docs/LICENCES.md`):
+- `asn1crypto` 1.5.1 (MIT, no dependencies) in `requirements.txt`: reads and builds the DER of RFC 3161 requests and tokens.
+- OpenSSL (Apache-2.0) is already in the `python:3.12-slim` image; the local TSA calls `openssl ts -reply`. Nothing was added to the API or worker image for it.
+- `rfc3161ng` (listed as chosen in Phase 1) was rejected: it needs pyasn1, pyasn1-modules, python-dateutil and requests (D151).
+
+On the real stack (9 services healthy, migrations at 0012, OpenBao key `pramaan-seal` created on `docker compose up`):
+
+| Check | Result |
+|---|---|
+| New upload (FIR-0038, type FIR): seal and signature | Sealed at once; signature check OK, Ed25519, key `pramaan-seal` version 1 |
+| Time-stamp | "timestamp pending" right after the upload; stamped by the worker within seconds; check OK; label "local test TSA, not a trusted authority" |
+| Token checked outside our code | `openssl ts -verify` on the stored token: `Verification: OK` |
+| Offline tool, good seal (public key and TSA certificates from `/seal/public-keys`, no sign-in) | `signature OK`, `time-stamp OK`, `OK`, exit 0 |
+| Offline tool, one number in the record changed | `FAILED: the signature does not match the record`, exit 1 |
+| `tsa` container stopped, then a new upload | Upload accepted (201); "timestamp pending", 3 failed attempts in 25 s, last error "the TSA could not be reached"; signature check still OK |
+| `tsa` started again | The same seal was stamped by the worker's retry; check OK |
+| Two-person rotation of `pramaan-seal` | Own approval refused (403); a Supervisor approved; execute gave version 1 to 2; the earlier seal still verifies (live and offline with the version 1 key); a new upload is signed with version 2; `/seal/public-keys` lists versions 1 and 2; a version 1 seal fails with the version 2 key |
+| Key limits in OpenBao | Worker token: sign, read and rotate `pramaan-seal` all 403; its own KEK use 200. Seal key: `exportable` false; export of the private key 403 |
+| Database | `seals` and `seal_timestamps` exist; the app role is refused UPDATE, DELETE and TRUNCATE (`permission denied`); `key_usage` has `sign` and `rotate` rows for `pramaan-seal`; the custody log has `seal.created`, `seal.timestamped`, `seal.viewed` and `key.rotated`; the stored record holds IDs, hash, size, uploader, time and storage place and no document text |
+| A document stored before Phase 19 | Shows "Not sealed (stored before sealing existed)" |
+| Access | Auditor 403, a Clerk who is not a member 403, no session 401 |
+| `tsa` container | read-only root, `cap_drop` ALL, only the backend network, no published port; the API and the worker see only `ca.pem` and `tsa.pem` (no key) |
+| Web page | The built frontend image contains the new seal text (checked in the bundle); the box itself is tested with vitest. I did not look at it in a browser |
+| `docker/compose.freetsa.yml` | `docker compose config` merges it as intended (the worker and the API change; the worker gets `egress`). **Not tried against freetsa.org** |
+
+Exit criteria:
+
+| Criterion | Result |
+|---|---|
+| Every new document has a signed intake record and a timestamp token | Met on the stack for new uploads (before and after the key rotation, and after a TSA outage). When the TSA is down the record is signed at once and the token follows (pending state, D153) |
+| Tampered seal detected in tests | Met: `tests/app/test_seal.py` changes one byte or field of the record, the signature, the stored record in the database, a signed record for another file, and the token (its signed part and its signature); every one fails |
+
+Card tests: valid seal verifies (`test_a_valid_signature_verifies_and_one_changed_byte_fails`); one changed byte fails (also `test_every_byte_of_the_canonical_record_is_covered`); a token verifies against the TSA certificate (`test_a_token_verifies_against_the_tsa_certificate`).
+
+TEST_RESULTS_PLACEHOLDER
+
+ASVS: V1.3.6, V9.2.4, V11.6.1, V15.3.2 and V16.5.2 are Done (the 5 items planned for Phase 19). Checklist total: Done 107, Planned 74, Not applicable 69, Accepted gap 3. Threat rows T10 and T47 partly, T52 mitigated (THREAT_MODEL.md section 7).
+
+Changes to earlier phases:
+- Kind F fingerprint records are signed and stored in the envelope `{record, signature, public_key, algorithm}` when the worker has the signing key (D154). Records written before stay as they were.
+- `key.rotate` accepts the target `pramaan-seal` as well as `pramaan-kek` (D149); the access matrix text changed with it.
+- The upload now also signs, queues a time-stamp job and may answer 503 `sealing_unavailable` (only when `PRAMAAN_SEAL_AT_INTAKE` is on, which the stack sets; tests leave it off unless they ask).
+- The API's OpenBao policy gained the seal key paths; `openbao-init` creates the key. `docker-compose.yml` has the `tsa` service (9 long-running services now); `tools/setup_env.py` also makes the TSA key and certificates (an older `.env` needs `--add-missing` once).
+- `tests/app/conftest.py` `make_api` accepts `key_service`.
+
+Known issues:
+- **The default time-stamp authority is a local test TSA.** A token from it shows when that container's clock said the record existed. It is not independent proof of time, and the record, API, UI and docs all say so.
+- FreeTSA is optional and was not tried. TODO: verify its address and certificates before relying on it.
+- Documents stored before Phase 19 are not sealed and there is no backfill (D155).
+- If the TSA is down for more than about 5 hours the worker stops retrying; run `python -m app.seal.requeue`. The same command re-queues pending seals if the queue is lost.
+- An attempt row is kept for every retry (a long outage makes up to 60 rows for one seal).
+- The seal proves what was recorded at intake. It cannot prove the file was original before upload. The seal endpoint rechecks the stored version row, not the stored file bytes: re-hashing stored files on a schedule is not built (threat T10 partly).
+- Old versions of the seal key are never retired. Save the public keys with each backup (KEY_MANAGEMENT.md section 10), or old seals cannot be checked if the OpenBao volume is lost.
+- On a Linux host the TSA key file is written with owner-only rights; the container user (10001) may need it to be readable by that user.
+- The seal tests that make tokens need the `openssl` program (found on the PATH or in a usual Git for Windows folder; otherwise those tests are skipped). A first CI run on this machine skipped all 23 seal tests because of a module-wide skip; this was fixed so that only the token tests depend on it.
 - Not merged to `main`: waiting for the owner.
 
 ### Verify when Docker is on (running list)
