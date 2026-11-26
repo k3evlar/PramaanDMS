@@ -262,6 +262,7 @@ class IntakeService:
         obj = self._store(object_key(document_id, version_no, d.sha256), fp, d, media_type)
         try:
             with self.sf() as s, s.begin():
+                holds.lock_document(s, document_id)  # an archive or a hold cannot slip in between the checks and the insert
                 current = s.scalar(select(func.max(DocumentVersion.version_no))
                                    .where(DocumentVersion.document_id == document_id))
                 if current != latest.version_no:

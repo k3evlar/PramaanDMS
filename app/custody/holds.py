@@ -62,6 +62,14 @@ def status(s: Session, doc_id: uuid.UUID) -> DocStatus:
     return statuses(s, [doc_id])[doc_id]
 
 
+def lock_document(s: Session, doc_id: uuid.UUID) -> Document | None:
+    """Lock the document row (SELECT ... FOR UPDATE) until the transaction ends (M4 review fix). A new version,
+    a hold, a release and an archive each take this lock first and then check the state again, so two of them
+    cannot both pass their check and both write (for example a new version added while the document is being
+    archived). SQLite, used in the tests, has no row locks and ignores the clause."""
+    return s.execute(select(Document).where(Document.id == doc_id).with_for_update()).scalar_one_or_none()
+
+
 def is_archived(s: Session, doc_id: uuid.UUID) -> bool:
     return s.scalar(select(ArchiveRecord.id).where(ArchiveRecord.document_id == doc_id)) is not None
 
@@ -80,7 +88,7 @@ def hold_out(h: LegalHold) -> dict[str, Any]:
 def place(sf: sessionmaker[Session], actor: Actor, document_id: uuid.UUID, reason: str, *, now: datetime,
           ip: str | None) -> dict[str, Any]:
     with sf() as s, s.begin():
-        doc = s.get(Document, document_id)
+        doc = lock_document(s, document_id)
         if doc is None:
             raise ApiError(404, "document_not_found", "No such document.")
         require_member(s, actor, doc.case_id, UPLOAD_ROLES)  # access first, then the input
@@ -138,6 +146,12 @@ def check_archive_target(s: Session, case_id: uuid.UUID, target: str) -> Documen
 
 def release(s: Session, req: ApprovalRequest, actor: Actor, now: datetime) -> dict[str, Any]:
     assert req.case_id is not None
+    try:
+        first = s.get(LegalHold, uuid.UUID(req.target))
+    except ValueError:
+        first = None
+    if first is not None:
+        lock_document(s, first.document_id)  # then the checks below see the committed state
     hold = check_release_target(s, req.case_id, req.target)
     s.add(LegalHoldRelease(hold_id=hold.id, approval_id=req.id, released_by=actor.user_id, released_at=now))
     s.flush()
@@ -148,6 +162,10 @@ def release(s: Session, req: ApprovalRequest, actor: Actor, now: datetime) -> di
 
 def archive(s: Session, req: ApprovalRequest, actor: Actor, now: datetime) -> dict[str, Any]:
     assert req.case_id is not None
+    try:
+        lock_document(s, uuid.UUID(req.target))
+    except ValueError:
+        pass  # check_archive_target refuses it
     doc = check_archive_target(s, req.case_id, req.target)  # re-checked: a hold may have been placed since
     s.add(ArchiveRecord(document_id=doc.id, approval_id=req.id, archived_by=actor.user_id, reason=req.reason,
                         archived_at=now))
