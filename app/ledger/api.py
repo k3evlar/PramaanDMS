@@ -39,9 +39,15 @@ SessionsDep = Annotated[sessionmaker[Session], Depends(session_factory)]
 MAX_ENTRIES = 500
 
 
-def _auditor(actor: Actor) -> None:
+def _auditor_only(actor: ActorDep) -> Actor:
+    """Runs before the query parameters are checked, so a refused role gets a 403 (and a logged refusal),
+    never a 422 that would show which parameters a route takes."""
     if actor.role not in AUDIT_ROLES:
         raise AccessDenied("role_not_allowed", "Only an Auditor reads the transparency log.", actor)
+    return actor
+
+
+AuditorDep = Annotated[Actor, Depends(_auditor_only)]
 
 
 def _head_for_size(s: Session, size: int) -> TreeHead:
@@ -76,8 +82,7 @@ def public_keys(request: Request) -> dict[str, Any]:
 
 
 @router.get("/tree-head")
-def tree_head(request: Request, actor: ActorDep, sf: SessionsDep) -> dict[str, Any]:
-    _auditor(actor)
+def tree_head(request: Request, actor: AuditorDep, sf: SessionsDep) -> dict[str, Any]:
     with sf() as s, s.begin():
         h = s.scalar(select(TreeHead).order_by(TreeHead.tree_size.desc()).limit(1))
         if h is None:
@@ -89,10 +94,9 @@ def tree_head(request: Request, actor: ActorDep, sf: SessionsDep) -> dict[str, A
 
 
 @router.get("/tree-heads")
-def tree_heads(request: Request, actor: ActorDep, sf: SessionsDep,
+def tree_heads(request: Request, actor: AuditorDep, sf: SessionsDep,
                limit: Annotated[int, Query(ge=1, le=500)] = 100,
                offset: Annotated[int, Query(ge=0, le=10_000_000)] = 0) -> dict[str, Any]:
-    _auditor(actor)
     with sf() as s, s.begin():
         rows = list(s.scalars(select(TreeHead).order_by(TreeHead.tree_size).offset(offset).limit(limit + 1)))
         _view(s, actor, request, "tree-heads", offset=offset)
@@ -100,10 +104,9 @@ def tree_heads(request: Request, actor: ActorDep, sf: SessionsDep,
 
 
 @router.get("/entries")
-def entries(request: Request, actor: ActorDep, sf: SessionsDep,
+def entries(request: Request, actor: AuditorDep, sf: SessionsDep,
             start: Annotated[int, Query(ge=0, le=10_000_000_000)] = 0,
             end: Annotated[int | None, Query(ge=0, le=10_000_000_000)] = None) -> dict[str, Any]:
-    _auditor(actor)
     end = start + 100 if end is None else end
     if end < start or end - start > MAX_ENTRIES:
         raise ApiError(422, "invalid_range", f"end must be at least start and at most {MAX_ENTRIES} entries apart.")
@@ -118,10 +121,9 @@ def entries(request: Request, actor: ActorDep, sf: SessionsDep,
 
 
 @router.get("/proof/inclusion")
-def inclusion(request: Request, actor: ActorDep, sf: SessionsDep,
+def inclusion(request: Request, actor: AuditorDep, sf: SessionsDep,
               index: Annotated[int, Query(ge=0, le=10_000_000_000)],
               size: Annotated[int | None, Query(ge=1, le=10_000_000_000)] = None) -> dict[str, Any]:
-    _auditor(actor)
     with sf() as s, s.begin():
         if size is None:
             latest = s.scalar(select(func.max(TreeHead.tree_size)))
@@ -142,10 +144,9 @@ def inclusion(request: Request, actor: ActorDep, sf: SessionsDep,
 
 
 @router.get("/proof/consistency")
-def consistency(request: Request, actor: ActorDep, sf: SessionsDep,
+def consistency(request: Request, actor: AuditorDep, sf: SessionsDep,
                 first: Annotated[int, Query(ge=1, le=10_000_000_000)],
                 second: Annotated[int, Query(ge=1, le=10_000_000_000)]) -> dict[str, Any]:
-    _auditor(actor)
     if first > second:
         raise ApiError(422, "invalid_sizes", "first must not be larger than second.")
     with sf() as s, s.begin():
@@ -158,9 +159,8 @@ def consistency(request: Request, actor: ActorDep, sf: SessionsDep,
 
 
 @router.get("/alerts")
-def alerts(request: Request, actor: ActorDep, sf: SessionsDep,
+def alerts(request: Request, actor: AuditorDep, sf: SessionsDep,
            limit: Annotated[int, Query(ge=1, le=500)] = 100) -> dict[str, Any]:
-    _auditor(actor)
     with sf() as s, s.begin():
         rows = list(s.scalars(select(LedgerAlert).order_by(LedgerAlert.id.desc()).limit(limit)))
         total = s.scalar(select(func.count()).select_from(LedgerAlert))
@@ -170,8 +170,7 @@ def alerts(request: Request, actor: ActorDep, sf: SessionsDep,
 
 
 @router.post("/check")
-def check(request: Request, actor: ActorDep, sf: SessionsDep) -> dict[str, Any]:
-    _auditor(actor)
+def check(request: Request, actor: AuditorDep, sf: SessionsDep) -> dict[str, Any]:
     res = run_check(sf, request.app.state.key_service)
     with sf() as s, s.begin():
         record(s, "ledger.checked", actor, client_ip=client_ip(request),

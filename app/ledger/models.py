@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, ForeignKey, Identity, Integer, String, Text
+from sqlalchemy import BigInteger, Boolean, Identity, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base, JSONType, UTCDateTime, utcnow
@@ -26,7 +26,9 @@ class LedgerLeaf(Base):
     __tablename__ = "ledger_leaves"
 
     leaf_index: Mapped[int] = mapped_column(BIGINT, primary_key=True, autoincrement=False)
-    custody_event_id: Mapped[int] = mapped_column(ForeignKey("custody_events.id"), unique=True)
+    # No foreign key on purpose: the log must not stop a deleted custody row from being noticed (the
+    # checker flags it) and must not depend on the table it watches.
+    custody_event_id: Mapped[int] = mapped_column(BIGINT, unique=True)
     leaf_data: Mapped[str] = mapped_column(Text)
     leaf_hash: Mapped[str] = mapped_column(String(64))
     signature: Mapped[str] = mapped_column(String(200))  # base64, over the entry message

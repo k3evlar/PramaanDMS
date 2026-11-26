@@ -37,7 +37,6 @@ def upgrade() -> None:
     sa.Column('key_version', sa.Integer(), nullable=False),
     sa.Column('late', sa.Boolean(), nullable=False),
     sa.Column('sequenced_at', UTCDateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['custody_event_id'], ['custody_events.id'], name=op.f('fk_ledger_leaves_custody_event_id_custody_events')),
     sa.PrimaryKeyConstraint('leaf_index', name=op.f('pk_ledger_leaves')),
     sa.UniqueConstraint('custody_event_id', name=op.f('uq_ledger_leaves_custody_event_id'))
     )
