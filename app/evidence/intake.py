@@ -36,6 +36,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from ..access.identity import UPLOAD_ROLES, Actor
 from ..cases.service import require_member
 from ..config import Settings
+from ..custody import holds
 from ..custody.events import record
 from ..errors import AccessDenied, ApiError
 from ..validation import InvalidText, clean_filename, clean_text
@@ -230,10 +231,14 @@ class IntakeService:
                 self._reject(actor, "document_not_found", client_ip, extra={"requested_document": str(document_id)})
                 raise ApiError(404, "document_not_found", "No such document.")
             case_id = doc.case_id
+            archived = holds.is_archived(s, document_id)
             latest = s.execute(select(DocumentVersion.version_no, DocumentVersion.sha256)
                                .where(DocumentVersion.document_id == document_id)
                                .order_by(DocumentVersion.version_no.desc()).limit(1)).one()
         self._access(actor, case_id, client_ip, document_id)
+        if archived:  # Phase 21: an archived document takes no new versions
+            self._reject(actor, "document_archived", client_ip, case_id=case_id, document_id=document_id)
+            raise ApiError(409, "document_archived", "This document is archived. It takes no new versions.")
         try:
             reason = clean_text(reason, field="reason", max_len=500)
         except InvalidText as e:
@@ -253,6 +258,8 @@ class IntakeService:
                                    .where(DocumentVersion.document_id == document_id))
                 if current != latest.version_no:
                     raise IntegrityError("concurrent version upload", None, Exception("version changed"))
+                if holds.is_archived(s, document_id):  # archived while the file was being stored
+                    raise ApiError(409, "document_archived", "This document is archived. It takes no new versions.")
                 v = self._rows(s, obj, document_id, version_no, media_type, pages, filename, actor, reason)
                 record(s, "document.version_added", actor, case_id=case_id, document_id=document_id,
                        version_id=v.id, reason=reason, client_ip=client_ip, details=_event_details(v, obj))

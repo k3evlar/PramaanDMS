@@ -96,6 +96,13 @@ ROWS: tuple[Row, ...] = (
         "Indices, event IDs and hashes only"),
     Row("POST", "/ledger/check", "role", frozenset({"AUDITOR"}), "Run the log checker now",
         "Read-only on the log; adds alerts and one custody event"),
+    # chain of custody, legal hold (Phase 21)
+    Row("GET", "/documents/{document_id}/custody", "role", READ | {"AUDITOR"}, "Custody timeline of a document",
+        "Members with a read role of the document's case, and Auditors (any case). Event metadata only, never "
+        "content. The read is a custody event. The route checks case membership itself"),
+    Row("POST", "/documents/{document_id}/legal-hold", "case", UPLOAD, "Place a legal hold",
+        "One person with a reason. Releasing needs /approvals (legal_hold.release); archive needs /approvals "
+        "(document.archive) and is refused while a hold is active"),
     # custody log (Phase 17)
     Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
         "IDs, hashes and metadata only, never content"),
@@ -110,7 +117,7 @@ ROWS: tuple[Row, ...] = (
         "SUPERVISOR and ADMIN need /approvals; not on own account"),
     # two-person approvals (Phase 17)
     Row("POST", "/approvals", "approval", frozenset({"ADMIN"}), "Ask for an account action",
-        "Account actions: an Admin asks. Case actions (from Phase 21): an IO or Supervisor of the case asks"),
+        "Account actions: an Admin asks. Case actions (release a legal hold, archive; Phase 21): an IO or Supervisor of the case asks"),
     Row("GET", "/approvals", "role", ALL, "List requests", "Only own requests and requests the user may decide"),
     Row("GET", "/approvals/{request_id}", "approval", frozenset({"SUPERVISOR", "ADMIN"}), "One request",
         "The person who asked, or someone who may decide it"),
@@ -131,6 +138,8 @@ FIELD_RULES: tuple[tuple[str, str], ...] = (
     ("Seals (signed intake record, signature, time-stamp)", "The same members as document metadata. The record holds "
      "IDs, the file's SHA-256, size, media type, uploader, upload time and storage location, never content. "
      "The public keys that check seals are public."),
+    ("Custody timeline of one document", "IO, Supervisor and Court Clerk members of the case, and Auditors. "
+     "Event metadata only: types, labels, user names, times, addresses, reasons, IDs, hashes. Never content."),
     ("Custody log entries", "Auditors only: IDs, hashes, sizes, event types, user names, times, addresses, reasons. "
      "Events never hold document content."),
     ("Transparency log (entries, tree heads, proofs, alerts)", "Auditors only. Entries hold the same fields as the "

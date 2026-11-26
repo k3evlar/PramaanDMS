@@ -80,6 +80,8 @@ def _send(world: dict[str, Any], row: Row, headers: dict[str, str]) -> Any:
             kw.update(files=[("files", ("copy.pdf", pdf, "application/pdf"))])
         elif row.path == "/cases/{case_id}/members":
             kw.update(json={"user_id": "clerk.b", "role": "CLERK"})
+        elif row.path == "/documents/{document_id}/legal-hold":
+            kw.update(json={"reason": "Court order received for this case"})
         elif row.path == "/cases":
             kw.update(json={"title": "Another case"})
         elif row.path == "/admin/users/{username}/role":

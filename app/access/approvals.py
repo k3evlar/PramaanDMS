@@ -115,6 +115,18 @@ def _rotate_key(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, c
     return result
 
 
+def _release_hold(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, ctx: Context) -> dict[str, Any]:
+    from ..custody import holds
+
+    return holds.release(s, req, actor, now)
+
+
+def _archive_document(s: Session, req: ApprovalRequest, actor: Actor, now: datetime, ctx: Context) -> dict[str, Any]:
+    from ..custody import holds
+
+    return holds.archive(s, req, actor, now)
+
+
 ADMIN_ONLY = frozenset({"ADMIN"})
 SUPERVISOR_OR_ADMIN = frozenset({"SUPERVISOR", "ADMIN"})
 CASE_REQUESTERS = frozenset({"IO", "SUPERVISOR"})
@@ -126,8 +138,8 @@ RULES: dict[str, Rule] = {r.action: r for r in (
          "Reset a password and second factor (lost password or phone)", "17", _reset_account),
     Rule("key.rotate", SYSTEM, ADMIN_ONLY, SUPERVISOR_OR_ADMIN,
          "Rotate a key: the key-encryption key (re-wraps every data key) or the seal signing key", "18", _rotate_key),
-    Rule("legal_hold.release", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Release a legal hold", "21"),
-    Rule("document.archive", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Archive a document", "21"),
+    Rule("legal_hold.release", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Release a legal hold", "21", _release_hold),
+    Rule("document.archive", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Archive a document", "21", _archive_document),
     Rule("export.bulk", CASE, CASE_REQUESTERS, CASE_APPROVERS, "Bulk export of a case",
          "not yet planned in BUILD_PLAN.md"),
 )}
@@ -191,6 +203,12 @@ def _check_target(s: Session, rule: Rule, actor: Actor, target: str, params: dic
         if case_id is None:
             raise ApiError(422, "invalid_request", "case_id is needed for this action.")
         require_member(s, actor, case_id, rule.request_roles)
+        from ..custody import holds  # Phase 21
+
+        if rule.action == "legal_hold.release":
+            holds.check_release_target(s, case_id, target)
+        elif rule.action == "document.archive":
+            holds.check_archive_target(s, case_id, target)
         return target, {}, case_id
     if rule.action == "key.rotate" and target not in ("pramaan-kek", "pramaan-seal", "pramaan-ledger"):
         raise ApiError(422, "invalid_request", "target must be pramaan-kek (the key-encryption key), "
@@ -223,9 +241,25 @@ def request(sf: sessionmaker[Session], actor: Actor, action: str, target: str, r
                               expires_at=now + timedelta(hours=hours))
         s.add(req)
         s.flush()
-        record(s, "approval.requested", actor, case_id=case_id, client_ip=ip, reason=reason,
+        record(s, "approval.requested", actor, case_id=case_id, document_id=_doc_of(s, action, target),
+               client_ip=ip, reason=reason,
                details={"approval": str(req.id), "action": action, "target": target, **clean})
         return request_out(req, now)
+
+
+def _doc_of(s: Session, action: str, target: str) -> uuid.UUID | None:
+    """The document a case request is about, so its steps show in that document's custody timeline."""
+    try:
+        if action == "document.archive":
+            return uuid.UUID(target)
+        if action == "legal_hold.release":
+            from ..custody.holds_models import LegalHold
+
+            hold = s.get(LegalHold, uuid.UUID(target))
+            return hold.document_id if hold else None
+    except ValueError:
+        return None
+    return None
 
 
 def _load(s: Session, request_id: uuid.UUID) -> ApprovalRequest:
@@ -269,7 +303,8 @@ def decide(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, appro
         if done != 1:
             raise ApiError(409, "not_pending", "This request was decided at the same time by someone else.")
         s.refresh(req)
-        record(s, "approval.approved" if approve else "approval.rejected", actor, case_id=req.case_id, client_ip=ip,
+        record(s, "approval.approved" if approve else "approval.rejected", actor, case_id=req.case_id,
+               document_id=_doc_of(s, req.action, req.target), client_ip=ip,
                reason=note or None, details={"approval": str(req.id), "action": req.action, "target": req.target,
                                              "requested_by": req.requested_by})
         out = request_out(req, now)
@@ -296,7 +331,8 @@ def cancel(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, no
                      .values(status=CANCELLED, sealed_secret=None)).rowcount != 1:
             raise ApiError(409, "not_open", "This request changed at the same time; reload it.")
         s.refresh(req)
-        record(s, "approval.cancelled", actor, case_id=req.case_id, client_ip=ip,
+        record(s, "approval.cancelled", actor, case_id=req.case_id, document_id=_doc_of(s, req.action, req.target),
+               client_ip=ip,
                details={"approval": str(req.id), "action": req.action, "target": req.target})
         return request_out(req, now)
 
@@ -322,7 +358,8 @@ def execute(sf: sessionmaker[Session], actor: Actor, request_id: uuid.UUID, *, n
             raise ApiError(409, "not_approved", "This request was already carried out.")
         result = rule.executor(s, req, actor, now, Context(server_secret, key_service))
         s.refresh(req)
-        record(s, "approval.executed", actor, case_id=req.case_id, client_ip=ip,
+        record(s, "approval.executed", actor, case_id=req.case_id, document_id=_doc_of(s, req.action, req.target),
+               client_ip=ip,
                details={"approval": str(req.id), "action": req.action, "target": req.target,
                         "approved_by": req.decided_by})
         return {"request": request_out(req, now), "result": result}

@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..access.identity import Actor, current_actor
+from ..custody.holds import DocStatus
 from ..deps import client_ip, object_store, session_factory
 from . import documents, pages
 from .intake import IntakeResult, IntakeService
@@ -59,6 +60,11 @@ class DocumentOut(BaseModel):
     created_by: str
     created_at: datetime
     versions: list[VersionOut]
+    legal_hold_active: bool = False
+    legal_hold_id: uuid.UUID | None = None
+    legal_hold_since: datetime | None = None
+    archived: bool = False
+    archived_at: datetime | None = None
 
 
 def _upload_out(r: IntakeResult) -> UploadOut:
@@ -73,9 +79,11 @@ def _version_out(v: DocumentVersion) -> VersionOut:
                       lock_mode=v.storage_object.lock_mode, retain_until=v.storage_object.retain_until)
 
 
-def _document_out(d: Document) -> DocumentOut:
+def _document_out(d: Document, st: DocStatus) -> DocumentOut:
     return DocumentOut(id=d.id, case_id=d.case_id, doc_type=d.doc_type, title=d.title, created_by=d.created_by,
-                       created_at=d.created_at, versions=[_version_out(v) for v in d.versions])
+                       created_at=d.created_at, versions=[_version_out(v) for v in d.versions],
+                       legal_hold_active=st.hold_active, legal_hold_id=st.hold_id, legal_hold_since=st.hold_since,
+                       archived=st.archived, archived_at=st.archived_at)
 
 
 def _service(request: Request, sf: sessionmaker[Session], store: ObjectStore) -> IntakeService:
@@ -102,12 +110,12 @@ def add_version(document_id: uuid.UUID, request: Request, actor: ActorDep, sf: S
 
 @router.get("/cases/{case_id}/documents")
 def list_documents(case_id: uuid.UUID, request: Request, actor: ActorDep, sf: SessionsDep) -> list[DocumentOut]:
-    return [_document_out(d) for d in documents.list_documents(sf, actor, case_id, client_ip(request))]
+    return [_document_out(d, st) for d, st in documents.list_documents(sf, actor, case_id, client_ip(request))]
 
 
 @router.get("/documents/{document_id}")
 def get_document(document_id: uuid.UUID, request: Request, actor: ActorDep, sf: SessionsDep) -> DocumentOut:
-    return _document_out(documents.get_document(sf, actor, document_id, client_ip(request)))
+    return _document_out(*documents.get_document(sf, actor, document_id, client_ip(request)))
 
 
 @router.get("/documents/{document_id}/versions/{version_no}/pages/{page_no}", response_class=Response,

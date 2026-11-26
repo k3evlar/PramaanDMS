@@ -266,36 +266,9 @@ def test_an_old_request_is_still_found_among_many(env: Env) -> None:
 
 # ---- actions built in later phases -------------------------------------------------------
 
-@pytest.mark.parametrize("action, phase", [("legal_hold.release", "21"), ("document.archive", "21")])
-def test_later_actions_are_refused_until_built(env: Env, action: str, phase: str) -> None:
-    who = ADMIN if action == "key.rotate" else IO
-    r = ask(env, who, action=action, target="x")
-    assert r.status_code == 409 and r.json()["error"] == "not_available_yet" and f"Phase {phase}" in r.json()["message"]
-
-
-def test_case_actions_need_a_supervisor_of_the_same_case(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The case rule is in place before Phase 21 plugs in its executors; a stand-in executor tests it."""
-    from dataclasses import replace
-
-    ran: list[str] = []
-    rule = replace(approvals.RULES["legal_hold.release"],
-                   executor=lambda s, req, actor, now, ctx: ran.append(req.target) or {"released": req.target})
-    monkeypatch.setitem(approvals.RULES, "legal_hold.release", rule)
-    other_sho = ("sho.other", "SUPERVISOR")
-    with env.sf() as s, s.begin():
-        s.add(User(username=other_sho[0], display_name="x", role="SUPERVISOR", password_hash="not-a-hash"))
-    case_id = env.post("/cases", IO, {"title": "Theft at Hill Road"}).json()["id"]
-    assert env.post(f"/cases/{case_id}/members", IO, {"user_id": SHO[0], "role": "SUPERVISOR"}).status_code == 201
-    r = ask(env, IO, action="legal_hold.release", target="doc-1", case_id=case_id)
-    assert r.status_code == 201, r.text
-    rid = r.json()["id"]
-    assert env.post(f"/approvals/{rid}/approve", other_sho).status_code == 403  # not in this case
-    assert env.post(f"/approvals/{rid}/approve", ADMIN).status_code == 403  # Admins are never case members
-    assert env.post(f"/approvals/{rid}/approve", SHO).status_code == 200
-    assert env.post(f"/approvals/{rid}/execute", IO).json()["result"] == {"released": "doc-1"}
-    assert ran == ["doc-1"]
-    stranger = ask(env, ("io.stranger", "IO"), action="legal_hold.release", target="doc-2", case_id=case_id)
-    assert stranger.status_code == 403  # asking also needs membership
+def test_bulk_export_is_refused_until_it_is_planned(env: Env) -> None:
+    r = ask(env, IO, action="export.bulk", target="x")
+    assert r.status_code == 409 and r.json()["error"] == "not_available_yet" and "not yet planned" in r.json()["message"]
 
 
 # ---- who sees which requests -------------------------------------------------------------

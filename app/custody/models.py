@@ -41,7 +41,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 19: an intake record was signed, its time-stamp stored, or a seal read
                "seal.created", "seal.timestamped", "seal.viewed",
                # Phase 20: an Auditor read the transparency log or ran its checker
-               "ledger.viewed", "ledger.checked")
+               "ledger.viewed", "ledger.checked",
+               # Phase 21: legal holds, archive, and a read of a document's custody timeline
+               "legal_hold.placed", "legal_hold.released", "document.archived", "document.custody_viewed")
 
 
 class CustodyEvent(Base):

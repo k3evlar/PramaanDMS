@@ -27,6 +27,7 @@ from .access.approvals_api import router as approvals_router
 from .auth.api import router as auth_router
 from .auth.csrf import csrf_guard
 from .cases.api import router as cases_router
+from .custody.api import doc_router as custody_doc_router
 from .custody.api import router as custody_router
 from .config import Settings, get_settings
 from .db import get_engine, make_session_factory, utcnow
@@ -162,6 +163,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(seal_router)  # Phase 19
     app.include_router(ledger_router)  # Phase 20: Auditors read the transparency log
     app.include_router(custody_router)  # Phase 17: Auditors read the custody log
+    app.include_router(custody_doc_router)  # Phase 21: custody timeline and legal hold of a document
     app.include_router(admin_router)  # Phase 17: Admins manage accounts, never evidence
     app.include_router(approvals_router)  # Phase 17: the two-person rule
 

@@ -15,14 +15,18 @@ from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from ..access.identity import AUDIT_ROLES, Actor, current_actor
+from ..access.identity import AUDIT_ROLES, READ_ROLES, UPLOAD_ROLES, Actor, current_actor
+from ..auth.api import now
 from ..deps import client_ip, session_factory
 from ..errors import AccessDenied
+from . import holds
 from .events import record
 from .models import CustodyEvent
+from .timeline import timeline
 
 router = APIRouter(prefix="/custody", tags=["custody"])
 ActorDep = Annotated[Actor, Depends(current_actor)]
@@ -69,3 +73,36 @@ def search_events(request: Request, actor: ActorDep, sf: SessionsDep,
         record(s, "custody.searched", actor, client_ip=client_ip(request),
                details={"filters": filters, "returned": min(len(rows), limit), "offset": offset})
         return {"events": [event_out(e) for e in rows[:limit]], "more": len(rows) > limit}
+
+
+# -- per-document routes (Phase 21) ------------------------------------------------------------
+doc_router = APIRouter(tags=["custody"])
+
+
+def _timeline_actor(actor: ActorDep) -> Actor:
+    if actor.role not in READ_ROLES | AUDIT_ROLES:
+        raise AccessDenied("role_not_allowed", "Your role cannot read a document's custody timeline.", actor)
+    return actor
+
+
+def _hold_actor(actor: ActorDep) -> Actor:
+    if actor.role not in UPLOAD_ROLES:
+        raise AccessDenied("role_not_allowed", "Only an IO or Supervisor of the case can place a legal hold.", actor)
+    return actor
+
+
+class HoldIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+@doc_router.get("/documents/{document_id}/custody")
+def document_custody(document_id: uuid.UUID, request: Request, actor: Annotated[Actor, Depends(_timeline_actor)],
+                     sf: SessionsDep, limit: Annotated[int, Query(ge=1, le=1000)] = 500,
+                     offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0) -> dict[str, Any]:
+    return timeline(sf, actor, document_id, limit=limit, offset=offset, ip=client_ip(request))
+
+
+@doc_router.post("/documents/{document_id}/legal-hold", status_code=201)
+def place_legal_hold(document_id: uuid.UUID, body: HoldIn, request: Request,
+                     actor: Annotated[Actor, Depends(_hold_actor)], sf: SessionsDep) -> dict[str, Any]:
+    return holds.place(sf, actor, document_id, body.reason, now=now(request), ip=client_ip(request))
