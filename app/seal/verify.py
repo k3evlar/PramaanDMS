@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from asn1crypto import cms
+from asn1crypto import tsp as _tsp  # noqa: F401 - importing it registers the tst_info content type
 from cryptography import x509
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes

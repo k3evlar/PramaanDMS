@@ -36,7 +36,7 @@ def upgrade() -> None:
     sa.Column('created_at', UTCDateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['document_version_id'], ['document_versions.id'], name=op.f('fk_seals_document_version_id_document_versions')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_seals')),
-    sa.UniqueConstraint('document_version_id', name='document_version')
+    sa.UniqueConstraint('document_version_id', name='seal_document_version')
     )
     op.create_index(op.f('ix_seals_record_sha256'), 'seals', ['record_sha256'], unique=False)
     op.create_table('seal_timestamps',

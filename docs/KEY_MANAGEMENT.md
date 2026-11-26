@@ -1,6 +1,6 @@
 # Key management
 
-Phase 18 deliverable. It describes:
+Phase 18 deliverable, extended in Phase 19 (seal signing key and the time-stamp authority). It describes:
 - how Pramaan DMS creates, stores, uses, rotates and logs its cryptographic keys;
 - what must be backed up;
 - what changes for a real deployment.
@@ -13,7 +13,8 @@ The policy is designed in line with NIST SP 800-57 Part 1 (key management recomm
 - **Every database row with document content is encrypted the same way.** These rows are OCR text, extracted fields and fingerprint records.
 - **Data keys are wrapped by one key-encryption key (KEK).** The KEK lives inside OpenBao and never leaves it.
 - **No key is in `.env`, in docker-compose.yml or in the code.** The exception is the OpenBao bootstrap folder, which is git-ignored.
-- **Rotating the KEK needs two people.**
+- **Rotating the KEK needs two people.** So does rotating the seal signing key.
+- **Every new document version is signed** with the OpenBao key `pramaan-seal` (Ed25519, not exportable) and time-stamped (section 10).
 - **Every key use is logged by OpenBao's audit log.** The app also keeps its own `key_usage` table for stored files: every wrap, unwrap, re-wrap and rotation. Key uses for encrypted database rows, and the reads of named secrets at start-up, are in OpenBao's audit log only.
 
 ## 2. Key hierarchy
@@ -23,6 +24,8 @@ OpenBao unseal key  (opens OpenBao's own master key at start)
   └── OpenBao master key  (protects everything OpenBao stores)
         ├── KEK "pramaan-kek"  (Transit, AES-256-GCM, not exportable)
         │     └── data keys: one per stored file and one per encrypted database row
+        ├── seal key "pramaan-seal"  (Transit, Ed25519, not exportable)
+        │     └── signs the intake record of every document version
         └── named secrets (KV store "pramaan-kv"): auth_secret, field_hmac, record_signing
 ```
 
@@ -33,10 +36,13 @@ OpenBao unseal key  (opens OpenBao's own master key at start)
 | OpenBao unseal key | Shamir split, 1 share (dev) | `docker/secrets/openbao/bootstrap/unseal.key` (git-ignored) | `openbao-init` only | Opens OpenBao's master key at every start | Rekey with `bao operator rekey` (manual) |
 | OpenBao root token | OpenBao token | `docker/secrets/openbao/bootstrap/root.token` (git-ignored) | `openbao-init` only | Setup: engines, policies, tokens | Production: revoke after setup (section 7) |
 | KEK `pramaan-kek` | AES-256-GCM (Transit `aes256-gcm96`), not exportable | Inside OpenBao | API (wrap, unwrap, re-wrap, rotate), worker (wrap, unwrap) | Every data key | Two-person `key.rotate` request (section 5) |
+| Seal key `pramaan-seal` | Ed25519 (Transit `ed25519`), not exportable | Inside OpenBao | API only (sign, read public keys, rotate). The worker has no access | Signatures on intake records (Phase 19) | Two-person `key.rotate` request with target `pramaan-seal`. A new version signs new seals; old versions stay, so old seals still verify |
+| TSA key and certificate (local test TSA) | RSA 2048 leaf, RSA 3072 self-signed root, SHA-256 | `docker/secrets/tsa/server/` (git-ignored), mounted read-only into the `tsa` container only | The `tsa` container | Time-stamp tokens of the local test TSA. **Not a trusted authority** | Run `tools/setup_env.py --force` (new keys; new tokens only, old tokens keep verifying against the old certificate, so keep it) |
+| TSA certificates (no key) | X.509 | `docker/secrets/tsa/public/` (git-ignored, no secret) | API, worker, and anyone who checks a token | Checking time-stamp tokens | Replaced with the TSA key |
 | Data keys | AES-256-GCM, 256-bit, random per object or row | Only wrapped: `object_keys` table and the object's header, or inside the encrypted row | API and worker, in memory only | One stored file or one database row | Re-wrapped (not changed) when the KEK rotates |
 | `auth_secret` | Key derived with SHA-256, AES-256-GCM | OpenBao KV | API | Users' stored TOTP secrets, sealed reset halves | Manual; changing it means every user sets up the authenticator app again |
 | `field_hmac` | HMAC-SHA-256 | OpenBao KV | Worker | Field fingerprints (Phase 7); its key id (`hk1:...`) is stored with each verdict | Manual; old fingerprints stop matching, so originals would be re-read |
-| `record_signing` | Ed25519 key derived from it | OpenBao KV | Worker | Signed fingerprint records v2 (Phase 15) | Manual for now; versioned signing keys come with sealing (Phase 19) |
+| `record_signing` | Ed25519 key derived from it | OpenBao KV | Worker | Signed fingerprint records v2 (Phase 15) | Manual for now. Kind F and kind LH2 fingerprint records are both signed with it (Phase 19) |
 | Model registry key | Ed25519 | Private key offline in `data/keys/` (git-ignored); public key in the repo | The ML owner, offline | The signed model registry (Phase 15) | New key pair and a re-signed registry (`ml/registry/sign.py`) |
 | API and worker tokens | OpenBao periodic tokens, 32-day period | `docker/secrets/openbao/api/` and `.../worker/` (git-ignored), each mounted only by its own service | The API and the worker | Access to OpenBao under a least-privilege policy | Renewed by `openbao-init` at every start; reissued if lost |
 
@@ -78,6 +84,8 @@ Database rows with document content use the same envelope, stored inside the JSO
 4. Old KEK versions are kept for decryption only. Files are not rewritten, because they are write-once.
 
 **Retiring an old KEK version** (OpenBao's `min_decryption_version`): only after every file's data key has been re-wrapped, which the rotation does. Database rows with content keep the KEK version they were written with, because a rotation does not re-wrap them. Retiring a version still used by such rows would make them unreadable, so in this version **old KEK versions are not retired**. Re-encrypting those rows is listed as future work.
+
+**The seal key (Phase 19):** the same two-person request with target `pramaan-seal`. OpenBao makes a new key version; new seals use it. Nothing is re-signed. Each seal names the key version that signed it, and `GET /seal/public-keys` lists every version, so old seals still verify. Old versions of the seal key are never retired.
 
 **Named secrets:** rotation is manual and has side effects (see the inventory).
 
@@ -139,3 +147,21 @@ In this project the dev data was reset instead (owner decision, D148), so the st
 | Rotation with no data loss (old version then retired for files) | `tests/app/test_crypto_rotate_migrate.py`; real stack |
 | Token limits (worker cannot rotate or read the sign-in secret; API cannot read the field key) | Real OpenBao 2.7.1 (`PROGRESS.md`, Phase 18) |
 | No keys in `.env` or compose | `tests/infra/test_compose.py`, `tests/infra/test_setup_env.py`; gitleaks in CI |
+| Seals: valid seal verifies, one changed byte fails, token verifies against the TSA certificate, key rotation keeps old seals valid | `tests/app/test_seal.py`; real stack (`PROGRESS.md`, Phase 19) |
+| Seal key is not exportable; the worker cannot sign, read or rotate it | Real OpenBao 2.7.1 (`PROGRESS.md`, Phase 19) |
+
+## 10. Seals and the time-stamp authority
+
+**What is signed.** At upload, the API builds one record per document version: document, version and case IDs, version number, the SHA-256 of the file, size, media type, uploader, upload time and the storage bucket, key and version. It holds no document content. The record is written as canonical JSON (sorted keys, no spaces, UTF-8) and signed through OpenBao Transit (`transit/sign/pramaan-seal`). The record, its SHA-256, the signature and the key version go into the append-only `seals` table in the same database transaction as the upload. If signing fails, the upload fails.
+
+**Checking offline.** Anyone with the public key can check a seal. `GET /seal/public-keys` (no sign-in) lists the public key of every key version and the TSA certificate. `python tools/verify_seal.py` needs no server and no database: it checks the signature over the canonical record and, when given a token and a certificate, the time-stamp.
+
+**Time-stamp.** The worker asks the TSA for an RFC 3161 token over the SHA-256 of the canonical record, checks the reply against the TSA certificate, and only then stores it (`seal_timestamps`). While the TSA is down the seal shows "timestamp pending" and the task retries (5 seconds, doubling, at most 5 minutes apart, about 5 hours in all). `python -m app.seal.requeue` queues any seal that is still pending.
+
+**The default TSA is a local test TSA and not a trusted authority.** The back-end network has no internet (D73), so the stack runs its own small TSA (container `tsa`, OpenSSL does the cryptography). Its time-stamps show that a record existed at the time that container's clock gave. They do not come from an independent authority. Every place that shows one says "local test TSA, not a trusted authority". For a public TSA, use `docker/compose.freetsa.yml` (only the worker gets the internet). TODO: verify the FreeTSA address and certificates before relying on it.
+
+**Key use is logged.** Each signing writes a `seal.created` custody event and a `key_usage` row (operation `sign`); OpenBao's audit log records the call. The two-person rotation writes `key.rotated`.
+
+**Backup.** The OpenBao volume (`baodata`) holds `pramaan-seal`. Losing it makes new signing impossible, and old seals could no longer be checked unless the public keys were saved. Save the output of `GET /seal/public-keys` with each backup. The TSA key folder (`docker/secrets/tsa/`) is not needed to check old tokens, only the certificates are. Keep the certificates.
+
+**Not covered.** The record proves what the system recorded at intake. It does not prove the file was original before upload. A local test TSA does not give independent proof of time.

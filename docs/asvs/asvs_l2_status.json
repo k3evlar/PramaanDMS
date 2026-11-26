@@ -431,9 +431,10 @@
       "note": "No user-supplied Markdown, CSS, XSL or template content."
     },
     "V1.3.6": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "19",
-      "note": "The server only connects to the configured TSA and tree head export target; it never fetches a user-supplied URL (REQUIREMENTS.md 4.7)."
+      "ref": "docs/KEY_MANAGEMENT.md#10.",
+      "note": "The only outbound call is to the configured TSA address (a setting, never user input); a user-supplied URL is never fetched."
     },
     "V1.3.7": {
       "status": "Planned",
@@ -526,9 +527,10 @@
       "note": "The QR payload has no validity time span: a QR-sealed copy stays verifiable, and revocation is checked against the record status at verify time."
     },
     "V9.2.4": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "19",
-      "note": "A separate signing key per purpose (intake seals, fingerprint records, QR payloads, tree heads, reports)."
+      "ref": "docs/KEY_MANAGEMENT.md#10.",
+      "note": "Intake seals are signed with their own key (pramaan-seal), apart from the fingerprint record key (record_signing). Each later signature purpose gets its own key in its phase."
     },
     "V11.4.2": {
       "status": "Done",
@@ -620,9 +622,10 @@
       "note": "Response models return only required fields; the public page returns one message only."
     },
     "V15.3.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "19",
-      "note": "Outbound clients (TSA, export) do not follow redirects."
+      "ref": "docs/KEY_MANAGEMENT.md#10.",
+      "note": "The TSA client does not follow redirects; a redirect answer fails the attempt (tests/app/test_seal.py)."
     },
     "V15.3.4": {
       "status": "Planned",
@@ -682,9 +685,10 @@
       "note": "Full log shipping to a separate system is out of demo scope. Signed tree heads are exported outside the system every day, so any change to logged history is detected (threats T18, T19)."
     },
     "V16.5.2": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "19",
-      "note": "If the TSA is down, intake continues and records are marked time-stamp pending."
+      "ref": "docs/KEY_MANAGEMENT.md#10.",
+      "note": "If the TSA is down, intake continues, the seal shows timestamp pending and the worker retries with backoff."
     },
     "V16.5.3": {
       "status": "Planned",
@@ -1153,6 +1157,12 @@
       "status": "Planned",
       "phase": "21",
       "note": "Encryption at rest, integrity checks and key-use logging are done (Phase 18, KEY_MANAGEMENT.md). Retention, legal hold and archive controls for sensitive data come with Phase 21."
+    },
+    "V11.6.1": {
+      "status": "Done",
+      "phase": "19",
+      "ref": "docs/KEY_MANAGEMENT.md#10.",
+      "note": "Signatures are Ed25519 from the cryptography library and OpenBao Transit; time-stamp tokens use RSA with SHA-256 from OpenSSL. No home-made algorithm."
     }
   }
 }

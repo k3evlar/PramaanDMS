@@ -163,6 +163,28 @@ def test_the_tsa_refuses_junk_and_the_reply_parser_refuses_a_bad_status(tsa: dic
         token_from_reply(good, nonce + 1)  # a reply for another request (nonce)
 
 
+def test_the_tsa_client_does_not_follow_redirects_and_refuses_odd_answers(monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+
+    from app.seal.tsa import request_token
+
+    seen: list[str] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(str(req.url))
+        if req.url.path == "/tsr":
+            return httpx.Response(302, headers={"Location": "http://elsewhere.invalid/x"})
+        return httpx.Response(200, content=b"not a reply")
+
+    real = httpx.Client
+    monkeypatch.setattr(httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    with pytest.raises(TsaError, match="302"):
+        request_token("http://tsa.invalid/tsr", "ab" * 32)
+    assert seen == ["http://tsa.invalid/tsr"]  # the redirect target was never contacted
+    with pytest.raises(TsaError, match="could not be read"):
+        request_token("http://tsa.invalid/ok", "ab" * 32)
+
+
 # ---- intake, endpoint, worker --------------------------------------------------------------
 
 @pytest.fixture
@@ -449,6 +471,29 @@ def test_the_offline_tool_passes_a_good_seal_and_fails_a_changed_one(world: dict
                      "--tsa-cert", str(tmp_path / "tsa.pem")]) == 1
     assert "different record" in capsys.readouterr().out
     assert tool.run(["--seal", str(tmp_path / "nothing.json"), "--public-key", str(tmp_path / "key.pem")]) == 1
+
+
+def test_the_offline_tool_works_as_a_fresh_program(world: dict[str, Any], tmp_path: Path) -> None:
+    """Run as its own process, with nothing else imported (a missing import once hid here)."""
+    import subprocess
+    import sys
+
+    api: Api = world["api"]
+    up = upload(world)
+    stamp(world, api.seal_queued[0])
+    seal = seal_of(world, up["document_id"])
+    keys = api.client.get("/seal/public-keys").json()
+    (tmp_path / "seal.json").write_text(json.dumps(seal), encoding="utf-8")
+    (tmp_path / "key.pem").write_text(keys["seal_key"]["versions"][0]["public_key_pem"], encoding="utf-8")
+    (tmp_path / "tsa.pem").write_text(keys["tsa"]["certificate_pem"], encoding="utf-8")
+    cmd = [sys.executable, "-I", str(ROOT / "tools" / "verify_seal.py"), "--seal", str(tmp_path / "seal.json"),
+           "--public-key", str(tmp_path / "key.pem"), "--tsa-cert", str(tmp_path / "tsa.pem")]
+    good = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+    assert good.returncode == 0 and good.stdout.strip().endswith("OK"), good.stdout + good.stderr
+    bad_seal = {**seal, "record": {**seal["record"], "uploader": "io.b"}}
+    (tmp_path / "bad.json").write_text(json.dumps(bad_seal), encoding="utf-8")
+    bad = subprocess.run([*cmd[:4], str(tmp_path / "bad.json"), *cmd[5:]], capture_output=True, text=True, cwd=ROOT)
+    assert bad.returncode == 1 and "FAILED" in bad.stdout
 
 
 # ---- rotation, fingerprints ----------------------------------------------------------------

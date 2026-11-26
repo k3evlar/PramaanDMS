@@ -49,14 +49,16 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 - [ ] [T] Back up the OpenBao volume `pramaan_baodata` and `docker/secrets/openbao/bootstrap/unseal.key`, apart from each other and off the laptop
 - [ ] [T] Second team member's review (an independent AI review was done and its findings fixed)
 
-### Phase 19: Sealing [C]
+### Phase 19: Sealing: **done 2026-11-26** (PROGRESS.md)
 
-- [ ] [Decide] Trusted timestamps. The back-end network has no internet (D73). Recommended: a local TSA, clearly labelled "local", by default; FreeTSA through a narrow egress route when online (D64)
-- [ ] Ed25519 signature on every intake record and every fingerprint record
-- [ ] RFC 3161 timestamp at intake; retry queue and "timestamp pending" when the TSA is down
-- [ ] Verify functions for signatures and timestamp tokens
-- [ ] Exit: every new document has a signed intake record and a timestamp token
-- [ ] Exit: a tampered seal is caught in tests
+- [x] Decided: a local test TSA, clearly labelled, by default; FreeTSA only through an optional overlay (D64, D73, D152)
+- [x] Ed25519 signature on every intake record (OpenBao key `pramaan-seal`) and on every fingerprint record
+- [x] RFC 3161 timestamp at intake; retry queue and "timestamp pending" when the TSA is down
+- [x] Verify functions for signatures and timestamp tokens; offline tool `tools/verify_seal.py`
+- [x] Exit: every new document has a signed intake record and a timestamp token
+- [x] Exit: a tampered seal is caught in tests
+- [ ] [T] Back up `GET /seal/public-keys` output with each backup (needed to check old seals if the OpenBao volume is lost)
+- [ ] [T] If a public TSA is wanted for the demo: download its certificates and check them, then use `docker/compose.freetsa.yml` (TODO: verify)
 
 ### Phase 20: Transparency log [C]
 

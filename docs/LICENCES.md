@@ -69,8 +69,10 @@ The page is listed in the Source column. Nothing is taken from memory. Rows mark
 | argon2-cffi 25.1.0 | MIT | yes | Argon2id password hashing. In `requirements.txt` from Phase 16, with argon2-cffi-bindings 26.1.0 (MIT) | Chosen | https://github.com/hynek/argon2-cffi/blob/main/LICENSE |
 | pyotp 2.10.0 | MIT | yes | TOTP second factor (Phase 16) | Chosen | https://raw.githubusercontent.com/pyauth/pyotp/main/LICENSE |
 | SecLists `Passwords/Common-Credentials/10k-most-common.txt` | MIT | yes | Offline list of common passwords that new passwords are checked against (Phase 16, `app/auth/common_passwords.txt`, fetched 2026-11-12, SHA-256 starts 68782d6a) | Chosen | https://github.com/danielmiessler/SecLists/blob/master/LICENSE |
-| rfc3161ng | MIT | yes | RFC 3161 time-stamp client | Chosen | https://raw.githubusercontent.com/trbs/rfc3161ng/master/LICENSE |
-| FreeTSA service | No licence or terms published | unclear | Public TSA for the demo only; URL is configuration (D64) | Chosen (demo only) | https://freetsa.org/index_en.php |
+| rfc3161ng | MIT | yes | RFC 3161 time-stamp client | Rejected: needs pyasn1, pyasn1-modules, python-dateutil and requests, and the API image has none of them; asn1crypto alone is enough (D151) | https://raw.githubusercontent.com/trbs/rfc3161ng/master/LICENSE |
+| asn1crypto 1.5.1 | MIT | yes | Reads and builds the DER of RFC 3161 requests, replies and tokens (`app/seal/`, Phase 19). No dependencies. The signature checks are done by `cryptography` | Chosen | https://github.com/wbond/asn1crypto/blob/master/LICENSE |
+| OpenSSL (`openssl ts`, in the python:3.12-slim image) | Apache-2.0 | yes | Makes the time-stamp replies in the local test TSA container (`docker/tsa/`, Phase 19); no code of ours implements the CMS signing | Chosen | https://github.com/openssl/openssl/blob/master/LICENSE.txt |
+| FreeTSA service | No licence or terms published | unclear | Optional public TSA through `docker/compose.freetsa.yml`, off by default; URL is configuration (D64, Phase 19). Not tried in Phase 19 | Chosen (demo only, off by default) | https://freetsa.org/index_en.php |
 
 ## 3. OCR, ML and images
 

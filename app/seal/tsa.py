@@ -61,17 +61,19 @@ def token_from_reply(reply: bytes, nonce: int | None = None) -> bytes:
 
 
 def request_token(url: str, record_sha256_hex: str, *, timeout: float = 10.0, client: Any = None) -> bytes:
+    """Ask the configured TSA (never a URL from a user) for a token. Redirects are not followed
+    (ASVS V15.3.2): a redirect answer is a failure."""
     import httpx
 
     query, nonce = build_query(record_sha256_hex)
+    http = client or httpx.Client(timeout=timeout, follow_redirects=False)
     try:
-        if client is not None:
-            r = client.post(url, content=query, headers={"Content-Type": "application/timestamp-query"})
-        else:
-            r = httpx.post(url, content=query, headers={"Content-Type": "application/timestamp-query"},
-                           timeout=timeout)
+        r = http.post(url, content=query, headers={"Content-Type": "application/timestamp-query"})
     except httpx.HTTPError as e:
         raise TsaError("the TSA could not be reached") from e
+    finally:
+        if client is None:
+            http.close()
     if r.status_code != 200:
         raise TsaError(f"the TSA answered {r.status_code}")
     return token_from_reply(r.content, nonce)

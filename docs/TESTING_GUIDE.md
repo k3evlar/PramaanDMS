@@ -303,6 +303,37 @@ and check that every case is refused.
 - `pytest tests/app/test_crypto.py tests/app/test_crypto_dbfield.py tests/app/test_crypto_rotate_migrate.py tests/app/test_bao_bootstrap.py -q`
 - Background: `docs/KEY_MANAGEMENT.md`.
 
+## 11c. Seals and time-stamps (Phase 19)
+
+**What it does:**
+- Every new document version gets a signed intake record: IDs, the file's SHA-256, size, uploader, time and storage place. No document content.
+- The signature is made by a key inside OpenBao. Anyone with the public key can check it offline.
+- The worker also gets a time-stamp token (RFC 3161). The default time-stamp service is a **local test TSA, not a trusted authority**. It is a demo stand-in because the back end has no internet.
+- If the time-stamp service is down, the upload still works and the seal shows "Timestamp pending".
+
+**Try it:**
+1. **A new upload is sealed.** Sign in as USR-IO-4491, upload FIR-0038.pdf into a case, open the document. ✅ A "Seal" box shows "Sealed", "Signature checked: OK (Ed25519, key version N)" and, after a few seconds, the time-stamp time and "local test TSA, not a trusted authority".
+2. **An older document says so.** Open a document uploaded before Phase 19. ✅ It shows "Not sealed (stored before sealing existed)".
+3. **Check a seal offline.** In the browser console (section 10), run `api('/documents/<id>/versions/1/seal')` and copy the answer into a file `seal.json`. Open `http://127.0.0.1:8080/api/seal/public-keys` (no sign-in needed) and save `seal_key.versions[0].public_key_pem` as `key.pem`, and the two TSA certificates as `tsa.pem` and `ca.pem`. Then in PowerShell:
+   ```
+   .venv\Scripts\python tools\verify_seal.py --seal seal.json --public-key key.pem --tsa-cert tsa.pem --root-cert ca.pem
+   ```
+   ✅ It prints `signature OK`, `time-stamp OK` and `OK`. Now change one number in `record` inside `seal.json` and run it again. ✅ It prints `FAILED: the signature does not match the record`.
+4. **The time-stamp service can be down.** Run `docker compose stop tsa`, upload another document. ✅ The upload works and the Seal box says "Timestamp pending". Run `docker compose start tsa`. ✅ Within a minute the box shows the time-stamp (the page asks again every 5 seconds).
+5. **Seals are append-only.** Run:
+   ```
+   docker compose exec -T postgres psql -U pramaan_admin -d pramaan -c "set search_path=pramaan; set role pramaan_app; update seals set key_version = 9"
+   ```
+   ✅ `permission denied for table seals`.
+6. **Rotating the seal key needs two people.** As in section 11b, with target `pramaan-seal`. ✅ The result shows the new key version. Old seals still show "Signature checked: OK"; a new upload uses the new version.
+7. **Who can look.** ✅ An Auditor and an Admin get 403 on the seal endpoint; a Court Clerk who is a member of the case can read it; without a session it is 401.
+
+**Queue a stuck seal again:** `docker compose exec api python -m app.seal.requeue`.
+
+**Automated tests:**
+- `pytest tests/app/test_seal.py -q` (needs the `openssl` program on the PATH; Git for Windows has one)
+- Background: `docs/KEY_MANAGEMENT.md` section 10.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:

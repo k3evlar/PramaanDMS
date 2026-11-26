@@ -22,7 +22,7 @@ STAMPED, FAILED = "stamped", "failed"
 
 class Seal(Base):
     __tablename__ = "seals"
-    __table_args__ = (UniqueConstraint("document_version_id", name="document_version"),)
+    __table_args__ = (UniqueConstraint("document_version_id", name="seal_document_version"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     document_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document_versions.id"))

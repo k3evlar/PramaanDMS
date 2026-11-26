@@ -142,6 +142,9 @@ Updated at the end of each security phase (BUILD_PLAN.md quality gate). A row is
 
 | Threat | Phase | Status | Proof |
 |---|---|---|---|
+| T10 Someone swaps a stored file | 19 | Partly | Every new version has an Ed25519-signed intake record with the file's SHA-256; the seal endpoint rechecks the signature and that the record matches the stored version; one changed byte fails (`tests/app/test_seal.py`, real stack). The scheduled integrity re-check of stored files is not built yet |
+| T47 A document is backdated | 19 | Partly | Each seal gets an RFC 3161 token over the record hash, checked against the TSA certificate. **The default TSA is a local test TSA, not a trusted authority**: it shows when that container's clock said the record existed, not independent proof of time. Backdating rules come in Phase 25 |
+| T52 The TSA is unreachable | 19 | Mitigated | Real stack with the `tsa` container stopped: the upload succeeded, the seal showed "timestamp pending" (3 attempts in 25 seconds), and it was stamped after the TSA started again (PROGRESS.md, Phase 19); `tests/app/test_seal.py` |
 | T11 Stolen disk or bucket copy | 18 | Mitigated | Raw objects read on the real stack: 3 of 3 originals and copies and 2 of 2 page images encrypted, none readable (PROGRESS.md, Phase 18); `tests/app/test_crypto.py` |
 | T15 Database dump exposes document data | 18 | Mitigated | Real-stack dump: no place name from the uploaded FIR in any table, 5 content rows encrypted; `tests/app/test_crypto_dbfield.py` (D147) |
 | T23 Tree-head signing key misuse | 18, 20 | Partly: key storage done | Signing keys live in OpenBao and rotation needs two people; the tree-head key itself comes with the transparency log (Phase 20) |
