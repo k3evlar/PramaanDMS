@@ -1066,7 +1066,7 @@ Exit criteria:
 
 Card tests: valid seal verifies (`test_a_valid_signature_verifies_and_one_changed_byte_fails`); one changed byte fails (also `test_every_byte_of_the_canonical_record_is_covered`); a token verifies against the TSA certificate (`test_a_token_verifies_against_the_tsa_certificate`).
 
-TEST_RESULTS_PLACEHOLDER
+Test results (2026-11-26): 1,528 passed, 21 skipped (Docker and model-file tests skip where those are absent); 35 more than after Phase 18 (1,493), 23 of them in the new `tests/app/test_seal.py` and the rest in the compose, access matrix, bootstrap and migration tests; frontend 86 of 86 (4 new); all 9 CI steps pass (tests, ASVS check, frontend tests and build, Bandit, Semgrep, pip-audit, npm audit, gitleaks).
 
 ASVS: V1.3.6, V9.2.4, V11.6.1, V15.3.2 and V16.5.2 are Done (the 5 items planned for Phase 19). Checklist total: Done 107, Planned 74, Not applicable 69, Accepted gap 3. Threat rows T10 and T47 partly, T52 mitigated (THREAT_MODEL.md section 7).
 
