@@ -1193,7 +1193,7 @@ Exit criteria: custody view complete for every action type: met (label test over
 
 Earlier-phase changes: `document.archive` and `legal_hold.release` now have executors (the old "not available yet" tests and the stand-in executor test were replaced by real-flow tests; `export.bulk` is still refused). Approval events for these actions now carry the document id. `app/evidence/documents.py` and `api.py` return hold and archive status. `add_version` refuses an archived document.
 
-Test results (2026-11-27): see the totals line below, filled in from the final CI run.
+Test results (2026-11-27): 1,675 backend tests collected (34 more than after Phase 20: 1,641) and the CI pytest step passed (the per-test pass and skip counts were not printed by the CI summary; Phase 20 had 21 skipped); frontend 90 of 90 (4 new); all 9 CI steps pass (pytest, asvs-checklist, frontend-tests, frontend-build, bandit, semgrep, pip-audit, npm-audit, gitleaks).
 
 ASVS: V1.2.9, V2.2.3 and V14.2.4 are Done; V5.4 moves to Phase 22 (no download route exists yet). Checklist total: Done 114, Planned 67, Not applicable 69, Accepted gap 3. Threat rows T45 (partly) and T17 (partly) in THREAT_MODEL.md section 7.
 
