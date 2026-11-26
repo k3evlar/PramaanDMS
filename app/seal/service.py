@@ -84,6 +84,36 @@ def read_tsa_certs(settings: Settings) -> tuple[bytes | None, bytes | None]:
     return read("tsa.pem"), read("ca.pem")
 
 
+def _cert_sha256(pem: bytes) -> str | None:
+    try:
+        return hashlib.sha256(_der(pem)).hexdigest()
+    except ValueError:
+        return None
+
+
+def find_tsa_certs(settings: Settings, tsa_cert_sha256: str) -> tuple[bytes, bytes | None] | None:
+    """The TSA certificate (and its root) whose SHA-256 is `tsa_cert_sha256`: the current one, or an old one
+    kept in `known/` (named by hash, with the root as `<hash>.root.pem`; tools/setup_env.py keeps them when it
+    makes a new TSA). None when no known certificate matches: a token must be checked with the certificate
+    that signed it, not with whichever one is current (M4 review fix)."""
+    if not settings.tsa_cert_dir:
+        return None
+    base = Path(settings.tsa_cert_dir)
+    tsa_pem, root_pem = read_tsa_certs(settings)
+    if tsa_pem is not None and _cert_sha256(tsa_pem) == tsa_cert_sha256:
+        return tsa_pem, root_pem
+    known = base / "known"
+    if known.is_dir():
+        for p in sorted(known.glob("*.pem")):
+            if p.name.endswith(".root.pem") or not p.is_file():
+                continue
+            pem = p.read_bytes()
+            if _cert_sha256(pem) == tsa_cert_sha256:
+                root = known / f"{p.stem}.root.pem"
+                return pem, root.read_bytes() if root.is_file() else None
+    return None
+
+
 # -- worker side --------------------------------------------------------------------------------
 
 class TsaUnavailable(Exception):
@@ -194,9 +224,11 @@ def describe_seal(s: Session, ks: KeyService | None, settings: Settings, v: Docu
     if ok:
         so = s.get(StorageObject, v.storage_object_id)
         r = seal.record
+        stored = r.get("storage", {})
         same = (r.get("sha256") == v.sha256 and r.get("size_bytes") == v.size_bytes
                 and r.get("version_id") == str(v.id) and r.get("document_id") == str(v.document_id)
-                and so is not None and r.get("storage", {}).get("object_key") == so.object_key)
+                and so is not None and stored.get("object_key") == so.object_key
+                and stored.get("bucket") == so.bucket and stored.get("version_id") == so.version_id)
         if not same:
             ok, reasons = False, ["the signed record does not match the stored version"]
     out["signature_check"] = {"ok": ok, "reasons": reasons}
@@ -210,18 +242,28 @@ def describe_seal(s: Session, ks: KeyService | None, settings: Settings, v: Docu
             select(func.count()).select_from(SealTimestamp).where(SealTimestamp.seal_id == seal.id)),
             "last_error": last.error if last else None}
         return out
-    tsa_pem, root_pem = read_tsa_certs(settings)
-    check: TokenCheck
-    if tsa_pem is None or stamped.token is None:
-        check = TokenCheck(False, ["the TSA certificate is not available to the API"])
+    # The certificate that signed the token, chosen by the hash stored with it (the current one only for rows
+    # that have no hash). If it is not known, say so: that is not the same as a token that failed its check.
+    found: tuple[bytes, bytes | None] | None
+    if stamped.tsa_cert_sha256:
+        found = find_tsa_certs(settings, stamped.tsa_cert_sha256)
     else:
-        check = verify_token(base64.b64decode(stamped.token), seal.record_sha256, tsa_cert_pem=tsa_pem,
-                             root_pem=root_pem)
+        current, current_root = read_tsa_certs(settings)
+        found = (current, current_root) if current is not None else None
+    check: TokenCheck
+    available = found is not None and stamped.token is not None
+    if not available:
+        check = TokenCheck(False, ["TSA certificate not available: the certificate that signed this time-stamp "
+                                   "is not among the certificates this system knows, so it was not checked"])
+    else:
+        assert found is not None and stamped.token is not None
+        check = verify_token(base64.b64decode(stamped.token), seal.record_sha256, tsa_cert_pem=found[0],
+                             root_pem=found[1])
     out["timestamp"] = {"status": "stamped", "gen_time": check.gen_time or stamped.gen_time, "tsa": stamped.tsa_name,
                         "tsa_certificate_sha256": stamped.tsa_cert_sha256, "token": stamped.token,
-                        "check": {"ok": check.ok, "reasons": check.reasons}}
+                        "check": {"ok": check.ok, "reasons": check.reasons, "certificate_available": available}}
     return out
 
 
-__all__ = ["Sealer", "SealError", "stamp_seal", "TsaUnavailable", "describe_seal", "public_keys_view",
+__all__ = ["Sealer", "SealError", "stamp_seal", "TsaUnavailable", "describe_seal", "public_keys_view", "find_tsa_certs",
            "pending_seal_ids"]

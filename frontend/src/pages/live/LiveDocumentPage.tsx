@@ -208,6 +208,8 @@ const SealStatus: React.FC<{ documentId: string; versionNo: number }> = ({ docum
                   Time-stamped <time dateTime={s.timestamp.gen_time} className="font-mono text-code-md">{formatDateTimeIST(s.timestamp.gen_time)}</time> by{' '}
                   <span>{s.timestamp.tsa}</span>.
                 </>
+              ) : s.timestamp.check.certificate_available === false ? (
+                <span>Time-stamp not checked: TSA certificate not available. {s.timestamp.check.reasons.join('; ')}</span>
               ) : (
                 <span role="alert" className="text-altered-text">Time-stamp check failed: {s.timestamp.check.reasons.join('; ')}</span>
               )

@@ -151,12 +151,37 @@ def make_tsa(root: Path, replace: bool = False) -> bool:
     pem = serialization.Encoding.PEM
     leaf_pem, ca_pem = leaf.public_bytes(pem), ca.public_bytes(pem)
     key_pem = key.private_bytes(pem, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    keep_known_tsa_certs(public)  # the certificates that signed old time-stamps stay available (M4 review fix)
     _write_private(server / "tsa.key", key_pem.decode())
     _write_private(server / "tsa.pem", leaf_pem.decode())
     _write_private(server / "chain.pem", ca_pem.decode())
     _write_private(public / "tsa.pem", leaf_pem.decode())
     _write_private(public / "ca.pem", ca_pem.decode())
+    keep_known_tsa_certs(public)
     return True
+
+
+def keep_known_tsa_certs(public: Path) -> None:
+    """Copy the TSA certificate in `public/` (and its root) to `public/known/<sha256 of the certificate>.pem`
+    (root: `<sha256>.root.pem`) if it is not there yet. A time-stamp is checked with the certificate that
+    signed it, found by that hash, so a new TSA (setup_env --force) must not make old time-stamps unverifiable.
+    Old public certificates are never deleted."""
+    import hashlib
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives.serialization import Encoding
+
+    cur = public / "tsa.pem"
+    if not cur.is_file():
+        return
+    pem = cur.read_bytes()
+    digest = hashlib.sha256(x509.load_pem_x509_certificate(pem).public_bytes(Encoding.DER)).hexdigest()
+    known = public / "known"
+    if not (known / f"{digest}.pem").exists():
+        _write_private(known / f"{digest}.pem", pem.decode())
+    root = public / "ca.pem"
+    if root.is_file() and not (known / f"{digest}.root.pem").exists():
+        _write_private(known / f"{digest}.root.pem", root.read_text(encoding="utf-8"))
 
 
 def make_tls(root: Path, replace: bool = False, lan_ip: str | None = None) -> bool:

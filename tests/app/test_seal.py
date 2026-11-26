@@ -269,7 +269,7 @@ def test_the_time_stamp_is_stored_after_the_worker_runs_and_checked_live(world: 
     assert stamp(world, api.seal_queued[0]) == "already"  # safe to run again
     s = seal_of(world, up["document_id"])
     ts = s["timestamp"]
-    assert ts["status"] == "stamped" and ts["check"] == {"ok": True, "reasons": []}
+    assert ts["status"] == "stamped" and ts["check"] == {"ok": True, "reasons": [], "certificate_available": True}
     assert ts["gen_time"] and "local test TSA, not a trusted authority" in ts["tsa"]
     assert [e.event_type for e in api.events("seal.timestamped")] == ["seal.timestamped"]
     with api.sf() as db:

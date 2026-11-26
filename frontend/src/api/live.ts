@@ -220,7 +220,7 @@ export interface SealInfo {
         status: 'stamped';
         gen_time: string;
         tsa: string;
-        check: { ok: boolean; reasons: string[] };
+        check: { ok: boolean; reasons: string[]; certificate_available?: boolean };
       };
 }
 
