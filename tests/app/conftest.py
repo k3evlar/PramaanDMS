@@ -15,6 +15,7 @@ from sqlalchemy.pool import StaticPool
 from app.config import Settings
 from app.custody.models import CustodyEvent
 from app.db import make_session_factory
+from app.evidence.scan import CleanScanner
 from app.evidence.storage import InMemoryObjectStore
 from app.main import create_app
 from app.models import Base
@@ -34,6 +35,7 @@ def settings_kwargs(**overrides: Any) -> dict[str, Any]:
         "openbao_token": STRONG,
         "clamav_host": "localhost",
         "clamav_port": 3310,
+        "clamav_required": False,  # Phase 22: tests have no clamd; the scanner tests inject their own
         "health_timeout_seconds": 0.5,
     }
     base.update(overrides)
@@ -77,6 +79,16 @@ class Api:
             return list(s.scalars(q))
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _no_real_virus_scanner():  # type: ignore[no-untyped-def]
+    """Apps built from settings get a clean stand-in instead of a clamd client (Phase 22): without it every
+    upload in a test waits about 4 seconds for a refused connection to localhost. Session scope, so
+    module-scoped apps are covered too. The scanner tests build their own scanners."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("app.evidence.scan.ClamdScanner", lambda *a, **k: CleanScanner())
+        yield
+
+
 @pytest.fixture(autouse=True)
 def _content_encryption_off_after_each_test():  # type: ignore[no-untyped-def]
     """An app built with encryption on sets a per-process key service for content columns
@@ -106,9 +118,12 @@ def make_api(make_settings):  # type: ignore[no-untyped-def]
         overrides.setdefault("max_pages", 3)
         overrides.setdefault("max_image_pixels", 1_000_000)
         key_service = overrides.pop("key_service", None)  # Phase 19: tests pass a LocalKeyService to seal
+        scanner = overrides.pop("scanner", CleanScanner())  # Phase 22: tests inject a fake scanner
+        quarantine_store = overrides.pop("quarantine_store", None) or InMemoryObjectStore("pramaan-quarantine")
         store, sf, queued, verify_queued, seal_queued = InMemoryObjectStore(), sqlite_sessions(), [], [], []
         app = create_app(make_settings(**overrides), checks={}, session_factory=sf, object_store=store,
                          enqueue_ocr=queued.append, enqueue_verify=verify_queued.append,
-                         enqueue_seal=seal_queued.append, key_service=key_service)
+                         enqueue_seal=seal_queued.append, key_service=key_service, scanner=scanner,
+                         quarantine_store=quarantine_store)
         return Api(TestClient(app, raise_server_exceptions=False), store, sf, queued, verify_queued, seal_queued)
     return _make

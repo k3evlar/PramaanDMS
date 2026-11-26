@@ -14,6 +14,8 @@ LABELS: dict[str, str] = {
     "document.viewed": "Document opened",
     "document.listed": "Documents of the case listed",
     "upload.rejected": "Upload refused",
+    "upload.quarantined": "File refused by the virus scan and kept apart",
+    "auth.session_ended": "One session ended by its owner",
     "storage.orphaned": "Stored file without a database record (flagged)",
     "ocr.requested": "Text reading (OCR) requested",
     "document.page_viewed": "Page image viewed",

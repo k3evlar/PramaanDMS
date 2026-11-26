@@ -34,6 +34,7 @@ from ..errors import AccessDenied, ApiError
 from ..evidence.filetypes import Limits, RejectedFile, inspect
 from ..evidence.intake import Digest, digest
 from ..evidence.models import Document, DocumentVersion, StorageObject, Verdict
+from ..evidence.scan import Quarantine
 from ..evidence.storage import ObjectExists, ObjectStore, StorageError, StoredObject
 from ..legalhash.models import FAILED, FINISHED, QUEUED, FieldMap, ProcessingJob
 from ..validation import clean_filename
@@ -75,9 +76,12 @@ def _original_part(v: DocumentVersion, fm: FieldMap | None) -> dict[str, Any]:
 
 
 class VerifyService:
-    def __init__(self, sf: sessionmaker[Session], store: ObjectStore, settings: Settings) -> None:
+    def __init__(self, sf: sessionmaker[Session], store: ObjectStore, settings: Settings,
+                 quarantine: Quarantine | None = None) -> None:
         self.sf, self.store, self.s = sf, store, settings
-        self.limits = Limits(settings.max_upload_bytes, settings.max_pages, settings.max_image_pixels)
+        self.quarantine = quarantine
+        self.limits = Limits(settings.max_upload_bytes, settings.max_pages, settings.max_image_pixels,
+                            settings.max_pdf_decoded_bytes, settings.max_pdf_page_pixels)
 
     def _reject(self, actor: Actor, code: str, client_ip: str | None, case_id: uuid.UUID | None = None,
                 document_id: uuid.UUID | None = None) -> None:
@@ -153,6 +157,11 @@ class VerifyService:
         except RejectedFile as e:
             self._reject(actor, e.code, client_ip, case_id, document_id)
             raise ApiError(e.status, e.code, e.message) from None
+        if self.quarantine is not None:  # copies are uploads too (Phase 22): scan each before anything is stored
+            for c in checked:
+                self.quarantine.check(c.fp, sha256=c.digest.sha256, size=c.digest.size, md5_b64=c.digest.md5_b64,
+                                      media_type=c.media_type, source="verify", actor=actor, sf=self.sf,
+                                      case_id=case_id, document_id=document_id, client_ip=client_ip)
 
         shas = [c.digest.sha256 for c in checked]
         sha = candidate_sha256(shas)

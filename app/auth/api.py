@@ -10,6 +10,8 @@
                               this is the only step allowed, and it signs the user in
     POST /auth/backup-codes   {code}: ten new backup codes for yourself (needs an app code)
     GET  /auth/me             the signed-in user, or 401
+    GET  /auth/sessions       your own active sessions (created, last seen, address, current)
+    POST /auth/sessions/{id}/end   {current_password}: end one other session (re-authentication)
 
 The session token lives only in an HttpOnly, SameSite=Strict cookie (Secure in the stack, with the
 `__Host-` prefix so no other path or subdomain can set it). Every POST here, and every POST sent
@@ -19,6 +21,7 @@ cached.
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Any
@@ -77,6 +80,11 @@ def _clear_cookie(response: Response, s: Settings) -> None:
     response.delete_cookie(cookie_name(s), path="/", httponly=True, secure=s.session_cookie_secure, samesite="strict")
 
 
+# Browsers clear the HTTP cache and local, session and IndexedDB storage of this origin (not cookies:
+# the server deletes the session cookie itself, so "cookies" is left out on purpose).
+CLEAR_SITE_DATA = '"cache", "storage"'
+
+
 def _no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
@@ -94,6 +102,10 @@ class CodeIn(BaseModel):
 class PasswordIn(BaseModel):
     current_password: str = Field(min_length=1, max_length=1024)
     new_password: str = Field(min_length=1, max_length=1024)  # the rules give the plain-English reason
+
+
+class EndSessionIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=1024)
 
 
 class MeOut(BaseModel):
@@ -162,6 +174,7 @@ def logout(request: Request, response: Response, sf: SessionsDep) -> dict[str, i
     _no_store(response)
     n = service.logout(sf, _token(request), now=now(request), ip=client_ip(request))
     _clear_cookie(response, s)
+    response.headers["Clear-Site-Data"] = CLEAR_SITE_DATA  # ASVS V14.3.1
     return {"sessions_ended": n}
 
 
@@ -173,6 +186,7 @@ def logout_all(request: Request, response: Response, sf: SessionsDep) -> dict[st
         raise service.SESSION_GONE
     n = service.logout(sf, _token(request), now=now(request), ip=client_ip(request), everywhere=True)
     _clear_cookie(response, s)
+    response.headers["Clear-Site-Data"] = CLEAR_SITE_DATA
     return {"sessions_ended": n}
 
 
@@ -211,6 +225,35 @@ def me(request: Request, response: Response) -> dict[str, Any]:
     if user is None:
         raise ApiError(401, "unauthenticated", "Sign in first.")
     return user
+
+
+@router.get("/sessions")
+def sessions(request: Request, response: Response, sf: SessionsDep) -> list[dict[str, Any]]:
+    s = _settings(request)
+    _no_store(response)
+    token = _token(request)
+    if session_user(request) is None or not token:
+        raise ApiError(401, "unauthenticated", "Sign in first.")
+    return service.list_sessions(sf, token, policy=policy(s), now=now(request))
+
+
+def _full_session_token(request: Request) -> str:
+    """Dependency: the caller's session token, or 401. It runs before the body is read."""
+    _settings(request)
+    token = _token(request)
+    if session_user(request) is None or not token:
+        raise ApiError(401, "unauthenticated", "Sign in first.")
+    return token
+
+
+@router.post("/sessions/{session_id}/end")
+def end_session(session_id: uuid.UUID, body: EndSessionIn, request: Request, response: Response, sf: SessionsDep,
+                token: Annotated[str, Depends(_full_session_token)]) -> dict[str, bool]:
+    s = _settings(request)
+    _no_store(response)
+    service.end_one_session(sf, token, session_id, body.current_password, policy=policy(s), now=now(request),
+                            ip=client_ip(request))
+    return {"ended": True}
 
 
 def session_user(request: Request) -> dict[str, Any] | None:

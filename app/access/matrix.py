@@ -50,6 +50,8 @@ ROWS: tuple[Row, ...] = (
     Row("POST", "/auth/logout-all", "sign-in", ALL, "Sign out on all devices", "Own sessions only"),
     Row("POST", "/auth/password", "sign-in", ALL, "Change own password", "Needs the current password"),
     Row("GET", "/auth/me", "sign-in", ALL, "Own account"),
+    Row("GET", "/auth/sessions", "sign-in", ALL, "List own active sessions", "Own sessions only"),
+    Row("POST", "/auth/sessions/{session_id}/end", "sign-in", ALL, "End one other session", "Own sessions only; asks for the password again"),
     Row("POST", "/auth/backup-codes", "sign-in", ALL, "Renew own backup codes", "Needs a code from the app"),
     # cases
     Row("POST", "/cases", "role", frozenset({"IO"}), "Create a case", "The creator becomes its first member"),

@@ -43,7 +43,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 20: an Auditor read the transparency log or ran its checker
                "ledger.viewed", "ledger.checked",
                # Phase 21: legal holds, archive, and a read of a document's custody timeline
-               "legal_hold.placed", "legal_hold.released", "document.archived", "document.custody_viewed")
+               "legal_hold.placed", "legal_hold.released", "document.archived", "document.custody_viewed",
+               # Phase 22: a file refused by the virus scan (kept in quarantine); one session ended by its owner
+               "upload.quarantined", "auth.session_ended")
 
 
 class CustodyEvent(Base):

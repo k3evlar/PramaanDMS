@@ -24,7 +24,11 @@ from typing import Any
 
 request_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("request_id", default=None)
 
-SENSITIVE_KEY = re.compile(r"pass(word)?|secret|token|api[_-]?key|access[_-]?key|private|cookie|authori[sz]ation|credential", re.I)
+# A key named just "code" is left alone: it carries error codes such as "malformed". One-time codes are caught
+# by their longer names (totp, otp, backup_code, mfa_code ...), as are session and CSRF values.
+SENSITIVE_KEY = re.compile(r"pass(word)?|secret|token|api[_-]?key|access[_-]?key|private|cookie|authori[sz]ation|"
+                           r"credential|totp|(^|[_-])otp([_-]|$)|backup[_-]?codes?|(mfa|auth|login|verification|sms)[_-]?code|"
+                           r"session[_-]?(id|key)|csrf|bearer|jwt", re.I)
 REDACTED = "[redacted]"
 
 # Attributes every LogRecord has; anything else was passed via `extra=` and is logged as a field.

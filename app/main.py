@@ -78,7 +78,8 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
                enqueue_ocr: Callable[[uuid.UUID], None] | None = None,
                enqueue_verify: Callable[[uuid.UUID], None] | None = None,
                enqueue_seal: Callable[[uuid.UUID], None] | None = None,
-               clock: Callable[[], datetime] | None = None, key_service=None) -> FastAPI:  # type: ignore[no-untyped-def]
+               clock: Callable[[], datetime] | None = None, key_service=None,
+               scanner=None, quarantine_store: ObjectStore | None = None) -> FastAPI:  # type: ignore[no-untyped-def]
     s = settings or get_settings()
     configure_logging(s.log_level)
     app = FastAPI(
@@ -103,6 +104,18 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
 
         set_key_service(app.state.key_service, allow_plain_rows=s.allow_plain_content_rows)  # content rows
     app.state.object_store = store
+    # Phase 22: virus scan before intake; infected files go to their own encrypted bucket (app/evidence/scan.py).
+    from .evidence.scan import build_quarantine
+
+    qstore = quarantine_store
+    if qstore is None:
+        qstore = S3ObjectStore(endpoint=str(s.s3_endpoint).rstrip("/"), access_key=s.s3_access_key.get_secret_value(),
+                               secret_key=s.s3_secret_key.get_secret_value(), bucket=s.quarantine_bucket)
+        if s.encrypt_at_rest:
+            from .crypto.store import EncryptingObjectStore
+
+            qstore = EncryptingObjectStore(qstore, app.state.key_service, app.state.session_factory)
+    app.state.quarantine = build_quarantine(s, qstore, scanner)
     # OCR runs in the worker; the API only puts the job id on the queue (Phase 6).
     app.state.enqueue_ocr = enqueue_ocr or _celery_enqueue(s)
     app.state.enqueue_verify = enqueue_verify or _celery_enqueue(s, "pramaan.verify")  # Phase 8
@@ -137,6 +150,8 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
                 log.error("unhandled error", exc_info=exc, extra={"path": request.url.path})
                 response = JSONResponse(status_code=500, content={"error": "internal_error", "request_id": rid})
             status = response.status_code
+            # Nothing the API answers is cached by browsers or proxies (ASVS V14.2.2, V14.3.2).
+            response.headers.setdefault("Cache-Control", "no-store")
             response.headers["X-Request-ID"] = rid
             return response
         finally:

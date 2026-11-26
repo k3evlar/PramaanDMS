@@ -121,14 +121,22 @@ def main() -> int:
         derived = _env("PRAMAAN_DERIVED_BUCKET", "pramaan-derived")
         if derived == bucket:
             raise InitError("the derived bucket must not be the originals bucket")
+        quarantine = _env("PRAMAAN_QUARANTINE_BUCKET", "pramaan-quarantine")
+        qdays = int(_env("PRAMAAN_QUARANTINE_RETENTION_DAYS", "30"))
+        if not 1 <= qdays <= 3650:
+            raise InitError("PRAMAAN_QUARANTINE_RETENTION_DAYS must be between 1 and 3650")
+        if quarantine in (bucket, derived):
+            raise InitError("the quarantine bucket must be a bucket of its own")
         client = make_client()
         ensure_bucket(client, bucket, days)
         ensure_derived_bucket(client, derived)
+        ensure_bucket(client, quarantine, qdays)  # Phase 22: infected files, locked like evidence, kept apart
     except (InitError, ValueError) as e:
         print(f"storage-init: {e}", file=sys.stderr)
         return 1
     print(f"storage-init: bucket {bucket} ready (versioning on, Object Lock {LOCK_MODE}, {days} days); "
-          f"derived bucket {derived} ready (versioning on, no lock)")
+          f"derived bucket {derived} ready (versioning on, no lock); "
+          f"quarantine bucket {quarantine} ready (versioning on, Object Lock {LOCK_MODE}, {qdays} days)")
     return 0
 
 

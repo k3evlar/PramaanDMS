@@ -3,9 +3,14 @@
 Hashing: Argon2id with the argon2-cffi defaults (time cost 3, 64 MiB memory, parallelism 4, the
 RFC 9106 second recommended setting); a hash made with older settings is replaced at the next
 successful sign-in. Rules: 12 to 128 characters, any characters (spaces and Unicode allowed, no
-composition rules), not containing the user name or the system name (`CONTEXT_WORDS`), and not one of the 10,000 most common passwords
-(`common_passwords.txt`: SecLists, Passwords/Common-Credentials/10k-most-common.txt, MIT licence,
-fetched on 2026-11-12, SHA-256 68782d6a...0fdcce). The check is offline: the API has no
+composition rules), not containing the user name or the system name (`CONTEXT_WORDS`), and not on either common-password list.
+List 1, `common_passwords.txt` (10,000 entries; only 10 have 12 or more characters): SecLists,
+Passwords/Common-Credentials/10k-most-common.txt, MIT licence, fetched 2026-11-12, SHA-256 68782d6a...0fdcce.
+List 2, `common_passwords_12plus.txt` (5,000 entries, each 12 or more characters, so each can meet the
+length rule; ASVS V6.2.4): the first 5,000 entries with 12 or more characters of SecLists,
+Passwords/Common-Credentials/xato-net-10-million-passwords-1000000.txt
+(https://github.com/danielmiessler/SecLists, MIT licence), fetched 2026-11-27, SHA-256 of the source file
+424a3e03a17df0a2bc2b3ca749d81b04e79d59cb7aeec8876a5a3f308d0caf51. The check is offline: the API has no
 internet route, so an online breached-password service is not used (owner choice).
 """
 
@@ -21,14 +26,16 @@ from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatc
 CONTEXT_WORDS = ("pramaan", "bmsit")
 MIN_LENGTH = 12
 MAX_LENGTH = 128
-COMMON_FILE = Path(__file__).resolve().parent / "common_passwords.txt"
+COMMON_FILES = tuple(Path(__file__).resolve().parent / n
+                     for n in ("common_passwords.txt", "common_passwords_12plus.txt"))
 
 _hasher = PasswordHasher()
 
 
 @lru_cache(maxsize=1)
 def common_passwords() -> frozenset[str]:
-    return frozenset(w.strip().casefold() for w in COMMON_FILE.read_text(encoding="utf-8").splitlines() if w.strip())
+    return frozenset(w.strip().casefold() for f in COMMON_FILES
+                     for w in f.read_text(encoding="utf-8").splitlines() if w.strip())
 
 
 def problems(password: str, username: str = "") -> list[str]:

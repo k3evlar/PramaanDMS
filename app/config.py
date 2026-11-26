@@ -70,6 +70,16 @@ class Settings(BaseSettings):
     clamav_host: str = Field("clamav", pattern=r"^[A-Za-z0-9.-]{1,253}$")
     clamav_port: int = Field(3310, ge=1, le=65535)
     health_timeout_seconds: float = Field(2.0, gt=0, le=10)
+    # Virus scan before intake (Phase 22, app/evidence/scan.py). Required by default: when clamd cannot be
+    # reached the upload is refused (503). false is for tests and offline development only.
+    clamav_required: bool = True
+    clamav_timeout_seconds: float = Field(30.0, gt=0, le=300)
+    # Infected files are kept, encrypted, in their own locked bucket for this many days, never with evidence.
+    quarantine_bucket: str = Field("pramaan-quarantine", pattern=r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
+    quarantine_retention_days: int = Field(30, ge=1, le=3650)
+    # Proxies whose X-Forwarded-For / X-Real-IP the API believes (comma list of addresses or networks).
+    # The default is private ranges: the compose "web" network that nginx sits on. Any other peer is used as is.
+    trusted_proxies: str = Field("127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", pattern=r"^[0-9a-fA-F.:/, ]{0,300}$")
 
     # Evidence intake (Phase 5). Limits from REQUIREMENTS.md NFR-06 and section 4.4.
     s3_bucket: str = Field("pramaan-originals", pattern=r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
@@ -77,6 +87,9 @@ class Settings(BaseSettings):
     max_upload_bytes: int = Field(25 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     max_pages: int = Field(30, ge=1, le=500)
     max_image_pixels: int = Field(40_000_000, ge=1_000_000, le=200_000_000)
+    # Total size of all decompressed PDF streams (NFR-06, Phase 22). A small file cannot expand past this.
+    max_pdf_page_pixels: int = Field(40_000_000, ge=1_000_000, le=200_000_000, description="One PDF page rendered at 300 dpi")
+    max_pdf_decoded_bytes: int = Field(200 * 1024 * 1024, ge=1024 * 1024, le=2 * 1024 ** 3)
     # OCR (Phase 6). The derived bucket holds only cleaned images rebuildable from the originals.
     derived_bucket: str = Field("pramaan-derived", pattern=r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
     ocr_engine: str = Field("ppocrv5_mobile", pattern=r"^(tesseract|ppocrv5_mobile)$",

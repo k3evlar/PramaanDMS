@@ -35,7 +35,7 @@ def request_verify(document_id: uuid.UUID, version_no: int, request: Request, re
                    sf: SessionsDep, store: StoreDep, files: Annotated[list[UploadFile], File()],
                    redacted: Annotated[bool, Form()] = False) -> dict[str, Any]:
     """Send a copy to check: one PDF or TIFF, or one image per page in page order."""
-    svc = service.VerifyService(sf, store, request.app.state.settings)
+    svc = service.VerifyService(sf, store, request.app.state.settings, request.app.state.quarantine)
     cid = svc.request(actor, document_id, version_no, [service.CandidateFile(f.file, f.filename) for f in files],
                       redacted, request.app.state.enqueue_verify, client_ip(request))
     out = service.get_verification(sf, actor, cid, client_ip(request))

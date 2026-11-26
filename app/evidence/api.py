@@ -88,7 +88,7 @@ def _document_out(d: Document, st: DocStatus) -> DocumentOut:
 
 def _service(request: Request, sf: sessionmaker[Session], store: ObjectStore) -> IntakeService:
     return IntakeService(sf, store, request.app.state.settings, sealer=request.app.state.sealer,
-                         enqueue_seal=request.app.state.enqueue_seal)
+                         enqueue_seal=request.app.state.enqueue_seal, quarantine=request.app.state.quarantine)
 
 
 @router.post("/cases/{case_id}/documents", status_code=201)

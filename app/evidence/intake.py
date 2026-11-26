@@ -5,6 +5,7 @@ Order of work for one upload:
 2. SHA-256 (and MD5 for the S3 Content-MD5 header) over the exact received bytes, before
    anything else reads the file. The size limit is enforced while reading.
 3. Type and limit checks (filetypes.py).
+3b. Virus scan (scan.py, Phase 22): an infected file is refused and kept in the quarantine bucket.
 4. Write the original to locked storage under a server-chosen key.
 5. One database transaction: document (for a new upload), stored object, version row, the
    signed intake seal (Phase 19, when sealing is on) and the custody events. They commit together
@@ -41,6 +42,7 @@ from ..custody.events import record
 from ..errors import AccessDenied, ApiError
 from ..validation import InvalidText, clean_filename, clean_text
 from .filetypes import Limits, RejectedFile, inspect
+from .scan import Quarantine
 from .models import DOC_TYPES, Document, DocumentVersion, StorageObject
 from .storage import ObjectExists, ObjectStore, StorageError, StoredObject, b64
 
@@ -95,10 +97,12 @@ def object_key(document_id: uuid.UUID, version_no: int, sha256: str) -> str:
 
 class IntakeService:
     def __init__(self, sf: sessionmaker[Session], store: ObjectStore, settings: Settings, sealer: Any = None,
-                 enqueue_seal: Callable[[uuid.UUID], None] | None = None) -> None:
+                 enqueue_seal: Callable[[uuid.UUID], None] | None = None, quarantine: Quarantine | None = None) -> None:
         self.sf, self.store, self.s = sf, store, settings
+        self.quarantine = quarantine
         self.sealer, self.enqueue_seal = sealer, enqueue_seal
-        self.limits = Limits(settings.max_upload_bytes, settings.max_pages, settings.max_image_pixels)
+        self.limits = Limits(settings.max_upload_bytes, settings.max_pages, settings.max_image_pixels,
+                            settings.max_pdf_decoded_bytes, settings.max_pdf_page_pixels)
 
     # -- refusals -------------------------------------------------------------------------
     def _reject(self, actor: Actor, code: str, client_ip: str | None, *, case_id: uuid.UUID | None = None,
@@ -118,6 +122,10 @@ class IntakeService:
         except RejectedFile as e:
             self._reject(actor, e.code, client_ip, case_id=case_id, document_id=document_id)
             raise ApiError(e.status, e.code, e.message) from None
+        if self.quarantine is not None:  # after the type checks, before anything is stored
+            self.quarantine.check(fp, sha256=d.sha256, size=d.size, md5_b64=d.md5_b64, media_type=info.media_type,
+                                  source="upload", actor=actor, sf=self.sf, case_id=case_id,
+                                  document_id=document_id, client_ip=client_ip)
         return d, info.media_type, info.page_count
 
     def _access(self, actor: Actor, case_id: uuid.UUID, client_ip: str | None,

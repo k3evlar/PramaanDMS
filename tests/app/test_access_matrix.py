@@ -63,7 +63,8 @@ def world(request: pytest.FixtureRequest) -> dict[str, Any]:
                                 "reason": "Acting SHO for the night shift"}).json()["id"]
     return {"api": api, "pdf": pdf, "ids": {"case_id": case_id, "document_id": doc, "version_no": "1", "page_no": "1",
                                             "job_id": job, "verification_id": ver, "username": "tgt.user",
-                                            "request_id": req}, "other_case": other_case}
+                                            "request_id": req,
+                                            "session_id": "00000000-0000-4000-8000-000000000001"}, "other_case": other_case}
 
 
 def _send(world: dict[str, Any], row: Row, headers: dict[str, str]) -> Any:

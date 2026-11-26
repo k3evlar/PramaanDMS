@@ -333,6 +333,56 @@ def logout(sf: sessionmaker[Session], token: str | None, *, now: datetime, ip: s
         return n
 
 
+def list_sessions(sf: sessionmaker[Session], token: str, *, policy: Policy, now: datetime) -> list[dict[str, Any]]:
+    """The signed-in user's own active sessions (ASVS V7.5.2): created, last seen, address, and which one
+    is this request's. The session id is shown, never the token."""
+    mine = token_hash(token)
+    with sf() as s:
+        a = s.scalar(select(AuthSession).where(AuthSession.token_hash == mine))
+        if a is None or a.stage != STAGE_FULL or a.revoked_at is not None:
+            raise SESSION_GONE
+        rows = s.scalars(select(AuthSession).where(
+            AuthSession.user_id == a.user_id, AuthSession.revoked_at.is_(None), AuthSession.stage == STAGE_FULL,
+            AuthSession.expires_at > now).order_by(AuthSession.created_at.desc())).all()
+        idle = timedelta(minutes=policy.idle_minutes)
+        return [{"id": str(r.id), "created_at": r.created_at.isoformat(), "last_seen_at": r.last_seen_at.isoformat(),
+                 "client_ip": r.client_ip, "current": r.token_hash == mine}
+                for r in rows if now - r.last_seen_at <= idle]
+
+
+def end_one_session(sf: sessionmaker[Session], token: str, session_id: uuid.UUID, current_password: str, *,
+                    policy: Policy, now: datetime, ip: str | None) -> None:
+    """End one other session of the same user. The current password is asked again (re-authentication,
+    ASVS V7.5.2); a wrong one counts toward the lock like any wrong password."""
+    failure: ApiError
+    with sf() as s, s.begin():
+        a = s.scalar(select(AuthSession).where(AuthSession.token_hash == token_hash(token)))
+        if a is None or a.revoked_at is not None or a.stage != STAGE_FULL or a.expires_at <= now:
+            raise SESSION_GONE
+        u = _user_for_update(s, a.user_id)
+        if u is None or u.disabled:
+            raise SESSION_GONE
+        if not passwords.verify(u.password_hash, current_password):
+            _fail(s, u, policy, now, ip, "auth.password_change_failed")
+            if _locked(u, now):
+                s.execute(update(AuthSession).where(AuthSession.user_id == u.id, AuthSession.revoked_at.is_(None))
+                          .values(revoked_at=now))
+                failure = locked(policy)
+            else:
+                failure = ApiError(401, "password_wrong", "Your current password is wrong.")
+        else:
+            target = s.get(AuthSession, session_id)
+            if target is None or target.user_id != u.id or target.revoked_at is not None:
+                raise ApiError(404, "session_not_found", "No such active session.")
+            if target.id == a.id:
+                raise ApiError(409, "current_session", "That is this session. Use Sign out instead.")
+            target.revoked_at = now
+            u.failed_attempts = 0
+            record(s, "auth.session_ended", _actor(u), client_ip=ip, details={"session": str(target.id)})
+            return
+    raise failure
+
+
 def me(u: User) -> dict[str, Any]:
     return {"user_id": u.username, "display_name": u.display_name, "role": u.role,
             "must_change_password": u.must_change_password}

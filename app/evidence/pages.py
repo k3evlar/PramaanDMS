@@ -94,6 +94,6 @@ def to_png(data: bytes, media: str, page_no: int) -> Preview:
 
 
 def preview_response(p: Preview) -> Response:
-    # Evidence images must not sit in shared caches; the browser may keep them for a short time.
+    # Evidence images are not cached anywhere (ASVS V14.2.2, V14.3.2), so every view reaches the server and its log.
     return Response(p.png, media_type="image/png",
-                    headers={"Cache-Control": "private, max-age=300", "X-Pramaan-Orientation": str(p.orientation)})
+                    headers={"Cache-Control": "no-store", "X-Pramaan-Orientation": str(p.orientation)})
