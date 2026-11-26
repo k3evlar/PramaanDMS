@@ -26,7 +26,7 @@ Update this at the end of every phase.
 | 18 | Encryption and keys | Done | 2026-11-25 | All 3 exit criteria met on the real stack: every stored file and page image encrypted (raw objects read), rotation through two people with no data loss (also after a full restart), no keys in code, `.env` or compose. Document content in the database encrypted too (threat T15). Independent AI review: 6 findings fixed or documented. **Back up the OpenBao volume and unseal key** (D145 to D148) |
 | 19 | Sealing | Done | 2026-11-26 | Both exit criteria met on the real stack: a new upload gets an Ed25519-signed intake record (OpenBao key `pramaan-seal`) whose signature verifies, and an RFC 3161 token from the local test TSA that verifies against the TSA certificate (also with `openssl ts -verify`); a changed seal fails in tests and in the offline tool. With the TSA stopped the upload shows "timestamp pending" and is stamped after it restarts. **The default TSA is a local test TSA, not a trusted authority.** Seal key rotation needs two people and old seals still verify (D149 to D155) |
 | 20 | Transparency log | Done | 2026-11-27 | All 3 exit criteria met on the real stack: a direct edit and a delete of custody rows were flagged by the checker; inclusion and consistency proofs verify with `tools/verify_ledger.py` (a changed proof fails); a daily signed tree head file is written to `data/sth_exports`. Two-person rotation of `pramaan-ledger` works and old heads still verify (D156 to D161). No UI (Phase 26) |
-| 21 | Chain of custody, legal hold, archive | Not started | | |
+| 21 | Chain of custody, legal hold, archive | Done | 2026-11-27 | All 3 exit criteria met on the real stack: the custody timeline lists every event of an uploaded FIR with labels and log indexes; a hold blocks archive; a release asked and approved by the same person is refused, then done by two people; the archived document still opens, verifies and refuses a new version; no DELETE, PUT or PATCH route exists |
 | 22 | App hardening | Not started | | |
 | 23 | QR certificate | Not started | | |
 | 24 | Tamper window | Not started | | |
@@ -1154,3 +1154,52 @@ One session with Docker clears these. Phase 4 adds nothing to this list. Phase 5
 | Phase 5 | SeaweedFS refuses overwrite and delete of a locked original | `PRAMAAN_IT=1 pytest tests/integration/test_storage_seaweedfs.py -v` |
 | Phase 5 | Full upload through nginx, API, PostgreSQL and SeaweedFS stores the SHA-256 | `PRAMAAN_IT=1 pytest tests/integration/test_upload_stack.py -v` |
 | Phase 5 | SeaweedFS accepts the boto3 checksum settings, Content-MD5 and If-None-Match | Covered by the two tests above; if a PUT fails, check D86 and the API log |
+
+### Phase 21: Chain of custody, legal hold, archive (2026-11-27, done)
+
+Branch `phase-21` (from `phase-20`; local, not pushed). Design from the architect (D162 to D167). Details: `docs/CUSTODY.md`.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Backend | Timeline `GET /documents/{id}/custody`; labels for every event type; legal hold (`POST /documents/{id}/legal-hold`); release and archive executors on the two-person approvals; archive blocks new versions; hold and archive status in document responses; tables `legal_holds`, `legal_hold_releases`, `archive_records` (migration 0014, append-only for the app role) | `tests/app/test_custody_phase21.py` |
+| 2 Access | Two routes added to `app/access/matrix.py`; `docs/ACCESS_MATRIX.md` regenerated (56 routes) | `tests/app/test_access_matrix.py` |
+| 3 UI | `CustodyPanel.tsx`: timeline, hold form, ask to release or archive, hold and archived badges (document page and case list) | `frontend/src/pages/live/live.test.tsx` |
+| 4 Docs | `docs/CUSTODY.md`, ASVS, threat model, checklist, testing guide | |
+
+No new libraries (licences unchanged).
+
+Real stack (9 services healthy, migration 0014; images rebuilt with plain `docker build`; no volumes touched):
+
+| Check | Result |
+|---|---|
+| Upload `FIR-0038.pdf` (FIR) in a new case | 201. Timeline (IO): `document.uploaded` (log 196), `seal.created` (197), `seal.timestamped` by worker (198), each with its label. Auditor (not a member): 200. Admin: 403 |
+| Place a hold (IO, with reason) | 201; detail shows `legal_hold_active: true` |
+| Archive request while the hold is active | 409 `legal_hold_active` |
+| Release asked by the IO, approved by the IO | 403 `own_request` |
+| Release carried out without approval | 409 `not_approved` |
+| Release approved by an Admin | 403 (not a case member) |
+| Release approved by USR-SHO-1002 (Supervisor member), carried out by the IO | 200; hold released |
+| Archive request, then a new hold while it is open | 409 `archive_request_open` |
+| Archive carried out before approval | 409 `not_approved` |
+| Archive approved by the Supervisor, carried out by the IO | 200; detail `archived: true`; list shows it |
+| Archived document: page image, seal check, verification list | 200, 200 (signature OK), 200 |
+| Archived document: new version | 409 `document_archived` (an `upload.rejected` event) |
+| Archived document: send a copy for checking | 201 (still allowed) |
+| DELETE, PUT, PATCH on `/documents/{id}` | 405 each |
+| App login on the new tables (`SET ROLE pramaan_app`) | DELETE, UPDATE and TRUNCATE: `permission denied`; SELECT works |
+| Timeline after the run | 23 of 23 events had a log index after the sequencer ran; `POST /ledger/check`: `ok: true` |
+
+Exit criteria: custody view complete for every action type: met (label test over `EVENT_TYPES`, timeline on the real stack). Evidence cannot be deleted through any route: met for the API (route tests, 405 on the real stack). Legal hold enforced and tested: met (tests and real stack).
+
+Earlier-phase changes: `document.archive` and `legal_hold.release` now have executors (the old "not available yet" tests and the stand-in executor test were replaced by real-flow tests; `export.bulk` is still refused). Approval events for these actions now carry the document id. `app/evidence/documents.py` and `api.py` return hold and archive status. `add_version` refuses an archived document.
+
+Test results (2026-11-27): see the totals line below, filled in from the final CI run.
+
+ASVS: V1.2.9, V2.2.3 and V14.2.4 are Done; V5.4 moves to Phase 22 (no download route exists yet). Checklist total: Done 114, Planned 67, Not applicable 69, Accepted gap 3. Threat rows T45 (partly) and T17 (partly) in THREAT_MODEL.md section 7.
+
+Known issues and limits:
+- There is no un-archive in this version, and no screen for deciding approvals (API only until Phase 26).
+- "No delete" is proved for API routes and for the three new tables. Someone with database owner or shell access can still go around it; the Phase 20 log is what detects a changed custody row. The S3 delete refusal comes from Object Lock (Phase 5); it was not re-run in this phase.
+- The timeline is capped at 1,000 items per page (default 500); there is no query timeout yet (Phase 22).
+- A hold does not stop new versions or reading. It blocks archive only (REQUIREMENTS.md 4.2).
+- Secure cookies: over plain http on 127.0.0.1 a script has to send the session cookie by hand (browsers do it on their own).

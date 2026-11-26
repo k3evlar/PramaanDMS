@@ -343,6 +343,16 @@ and check that every case is refused.
 5. A dated file appears in `data/sth_exports`. `python tools/verify_ledger.py export --file <file>` prints OK.
 6. Alerts stay after a restore. That is expected (the table is append-only).
 
+## 11e. Custody, legal hold, archive (Phase 21)
+
+1. Upload a document as an IO. Open it in the web app: the Custody section lists its events with labels, time, user and a log number.
+2. As an Auditor, `GET /api/documents/{id}/custody` works without being a case member. As an Admin it is refused (403).
+3. As the IO, place a legal hold with a reason. Ask to archive: refused while the hold is active.
+4. Ask to release the hold (`POST /api/approvals`, action `legal_hold.release`, target the hold id, `case_id`). Approve it as the same IO: refused. Add a Supervisor to the case, approve as that Supervisor, carry it out as the IO.
+5. Ask to archive (`document.archive`, target the document id), approve as the Supervisor, carry out as the IO. The page shows "Archived". It still opens and verifies. Adding a version gives 409.
+6. `DELETE`, `PUT` and `PATCH` on any route give 404 or 405.
+7. Automated: `pytest tests/app/test_custody_phase21.py tests/app/test_access_matrix.py`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:

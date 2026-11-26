@@ -142,6 +142,8 @@ Updated at the end of each security phase (BUILD_PLAN.md quality gate). A row is
 
 | Threat | Phase | Status | Proof |
 |---|---|---|---|
+| T45 An insider hard-deletes evidence | 21 | Partly | No DELETE, PUT or PATCH route exists (route list test; 405 on the real stack). The app role cannot update or delete hold, release or archive rows or the evidence tables. Originals are under Object Lock (Phase 5). A database owner or shell user can still go around the API; the Phase 20 log detects a changed custody row |
+| T17 Unbounded custody searches | 21 | Partly | Search and timeline pages are capped (500 and 1,000 items) with offset; indexes exist on event type, case, document and time. No query timeout and no large-data timing test yet (Phase 22) |
 | T03 A user denies an action | 20 | Mitigated | Every custody event becomes a signed log leaf; `tests/app/test_ledger.py` |
 | T14 A DBA edits a custody row | 20 | Partly | Edit and delete of custody rows were flagged by the checker on the real stack. Fingerprint and verdict rows are not in the log (only custody events are) |
 | T18 An admin rewrites or deletes log entries | 20 | Mitigated, with a limit | Edited and deleted leaves, heads and rows are flagged (tests, real stack). An insider with full database and key access could re-sign; the exported tree heads the Auditor keeps catch that (`docs/TRANSPARENCY_LOG.md` section 11) |

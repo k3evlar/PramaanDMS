@@ -72,16 +72,16 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 - [x] Exit: the daily export runs
 - [x] Docs: `docs/TRANSPARENCY_LOG.md`
 
-### Phase 21: Chain of custody, legal hold, archive [C]
+### Phase 21: Chain of custody, legal hold, archive: **done 2026-11-27** (PROGRESS.md)
 
-- [ ] Custody timeline screen per document: who, what, when, where from, why
-- [ ] Legal hold blocks archive; releasing it needs two people (`legal_hold.release`, already registered)
-- [ ] Archive instead of delete everywhere; archived items stay verifiable (`document.archive`, already registered)
-- [ ] Custody search by user, document and date range
-- [ ] The REQUIREMENTS 4.2 rule: a hold and an archive request cannot both be active (ASVS V2.2.3, moved here)
-- [ ] Exit: the timeline covers every action type
-- [ ] Exit: no route deletes evidence (the route test already exists)
-- [ ] Exit: legal hold is enforced and tested
+- [x] Custody timeline screen per document (a section of the live document page): who, what, when, where from, why
+- [x] Legal hold blocks archive; releasing it needs two people (`legal_hold.release`, already registered)
+- [x] Archive instead of delete everywhere; archived items stay verifiable (`document.archive`, already registered)
+- [x] Custody search by user, document and date range
+- [x] The REQUIREMENTS 4.2 rule: a hold and an archive request cannot both be active (ASVS V2.2.3, moved here)
+- [x] Exit: the timeline covers every action type
+- [x] Exit: no route deletes evidence (the route test already exists)
+- [x] Exit: legal hold is enforced and tested
 
 ### Phase 22: App hardening [C]
 

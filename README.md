@@ -32,6 +32,8 @@ Sessions end after 15 idle minutes and 8 hours after sign-in; 5 wrong passwords 
 
 **Transparency log (Phase 20, `docs/TRANSPARENCY_LOG.md`).** Every custody event becomes a signed leaf of a Merkle tree (RFC 6962 style); a signed tree head follows each batch (OpenBao key `pramaan-ledger`, signed by the worker). A checker flags a direct edit or delete of a custody row. Auditor routes: `GET /ledger/tree-head`, `/ledger/tree-heads`, `/ledger/entries`, `/ledger/proof/inclusion`, `/ledger/proof/consistency`, `/ledger/alerts`, `POST /ledger/check`; `GET /ledger/public-keys` needs no sign-in. Check proofs without our code: `python tools/verify_ledger.py --help`. **Export folder:** a signed tree head is written daily to `data/sth_exports/` (git-ignored); the Auditor copies those files off the machine.
 
+**Chain of custody, legal hold, archive (Phase 21, `docs/CUSTODY.md`).** Routes: `GET /documents/{id}/custody` (timeline: IO, Supervisor, Clerk members and Auditors), `POST /documents/{id}/legal-hold` (IO or Supervisor member, with a reason). Releasing a hold and archiving go through `POST /approvals` (`legal_hold.release`, `document.archive`): a second person, a Supervisor of the case, approves. Nothing is deleted: there is no DELETE, PUT or PATCH route, and no un-archive in this version.
+
 ### Web UI
 
 The Docker build runs the UI in **live mode**: these screens use the API and the real stored documents:
