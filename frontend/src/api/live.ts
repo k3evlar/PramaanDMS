@@ -66,6 +66,12 @@ export interface LiveDocument {
   created_by: string;
   created_at: string;
   versions: LiveVersion[];
+  /** Phase 21: hold and archive status (absent in older fake responses). */
+  legal_hold_active?: boolean;
+  legal_hold_id?: string | null;
+  legal_hold_since?: string | null;
+  archived?: boolean;
+  archived_at?: string | null;
 }
 
 export interface LiveUpload {
@@ -237,6 +243,30 @@ export function uploadDocument(caseId: string, file: File, docType: BackendDocTy
   form.append('title', title);
   return http<LiveUpload>(`/cases/${caseId}/documents`, { method: 'POST', form });
 }
+
+// ---- chain of custody, legal hold, archive (Phase 21) -------------------------------------
+
+export interface CustodyItem {
+  id: number;
+  event_type: string;
+  label: string;
+  actor_id: string;
+  actor_role: string;
+  occurred_at: string;
+  client_ip: string | null;
+  reason: string | null;
+  details: Record<string, unknown>;
+  log_index: number | null;
+  log_status: string;
+}
+
+export const getCustody = (documentId: string) =>
+  http<{ document_id: string; events: CustodyItem[]; more: boolean }>(`/documents/${documentId}/custody`);
+export const placeLegalHold = (documentId: string, reason: string) =>
+  http<{ id: string }>(`/documents/${documentId}/legal-hold`, { method: 'POST', json: { reason } });
+/** Ask for a release or an archive. A Supervisor of the case decides in the approvals API (screen: Phase 26). */
+export const askApproval = (action: 'legal_hold.release' | 'document.archive', target: string, caseId: string, reason: string) =>
+  http<{ id: string; status: string }>('/approvals', { method: 'POST', json: { action, target, case_id: caseId, reason } });
 
 export const requestOcr = (documentId: string, versionNo: number) =>
   http<LiveJob>(`/documents/${documentId}/versions/${versionNo}/ocr`, { method: 'POST' });

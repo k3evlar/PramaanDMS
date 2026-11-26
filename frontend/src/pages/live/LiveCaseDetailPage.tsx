@@ -19,6 +19,7 @@ import { useSession } from '../../api/session';
 import { errorMessage, isForbidden, isNotFound, useApi } from '../../api/useApi';
 import { PRESET_USERS } from '../../store/sessionStore';
 import { formatBytes, formatDateTimeIST } from '../../lib/format';
+import { StatusBadges } from './CustodyPanel';
 import { PageHeader } from '../../components/domain/PageHeader';
 import { HashDisplay } from '../../components/domain/HashDisplay';
 import { DataTable, type Column } from '../../components/ui/DataTable';
@@ -77,6 +78,9 @@ export const LiveCaseDetailPage: React.FC = () => {
       render: (d) => (
         <span>
           <span className="block font-medium text-navy">{d.title}</span>
+          {(d.legal_hold_active || d.archived) && (
+            <span className="flex flex-wrap gap-1 my-1"><StatusBadges doc={d} /></span>
+          )}
           <span className="block text-body-sm text-text-secondary">{DOC_TYPE_LABELS[d.doc_type]}</span>
         </span>
       ),

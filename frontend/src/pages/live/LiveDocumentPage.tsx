@@ -35,6 +35,7 @@ import { ErrorState } from '../../components/ui/ErrorState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { toast } from '../../components/ui/Toast';
 import { BoxedPage, type PageBox } from './BoxedPage';
+import { CustodyPanel, StatusBadges } from './CustodyPanel';
 
 /** Fields read with a word confidence below this are marked for a person to check. */
 const LOW_CONFIDENCE = 0.9;
@@ -111,6 +112,8 @@ export const LiveDocumentPage: React.FC = () => {
         breadcrumbs={[{ label: 'Cases', to: '/cases' }, { label: 'Case', to: `/cases/${d.case_id}` }, { label: d.title }]}
       />
 
+      <div className="flex flex-wrap gap-2 mb-4"><StatusBadges doc={d} /></div>
+
       <section aria-label="Stored original" className="bg-surface border border-border rounded-lg p-4 mb-6">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           {versions.length > 1 && (
@@ -142,6 +145,8 @@ export const LiveDocumentPage: React.FC = () => {
           </Fact>
         </dl>
       </section>
+
+      <CustodyPanel doc={d} role={BACKEND_ROLE[user.role]} onChanged={doc.reload} />
 
       <SealStatus documentId={d.id} versionNo={version.version_no} />
 

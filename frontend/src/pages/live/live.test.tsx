@@ -477,4 +477,58 @@ describe('Live document', () => {
     renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
     expect(await screen.findByText('Not sealed (stored before sealing existed)')).toBeInTheDocument();
   });
+
+  // ---- Phase 21: custody, legal hold, archive -------------------------------------------------
+  const CUSTODY = {
+    document_id: 'd1',
+    more: false,
+    events: [
+      { id: 1, event_type: 'document.uploaded', label: 'Document uploaded', actor_id: 'USR-IO-4491', actor_role: 'IO', occurred_at: '2026-11-20T10:00:00Z', client_ip: '10.0.0.5', reason: null, details: {}, log_index: 7, log_status: 'in the log' },
+      { id: 2, event_type: 'legal_hold.placed', label: 'Legal hold placed', actor_id: 'USR-IO-4491', actor_role: 'IO', occurred_at: '2026-11-20T11:00:00Z', client_ip: null, reason: 'Court order received', details: {}, log_index: null, log_status: 'not yet in the log' },
+    ],
+  };
+
+  it('shows the custody timeline with labels, reasons and log indexes', async () => {
+    routes['GET /api/documents/d1/custody'] = () => ({ body: CUSTODY });
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    const list = await screen.findByRole('list', { name: 'Custody timeline' });
+    expect(within(list).getByText('Document uploaded')).toBeInTheDocument();
+    expect(within(list).getByText('log #7')).toBeInTheDocument();
+    expect(within(list).getByText('not yet in the log')).toBeInTheDocument();
+    expect(within(list).getByText(/Reason: Court order received/)).toBeInTheDocument();
+  });
+
+  it('places a legal hold with a reason, for an IO', async () => {
+    routes['GET /api/documents/d1/custody'] = () => ({ body: CUSTODY });
+    routes['POST /api/documents/d1/legal-hold'] = () => ({ status: 201, body: { id: 'h1' } });
+    const user = userEvent.setup();
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    const button = await screen.findByRole('button', { name: 'Place legal hold' });
+    expect(button).toBeDisabled();
+    await user.type(screen.getByLabelText(/reason/i), 'Court order received for the case');
+    await user.click(button);
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url === '/api/documents/d1/legal-hold')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.url === '/api/documents/d1/legal-hold')!.body as string)).toEqual({ reason: 'Court order received for the case' });
+  });
+
+  it('shows the hold and archived badges and asks for release through approvals', async () => {
+    routes['GET /api/documents/d1'] = () => ({ body: { ...DOC, legal_hold_active: true, legal_hold_id: 'h1', legal_hold_since: '2026-11-20T11:00:00Z', archived: true, archived_at: '2026-11-21T09:00:00Z' } });
+    routes['GET /api/documents/d1/custody'] = () => ({ body: CUSTODY });
+    routes['POST /api/approvals'] = () => ({ status: 201, body: { id: 'a1', status: 'pending' } });
+    const user = userEvent.setup();
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />);
+    expect(await screen.findByText(/Legal hold since/)).toBeInTheDocument();
+    expect(screen.getByText(/^Archived/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/reason/i), 'Order withdrawn by the court');
+    await user.click(screen.getByRole('button', { name: 'Ask to release the hold' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url === '/api/approvals')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.url === '/api/approvals')!.body as string)).toMatchObject({ action: 'legal_hold.release', target: 'h1', case_id: 'c1' });
+  });
+
+  it('does not offer hold or archive to a Court Clerk', async () => {
+    routes['GET /api/documents/d1/custody'] = () => ({ body: CUSTODY });
+    renderAt('/documents/d1', '/documents/:documentId', <LiveDocumentPage />, 'COURT_CLERK');
+    await screen.findByRole('list', { name: 'Custody timeline' });
+    expect(screen.queryByRole('button', { name: 'Place legal hold' })).not.toBeInTheDocument();
+  });
 });
