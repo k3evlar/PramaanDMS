@@ -77,7 +77,7 @@ def test_pdf_page_preview_is_a_png_at_100_dpi_and_is_recorded(api: Api) -> None:
     _, doc = uploaded(api)
     r = get(api, f"/documents/{doc}/versions/1/pages/2")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
-    assert "private" in r.headers["cache-control"]
+    assert r.headers["cache-control"] == "no-store"
     w, h = png_size(r.content)
     assert abs(w - 595 * 100 / 72) <= 1 and abs(h - 842 * 100 / 72) <= 1  # A4 at 100 dpi (pdfium rounds up)
     events = api.events("document.page_viewed")

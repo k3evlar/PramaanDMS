@@ -108,7 +108,7 @@ def test_a_page_of_the_copy_is_a_png_and_is_logged(api: Api) -> None:
     vid = verify(api, doc, FIR_CHANGED)["verification_id"]
     r = get(api, f"/verifications/{vid}/pages/1")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
-    assert "private" in r.headers["cache-control"] and r.headers["x-pramaan-orientation"] == "1"
+    assert r.headers["cache-control"] == "no-store" and r.headers["x-pramaan-orientation"] == "1"
     png_size(r.content)
     [ev] = api.events("candidate.page_viewed")
     assert ev.details == {"candidate_id": vid, "page": 1}
