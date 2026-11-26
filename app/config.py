@@ -87,7 +87,8 @@ class Settings(BaseSettings):
     max_upload_bytes: int = Field(25 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     max_pages: int = Field(30, ge=1, le=500)
     max_image_pixels: int = Field(40_000_000, ge=1_000_000, le=200_000_000)
-    # Total size of all decompressed PDF streams (NFR-06, Phase 22). A small file cannot expand past this.
+    # Total size of all decompressed PDF streams (NFR-06, Phase 22, M4 fix). The guard stops counting at this size
+    # and refuses the PDF; it can only measure the filters listed in app/evidence/filetypes.py, and refuses the rest.
     max_pdf_page_pixels: int = Field(40_000_000, ge=1_000_000, le=200_000_000, description="One PDF page rendered at 300 dpi")
     max_pdf_decoded_bytes: int = Field(200 * 1024 * 1024, ge=1024 * 1024, le=2 * 1024 ** 3)
     # OCR (Phase 6). The derived bucket holds only cleaned images rebuildable from the originals.
