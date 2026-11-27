@@ -205,7 +205,7 @@ Rough timeline (adjust to real college dates):
 **Exit:** print, alter with a pen, photograph: the public page says "A critical field was changed." and an authenticated clerk sees the correct field. Forged QR rejected.
 
 ### Phase 24: Tamper window
-**Build:** checkpoints (each verify and access creates a fingerprint check), find the window between last good and first bad, list custody events and users in the window.
+**Build:** checkpoints (every verify, export and QR-sealed copy issue creates a fingerprint check; a periodic re-check adds more), find the window between last good and first bad, list custody events and users in the window, with log proofs. (Changed on 2026-11-27 to follow `BUILD_PLAN.md`, which says verify, export and copy issue, not "access".)
 **Exit:** demo scenario shows the correct window and users.
 
 ### Phase 25: Backdating checks (built last, after Phase 26)
