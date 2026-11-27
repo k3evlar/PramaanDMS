@@ -379,7 +379,7 @@ Use a demo case with a sealed document that has been read (Verify works on it). 
 8. **The log.** As the Auditor, `GET /api/custody/events?event_type=public.verified` lists every check with the outcome and a short keyed hash of the address (no address, no file name). `qr_copy.requested`, `qr_copy.issued`, `qr_copy.declined` and `qr_copy.downloaded` are there too.
 9. **Rate limit.** Send eleven photos quickly from one address: from the sixth within a minute the answer is "Too many checks from this address" (429).
 10. **On a real phone (pending the owner, not done by the build).** On the laptop run `python tools/setup_env.py --lan-ip <laptop Wi-Fi address>` once, then `PRAMAAN_LAN_IP=<address> docker compose -f docker-compose.yml -f docker/compose.phone.yml up -d --wait`. On a phone on the same Wi-Fi open `https://<address>:8443/check` and accept the certificate warning. Print the copy PDF on paper. Photograph each printed page with the "Take a photo" button and press "Check this copy": expect the matching message. Then change one digit of the FIR number on the print with a pen, photograph again: expect "A critical field was changed." Note the phone model, the light, and whether the QR was read first time. Stop the overlay afterwards with `docker compose up -d --wait`. Record the result in `PROGRESS.md` under Phase 23, "Works end to end on a real phone".
-11. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_qr_copy.py tests/app/test_access_matrix.py` (fast, a fake reader for the page text, the real QR). `tests/app/test_qr_copy_real.py` uses the real OCR and the Legal Hash models and takes about 5 minutes; it needs `python app/legalhash/ocr_models.py fetch .tools/ocr-models` once and is skipped without the models. Front end: `Set-Location 'C:\ANSH\Work\Projects\Pramaanrontend'; npx vitest run src/pages/public src/pages/live/QrCopiesPanel.test.tsx`.
+11. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_qr_copy.py tests/app/test_access_matrix.py` (fast, a fake reader for the page text, the real QR). `tests/app/test_qr_copy_real.py` uses the real OCR and the Legal Hash models and takes about 5 minutes; it needs `python app/legalhash/ocr_models.py fetch .tools/ocr-models` once and is skipped without the models. Front end: `Set-Location 'C:\ANSH\Work\Projects\Pramaan\frontend'; npx vitest run src/pages/public src/pages/live/QrCopiesPanel.test.tsx`.
 
 ## 11h. Tamper window (Phase 24)
 
@@ -447,9 +447,6 @@ These re-run the experiments behind `docs/RESULTS.md`. They take from minutes to
 ## 15. Not built yet
 
 These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
-- sealing and timestamps (19);
-- the transparency log (20);
-- legal hold, archive and the custody timeline screen (21);
 - backdating checks (25);
 - reports, dashboards and the approvals screen (26);
 - final evaluation and the attack demo (27).
