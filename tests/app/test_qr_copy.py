@@ -451,7 +451,7 @@ def test_the_public_error_for_a_bad_file_is_fixed_text(world: World) -> None:
     r = send_public(world, b"\x00\x01 not a pdf", name="Secret case 77.pdf")
     body = r.json()
     assert r.status_code == 422 and body["message"] == REFUSALS["file_not_accepted"][1]
-    assert "Secret" not in r.text and "77" not in r.text
+    assert "Secret case" not in r.text and ".pdf" not in r.text  # the random request ID can hold any digits
 
 
 def test_a_virus_is_refused_with_no_signature_name(make_api) -> None:  # type: ignore[no-untyped-def]
