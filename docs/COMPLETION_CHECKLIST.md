@@ -109,14 +109,14 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 23: QR-sealed copy [C], plus [T] for one exit item
 
-- [ ] Issue a QR-sealed PDF (document ID, version, record hash, signature); only Supervisors issue, IOs may request
-- [ ] Public verify page, no sign-in: scan or upload a photo, check the signature, run the Legal Hash, show one fixed message per outcome
-- [ ] Public answers never show content, field names, values or locations; signed-in staff see the full change list
-- [ ] Every public verify rate-limited and logged
-- [ ] Tests: forged QR rejected; QR moved to another document gives Tampered; a valid copy gives Equivalent
-- [ ] Exit: print, pen edit, phone photo gives "A critical field was changed."; a signed-in clerk sees the field. [C, alt] with the simulated photo pipeline; [T] for a real printout
-- [ ] Exit: forged and replayed QR both handled
-- [ ] Exit: works end to end on a real phone [T]. [C, alt] emulated phone until then
+- [x] Issue a QR-sealed PDF (document ID, version, record hash, signature); only Supervisors issue, IOs may request
+- [x] Public verify page, no sign-in: scan or upload a photo, check the signature, run the Legal Hash, show one fixed message per outcome
+- [x] Public answers never show content, field names, values or locations; signed-in staff see the full change list
+- [x] Every public verify rate-limited and logged
+- [x] Tests: forged QR rejected; QR moved to another document gives Tampered; a valid copy gives Equivalent
+- [x] Exit: print, pen edit, phone photo gives "A critical field was changed."; a signed-in clerk sees the field. [C, alt] with the simulated photo pipeline; [T] for a real printout
+- [x] Exit: forged and replayed QR both handled
+- [ ] Exit: works end to end on a real phone [T]. [C, alt] emulated phone until then. Pending owner: steps in `docs/TESTING_GUIDE.md` 11g item 10
 
 ### Phase 24: Tamper window [C]
 
