@@ -38,6 +38,9 @@ from .legalhash.api import router as ocr_router
 from .ledger.api import router as ledger_router
 from .seal.api import router as seal_router
 from .verify.api import router as verify_router
+from .verify.copies_api import router as copies_router
+from .verify.public_api import router as public_router
+from .verify.scratch import ScratchStore, ValkeyScratch
 from .limits import FORM_OVERHEAD, BodySizeLimit
 from .logs import configure_logging, request_id_var
 from .version import APP_VERSION
@@ -78,6 +81,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
                enqueue_ocr: Callable[[uuid.UUID], None] | None = None,
                enqueue_verify: Callable[[uuid.UUID], None] | None = None,
                enqueue_seal: Callable[[uuid.UUID], None] | None = None,
+               enqueue_public: Callable[[uuid.UUID], None] | None = None, scratch: ScratchStore | None = None,
                clock: Callable[[], datetime] | None = None, key_service=None,
                scanner=None, quarantine_store: ObjectStore | None = None) -> FastAPI:  # type: ignore[no-untyped-def]
     s = settings or get_settings()
@@ -122,6 +126,9 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     # Phase 19: sign every new version at intake; the worker time-stamps it (task pramaan.seal_timestamp).
     app.state.sealer = None
     app.state.enqueue_seal = enqueue_seal or _celery_enqueue(s, "pramaan.seal_timestamp")
+    # Phase 23: files of the public check wait in short-lived storage for the worker (D189); no evidence storage.
+    app.state.enqueue_public = enqueue_public or _celery_enqueue(s, "pramaan.public_check")
+    app.state.scratch = scratch or ValkeyScratch(s.valkey_url.get_secret_value())
     if s.seal_at_intake:
         from .seal.service import Sealer
 
@@ -175,6 +182,8 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(evidence_router)
     app.include_router(ocr_router)
     app.include_router(verify_router)
+    app.include_router(copies_router)  # Phase 23: QR-sealed copies (Supervisor issues, IO requests)
+    app.include_router(public_router)  # Phase 23: public check page, no sign-in
     app.include_router(seal_router)  # Phase 19
     app.include_router(ledger_router)  # Phase 20: Auditors read the transparency log
     app.include_router(custody_router)  # Phase 17: Auditors read the custody log

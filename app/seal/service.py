@@ -200,17 +200,9 @@ def _der(pem: bytes) -> bytes:
     return x509.load_pem_x509_certificate(pem).public_bytes(Encoding.DER)
 
 
-def describe_seal(s: Session, ks: KeyService | None, settings: Settings, v: DocumentVersion) -> dict[str, Any]:
-    """What the seal endpoint returns: the record, the signature, a live check of both, and the time-stamp."""
-    seal = s.scalar(select(Seal).where(Seal.document_version_id == v.id))
-    if seal is None:
-        return {"sealed": False, "status": "not_sealed",
-                "message": "Not sealed (stored before sealing existed)"}
-    out: dict[str, Any] = {"sealed": True, "record": seal.record, "record_sha256": seal.record_sha256,
-                           "signature": seal.signature, "algorithm": seal.algorithm,
-                           "key": {"name": seal.key_name, "version": seal.key_version},
-                           "sealed_at": seal.created_at}
-    # Signature: the record, rebuilt from the stored row, must also match the stored version.
+def signature_check(s: Session, ks: KeyService | None, v: DocumentVersion, seal: Seal) -> tuple[bool, list[str]]:
+    """The seal's signature, and that the signed record matches the stored version (hash, size, IDs, storage
+    location). Shared by the seal endpoint, the QR-sealed copy issue and the integrity checks (Phase 24)."""
     reasons: list[str] = []
     ok = False
     if ks is None:
@@ -231,6 +223,20 @@ def describe_seal(s: Session, ks: KeyService | None, settings: Settings, v: Docu
                 and stored.get("bucket") == so.bucket and stored.get("version_id") == so.version_id)
         if not same:
             ok, reasons = False, ["the signed record does not match the stored version"]
+    return ok, reasons
+
+
+def describe_seal(s: Session, ks: KeyService | None, settings: Settings, v: DocumentVersion) -> dict[str, Any]:
+    """What the seal endpoint returns: the record, the signature, a live check of both, and the time-stamp."""
+    seal = s.scalar(select(Seal).where(Seal.document_version_id == v.id))
+    if seal is None:
+        return {"sealed": False, "status": "not_sealed",
+                "message": "Not sealed (stored before sealing existed)"}
+    out: dict[str, Any] = {"sealed": True, "record": seal.record, "record_sha256": seal.record_sha256,
+                           "signature": seal.signature, "algorithm": seal.algorithm,
+                           "key": {"name": seal.key_name, "version": seal.key_version},
+                           "sealed_at": seal.created_at}
+    ok, reasons = signature_check(s, ks, v, seal)
     out["signature_check"] = {"ok": ok, "reasons": reasons}
 
     stamped = s.scalar(select(SealTimestamp).where(SealTimestamp.seal_id == seal.id, SealTimestamp.status == STAMPED)

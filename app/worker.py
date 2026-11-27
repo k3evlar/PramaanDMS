@@ -92,6 +92,36 @@ def make_celery(settings: Settings) -> Celery:
                 return FAILED
             raise self.retry(exc=e, countdown=5 * 2 ** self.request.retries) from e
 
+    @app.task(name="pramaan.public_check", bind=True, max_retries=3)
+    def public_check(self, check_id: str) -> str:  # type: ignore[no-untyped-def]
+        """Check one upload from the public page (Phase 23): read its QR, check the QR and the copy, run the normal
+        verify against that version, store one fixed outcome. The files are deleted when the check ends."""
+        import uuid
+
+        from .crypto.keys import SEAL_KEY_NAME
+        from .legalhash.ocr_task import TRANSIENT
+        from .verify.public_task import _finish, run_public_check
+        from .verify.scratch import ValkeyScratch
+        sf, originals, _ = _resources(settings)
+        from .legalhash.registry import RegistryError
+        scratch = ValkeyScratch(settings.valkey_url.get_secret_value())
+        try:
+            runtime = _runtime(settings)
+        except RegistryError:
+            _finish(sf, uuid.UUID(check_id), "unavailable", None, None)
+            return "unavailable"
+        ks = _ledger_keys(settings)
+        try:
+            return run_public_check(uuid.UUID(check_id), sf, originals, scratch,
+                                    lambda: ks.public_keys(SEAL_KEY_NAME), settings.field_key(),
+                                    settings.build_commit, runtime=runtime)
+        except TRANSIENT as e:
+            if self.request.retries >= self.max_retries:
+                _finish(sf, uuid.UUID(check_id), "unavailable", None, None)
+                scratch.delete(f"public:{check_id}:manifest")
+                return "unavailable"
+            raise self.retry(exc=e, countdown=5 * 2 ** self.request.retries) from e
+
     @app.task(name="pramaan.seal_timestamp", bind=True, max_retries=60)
     def seal_timestamp(self, seal_id: str) -> str:  # type: ignore[no-untyped-def]
         """Time-stamp one seal (Phase 19). While the TSA is down the seal stays "timestamp pending" and the

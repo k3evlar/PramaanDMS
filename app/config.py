@@ -137,6 +137,13 @@ class Settings(BaseSettings):
     # Secure cookies are sent only over HTTPS (browsers also accept them on http://localhost and
     # http://127.0.0.1). The phone overlay on a Wi-Fi address over plain HTTP sets this false.
     session_cookie_secure: bool = True
+    # Public check page (Phase 23): the largest upload (a phone photo or a PDF), the checks one address may start
+    # in a minute, the checks waiting at once (a busy server answers "try again later"), and how long an upload
+    # waits for the worker before it is dropped. The file is deleted when the check ends.
+    public_max_upload_bytes: int = Field(10 * 1024 * 1024, ge=1024, le=25 * 1024 * 1024)
+    public_checks_per_minute: int = Field(6, ge=1, le=600)
+    public_pending_max: int = Field(25, ge=1, le=1000)
+    public_scratch_minutes: int = Field(15, ge=1, le=240)
     # Two-person approvals (Phase 17): a request must be decided and carried out within this time.
     approval_hours: int = Field(24, ge=1, le=168)
 

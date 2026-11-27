@@ -67,6 +67,7 @@ path "{KV}/data/record_signing" {{ capabilities = ["read"] }}
 path "transit/sign/{LEDGER}" {{ capabilities = ["update"] }}
 path "transit/keys/{LEDGER}" {{ capabilities = ["read"] }}
 path "{KV}/data/ledger_checkpoint" {{ capabilities = ["create", "update", "read"] }}
+path "transit/keys/{SEAL}" {{ capabilities = ["read"] }}
 ''',
 }
 SERVICES = {"api": "pramaan-api", "worker": "pramaan-worker"}

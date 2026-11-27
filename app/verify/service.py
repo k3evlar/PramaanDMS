@@ -365,6 +365,8 @@ def render_candidate_page(sf: sessionmaker[Session], store: ObjectStore, actor: 
         c, doc = _candidate_for_reader(s, actor, candidate_id)
         if not c.files:  # an exact copy: nothing was stored
             raise ApiError(404, "page_not_found", "This copy was identical to the original; open the original.")
+        if any("scratch_key" in f for f in c.files):  # a public check: the photo is deleted when the check ends
+            raise ApiError(404, "page_not_found", "The photo of a public check is not kept after the check.")
         if not 1 <= page_no <= c.page_count:
             raise ApiError(404, "page_not_found", f"This copy has {c.page_count} page(s).")
         local = page_no

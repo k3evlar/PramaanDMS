@@ -42,6 +42,7 @@ from .record import base_record
 from .rules import MIN_CONF, VERIFY_RULES_VERSION, decide
 
 log = logging.getLogger("pramaan.verify")
+SCRATCH = "scratch:"  # marks a file of a public check in the source list below (app/verify/scratch.py)
 
 
 def _page_size(p: dict[str, Any]) -> dict[str, int]:
@@ -89,7 +90,8 @@ def read_candidate(files: list[tuple[bytes, str]], engine: Any, orientation: Any
 
 def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore, field_key: bytes,
                build_commit: str = "unknown", get_engine: Callable[[str], Any] = engine_for,
-               get_orientation: Callable[[], Any] | None = orientation_engine, runtime: Any = None) -> str:
+               get_orientation: Callable[[], Any] | None = orientation_engine, runtime: Any = None,
+               scratch: Any = None) -> str:
     """Run one verify job; returns the job status. Raises a TRANSIENT error to ask for a retry."""
     from ..legalhash.fields import extract, pages_from_ocr
 
@@ -110,6 +112,9 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
         ores = s.scalar(select(OcrResult).where(OcrResult.job_id == fm.job_id)) if fm else None
         sources = []
         for f in cand.files:  # type: ignore[union-attr]
+            if "scratch_key" in f:  # a public check (Phase 23): the file is in short-lived storage, not in evidence
+                sources.append((SCRATCH + f["scratch_key"], "", f["sha256"], f["media_type"]))
+                continue
             so = s.get(StorageObject, uuid.UUID(f["storage_object_id"]))
             sources.append((so.object_key, so.version_id, f["sha256"], f["media_type"]))  # type: ignore[union-attr]
         first = s.scalar(select(Verdict.id).where(Verdict.candidate_id == cand.id,  # type: ignore[union-attr]
@@ -131,7 +136,12 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
             raise JobFailed("the original has no field map made with the current field key")
         files = []
         for key, storage_version, sha, media in sources:
-            data = read_checked(originals, key, storage_version, "candidate")
+            if key.startswith(SCRATCH):
+                data = scratch.get(key[len(SCRATCH):]) if scratch is not None else None
+                if data is None:
+                    raise JobFailed("the file of a public check is not kept after the check, so it cannot be run again")
+            else:
+                data = read_checked(originals, key, storage_version, "candidate")
             if hashlib.sha256(data).hexdigest() != sha:
                 raise JobFailed("stored candidate does not match its recorded SHA-256")
             files.append((data, media))

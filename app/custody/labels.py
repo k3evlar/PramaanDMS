@@ -64,6 +64,13 @@ LABELS: dict[str, str] = {
     "legal_hold.released": "Legal hold released (two people)",
     "document.archived": "Document archived (two people)",
     "document.custody_viewed": "Custody timeline viewed",
+    "qr_copy.requested": "QR-sealed copy requested",
+    "qr_copy.declined": "QR-sealed copy request declined",
+    "qr_copy.issued": "QR-sealed copy issued",
+    "qr_copy.downloaded": "QR-sealed copy downloaded",
+    "public.verified": "Copy checked on the public page",
+    "tamper_window.viewed": "Tamper window viewed",
+    "integrity.rechecked": "Stored original re-checked (periodic)",
 }
 
 

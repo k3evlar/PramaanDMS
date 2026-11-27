@@ -59,6 +59,9 @@ class Api:
     queued: list[uuid.UUID] = field(default_factory=list)  # job ids the API put on the OCR queue
     verify_queued: list[uuid.UUID] = field(default_factory=list)  # and on the verify queue (Phase 8)
     seal_queued: list[uuid.UUID] = field(default_factory=list)  # seals waiting for a time-stamp (Phase 19)
+    public_queued: list[uuid.UUID] = field(default_factory=list)  # public checks waiting for the worker (Phase 23)
+    scratch: Any = None  # the short-lived storage of public checks (Phase 23)
+    key_service: Any = None
 
     def as_user(self, user: str, role: str) -> dict[str, str]:
         return {"X-Pramaan-User": user, "X-Pramaan-Role": role}
@@ -121,9 +124,14 @@ def make_api(make_settings):  # type: ignore[no-untyped-def]
         scanner = overrides.pop("scanner", CleanScanner())  # Phase 22: tests inject a fake scanner
         quarantine_store = overrides.pop("quarantine_store", None) or InMemoryObjectStore("pramaan-quarantine")
         store, sf, queued, verify_queued, seal_queued = InMemoryObjectStore(), sqlite_sessions(), [], [], []
+        public_queued: list[uuid.UUID] = []
+        from app.verify.scratch import InMemoryScratch
+
+        scratch = InMemoryScratch()
         app = create_app(make_settings(**overrides), checks={}, session_factory=sf, object_store=store,
                          enqueue_ocr=queued.append, enqueue_verify=verify_queued.append,
-                         enqueue_seal=seal_queued.append, key_service=key_service, scanner=scanner,
-                         quarantine_store=quarantine_store)
-        return Api(TestClient(app, raise_server_exceptions=False), store, sf, queued, verify_queued, seal_queued)
+                         enqueue_seal=seal_queued.append, enqueue_public=public_queued.append, scratch=scratch,
+                         key_service=key_service, scanner=scanner, quarantine_store=quarantine_store)
+        return Api(TestClient(app, raise_server_exceptions=False), store, sf, queued, verify_queued, seal_queued,
+                   public_queued, scratch, key_service)
     return _make

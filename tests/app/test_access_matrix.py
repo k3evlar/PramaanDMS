@@ -35,12 +35,17 @@ def world(request: pytest.FixtureRequest) -> dict[str, Any]:
     from fastapi.testclient import TestClient
 
     sf = sqlite_sessions()
+    from app.crypto.keys import LocalKeyService
+    from app.verify.scratch import InMemoryScratch
+
+    store = InMemoryObjectStore()
     app = create_app(Settings(**settings_kwargs(dev_identity=True, max_upload_bytes=256 * 1024, max_pages=3,
-                                                max_image_pixels=1_000_000,
+                                                max_image_pixels=1_000_000, seal_at_intake=True,
                                                 auth_secret_key="test-only-auth-key-" + "x" * 32)),
-                     checks={}, session_factory=sf, object_store=InMemoryObjectStore(),
-                     enqueue_ocr=lambda _: None, enqueue_verify=lambda _: None)
-    api = Api(TestClient(app, raise_server_exceptions=False), InMemoryObjectStore(), sf)
+                     checks={}, session_factory=sf, object_store=store,
+                     enqueue_ocr=lambda _: None, enqueue_verify=lambda _: None, enqueue_seal=lambda _: None,
+                     enqueue_public=lambda _: None, scratch=InMemoryScratch(), key_service=LocalKeyService())
+    api = Api(TestClient(app, raise_server_exceptions=False), store, sf)
     for role, user in USERS.items():
         api.account(user, role)
     for user, role in (("adm.req", "ADMIN"), ("tgt.user", "CLERK"), ("clerk.b", "CLERK"), OUTSIDER):
@@ -58,12 +63,18 @@ def world(request: pytest.FixtureRequest) -> dict[str, Any]:
     job = api.client.post(f"/documents/{doc}/versions/1/ocr", headers=io).json()["job_id"]
     ver = api.client.post(f"/documents/{doc}/versions/1/verify", headers=io,
                           files=[("files", ("copy.pdf", pdf, "application/pdf"))]).json()["verification_id"]
+    sho = api.as_user("sho.a", "SUPERVISOR")
+    qr_req = api.client.post(f"/documents/{doc}/versions/1/qr-copy-requests", headers=io,
+                             json={"reason": "Copy for the court file"}).json()["id"]
+    copy_id = api.client.post(f"/documents/{doc}/versions/1/qr-copies", headers=sho,
+                              json={"reason": "Copy for the court file"}).json()["copy_id"]
     req = api.client.post("/approvals", headers=api.as_user("adm.req", "ADMIN"),
                           json={"action": "role.grant", "target": "tgt.user", "params": {"role": "SUPERVISOR"},
                                 "reason": "Acting SHO for the night shift"}).json()["id"]
     return {"api": api, "pdf": pdf, "ids": {"case_id": case_id, "document_id": doc, "version_no": "1", "page_no": "1",
                                             "job_id": job, "verification_id": ver, "username": "tgt.user",
-                                            "request_id": req,
+                                            "request_id": req, "qr_request_id": qr_req, "copy_id": copy_id,
+                                            "token": "tok-" + "a" * 40,
                                             "session_id": "00000000-0000-4000-8000-000000000001"}, "other_case": other_case}
 
 
@@ -81,6 +92,12 @@ def _send(world: dict[str, Any], row: Row, headers: dict[str, str]) -> Any:
             kw.update(files=[("files", ("copy.pdf", pdf, "application/pdf"))])
         elif row.path == "/cases/{case_id}/members":
             kw.update(json={"user_id": "clerk.b", "role": "CLERK"})
+        elif row.path.endswith(("/qr-copy-requests", "/qr-copies")):
+            kw.update(json={"reason": "Copy for the court file"})
+        elif row.path.startswith("/qr-copy-requests/"):
+            kw.update(json={})
+        elif row.path == "/public/checks":
+            kw.update(files=[("files", ("copy.pdf", pdf, "application/pdf"))])
         elif row.path == "/documents/{document_id}/legal-hold":
             kw.update(json={"reason": "Court order received for this case"})
         elif row.path == "/cases":

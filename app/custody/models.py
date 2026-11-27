@@ -45,7 +45,11 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 21: legal holds, archive, and a read of a document's custody timeline
                "legal_hold.placed", "legal_hold.released", "document.archived", "document.custody_viewed",
                # Phase 22: a file refused by the virus scan (kept in quarantine); one session ended by its owner
-               "upload.quarantined", "auth.session_ended")
+               "upload.quarantined", "auth.session_ended",
+               # Phase 23: QR-sealed copies (request, decline, issue, download) and a check made on the public page
+               "qr_copy.requested", "qr_copy.declined", "qr_copy.issued", "qr_copy.downloaded", "public.verified",
+               # Phase 24: a tamper window was read; the worker re-checked stored originals
+               "tamper_window.viewed", "integrity.rechecked")
 
 
 class CustodyEvent(Base):

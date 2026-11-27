@@ -105,6 +105,29 @@ ROWS: tuple[Row, ...] = (
     Row("POST", "/documents/{document_id}/legal-hold", "case", UPLOAD, "Place a legal hold",
         "One person with a reason. Releasing needs /approvals (legal_hold.release); archive needs /approvals "
         "(document.archive) and is refused while a hold is active"),
+    # QR-sealed copies and the public check page (Phase 23, D50, D51)
+    Row("POST", "/documents/{document_id}/versions/{version_no}/qr-copy-requests", "case", frozenset({"IO"}),
+        "Ask a Supervisor for a QR-sealed copy", "Needs a reason. The version must have a seal. A custody event"),
+    Row("GET", "/documents/{document_id}/qr-copy-requests", "case", frozenset({"IO", "SUPERVISOR"}),
+        "List requests for QR-sealed copies of a document", "Requester, reason, status. No document content"),
+    Row("POST", "/qr-copy-requests/{qr_request_id}/issue", "case", frozenset({"SUPERVISOR"}),
+        "Issue the requested QR-sealed copy", "Only a Supervisor of the case. The stored original must pass its hash "
+        "and seal check first. A custody event"),
+    Row("POST", "/qr-copy-requests/{qr_request_id}/decline", "case", frozenset({"SUPERVISOR"}),
+        "Decline a request for a QR-sealed copy", "Only a Supervisor of the case. A custody event"),
+    Row("POST", "/documents/{document_id}/versions/{version_no}/qr-copies", "case", frozenset({"SUPERVISOR"}),
+        "Issue a QR-sealed copy", "Only a Supervisor of the case (D50). Built on the server from the sealed stored "
+        "version. A custody event"),
+    Row("GET", "/documents/{document_id}/qr-copies", "case", READ,
+        "List QR-sealed copies and the public checks made of them", "Copy ID, who issued it, outcome of each public "
+        "check. Never the photos"),
+    Row("GET", "/qr-copies/{copy_id}/download", "case", READ, "Download the PDF of a QR-sealed copy",
+        "Members with a read role of the case. Document content. A custody event"),
+    Row("POST", "/public/checks", "public", ALL, "Public page: send a photo or PDF of a QR-sealed copy",
+        "No sign-in. Own rate limit in nginx and in the app. File checks and virus scan as for uploads. The file is "
+        "not stored as evidence and is deleted when the check ends"),
+    Row("GET", "/public/checks/{token}", "public", ALL, "Public page: the result of a check",
+        "No sign-in. The token is unguessable. One fixed message and the printed copy ID, nothing else"),
     # custody log (Phase 17)
     Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
         "IDs, hashes and metadata only, never content"),
@@ -142,6 +165,11 @@ FIELD_RULES: tuple[tuple[str, str], ...] = (
      "The public keys that check seals are public."),
     ("Custody timeline of one document", "IO, Supervisor and Court Clerk members of the case, and Auditors. "
      "Event metadata only: types, labels, user names, times, addresses, reasons, IDs, hashes. Never content."),
+    ("QR-sealed copies (the PDF)", "IO, Supervisor and Court Clerk members of the case. Only a Supervisor of the case "
+     "issues one; an IO can ask. Every request, decline, issue and download is a custody event."),
+    ("Public check page", "Anyone, without signing in. The answer is one fixed message and the copy ID printed on "
+     "the paper. Never a field name, value, location, page number, title, case number or document ID. Staff of the "
+     "case see the full change list on the verification screen."),
     ("Custody log entries", "Auditors only: IDs, hashes, sizes, event types, user names, times, addresses, reasons. "
      "Events never hold document content."),
     ("Transparency log (entries, tree heads, proofs, alerts)", "Auditors only. Entries hold the same fields as the "
