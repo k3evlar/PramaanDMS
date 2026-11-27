@@ -29,7 +29,7 @@ Update this at the end of every phase.
 | 21 | Chain of custody, legal hold, archive | Done | 2026-11-27 | All 3 exit criteria met on the real stack: the custody timeline lists every event of an uploaded FIR with labels and log indexes; a hold blocks archive; a release asked and approved by the same person is refused, then done by two people; the archived document still opens, verifies and refuses a new version; no DELETE, PUT or PATCH route exists |
 | 22 | App hardening | Done | 2026-11-27 | All 3 exit criteria met on the real stack: HTTPS on 8443 with the security headers and an enforced CSP (zero violations on 7 live screens in headless Chrome); EICAR built in memory was refused with `virus_found` and is in the encrypted `pramaan-quarantine` bucket; scanners in CI clean. Rate limits, per-address client address, PDF decompression guard, log scrubbing, session list and Clear-Site-Data built (D168 to D178). Limits: hops inside Docker stay plain HTTP (D169); the session list has no screen yet |
 | 23 | QR-sealed copy | Done except the real phone (pending owner) | 2026-11-27 | Exit criteria met on the real stack with a simulated print and phone photo: a pen edit of the FIR number gave "A critical field was changed." on the public page and the Court Clerk saw `fir_number`; a forged QR gave "This QR code is not valid."; a replayed QR gave the critical-change message. The real phone run is the owner's. Public checks are rate-limited (nginx and app) and logged with a keyed address hash; photos are deleted when the check ends (D187 to D193) |
-| 24 | Tamper window | Not started | | |
+| 24 | Tamper window | Done | 2026-11-27 | Both exit criteria met on the real stack and in a scripted test: three demo users, two QR-sealed copies, good and bad checks gave the right window (from the last good public check to the first bad one) and the right people; every event in the window had a log proof that checked out (3 of 3 on the stack). Checkpoints at every staff verify, public check, copy issue and download, plus an hourly bounded re-check of stored originals (D194 to D197) |
 | 25 | Backdating checks | Not started | | |
 | 26 | Reports and UI polish | Not started | | |
 | 27 | Evaluation and security testing | Not started | | |
@@ -1340,3 +1340,46 @@ Known issues and limits:
 - The real OCR and models test needs files that are not in git; it is skipped on a machine without them.
 
 Test results (2026-11-27): one full CI run from PowerShell, 9 of 9 steps passed: pytest 1,851 passed, 21 skipped (the Docker-only integration tests), 12 min 29 s; ASVS checklist; frontend tests 102 of 102; frontend build; Bandit; Semgrep; pip-audit; npm audit; gitleaks. A first CI run was stopped early after it showed 2 failures that were fixed before the run above: the worker policy test (it said the worker must not mention the seal key at all; it now says it may read the public keys but never sign or rotate), the licence status test, the nginx zone test, and two front end tests that found two reason fields on the document page (the copies panel label was changed). Intermediate checks: `test_qr_copy.py` 44 passed in 69 s, `test_qr_copy_real.py` 4 passed in 221 s, frontend 102 of 102.
+
+### Phase 24: Tamper window (2026-11-27, done)
+
+Branch `phase-24` (from `phase-23`; local, not pushed). Design from the architect (D194 to D197). Built by the primary builder.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Checkpoints | Migration 0017 `integrity_checkpoints` (insert-only for the app role), `app/investigate/models.py` and `checkpoints.py`; a checkpoint is written with the custody event of every staff verify (the worker now also writes `verify.completed`), public check, QR-sealed copy issue (also a refused one) and download | `tests/app/test_tamper_window.py` |
+| 2 Periodic re-check | `app/investigate/recheck.py`, the worker task `pramaan.integrity_recheck` (Celery beat, hourly, bounded batch), settings `PRAMAAN_INTEGRITY_RECHECK_*`, on in the stack | `docker compose exec worker python -c "from app.worker import celery_app; celery_app.send_task('pramaan.integrity_recheck')"` |
+| 3 Window finder | `app/investigate/tamper_window.py` (the rule is D195), `api.py`: `GET /documents/{id}/tamper-window[?copy_id=]` and `.../proofs/{event_id}` (inclusion proof in the shape of the Auditor's proof route, with the server's own check) | `tests/app/test_tamper_window.py`, `tests/app/test_access_matrix.py` |
+| 4 Web app | "Tamper window" panel on the document page: window start and end, the checks at each end, people, events with their log status and a "Check log proof" button, a chooser for one copy | `frontend/src/pages/live/TamperWindowPanel.test.tsx` (5 tests) |
+| 5 Docs and stack | Access matrix (2 new routes), decisions D194 to D197, testing guide 11h, README, `PHASES.md` brought in line with `BUILD_PLAN.md`, `tools/demo_tamper_window.py` | `python tools/demo_tamper_window.py` |
+
+New library: none. New settings: `PRAMAAN_INTEGRITY_RECHECK_ENABLED` (false; true in the stack), `..._BATCH` (25), `..._HOURS` (24). New custody event types: `verify.completed`, `integrity.rechecked`, `tamper_window.viewed`.
+
+Real stack (images rebuilt with plain `docker build`, `docker compose up -d --wait`, no volumes touched; `PRAMAAN_HTTP_PORT=8081` for compose because Steam's web helper holds 127.0.0.1:8080). `python tools/demo_tamper_window.py` made a new demo case and worked only through the API as the demo users (no row edited by hand):
+
+| Step | Result |
+|---|---|
+| IO uploads a dataset FIR (FIR-0012.pdf) and waits for the reading; Supervisor issues copies A `QC-ZYBG-4WQN` and B `QC-34HQ-W5FY`; Clerk downloads A | each issue and download is a checkpoint (`copy_issue`, `download`: equivalent) |
+| IO checks a clean rendering of the original | Equivalent (a `staff_verify` checkpoint, with a `verify.completed` event by the worker) |
+| Public check of copy A as issued | `match` (a `public_verify` checkpoint, equivalent) |
+| Clerk opens the document; IO reads the custody timeline | two events |
+| Public check of copy B after a pen edit of `fir_number` | `critical_change` (a `public_verify` checkpoint, tampered) |
+| Window of the document (read by the Clerk) | from the public check of copy A (the last good check) to the public check of copy B (the first bad one), 17.6 seconds wide; people: Court Clerk 1 event, IO 1 event; public: 1; members of the case by then: Clerk, IO, Supervisor; 3 events, each with a log index and tree size |
+| Window of copy A | none: no check of copy A found a change |
+| Window of copy B | from its last good check (a download) to the same bad check: Clerk 2 events, IO 8 events (the script polling the result), public 2, worker 1; 13 events |
+| Log proof of each of the 3 events in the document window, through the new proof route | 3 of 3 checked out (leaf hash, path to the root, signed tree head); events not yet sequenced showed "not yet in the log" for a few seconds and then a proof |
+| Periodic re-check run by hand | `14 checked: 13 equivalent, 0 tampered, 1 inconclusive`; the one inconclusive version has no seal (it was stored before sealing existed), reason "the version has no seal"; 14 `integrity.rechecked` events by `worker` (role `SYSTEM`) |
+| `/check` in headless Chrome over HTTPS with the enforced CSP | page text rendered ("Check a paper copy", the camera and file buttons) without signing in |
+
+Exit criteria: **demo scenario shows the correct window and users**: met on the real stack (table) and in the scripted test with exact times (3 people, 2 copies, 9 checkpoints: the window of the document is 25 to 40 minutes, copy B 11 to 40, copy A 20 to 45; users and events asserted exactly). **Every event in the window has a verifiable log proof**: met (test: every event in the window gets `proof_available` and its proof checks out after the sequencer runs; stack: 3 of 3).
+
+Tests added: `tests/app/test_tamper_window.py` 31 (every kind of check records a checkpoint and points at its custody event; Identical and declared-redacted copies; a refused issue; the exact window and people of the document and of each copy; no good check before the first bad one starts the window at the seal; only bad checks end at the first; no bad check gives no window; the bounds rule on 8 sequences, including inconclusive never bounding and a later good check not closing a window; events outside the window excluded; `not_yet_in_the_log` before the sequencer and `proof_available` after, with the proof route checking every one; a proof only for an event of this document or case; who may read; reading is a custody event; the re-check, its bound, its minimum age and a storage outage being inconclusive; the beat schedule and settings), 2 more access matrix routes, the migration test, 5 front end tests.
+
+Known issues and limits:
+- A window is only as narrow as the checks around it. A document that is never opened still gets a check once a day from the re-check; before that its window reaches back to its sealing.
+- Checks of a copy name the copy only for public checks, issues and downloads. A staff verify names no copy, so it bounds the document window only.
+- The re-check reads each stored original once a day (hash and seal); it does not re-read QR-sealed copy PDFs. It never reports a storage or key service outage as tampering.
+- `export` is a checkpoint kind that nothing writes yet; no route exports evidence (the Phase 26 reports will).
+- The window lists up to 500 events and 200 checks; it says so when events are cut. Log status of each event needs the list of signed tree heads, which grows with the log (every 10 s of activity); fine for a demo, to be indexed for a large log.
+- The Phase 23 limit about staff verifying the QR-sealed PDF itself (a "new stamp") also means such a staff check can produce a false `tampered` checkpoint. Use the public page for QR-sealed copies until the staff path paints over the QR block too.
+- Times are the server's clock; the window is as trustworthy as the log and the clock. The default TSA is a local test TSA (Phase 19).

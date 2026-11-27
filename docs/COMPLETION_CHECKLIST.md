@@ -120,11 +120,11 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 24: Tamper window [C]
 
-- [ ] Checkpoints recorded at every verify, export and QR-copy issue
-- [ ] Window between the last Equivalent and the first Tampered check, with every user and event in it
-- [ ] Window view with log proofs linked
-- [ ] Exit: the 3-user scripted scenario shows the right window and users
-- [ ] Exit: every event in the window has a verifiable log proof
+- [x] Checkpoints recorded at every verify, copy issue and download, and by an hourly re-check (no route exports evidence yet, so `export` is not written: D194)
+- [x] Window between the last Equivalent and the first Tampered check, with every user and event in it
+- [x] Window view with log proofs linked
+- [x] Exit: the 3-user scripted scenario shows the right window and users
+- [x] Exit: every event in the window has a verifiable log proof
 
 ### Phase 25: Backdating checks [C] (built after Phase 26)
 
