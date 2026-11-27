@@ -1,6 +1,6 @@
 # Testing guide: every built component
 
-How to start Pramaan DMS and check, by hand and with the automated tests, each part built in Phases 1 to 17. Each section says what the part does, how to try it, what you should see, and which tests cover it.
+How to start Pramaan DMS and check, by hand and with the automated tests, each part built in Phases 1 to 24. Each section says what the part does, how to try it, what you should see, and which tests cover it.
 
 Time needed: about 45 minutes for the hand checks, plus about 10 minutes for the full automated run.
 
@@ -381,6 +381,18 @@ Use a demo case with a sealed document that has been read (Verify works on it). 
 10. **On a real phone (pending the owner, not done by the build).** On the laptop run `python tools/setup_env.py --lan-ip <laptop Wi-Fi address>` once, then `PRAMAAN_LAN_IP=<address> docker compose -f docker-compose.yml -f docker/compose.phone.yml up -d --wait`. On a phone on the same Wi-Fi open `https://<address>:8443/check` and accept the certificate warning. Print the copy PDF on paper. Photograph each printed page with the "Take a photo" button and press "Check this copy": expect the matching message. Then change one digit of the FIR number on the print with a pen, photograph again: expect "A critical field was changed." Note the phone model, the light, and whether the QR was read first time. Stop the overlay afterwards with `docker compose up -d --wait`. Record the result in `PROGRESS.md` under Phase 23, "Works end to end on a real phone".
 11. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_qr_copy.py tests/app/test_access_matrix.py` (fast, a fake reader for the page text, the real QR). `tests/app/test_qr_copy_real.py` uses the real OCR and the Legal Hash models and takes about 5 minutes; it needs `python app/legalhash/ocr_models.py fetch .tools/ocr-models` once and is skipped without the models. Front end: `Set-Location 'C:\ANSH\Work\Projects\Pramaanrontend'; npx vitest run src/pages/public src/pages/live/QrCopiesPanel.test.tsx`.
 
+## 11h. Tamper window (Phase 24)
+
+Needs a case with a sealed, read document and a QR-sealed copy that a check found changed (section 11g, steps 1 to 4). Or run the demo script, which does all of it in a new case: `.venv\Scripts\python tools\demo_tamper_window.py` (about 10 minutes; the public checks are slow). Both the demo script and the web app below read the same window.
+
+1. **The window.** Open the document in the web app as the Court Clerk, IO or Supervisor of the case. The "Tamper window" panel says "A change was found. It can have happened between <time> and <time>", names the check at each end (for example "a copy checked on the public page, found unchanged" and "a copy checked on the public page, found a change (copy QC-...)"), lists the people who acted in that time and the events with their times. A document no check has found changed says so and lists the checks made.
+2. **A copy's own window.** In the panel choose "copy QC-..." in "Show the window for". The window is made from the checks that name that copy only.
+3. **Log proof.** Each event shows "log #N, tree size M", or "not yet in the log" for the first 10 to 20 seconds. Press "Check log proof": it says "Entry N is in the tree of size M, and its head is signed." To check it without trusting the server, as the Clerk run `GET /api/documents/<id>/tamper-window/proofs/<event id>` (browser console: `fetch(...).then(r => r.json())`), save the JSON to `proof.json`, save the public key from `GET /api/ledger/public-keys` to `key.json` (do this once, in advance, and keep it) and run `.venv\Scripts\python tools\verify_ledger.py inclusion --proof proof.json --pubkey key.json`. It prints "entry N is in the tree of size M ... is signed".
+4. **No good check before.** A new document whose first check is bad has a window that starts when it was sealed. The panel says so ("No earlier check found the document unchanged, so the window starts when the version was sealed").
+5. **Periodic re-check.** In `docker compose logs worker` look for `pramaan.integrity_recheck` once an hour: "N checked: N equivalent, 0 tampered, 0 inconclusive". Each is a custody event "Stored original re-checked (periodic)" in the document's timeline. To run one now: `docker compose exec worker python -c "from app.worker import celery_app; print(celery_app.send_task('pramaan.integrity_recheck'))"`.
+6. **Who may read.** An Auditor can read any window (`GET /api/documents/<id>/tamper-window`). An Admin, or an IO of another case, gets 403, and the refusal is in the custody log. Every read is a custody event "Tamper window viewed".
+7. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_tamper_window.py tests/app/test_access_matrix.py`. Front end: `Set-Location 'C:\ANSH\Work\Projects\Pramaan\frontend'; npx vitest run src/pages/live/TamperWindowPanel.test.tsx`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
@@ -438,7 +450,6 @@ These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
 - sealing and timestamps (19);
 - the transparency log (20);
 - legal hold, archive and the custody timeline screen (21);
-- tamper window (24);
 - backdating checks (25);
 - reports, dashboards and the approvals screen (26);
 - final evaluation and the attack demo (27).

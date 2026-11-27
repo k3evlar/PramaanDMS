@@ -66,6 +66,12 @@ Services: `frontend` (React, served by unprivileged nginx: HTTPS on 8443, plain 
 - **Check, no sign-in.** Open https://127.0.0.1:8443/check (on a phone: the laptop's address, see `docker/compose.phone.yml`). Take a photo of each page, with the QR in view, and press "Check this copy". The page shows one fixed message ("This copy matches the sealed record.", "A critical field was changed." and so on) and the copy ID, nothing else. The photos are deleted when the check ends. Officers of the case see the full change list on the document page, under the copy.
 - **Hand check.** `docs/TESTING_GUIDE.md` section 11g.
 
+## Tamper window (Phase 24)
+
+- **Checkpoints.** Every staff check, public check, QR-sealed copy issue and download, and a re-check of the stored original every hour (`PRAMAAN_INTEGRITY_RECHECK_ENABLED`, `..._BATCH`, `..._HOURS`) is recorded with its result.
+- **Window.** On the document page, "Tamper window" shows, when a check found a change, the time between the last check that found nothing changed and the first that did, the people who acted in that time, and each event with its transparency log proof. A copy has its own window. API: `GET /api/documents/<id>/tamper-window[?copy_id=...]`.
+- **Demo.** `python tools/demo_tamper_window.py` makes a new demo case on the running stack, has the three demo users act, issues two copies, runs good and bad checks and prints the windows and the proof check. `docs/TESTING_GUIDE.md` section 11h.
+
 ## Develop and test
 
 ```

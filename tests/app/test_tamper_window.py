@@ -367,3 +367,28 @@ def test_the_recheck_batch_is_bounded_and_takes_the_longest_unchecked_first(make
     assert recheck_batch(api.sf, api.store, ks, st, batch=3, min_age_hours=24).checked == 1  # the one left over
     with api.sf() as s:
         assert {c.document_id.hex for c in s.scalars(select(IntegrityCheckpoint))} == {d.replace("-", "") for d in docs}
+
+
+# ---- the schedule -------------------------------------------------------------------------------------------------
+
+def test_the_worker_schedules_the_recheck_only_when_it_is_turned_on(make_settings) -> None:  # type: ignore[no-untyped-def]
+    from app.worker import make_celery
+
+    off = make_celery(make_settings())
+    assert "integrity-recheck" not in (off.conf.beat_schedule or {})
+    on = make_celery(make_settings(integrity_recheck_enabled=True, integrity_recheck_batch=7, integrity_recheck_hours=12))
+    entry = on.conf.beat_schedule["integrity-recheck"]
+    assert entry["task"] == "pramaan.integrity_recheck" and entry["options"]["expires"] < 3600  # an hour apart, never queued up
+    assert "pramaan.integrity_recheck" in on.tasks
+    both = make_celery(make_settings(integrity_recheck_enabled=True, ledger_enabled=True))
+    assert {"integrity-recheck", "ledger-sequence", "ledger-check", "ledger-export"} <= set(both.conf.beat_schedule)
+
+
+def test_the_recheck_settings_have_safe_bounds(make_settings) -> None:  # type: ignore[no-untyped-def]
+    from pydantic import ValidationError
+
+    s = make_settings()
+    assert (s.integrity_recheck_batch, s.integrity_recheck_hours, s.integrity_recheck_enabled) == (25, 24.0, False)
+    for bad in ({"integrity_recheck_batch": 0}, {"integrity_recheck_batch": 5000}, {"integrity_recheck_hours": -1}):
+        with pytest.raises(ValidationError):
+            make_settings(**bad)
