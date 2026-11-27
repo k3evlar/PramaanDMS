@@ -122,6 +122,22 @@ def make_celery(settings: Settings) -> Celery:
                 return "unavailable"
             raise self.retry(exc=e, countdown=5 * 2 ** self.request.retries) from e
 
+    @app.task(name="pramaan.integrity_recheck")
+    def integrity_recheck() -> str:
+        """Re-check a bounded batch of stored originals (their SHA-256 and seal) and record a checkpoint each (Phase 24)."""
+        from .crypto.keys import KeyError_
+        from .investigate.recheck import recheck_batch
+        sf, originals, _ = _resources(settings)
+        try:
+            ks = _ledger_keys(settings)
+        except Exception:  # noqa: BLE001 - no key service: the check can not run
+            return "no key service"
+        try:
+            r = recheck_batch(sf, originals, ks, settings)
+        except KeyError_:
+            return "key service not reachable"
+        return f"{r.checked} checked: {r.equivalent} equivalent, {r.tampered} tampered, {r.inconclusive} inconclusive"
+
     @app.task(name="pramaan.seal_timestamp", bind=True, max_retries=60)
     def seal_timestamp(self, seal_id: str) -> str:  # type: ignore[no-untyped-def]
         """Time-stamp one seal (Phase 19). While the TSA is down the seal stays "timestamp pending" and the
@@ -186,6 +202,17 @@ def make_celery(settings: Settings) -> Celery:
         @worker_ready.connect(weak=False)
         def _export_at_start(**_: object) -> None:
             app.send_task("pramaan.ledger_export", countdown=30)  # today's file after start if it is missing (the sequencer has run by then)
+
+    if settings.integrity_recheck_enabled:
+        import tempfile
+
+        from celery.schedules import crontab
+
+        schedule = dict(app.conf.beat_schedule or {})
+        schedule["integrity-recheck"] = {"task": "pramaan.integrity_recheck", "schedule": crontab(minute="17"),
+                                         "options": {"expires": 3000}}
+        app.conf.beat_schedule = schedule
+        app.conf.beat_schedule_filename = f"{tempfile.gettempdir()}/celerybeat-schedule"
 
     return app
 

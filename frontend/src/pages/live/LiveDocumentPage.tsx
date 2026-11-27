@@ -13,7 +13,9 @@ import {
   getSeal,
   isFinished,
   listOcrJobs,
+  listQrCopies,
   listVerifications,
+  type BackendRole,
   READ_ROLES,
   requestOcr,
   UPLOAD_ROLES,
@@ -37,6 +39,7 @@ import { toast } from '../../components/ui/Toast';
 import { BoxedPage, type PageBox } from './BoxedPage';
 import { CustodyPanel, StatusBadges } from './CustodyPanel';
 import { QrCopiesPanel } from './QrCopiesPanel';
+import { TamperWindowPanel } from './TamperWindowPanel';
 
 /** Fields read with a word confidence below this are marked for a person to check. */
 const LOW_CONFIDENCE = 0.9;
@@ -153,6 +156,8 @@ export const LiveDocumentPage: React.FC = () => {
 
       <QrCopiesPanel documentId={d.id} versionNo={version.version_no} role={BACKEND_ROLE[user.role]} />
 
+      <TamperWindowSection documentId={d.id} role={BACKEND_ROLE[user.role]} />
+
       <Verifications documentId={d.id} canVerify={READ_ROLES.includes(BACKEND_ROLE[user.role])} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')} />
 
       {jobs.error ? (
@@ -169,6 +174,13 @@ export const LiveDocumentPage: React.FC = () => {
       )}
     </>
   );
+};
+
+/** The tamper window: who may read the custody timeline may read it (IO, Supervisor, Clerk members; Auditors do not use this screen). */
+const TamperWindowSection: React.FC<{ documentId: string; role: BackendRole }> = ({ documentId, role }) => {
+  const copies = useApi(() => (READ_ROLES.includes(role) ? listQrCopies(documentId) : Promise.resolve([])), [documentId, role]);
+  if (!READ_ROLES.includes(role)) return null;
+  return <TamperWindowPanel documentId={documentId} copies={(copies.data ?? []).map((c) => c.copy_id)} />;
 };
 
 /** The signed intake record and the time-stamp of this version (Phase 19). Asks again every 5 s while the time-stamp is pending. */

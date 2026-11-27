@@ -144,6 +144,12 @@ class Settings(BaseSettings):
     public_checks_per_minute: int = Field(6, ge=1, le=600)
     public_pending_max: int = Field(25, ge=1, le=1000)
     public_scratch_minutes: int = Field(15, ge=1, le=240)
+    # Periodic re-check of stored originals (Phase 24): the worker re-runs the live check (hash and seal) of a bounded
+    # batch of versions every hour, oldest check first, skipping any checked within `integrity_recheck_hours`, so a
+    # tamper window does not stay wide for a document nobody opens. Needs the worker's OpenBao token for the seal keys.
+    integrity_recheck_enabled: bool = False
+    integrity_recheck_batch: int = Field(25, ge=1, le=1000)
+    integrity_recheck_hours: float = Field(24.0, ge=0, le=720)
     # Two-person approvals (Phase 17): a request must be decided and carried out within this time.
     approval_hours: int = Field(24, ge=1, le=168)
 

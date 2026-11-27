@@ -204,11 +204,18 @@ class VerifyService:
                     s.add(job)
                     s.flush()
                     job_id = job.id
-                record(s, "verify.requested", actor, case_id=case_id, document_id=document_id, version_id=version_id,
-                       client_ip=client_ip,
-                       details={"version_no": version_no, "candidate_id": str(candidate_id), "candidate_sha256": sha,
-                                "files": len(checked), "page_count": pages, "declared_redacted": declared_redacted,
-                                "identical": identical, "job_id": str(job_id) if job_id else None})
+                ev = record(s, "verify.requested", actor, case_id=case_id, document_id=document_id, version_id=version_id,
+                            client_ip=client_ip,
+                            details={"version_no": version_no, "candidate_id": str(candidate_id), "candidate_sha256": sha,
+                                     "files": len(checked), "page_count": pages, "declared_redacted": declared_redacted,
+                                     "identical": identical, "job_id": str(job_id) if job_id else None})
+                if identical or declared_redacted:  # settled now, so this is the check: a checkpoint (Phase 24)
+                    from ..investigate import checkpoints
+
+                    s.flush()
+                    checkpoints.record_verdict(s, kind="staff_verify", version_id=version_id, candidate_id=candidate_id,
+                                               verdict="Identical" if identical else "Not supported", severity="None",
+                                               event_id=ev.id)
         except Exception:
             for obj in stored:  # locked objects cannot be removed: account for them (D83)
                 self._orphaned(actor, obj, case_id, client_ip)

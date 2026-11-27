@@ -71,6 +71,7 @@ LABELS: dict[str, str] = {
     "public.verified": "Copy checked on the public page",
     "tamper_window.viewed": "Tamper window viewed",
     "integrity.rechecked": "Stored original re-checked (periodic)",
+    "verify.completed": "Check of a copy finished",
 }
 
 

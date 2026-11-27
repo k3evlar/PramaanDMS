@@ -30,6 +30,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from ..access.identity import Actor
+from ..custody.events import record
 from ..db import utcnow
 from ..evidence.models import Document, DocumentVersion, StorageObject, Verdict
 from ..evidence.storage import ObjectStore
@@ -42,6 +44,7 @@ from .record import base_record
 from .rules import MIN_CONF, VERIFY_RULES_VERSION, decide
 
 log = logging.getLogger("pramaan.verify")
+WORKER = Actor("worker", "SYSTEM")
 SCRATCH = "scratch:"  # marks a file of a public check in the source list below (app/verify/scratch.py)
 
 
@@ -105,7 +108,8 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
         job.status, job.started_at, job.attempts = RUNNING, utcnow(), job.attempts + 1
         cand = s.get(Candidate, job.candidate_id)
         v = s.get(DocumentVersion, job.document_version_id)
-        doc_type = s.get(Document, v.document_id).doc_type  # type: ignore[union-attr]
+        doc_row = s.get(Document, v.document_id)
+        doc_type, case_id, document_id = doc_row.doc_type, doc_row.case_id, doc_row.id  # type: ignore[union-attr]
         fm = s.scalar(select(FieldMap).where(FieldMap.document_version_id == v.id,  # type: ignore[union-attr]
                                              FieldMap.key_id == key_id(field_key))
                       .order_by(FieldMap.created_at.desc()).limit(1))
@@ -230,6 +234,15 @@ def run_verify(job_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectSt
                                         record=cand_map))
             job = s.get(ProcessingJob, job_id)
             job.status, job.error, job.finished_at = DONE, None, utcnow()  # type: ignore[union-attr]
+            if requested_by != "public":  # a staff check (a public check writes its own event and checkpoint)
+                from ..investigate import checkpoints
+
+                ev = record(s, "verify.completed", WORKER, case_id=case_id, document_id=document_id, version_id=version_id,
+                            details={"candidate_id": str(cand_id), "verdict": rec["verdict"], "severity": rec["severity"],
+                                     "job_id": str(job_id)})
+                s.flush()
+                checkpoints.record_verdict(s, kind="staff_verify", version_id=version_id, verdict=rec["verdict"],
+                                           severity=rec["severity"], candidate_id=cand_id, event_id=ev.id)
     except IntegrityError:
         return DONE  # another run of the same job stored its verdict first
     return DONE

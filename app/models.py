@@ -8,6 +8,7 @@ from .custody.holds_models import ArchiveRecord, LegalHold, LegalHoldRelease
 from .custody.models import CustodyEvent
 from .db import Base
 from .evidence.models import Document, DocumentVersion, Fingerprint, StorageObject, Verdict
+from .investigate.models import IntegrityCheckpoint
 from .legalhash.models import FieldMap, OcrResult, ProcessingJob
 from .ledger.models import LedgerAlert, LedgerLeaf, LedgerState, TreeHead
 from .seal.models import Seal, SealTimestamp
@@ -15,4 +16,4 @@ from .verify.copies_models import PublicCheck, PublicCheckResult, QrCopy, QrCopy
 from .verify.models import Candidate, CandidateFieldMap
 
 __all__ = ["ApprovalRequest", "ArchiveRecord", "LegalHold", "LegalHoldRelease", "AuthSession", "BackupCode", "Base", "Candidate", "CandidateFieldMap", "Case", "CaseMember", "CustodyEvent", "Document", "KeyUsage", "ObjectKey",
-           "DocumentVersion", "FieldMap", "Fingerprint", "LedgerAlert", "LedgerLeaf", "LedgerState", "OcrResult", "ProcessingJob", "PublicCheck", "PublicCheckResult", "QrCopy", "QrCopyDecision", "QrCopyRequest", "Seal", "SealTimestamp", "StorageObject", "TreeHead", "User", "Verdict"]
+           "DocumentVersion", "FieldMap", "Fingerprint", "IntegrityCheckpoint", "LedgerAlert", "LedgerLeaf", "LedgerState", "OcrResult", "ProcessingJob", "PublicCheck", "PublicCheckResult", "QrCopy", "QrCopyDecision", "QrCopyRequest", "Seal", "SealTimestamp", "StorageObject", "TreeHead", "User", "Verdict"]

@@ -49,7 +49,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 23: QR-sealed copies (request, decline, issue, download) and a check made on the public page
                "qr_copy.requested", "qr_copy.declined", "qr_copy.issued", "qr_copy.downloaded", "public.verified",
                # Phase 24: a tamper window was read; the worker re-checked stored originals
-               "tamper_window.viewed", "integrity.rechecked")
+               "tamper_window.viewed", "integrity.rechecked",
+               # Phase 24: the worker finished a staff verify (its time is a checkpoint)
+               "verify.completed")
 
 
 class CustodyEvent(Base):

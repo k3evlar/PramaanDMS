@@ -35,6 +35,7 @@ from .evidence.api import router as evidence_router
 from .evidence.storage import ObjectStore, S3ObjectStore
 from .health import DEFAULT_CHECKS, Check, run_checks
 from .legalhash.api import router as ocr_router
+from .investigate.api import router as investigate_router
 from .ledger.api import router as ledger_router
 from .seal.api import router as seal_router
 from .verify.api import router as verify_router
@@ -184,6 +185,7 @@ def create_app(settings: Settings | None = None, checks: dict[str, Check] | None
     app.include_router(verify_router)
     app.include_router(copies_router)  # Phase 23: QR-sealed copies (Supervisor issues, IO requests)
     app.include_router(public_router)  # Phase 23: public check page, no sign-in
+    app.include_router(investigate_router)  # Phase 24: tamper window and its log proofs
     app.include_router(seal_router)  # Phase 19
     app.include_router(ledger_router)  # Phase 20: Auditors read the transparency log
     app.include_router(custody_router)  # Phase 17: Auditors read the custody log

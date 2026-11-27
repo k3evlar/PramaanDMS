@@ -128,6 +128,14 @@ ROWS: tuple[Row, ...] = (
         "not stored as evidence and is deleted when the check ends"),
     Row("GET", "/public/checks/{token}", "public", ALL, "Public page: the result of a check",
         "No sign-in. The token is unguessable. One fixed message and the printed copy ID, nothing else"),
+    # tamper window (Phase 24)
+    Row("GET", "/documents/{document_id}/tamper-window", "role", READ | {"AUDITOR"},
+        "Tamper window of a document or one QR-sealed copy",
+        "Same readers as the custody timeline: members with a read role of the case, and Auditors. Check results, "
+        "event metadata and user names, never content. The read is a custody event. The route checks case membership itself"),
+    Row("GET", "/documents/{document_id}/tamper-window/proofs/{event_id}", "role", READ | {"AUDITOR"},
+        "Transparency log proof of one event in a window",
+        "Same readers. Leaf data and hashes of a custody event of the document or its case. The read is a custody event"),
     # custody log (Phase 17)
     Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
         "IDs, hashes and metadata only, never content"),
@@ -172,6 +180,8 @@ FIELD_RULES: tuple[tuple[str, str], ...] = (
      "case see the full change list on the verification screen."),
     ("Custody log entries", "Auditors only: IDs, hashes, sizes, event types, user names, times, addresses, reasons. "
      "Events never hold document content."),
+    ("Tamper window", "IO, Supervisor and Court Clerk members of the case, and Auditors: the checks made, the custody events "
+     "in the window with who acted, and log proofs. Metadata only, never content."),
     ("Transparency log (entries, tree heads, proofs, alerts)", "Auditors only. Entries hold the same fields as the "
      "custody log, never document content. The public keys that check tree heads are public."),
     ("Accounts", "Admins see user name, display name, role, disabled, locked, second factor set up, dates. "

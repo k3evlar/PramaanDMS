@@ -467,3 +467,63 @@ export const PUBLIC_OUTCOME_TEXT: Record<string, string> = {
   no_qr: 'No QR code was found on this page.',
   unavailable: 'The check is not available just now. Please try again later.',
 };
+
+// ---- Tamper window (Phase 24) ------------------------------------------------------------------------------------
+
+export interface WindowCheck {
+  id: string;
+  kind: 'staff_verify' | 'public_verify' | 'copy_issue' | 'download' | 'export' | 'periodic_recheck';
+  result: 'equivalent' | 'tampered' | 'inconclusive';
+  checked_at: string;
+  copy_id: string | null;
+  custody_event_id: number | null;
+  verification_id: string | null;
+}
+
+export type LogStatus = { status: 'proof_available'; leaf_index: number; tree_size: number } | { status: 'not_yet_in_the_log' };
+
+export interface WindowEvent {
+  id: number;
+  event_type: string;
+  label: string;
+  actor_id: string;
+  actor_role: string;
+  occurred_at: string;
+  document_id: string | null;
+  copy_id: string | null;
+  log: LogStatus;
+}
+
+export interface TamperWindow {
+  document_id: string;
+  copy_id: string | null;
+  status: 'window' | 'no_tampering_found';
+  checks_total: number;
+  checks: WindowCheck[];
+  window: {
+    start: string;
+    end: string;
+    start_kind: 'checkpoint' | 'sealing';
+    start_check: WindowCheck | null;
+    end_check: WindowCheck;
+    note: string | null;
+  } | null;
+  events: WindowEvent[];
+  events_truncated: boolean;
+  users: Array<{ user_id: string; role: string; events: number }>;
+  other_actors: Array<{ actor_id: string; kind: 'system' | 'public'; events: number }>;
+  members_with_access: Array<{ user_id: string; role: string; since: string }>;
+  note: string | null;
+}
+
+export interface LogProofAnswer {
+  event_id: number;
+  index: number;
+  tree_size: number;
+  verified: { ok: boolean; message: string; checks?: Record<string, boolean> };
+}
+
+export const getTamperWindow = (documentId: string, copyId?: string) =>
+  http<TamperWindow>(`/documents/${documentId}/tamper-window${copyId ? `?copy_id=${encodeURIComponent(copyId)}` : ''}`);
+export const checkLogProof = (documentId: string, eventId: number) =>
+  http<LogProofAnswer>(`/documents/${documentId}/tamper-window/proofs/${eventId}`);
