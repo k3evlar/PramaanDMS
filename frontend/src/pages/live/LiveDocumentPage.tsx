@@ -36,6 +36,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { toast } from '../../components/ui/Toast';
 import { BoxedPage, type PageBox } from './BoxedPage';
 import { CustodyPanel, StatusBadges } from './CustodyPanel';
+import { QrCopiesPanel } from './QrCopiesPanel';
 
 /** Fields read with a word confidence below this are marked for a person to check. */
 const LOW_CONFIDENCE = 0.9;
@@ -149,6 +150,8 @@ export const LiveDocumentPage: React.FC = () => {
       <CustodyPanel doc={d} role={BACKEND_ROLE[user.role]} onChanged={doc.reload} />
 
       <SealStatus documentId={d.id} versionNo={version.version_no} />
+
+      <QrCopiesPanel documentId={d.id} versionNo={version.version_no} role={BACKEND_ROLE[user.role]} />
 
       <Verifications documentId={d.id} canVerify={READ_ROLES.includes(BACKEND_ROLE[user.role])} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')} />
 

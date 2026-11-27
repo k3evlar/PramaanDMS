@@ -31,6 +31,7 @@ const LiveCaseDetailPage = page(() => import('./pages/live/LiveCaseDetailPage'),
 const LiveUploadPage = page(() => import('./pages/live/LiveUploadPage'), 'LiveUploadPage');
 const LiveDocumentPage = page(() => import('./pages/live/LiveDocumentPage'), 'LiveDocumentPage');
 const LiveVerifyPage = page(() => import('./pages/live/LiveVerifyPage'), 'LiveVerifyPage');
+const PublicCheckPage = page(() => import('./pages/public/PublicCheckPage'), 'PublicCheckPage');
 const LiveVerificationPage = page(() => import('./pages/live/LiveVerificationPage'), 'LiveVerificationPage');
 
 const guard = (allow: (role: Role) => boolean, element: React.ReactNode) => <RoleGuard allow={allow}>{element}</RoleGuard>;
@@ -81,6 +82,8 @@ appRoutes.push({ path: '*', element: <NotFoundPage /> });
 export const router = createBrowserRouter(
   [
     { path: '/login', element: <LoginPage /> },
+    // Phase 23: the public check page needs no sign-in and sits outside the app shell.
+    { path: '/check', element: <React.Suspense fallback={null}><PublicCheckPage /></React.Suspense> },
     { path: '/', element: <AppShell />, children: appRoutes },
   ],
   {

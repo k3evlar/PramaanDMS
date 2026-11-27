@@ -19,7 +19,7 @@ Stack confirmed in Phase 2 against the licence check (`docs/LICENCES.md`, D57 to
 | Antivirus | ClamAV | Scan uploads |
 | Frontend | React, TypeScript, Vite, Tailwind | Fast to build, phone friendly |
 | PDF reports and rendering | WeasyPrint or ReportLab for reports; pypdfium2 for page rendering (PyMuPDF avoided, AGPL) | Forensic report and Section 63 draft |
-| QR codes | segno (generate), pyzbar with ZBar (read) | QR-sealed copies |
+| QR codes | segno (generate), OpenCV QR detector (read, D187) | QR-sealed copies |
 | Run | Docker Compose | One command to run |
 | CI | GitHub Actions: tests, Bandit, Semgrep, pip-audit, npm audit, gitleaks | Secure build |
 

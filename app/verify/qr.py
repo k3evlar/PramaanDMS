@@ -40,7 +40,7 @@ PAYLOAD_RE = re.compile(
 SHORT_HASH_BYTES = 16
 # Size on the page, in points (1 pt = 1/72 inch): 32 mm square, in the bottom right margin, like the capture tag.
 QR_PT = 91
-MARGIN_PT = 22
+MARGIN_PT = 16  # 5.6 mm from the page edge: inside what office printers print
 
 
 def new_copy_id() -> str:
@@ -154,15 +154,23 @@ def qr_version(payload: str) -> int:
     return int(_make(payload).version)
 
 
+STRIP_MAX_PT = 62  # the printed text beside the QR is at most this wide (the font gets smaller for a wide copy ID)
+
+
 def _text_strip(copy_id: str, issued_on: str, dpi: int = 300) -> Any:
     from PIL import Image, ImageDraw, ImageFont
 
-    size = round(7.5 * dpi / 72)
-    font = ImageFont.load_default(size=size)
-    bold = ImageFont.load_default(size=round(size * 1.15))
-    lines = [("QR-sealed copy", bold), (f"Copy ID {copy_id}", font), (f"Issued {issued_on}", font)]
     probe = ImageDraw.Draw(Image.new("RGB", (4, 4)))
-    widths = [probe.textlength(t, font=f) for t, f in lines]
+    pt = 7.5
+    while True:
+        size = round(pt * dpi / 72)
+        font = ImageFont.load_default(size=size)
+        bold = ImageFont.load_default(size=round(size * 1.12))
+        lines = [("QR-sealed copy", bold), (f"ID {copy_id}", font), (f"Issued {issued_on}", font)]
+        widths = [probe.textlength(t, font=f) for t, f in lines]
+        if max(widths) * 72 / dpi + 2 <= STRIP_MAX_PT or pt <= 5.0:
+            break
+        pt -= 0.25
     w, line_h = int(max(widths)) + 8, round(size * 1.45)
     img = Image.new("RGBA", (w, line_h * len(lines) + 6), (255, 255, 255, 0))  # transparent: nothing under it is hidden
     d = ImageDraw.Draw(img)
@@ -218,50 +226,93 @@ def stamp_pdf(original: bytes, media_type: str, payload: str, copy_id: str, issu
 
 # -- reading (worker image: OpenCV) ----------------------------------------------------------------------
 
-def _detect(gray: Any) -> list[str]:
+def _detect(gray: Any) -> list[tuple[str, Any]]:
+    """(text, quad) for each QR found in one grey image; the quad is a 4 x 2 array of corner points or None."""
     import cv2
+    import numpy as np
 
-    found: list[str] = []
+    found: list[tuple[str, Any]] = []
     for det in (cv2.QRCodeDetectorAruco(), cv2.QRCodeDetector()):
         try:
-            ok, texts, _, _ = det.detectAndDecodeMulti(gray)
+            ok, texts, points, _ = det.detectAndDecodeMulti(gray)
         except cv2.error:
-            ok, texts = False, []
-        if not ok:
+            ok, texts, points = False, [], None
+        if ok and points is not None:
+            found += [(t, np.asarray(pts, dtype=float).reshape(4, 2)) for t, pts in zip(texts, points) if t]
+        if not found:
             try:
-                text, _, _ = det.detectAndDecode(gray)
+                text, pts, _ = det.detectAndDecode(gray)
             except cv2.error:
-                text = ""
-            texts = [text] if text else []
-        found += [t for t in texts if t]
+                text, pts = "", None
+            if text:
+                found.append((text, np.asarray(pts, dtype=float).reshape(4, 2) if pts is not None else None))
         if found:
             break
     return found
 
 
-def read_qr_texts(gray: Any) -> list[str]:
-    """Every QR text found in a grey image (a phone photo or a page render). Tries the whole image and smaller
-    copies (a big photo can be too large for the detector), then the lower part and the lower right corner
-    in more detail, where the QR sits."""
+def read_qr(gray: Any) -> list[tuple[str, Any]]:
+    """Every QR in a grey image (a phone photo or a page render), as (text, corner points in this image's pixels).
+    Tries the whole image and smaller copies (a big photo can be too large for the detector), then the lower part and
+    the lower right corner in more detail, where the QR sits."""
     import cv2
+    import numpy as np
 
     h, w = gray.shape[:2]
-    tries = [gray]
+    tries: list[tuple[Any, float, tuple[int, int]]] = [(gray, 1.0, (0, 0))]
     for side in (2400, 1600, 1000):
         if max(h, w) > side:
             s = side / max(h, w)
-            tries.append(cv2.resize(gray, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA))
-    tries.append(gray[int(h * 0.62):, :])
-    tries.append(gray[int(h * 0.62):, int(w * 0.40):])
-    for g in tries:
+            tries.append((cv2.resize(gray, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA), s, (0, 0)))
+    y0, x0 = int(h * 0.62), int(w * 0.40)
+    tries.append((gray[y0:, :], 1.0, (0, y0)))
+    tries.append((gray[y0:, x0:], 1.0, (x0, y0)))
+    for g, scale, (ox, oy) in tries:
         found = _detect(g)
         if found:
-            return found
+            return [(t, None if q is None else q / scale + np.array([ox, oy])) for t, q in found]
     return []
 
 
-def images_from_upload(data: bytes, media_type: str, max_pages: int = 10) -> list[Any]:
-    """Grey numpy images of an upload, one per page (a PDF is drawn at about 216 dpi)."""
+def read_qr_texts(gray: Any) -> list[str]:
+    return [t for t, _ in read_qr(gray)]
+
+
+# The QR and the printed text beside it, in units of the QR's own side (the symbol without its quiet zone): the text
+# strip reaches about 0.9 sides to the left of the symbol (at most 62 pt of text and a 2 pt gap, against a symbol 78.2 pt wide).
+STAMP_BOX = (-0.95, 1.1, -0.1, 1.1)  # left, right, top, bottom, along the QR's own axes
+
+
+def whiten_stamp(rgb: Any, quad: Any) -> Any:
+    """The page with the QR block and its printed text painted over in the paper colour (the 85th percentile of a ring
+    of pixels around it, so a photographed page keeps its light). Used on the copy being checked before it is read:
+    the original has no QR, so the block would show up as a new stamp. Works for a turned or tilted photo because it
+    follows the corners the detector found. The original's own margin there is empty (tested on the dataset)."""
+    import cv2
+    import numpy as np
+
+    tl, tr, _, bl = (np.asarray(quad, dtype=float)[i] for i in range(4))
+    u, v = tr - tl, bl - tl
+    left, right, top, bottom = STAMP_BOX
+    poly = np.array([tl + a * u + b * v for a, b in ((left, top), (right, top), (right, bottom), (left, bottom))])
+    h, w = rgb.shape[:2]
+    mask = np.zeros((h, w), np.uint8)
+    cv2.fillPoly(mask, [np.round(poly).astype(np.int32)], 255)
+    side = float(np.hypot(*u))
+    k = max(3, int(side * 0.35)) | 1
+    ring = cv2.dilate(mask, np.ones((k, k), np.uint8)) & ~mask
+    if ring.any():
+        fill = np.percentile(rgb[ring > 0], 85, axis=0)
+    else:
+        fill = np.array([255, 255, 255])
+    out = rgb.copy()
+    out[mask > 0] = np.clip(fill, 0, 255).astype(rgb.dtype)
+    return out
+
+
+def rgb_pages(data: bytes, media_type: str, max_pages: int = 10, max_side: int = 3200) -> list[Any]:
+    """RGB numpy images of an upload, one per page. A PDF is drawn at about 216 dpi; a photo is turned upright by its
+    EXIF orientation and shrunk to at most `max_side` pixels on its long side."""
     import numpy as np
     from PIL import Image, ImageOps, ImageSequence
 
@@ -270,8 +321,34 @@ def images_from_upload(data: bytes, media_type: str, max_pages: int = 10) -> lis
 
         pdf = pdfium.PdfDocument(data)
         try:
-            return [np.asarray(pdf[i].render(scale=3).to_pil().convert("L")) for i in range(min(len(pdf), max_pages))]
+            return [np.asarray(pdf[i].render(scale=3).to_pil().convert("RGB")).copy() for i in range(min(len(pdf), max_pages))]
         finally:
             pdf.close()
     im = Image.open(io.BytesIO(data))
-    return [np.asarray(ImageOps.exif_transpose(f.convert("RGB")).convert("L")) for f in ImageSequence.Iterator(im)][:max_pages]
+    out = []
+    for f in list(ImageSequence.Iterator(im))[:max_pages]:
+        f = ImageOps.exif_transpose(f.convert("RGB"))
+        if max(f.size) > max_side:
+            k = max_side / max(f.size)
+            f = f.resize((round(f.width * k), round(f.height * k)), Image.Resampling.LANCZOS)
+        out.append(np.asarray(f).copy())
+    return out
+
+
+def to_gray(rgb: Any) -> Any:
+    import cv2
+
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+
+
+def images_from_upload(data: bytes, media_type: str, max_pages: int = 10) -> list[Any]:
+    """Grey numpy images of an upload, one per page."""
+    return [to_gray(p) for p in rgb_pages(data, media_type, max_pages)]
+
+
+def png_bytes(rgb: Any) -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.fromarray(rgb).save(buf, "PNG", compress_level=3)
+    return buf.getvalue()

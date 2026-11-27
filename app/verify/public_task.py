@@ -37,22 +37,28 @@ from ..seal.models import Seal
 from . import qr
 from .copies_models import PublicCheck, PublicCheckResult, QrCopy
 from .models import Candidate
-from .public import PUBLIC, file_key, manifest_key, outcome_for
+from .public import PUBLIC, file_key, manifest_key, outcome_for, page_key
 from .service import candidate_sha256
 from .task import run_verify
 
 log = logging.getLogger("pramaan.public")
 PUBLIC_USER = "public"  # created_by of a public candidate and its verdict
+MAX_PAGES = 10
 
 
-def _find_qr(images: list[Any], read: Callable[[Any], list[str]]) -> tuple[str, bool]:
-    """("", False) when no QR was found at all; otherwise the first Pramaan QR text and True. A QR that is
-    not ours (a web address, a capture tag) is the same as no QR."""
-    for img in images:
-        for text in read(img):
-            if text.strip().startswith(qr.MAGIC):
-                return text, True
-    return "", False
+def _find_qr(pages: list[Any], read: Callable[[Any], list[tuple[str, Any]]]) -> tuple[str, dict[int, Any]]:
+    """The first Pramaan QR text found ("" if none) and, for each page that shows that same QR, its corner points. A QR
+    that is not ours (a web address, a capture tag) is the same as no QR."""
+    text = ""
+    quads: dict[int, Any] = {}
+    for i, img in enumerate(pages):
+        for t, quad in read(qr.to_gray(img)):
+            t = t.strip()
+            if t.startswith(qr.MAGIC) and (not text or t == text):
+                text = t
+                quads[i] = quad
+                break
+    return text, quads
 
 
 def _check_qr(sf: sessionmaker[Session], text: str, public_keys: dict[int, bytes]) -> tuple[QrCopy | None, uuid.UUID | None]:
@@ -106,7 +112,7 @@ def run_public_check(check_id: uuid.UUID, sf: sessionmaker[Session], originals: 
                      public_keys: Callable[[], dict[int, bytes]], field_key: bytes | None, build_commit: str = "unknown",
                      get_engine: Callable[[str], Any] = engine_for,
                      get_orientation: Callable[[], Any] | None = orientation_engine, runtime: Any = None,
-                     read_qr: Callable[[Any], list[str]] | None = None) -> str:
+                     read_qr: Callable[[Any], list[tuple[str, Any]]] | None = None) -> str:
     """Run one public check; returns its outcome code. Raises a TRANSIENT error to ask for a retry."""
     with sf() as s:
         if s.scalar(select(PublicCheckResult.outcome).where(PublicCheckResult.check_id == check_id)) is not None:
@@ -117,7 +123,7 @@ def run_public_check(check_id: uuid.UUID, sf: sessionmaker[Session], originals: 
     keys = [file_key(check_id, i) for i in range(len(json.loads(raw)))] if raw else []
     try:
         return _run(check_id, sf, originals, scratch, public_keys, field_key, build_commit, get_engine,
-                    get_orientation, runtime, read_qr or qr.read_qr_texts, raw, keys)
+                    get_orientation, runtime, read_qr or qr.read_qr, raw, keys)
     except TRANSIENT:
         raise
     except Exception:  # noqa: BLE001 - any other failure ends the check with a fixed message, never a trace
@@ -127,7 +133,7 @@ def run_public_check(check_id: uuid.UUID, sf: sessionmaker[Session], originals: 
     finally:
         # Deleted whatever happened, except when the task will be retried (the next run needs the files).
         if not _will_retry(sf, check_id):
-            for k in [*keys, manifest_key(check_id)]:
+            for k in [*keys, *(page_key(check_id, i) for i in range(MAX_PAGES)), manifest_key(check_id)]:
                 scratch.delete(k)
 
 
@@ -139,7 +145,7 @@ def _will_retry(sf: sessionmaker[Session], check_id: uuid.UUID) -> bool:
 def _run(check_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore, scratch: Any,
          public_keys: Callable[[], dict[int, bytes]], field_key: bytes | None, build_commit: str,
          get_engine: Callable[[str], Any], get_orientation: Callable[[], Any] | None, runtime: Any,
-         read_qr: Callable[[Any], list[str]], raw_manifest: bytes | None, keys: list[str]) -> str:
+         read_qr: Callable[[Any], list[tuple[str, Any]]], raw_manifest: bytes | None, keys: list[str]) -> str:
     if raw_manifest is None:
         _finish(sf, check_id, "unavailable", None, None)  # the files expired before the worker got to them
         return "unavailable"
@@ -148,18 +154,19 @@ def _run(check_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore,
     if any(b is None for b in blobs):
         _finish(sf, check_id, "unavailable", None, None)
         return "unavailable"
-    images: list[Any] = []
+    pages: list[Any] = []
     for blob, m in zip(blobs, manifest):
         if hashlib.sha256(blob).hexdigest() != m["sha256"]:  # type: ignore[arg-type]
             _finish(sf, check_id, "unreadable", None, None)
             return "unreadable"
         try:
-            images += qr.images_from_upload(blob, m["media_type"])  # type: ignore[arg-type]
+            pages += qr.rgb_pages(blob, m["media_type"], MAX_PAGES)  # type: ignore[arg-type]
         except Exception:  # noqa: BLE001 - a page that cannot be drawn is an unreadable photo
             _finish(sf, check_id, "unreadable", None, None)
             return "unreadable"
-    text, found = _find_qr(images, read_qr)
-    if not found:
+    pages = pages[:MAX_PAGES]
+    text, quads = _find_qr(pages, read_qr)
+    if not text:
         _finish(sf, check_id, "no_qr", None, None)
         return "no_qr"
     try:
@@ -174,32 +181,30 @@ def _run(check_id: uuid.UUID, sf: sessionmaker[Session], originals: ObjectStore,
         _finish(sf, check_id, "unavailable", copy, None)
         return "unavailable"
 
+    page_files: list[dict[str, Any]] = []
+    for i, img in enumerate(pages):
+        quad = quads.get(i)
+        data = qr.png_bytes(qr.whiten_stamp(img, quad) if quad is not None else img)
+        scratch.put(page_key(check_id, i), data, 15 * 60)
+        page_files.append({"scratch_key": page_key(check_id, i), "sha256": hashlib.sha256(data).hexdigest(),
+                           "media_type": "image/png", "page_count": 1, "size_bytes": len(data)})
     with sf() as s, s.begin():
         cand = s.get(Candidate, check_id)  # the candidate has the check's ID, so a retry finds it
         fm = s.scalar(select(FieldMap).where(FieldMap.document_version_id == version_id)
                       .order_by(FieldMap.created_at.desc()).limit(1))
+        cand_missing_map = False
         if cand is None:
-            if fm is None:
-                job_engine = None
-            else:
-                job_engine = s.get(ProcessingJob, fm.job_id).engine  # type: ignore[union-attr]
+            job_engine = s.get(ProcessingJob, fm.job_id).engine if fm is not None else None  # type: ignore[union-attr]
             if job_engine is None:
-                cand_missing_map = True
+                cand_missing_map = True  # the original has not been read yet
             else:
-                cand_missing_map = False
-                shas = [m["sha256"] for m in manifest]
-                s.add(Candidate(id=check_id, document_version_id=version_id, sha256=candidate_sha256(shas),
-                                files=[{"scratch_key": k, "sha256": m["sha256"], "media_type": m["media_type"],
-                                        "page_count": m["page_count"], "size_bytes": m["size_bytes"]}
-                                       for k, m in zip(keys, manifest)],
-                                page_count=sum(m["page_count"] for m in manifest), declared_redacted=False,
-                                created_by=PUBLIC_USER))
+                s.add(Candidate(id=check_id, document_version_id=version_id,
+                                sha256=candidate_sha256([f["sha256"] for f in page_files]), files=page_files,
+                                page_count=len(page_files), declared_redacted=False, created_by=PUBLIC_USER))
                 s.flush()
                 s.add(ProcessingJob(kind="verify", document_version_id=version_id, candidate_id=check_id,
                                     input_key=hashlib.sha256(f"public:{check_id}".encode()).hexdigest(),
                                     engine=job_engine, status=QUEUED, attempts=0, created_by=PUBLIC_USER))
-        else:
-            cand_missing_map = False
     if cand_missing_map:
         _finish(sf, check_id, "unavailable", copy, None)  # the original has not been read yet
         return "unavailable"

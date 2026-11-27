@@ -96,6 +96,11 @@ def file_key(check_id: uuid.UUID, i: int) -> str:
     return f"public:{check_id}:{i}"
 
 
+def page_key(check_id: uuid.UUID, i: int) -> str:
+    """One page of the copy being checked, with its QR block painted over (made by the worker)."""
+    return f"public:{check_id}:page{i}"
+
+
 def start_check(sf: sessionmaker[Session], settings: Settings, quarantine: Quarantine | None, scratch: ScratchStore,
                 enqueue: Any, files: list[CandidateFile], client_ip: str | None) -> dict[str, str]:
     """Guard the upload, keep it for the check, queue the check. Returns the token the visitor polls with."""

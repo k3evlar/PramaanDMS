@@ -409,3 +409,61 @@ export const listVerifications = (documentId: string) => http<VerificationRow[]>
 export const rerunVerification = (id: string) => http<LiveVerification>(`/verifications/${id}/rerun`, { method: 'POST' });
 export const getChangeValues = (id: string) => http<ChangeValues>(`/verifications/${id}/values`);
 export const getCopyPage = (id: string, page: number) => httpImage(`/verifications/${id}/pages/${page}`);
+
+// ---- QR-sealed copies (Phase 23) -------------------------------------------------------------------------------
+
+export interface PublicCheckRow {
+  checked_at: string;
+  outcome: string;
+  verification_id: string | null;
+  verdict: VerdictName | null;
+  severity: Severity | null;
+}
+
+export interface QrCopyRow {
+  copy_id: string;
+  version_no: number;
+  issued_by: string;
+  issued_at: string;
+  reason: string;
+  public_checks: PublicCheckRow[];
+}
+
+export interface QrRequestRow {
+  id: string;
+  version_no: number;
+  requested_by: string;
+  reason: string;
+  requested_at: string;
+  status: 'open' | 'issued' | 'declined';
+  decided_by: string | null;
+  note: string | null;
+  copy_id: string | null;
+}
+
+/** Only a Supervisor of the case issues a QR-sealed copy; an IO can ask for one (D50). */
+export const ISSUE_ROLES: readonly BackendRole[] = ['SUPERVISOR'];
+export const REQUEST_ROLES: readonly BackendRole[] = ['IO'];
+
+export const listQrCopies = (documentId: string) => http<QrCopyRow[]>(`/documents/${documentId}/qr-copies`);
+export const listQrRequests = (documentId: string) => http<QrRequestRow[]>(`/documents/${documentId}/qr-copy-requests`);
+export const issueQrCopy = (documentId: string, versionNo: number, reason: string) =>
+  http<QrCopyRow>(`/documents/${documentId}/versions/${versionNo}/qr-copies`, { method: 'POST', json: { reason } });
+export const requestQrCopy = (documentId: string, versionNo: number, reason: string) =>
+  http<QrRequestRow>(`/documents/${documentId}/versions/${versionNo}/qr-copy-requests`, { method: 'POST', json: { reason } });
+export const issueQrRequest = (requestId: string) =>
+  http<QrCopyRow>(`/qr-copy-requests/${requestId}/issue`, { method: 'POST', json: {} });
+export const declineQrRequest = (requestId: string, note: string) =>
+  http<QrRequestRow>(`/qr-copy-requests/${requestId}/decline`, { method: 'POST', json: { note } });
+export const qrCopyDownloadUrl = (copyId: string) => `/api/qr-copies/${copyId}/download`;
+
+/** What a public check said, in the words the public page shows (the full change list is on the verification screen). */
+export const PUBLIC_OUTCOME_TEXT: Record<string, string> = {
+  match: 'This copy matches the sealed record.',
+  critical_change: 'A critical field was changed.',
+  minor_change: 'A minor change was found compared with the sealed record.',
+  unreadable: 'We could not check this copy. Please take a clearer photo of the whole page.',
+  qr_invalid: 'This QR code is not valid.',
+  no_qr: 'No QR code was found on this page.',
+  unavailable: 'The check is not available just now. Please try again later.',
+};

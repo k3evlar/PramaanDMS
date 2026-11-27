@@ -365,6 +365,22 @@ Run these from a terminal. `-k` accepts the local self-signed certificate.
 6. **Your own sessions.** Sign in on two browsers. In the console of the first, run `api('/auth/sessions')` to see both, then end the other one with `api('/auth/sessions/<id>/end', {current_password: '...'})`. The second browser is signed out. There is no screen for this yet.
 7. **Sign out clears the browser.** The response of Sign out carries `Clear-Site-Data: "cache", "storage"` (browser developer tools, Network tab).
 
+## 11g. QR-sealed copies and the public check (Phase 23)
+
+Use a demo case with a sealed document that has been read (Verify works on it). The demo Supervisor is the SHO account, the IO and the Court Clerk are members of the case. Open https://127.0.0.1:8443 (accept the self-signed certificate).
+
+1. **Issue.** Sign in as the Supervisor. Open the document. Under "QR-sealed copies" give a reason and choose "Issue a QR-sealed copy". A copy ID such as `QC-XXXX-XXXX` appears with a "Download PDF" link. Open the PDF: the pages are unchanged, with a square QR and the text "QR-sealed copy, ID, Issued <date>" in the bottom right margin.
+2. **Who may issue.** Sign in as the IO: the page offers "Ask a Supervisor for a copy" and no Issue button. Ask. As the Supervisor, the request shows with Issue and Decline. As the Court Clerk there are no buttons, but the copies list and the download work. `docker compose exec` is not needed: through the API, `POST /api/documents/<id>/versions/1/qr-copies` as the IO or the Clerk gives 403.
+3. **Public check, no sign-in.** In a private window open https://127.0.0.1:8443/check. Choose the downloaded PDF, press "Check this copy". After up to a minute you see "This copy matches the sealed record." and the copy ID.
+4. **Pen edit.** Print the PDF (or open it and screenshot it), change one digit of the FIR number with a pen, photograph or screenshot each page, and send the pictures to the public page. You see "A critical field was changed." and nothing else (no field name, no value, no page).
+5. **What staff see.** Sign in as the Court Clerk, open the document, under the copy choose "Full change list" next to that public check. The verification screen names the field, the page and where it is.
+6. **Forged QR.** Make a QR with any text, or edit one character of a real QR's text, put it on a page, send it. You see "This QR code is not valid." A page with no QR gives "No QR code was found on this page."
+7. **Replayed QR.** Put the QR of a real copy on a different document's page (or edit a different document's picture) and send it. You see "A critical field was changed." The QR is good, but the page under it is not the sealed one.
+8. **The log.** As the Auditor, `GET /api/custody/events?event_type=public.verified` lists every check with the outcome and a short keyed hash of the address (no address, no file name). `qr_copy.requested`, `qr_copy.issued`, `qr_copy.declined` and `qr_copy.downloaded` are there too.
+9. **Rate limit.** Send eleven photos quickly from one address: from the sixth within a minute the answer is "Too many checks from this address" (429).
+10. **On a real phone (pending the owner, not done by the build).** On the laptop run `python tools/setup_env.py --lan-ip <laptop Wi-Fi address>` once, then `PRAMAAN_LAN_IP=<address> docker compose -f docker-compose.yml -f docker/compose.phone.yml up -d --wait`. On a phone on the same Wi-Fi open `https://<address>:8443/check` and accept the certificate warning. Print the copy PDF on paper. Photograph each printed page with the "Take a photo" button and press "Check this copy": expect the matching message. Then change one digit of the FIR number on the print with a pen, photograph again: expect "A critical field was changed." Note the phone model, the light, and whether the QR was read first time. Stop the overlay afterwards with `docker compose up -d --wait`. Record the result in `PROGRESS.md` under Phase 23, "Works end to end on a real phone".
+11. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_qr_copy.py tests/app/test_access_matrix.py` (fast, a fake reader for the page text, the real QR). `tests/app/test_qr_copy_real.py` uses the real OCR and the Legal Hash models and takes about 5 minutes; it needs `python app/legalhash/ocr_models.py fetch .tools/ocr-models` once and is skipped without the models. Front end: `Set-Location 'C:\ANSH\Work\Projects\Pramaanrontend'; npx vitest run src/pages/public src/pages/live/QrCopiesPanel.test.tsx`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
@@ -422,7 +438,6 @@ These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
 - sealing and timestamps (19);
 - the transparency log (20);
 - legal hold, archive and the custody timeline screen (21);
-- QR-sealed copies (23);
 - tamper window (24);
 - backdating checks (25);
 - reports, dashboards and the approvals screen (26);
