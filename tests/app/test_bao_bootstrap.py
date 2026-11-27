@@ -106,7 +106,10 @@ def test_first_run_sets_everything_up_and_a_second_run_changes_nothing(tmp_path:
     assert "field_hmac" in fake.policies["pramaan-worker"] and "auth_secret" not in fake.policies["pramaan-worker"]
     # Phase 19: only the API signs with and rotates the seal key; the worker has no access to it
     assert "transit/sign/pramaan-seal" in fake.policies["pramaan-api"]
-    assert "pramaan-seal" not in fake.policies["pramaan-worker"]
+    worker = fake.policies["pramaan-worker"]
+    # D188: the worker may read the seal key's public keys (to check a QR) but never sign or rotate with it
+    assert "transit/sign/pramaan-seal" not in worker and "transit/keys/pramaan-seal/rotate" not in worker
+    assert 'path "transit/keys/pramaan-seal" { capabilities = ["read"] }' in worker
     # Phase 20: only the worker signs with the log key; the API reads its public keys and rotates it
     assert "transit/sign/pramaan-ledger" in fake.policies["pramaan-worker"]
     assert "transit/sign/pramaan-ledger" not in fake.policies["pramaan-api"]

@@ -271,8 +271,9 @@ def test_nginx_replaces_the_forwarding_headers_and_rate_limits_sign_in_uploads_a
     assert "proxy_set_header X-Real-IP $remote_addr;" in NGINX
     assert "$proxy_add_x_forwarded_for" not in NGINX
     zones = dict(re.findall(r"limit_req_zone \S+ zone=(\w+):\w+ rate=(\w+/\w);", NGINX))
-    assert set(zones) == {"pramaan_login", "pramaan_upload", "pramaan_api"}
+    assert set(zones) == {"pramaan_login", "pramaan_upload", "pramaan_api", "pramaan_public", "pramaan_public_poll"}
     assert zones["pramaan_login"] == "10r/m" and zones["pramaan_upload"] == "30r/m"
+    assert zones["pramaan_public"] == "6r/m" and zones["pramaan_public_poll"] == "60r/m"  # Phase 23
     assert "limit_req_status 429;" in NGINX and "error_page 429 = @too_many;" in NGINX
     for zone in zones:
         assert f"limit_req zone={zone}" in NGINX
