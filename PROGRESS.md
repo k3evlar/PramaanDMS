@@ -28,7 +28,7 @@ Update this at the end of every phase.
 | 20 | Transparency log | Done | 2026-11-27 | All 3 exit criteria met on the real stack: a direct edit and a delete of custody rows were flagged by the checker; inclusion and consistency proofs verify with `tools/verify_ledger.py` (a changed proof fails); a daily signed tree head file is written to `data/sth_exports`. Two-person rotation of `pramaan-ledger` works and old heads still verify (D156 to D161). No UI (Phase 26) |
 | 21 | Chain of custody, legal hold, archive | Done | 2026-11-27 | All 3 exit criteria met on the real stack: the custody timeline lists every event of an uploaded FIR with labels and log indexes; a hold blocks archive; a release asked and approved by the same person is refused, then done by two people; the archived document still opens, verifies and refuses a new version; no DELETE, PUT or PATCH route exists |
 | 22 | App hardening | Done | 2026-11-27 | All 3 exit criteria met on the real stack: HTTPS on 8443 with the security headers and an enforced CSP (zero violations on 7 live screens in headless Chrome); EICAR built in memory was refused with `virus_found` and is in the encrypted `pramaan-quarantine` bucket; scanners in CI clean. Rate limits, per-address client address, PDF decompression guard, log scrubbing, session list and Clear-Site-Data built (D168 to D178). Limits: hops inside Docker stay plain HTTP (D169); the session list has no screen yet |
-| 23 | QR certificate | Not started | | |
+| 23 | QR-sealed copy | Done except the real phone (pending owner) | 2026-11-27 | Exit criteria met on the real stack with a simulated print and phone photo: a pen edit of the FIR number gave "A critical field was changed." on the public page and the Court Clerk saw `fir_number`; a forged QR gave "This QR code is not valid."; a replayed QR gave the critical-change message. The real phone run is the owner's. Public checks are rate-limited (nginx and app) and logged with a keyed address hash; photos are deleted when the check ends (D187 to D193) |
 | 24 | Tamper window | Not started | | |
 | 25 | Backdating checks | Not started | | |
 | 26 | Reports and UI polish | Not started | | |
@@ -1290,3 +1290,53 @@ Known issues and limits after the fixes:
 - `PRAMAAN_LEDGER_SETTLE_SECONDS` was removed (replaced by `PRAMAAN_LEDGER_STALL_MINUTES`). On the first run after the upgrade the sequencer only learns the highest id; events are taken from the second run.
 
 Test results (2026-11-27): one full CI run from PowerShell, 9 of 9 steps passed: pytest 1,754 passed, 21 skipped (the Docker-only integration tests); ASVS checklist; frontend tests 90 of 90; frontend build; Bandit; Semgrep; pip-audit; npm audit; gitleaks. New tests in this change: 17 in `test_ledger_m4.py`, 21 in `test_pdf_guard_m4.py`, 6 in `test_seal_m4.py`, 5 in `test_custody_m4.py`, 12 in `tests/infra/test_compose.py`.
+
+### Phase 23: QR-sealed copy (2026-11-27, done except the real phone, which is pending the owner)
+
+Branch `phase-23` (from `m4-fixes`; local, not pushed). Design from the architect (D187 to D193). Built by the primary builder.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Tables | Migration 0016: `qr_copies`, `qr_copy_requests`, `qr_copy_decisions`, `public_checks`, `public_check_results`, all insert-only for the app role (a status is the presence of a second row) | `tests/app/test_worker_and_migrations.py` |
+| 2 QR and copies | `app/verify/qr.py` (payload, signature, stamp, OpenCV reader, paint-over), `app/verify/copies.py` and `copies_api.py` (request, decline, issue, list, download), `app/seal/live.py` (live check of the stored original before any copy), `app/verify/scratch.py` | `tests/app/test_qr_copy.py` |
+| 3 Public check | `app/verify/public.py` and `public_api.py` (`POST /public/checks`, `GET /public/checks/{token}`), the worker task `pramaan.public_check` (`public_task.py`), nginx zones `pramaan_public` and `pramaan_public_poll` | `tests/app/test_qr_copy.py`, `tests/app/test_qr_copy_real.py` |
+| 4 Web app | Public page `/check` (phone first, camera input, several pages, one fixed message), "QR-sealed copies" panel on the document page (issue, ask, decline, download, public checks with a link to the full change list) | `frontend/src/pages/public/PublicCheckPage.test.tsx` (8 tests), `frontend/src/pages/live/QrCopiesPanel.test.tsx` (4 tests) |
+| 5 Docs and stack | Access matrix (9 new rows), threat model rows T29 to T34 and T48, decisions D187 to D193, testing guide 11g, README, licences (pyzbar and ZBar not used), `tools/demo_qr_copy.py` | `python tools/demo_qr_copy.py` |
+
+New library: none (segno, pypdfium2, Pillow and OpenCV were already pinned). pyzbar and ZBar are no longer planned (D187). Policy change: the worker may read the public keys of `pramaan-seal` (D188).
+
+QR size: the payload is 182 characters of upper-case letters and digits, QR version 8 (49 x 49 modules), error correction M, printed 32 mm wide (0.65 mm a module). The BUILD_PLAN fallback was not needed.
+
+Real stack (images rebuilt with plain `docker build`, `docker compose up -d --wait`, no volumes touched; Docker Desktop was started for this; `PRAMAAN_HTTP_PORT=8081` was set for the compose commands because another program on this laptop, Steam's web helper, holds 127.0.0.1:8080; the app is on 8443 as always). `python tools/demo_qr_copy.py` makes a new demo case as the demo IO (a dataset FIR, 2 pages), adds the demo Supervisor and Court Clerk, and then:
+
+| Step | Result |
+|---|---|
+| Seal of the M4 upload FIR-0038.pdf | signature OK (key version 2), time-stamped 2026-11-26T19:16:13Z by the local test TSA, token check OK, TSA certificate available |
+| Supervisor issues a QR-sealed copy | 201 `QC-9N9S-NWUH`; PDF 41,594 bytes, 2 pages; QR text 182 characters, QR version 8 |
+| First run on the stack | answered 500: the code updated a row of an insert-only table (`permission denied for table qr_copies`). SQLite does not enforce that, so the tests did not see it. Fixed (the event ID is written first and the copy row once) and a test now fails any change to a row of these tables. The failed issue left one stored PDF with no row, recorded as `storage.orphaned` (D83) |
+| The issued PDF itself sent to the public page | `match`: "This copy matches the sealed record." |
+| Pen edit of the FIR number on page 1 (white-out and a new number), phone-like capture of both pages (perspective, light, blur, noise, JPEG), sent to the public page | `critical_change`: "A critical field was changed." and no field name |
+| Court Clerk, full change list of that check | `[('fir_number', 'field_changed')]`: the edited field |
+| Forged QR (right shape, signed by another key) | `qr_invalid`: "This QR code is not valid." |
+| Replayed QR (the real QR on another document's page) | `critical_change`: "A critical field was changed." |
+| A blank page | `no_qr`: "No QR code was found on this page." |
+| Phone-like photos of the untouched copy | `unreadable`: "We could not check this copy. Please take a clearer photo of the whole page." The Legal Hash could not verify two narrative entities (a number and an amount) in the photographed text, so the verdict was Inconclusive. This is the Phase 15 behaviour on a phone-like capture of this document, not a QR problem; the same kind of capture of another FIR matched in the tests |
+| Rate limit | 12 quick posts: 5 answered 422 (a text file), 7 answered 429; 90 quick polls: 21 answered 404, 69 answered 429 |
+| Auditor, `public.verified` events | 11, all with `client_ip` null, actor `public` (role `PUBLIC`), a 16-character keyed address hash, the outcome, the copy ID and the verification ID; refused uploads carry `not_accepted` and a short code |
+| Photos left in short-lived storage | 0 keys in Valkey after the checks |
+| Worker time | the first check after a start took 210 s (the models load once), the next ones 19 s to 60 s |
+
+Exit criteria: **print, pen edit, phone photo: public page says "A critical field was changed."; a clerk sees the correct field**: met with a simulated print and phone photo ([C, alt]; a real printout is the [T] item below). **Forged and replayed QR handled**: met (rows above, and tests). **Works end to end on a real phone**: pending owner (steps are in `docs/TESTING_GUIDE.md` section 11g, item 10).
+
+Tests added: `tests/app/test_qr_copy.py` 44 (forged QR, edited payload fields, unknown key version, a seal signature used as a QR signature, a QR of another kind, a QR of a copy never issued, a valid copy matches, a changed critical field gives the fixed message while staff see the field, a QR on other content, every closed outcome, a walk over every public route and outcome that fails on any field name, value, file name, case number, title, document ID or UUID in a body or header, virus and scanner-down answers, the file is kept only until the check ends, a staff re-run of a public check, custody events with a keyed address hash, app and nginx limits, roles for issue, request, decline and download, a stored original that fails its check gets no copy, an insert-only guard), `tests/app/test_qr_copy_real.py` 4 (real OCR and Legal Hash on a dataset FIR: the QR is read in a phone-like photo, the untouched copy matches, a pen edit gives the critical-change message and the Clerk sees `fir_number`, the QR printed on a tampered dataset FIR gives it too and the Clerk sees `date_of_report`; about 4 minutes; needs `python app/legalhash/ocr_models.py fetch .tools/ocr-models` once and is skipped without the models), 9 more access matrix routes, the migration test, the worker policy test, the nginx zone test, 12 front end tests.
+
+Known issues and limits:
+- **Real phone not tested** (pending owner). Real-photo reading of the QR is tested only on simulated captures.
+- A phone-like photo can come back "take a clearer photo" when the Legal Hash cannot verify some text (see the table). One photo of each page is needed; a page whose QR cannot be read is not painted over and shows a "new stamp".
+- **A staff verify of the QR-sealed PDF itself shows the QR block as a new stamp** (Tampered, Major). The paint-over (D191) is done only for the public check. Staff should check a QR-sealed copy on the public page, or check a clean copy; making the staff path do the same is a small change that was not made in this phase.
+- Content under the painted-over block (the 32 mm QR and about 62 pt of text beside it, bottom right) cannot be checked; 73 of 13,582 dataset pages (0.5 %) have some content next to it (D191).
+- The check is slow on a laptop: 20 to 60 s once the models are loaded, and 3 to 4 minutes for the first check after the worker starts.
+- Files of a public check wait in Valkey (password, internal network) for up to 15 minutes and are not encrypted there (D189).
+- The real OCR and models test needs files that are not in git; it is skipped on a machine without them.
+
+Test results (2026-11-27): one full CI run from PowerShell, 9 of 9 steps passed: pytest 1,851 passed, 21 skipped (the Docker-only integration tests), 12 min 29 s; ASVS checklist; frontend tests 102 of 102; frontend build; Bandit; Semgrep; pip-audit; npm audit; gitleaks. A first CI run was stopped early after it showed 2 failures that were fixed before the run above: the worker policy test (it said the worker must not mention the seal key at all; it now says it may read the public keys but never sign or rotate), the licence status test, the nginx zone test, and two front end tests that found two reason fields on the document page (the copies panel label was changed). Intermediate checks: `test_qr_copy.py` 44 passed in 69 s, `test_qr_copy_real.py` 4 passed in 221 s, frontend 102 of 102.
