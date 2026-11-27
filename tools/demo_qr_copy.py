@@ -2,9 +2,10 @@
 
     python tools/demo_qr_copy.py [--base https://127.0.0.1:8443]
 
-Needs the stack up (`docker compose up -d --wait`), the demo accounts (`python -m app.auth.cli seed-demo`) and a sealed
-FIR whose reading is done, in a case where the demo Supervisor and the demo Court Clerk are members. It adds one QR-sealed
-copy and a few public checks; it changes nothing else and deletes nothing. It prints what each step answered.
+Needs the stack up (`docker compose up -d --wait`), the demo accounts (`python -m app.auth.cli seed-demo`) and the
+dataset folder `dataset_v3/base_docs`. It makes a new demo case (the demo IO uploads a dataset FIR, the demo Supervisor and
+Court Clerk are added), waits for the reading, then adds one QR-sealed copy and a few public checks. It changes and deletes
+nothing that exists. It prints what each step answered.
 
 1. The Supervisor issues a QR-sealed copy and downloads the PDF.
 2. The copy is drawn to an image, one critical field is overwritten (white-out and a new number, like a pen edit), and a phone-like
@@ -20,13 +21,16 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pypdfium2 as pdfium
 from PIL import Image, ImageDraw, ImageFont
 
-from tools import demo_lib as lib
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so `python tools/demo_qr_copy.py` finds `tools` and `app`
+
+from tools import demo_lib as lib  # noqa: E402
 
 PHONE = {"version": "1", "seed": 7, "kind": "photo", "ops": [
     {"op": "perspective", "params": {"seed": 11, "margin": 1.08, "jitter": [0.01, -0.008, 0.006, 0.01, -0.01, 0.006, 0.008, -0.007],
@@ -90,34 +94,20 @@ def public_check(base: str, shots: list[bytes]) -> dict[str, Any]:
     return {"status": "timeout"}
 
 
-def pick_document(sho: Any, clerk_user: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    """The newest sealed FIR, read, in a case where the Clerk is a member."""
-    best = None
-    for case in lib.get(sho, "/api/cases"):
-        members = {m["user_id"]: m["role"] for m in lib.get(sho, f"/api/cases/{case['id']}/members")}
-        if members.get(clerk_user) != "CLERK" or case["your_role"] != "SUPERVISOR":
-            continue
-        for doc in lib.get(sho, f"/api/cases/{case['id']}/documents"):
-            if doc["doc_type"] != "FIR":
-                continue
-            jobs = [j for j in lib.get(sho, f"/api/documents/{doc['id']}/ocr-jobs") if j["status"] == "done" and j.get("version_no") == 1]
-            seal = lib.get(sho, f"/api/documents/{doc['id']}/versions/1/seal")
-            if jobs and seal.get("sealed") and seal["signature_check"]["ok"] and (best is None or doc["created_at"] > best[0]["created_at"]):
-                best = (doc, jobs[0])
-    if best is None:
-        raise SystemExit("no sealed FIR that has been read, in a case with the demo Supervisor and the demo Clerk, was found")
-    return best
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base", default=lib.BASE)
     base = ap.parse_args(argv).base
     from app.verify import qr
 
-    sho, clerk = lib.signed_in(lib.USERS["SUPERVISOR"], base), lib.signed_in(lib.USERS["CLERK"], base)
-    doc, job = pick_document(sho, lib.USERS["CLERK"])
-    print(f"document: newest sealed FIR that was read ({doc['versions'][0]['original_name']}, {doc['versions'][0]['page_count']} pages)")
+    io, sho, clerk = (lib.signed_in(lib.USERS[r], base) for r in ("IO", "SUPERVISOR", "CLERK"))
+    source = sorted((lib.ROOT / "dataset_v3" / "base_docs").glob("FIR-*.pdf"))[7]
+    case_id, doc_id, job_id = lib.make_demo_case(io, "Demo QR-sealed copy check", source.read_bytes(), source.name,
+                                                 {lib.USERS["SUPERVISOR"]: "SUPERVISOR", lib.USERS["CLERK"]: "CLERK"})
+    doc = {"id": doc_id}
+    job = {"job_id": job_id}
+    seal = lib.get(sho, f"/api/documents/{doc_id}/versions/1/seal")
+    print(f"document: new demo case, {source.name} uploaded and read; sealed: {seal['sealed']}, signature check ok: {seal['signature_check']['ok']}")
 
     issued = lib.post(sho, f"/api/documents/{doc['id']}/versions/1/qr-copies", json={"reason": "Demo: Phase 23 stack check"})
     copy_id = issued["copy_id"]
@@ -164,8 +154,6 @@ def main(argv: list[str] | None = None) -> int:
     print(f"5a. forged QR -> {a.get('outcome')}: {a.get('message')}")
 
     # a replayed QR: the real QR, printed on a different document's page (a dataset FIR, not the sealed one)
-    from pathlib import Path
-
     elsewhere = sorted((lib.ROOT / "dataset_v3" / "base_docs").glob("FIR-*.pdf"))
     if not elsewhere:
         print("5b. replayed QR -> skipped (no dataset_v3/base_docs/FIR-*.pdf on this machine)")

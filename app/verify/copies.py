@@ -197,10 +197,17 @@ def issue(sf: sessionmaker[Session], store: ObjectStore, ks: KeyService | None, 
                                size_bytes=obj.size, lock_mode=obj.lock_mode, retain_until=obj.retain_until)
             s.add(so)
             s.flush()
+            ev = record(s, "qr_copy.issued", actor, case_id=case_id, document_id=doc_id, version_id=version_id,
+                        client_ip=ip, reason=reason,
+                        details={"copy_id": copy_id, "version_no": version_no, "key_version": payload.key_version,
+                                 "record_hash": payload.hash_b32, "pdf_sha256": sha,
+                                 "request_id": str(request_id) if request_id else None,
+                                 "original_check": live.result})
+            s.flush()  # the event ID is needed before the copy row is written: the table is insert-only
             copy = QrCopy(copy_id=copy_id, document_version_id=version_id, record_sha256=record_sha,
                           key_version=payload.key_version, signature=sig_b64, payload=text, storage_object_id=so.id,
                           pdf_sha256=sha, issued_by=actor.user_id, reason=reason, request_id=request_id,
-                          issued_at=issued_at)
+                          custody_event_id=ev.id, issued_at=issued_at)
             s.add(copy)
             s.flush()
             s.add(KeyUsage(operation="sign", key_name=SEAL_KEY_NAME, key_version=payload.key_version,
@@ -208,14 +215,6 @@ def issue(sf: sessionmaker[Session], store: ObjectStore, ks: KeyService | None, 
             if request_id is not None:
                 s.add(QrCopyDecision(request_id=request_id, decision="issued", decided_by=actor.user_id,
                                      copy_ref=copy.id))
-            ev = record(s, "qr_copy.issued", actor, case_id=case_id, document_id=doc_id, version_id=version_id,
-                        client_ip=ip, reason=reason,
-                        details={"copy_id": copy_id, "version_no": version_no, "key_version": payload.key_version,
-                                 "record_hash": payload.hash_b32, "pdf_sha256": sha,
-                                 "request_id": str(request_id) if request_id else None,
-                                 "original_check": live.result})
-            s.flush()
-            copy.custody_event_id = ev.id
             _after_issue(s, copy, ev.id, live)
             return _copy_view(s, copy)
     except Exception:

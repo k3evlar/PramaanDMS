@@ -40,6 +40,27 @@ ROOT = Path(__file__).resolve().parents[2]
 FIELDS_AND_VALUES = ("fir_number", "district", "property_value", "chandoli", "0142/2026", "45,000", "45000")
 
 
+@pytest.fixture(autouse=True)
+def _insert_only_tables_are_never_updated():  # type: ignore[no-untyped-def]
+    """PostgreSQL takes UPDATE away from the app role on these tables (migration 0016), but SQLite does not: this
+    fails any test in this file in which a row of one of them is changed after it was added (it did once: the first
+    run on the real stack answered 500)."""
+    from sqlalchemy import event
+    from sqlalchemy.orm import Session
+
+    from app.verify.copies_models import PublicCheck, PublicCheckResult, QrCopy, QrCopyDecision, QrCopyRequest
+
+    guarded = (QrCopy, QrCopyRequest, QrCopyDecision, PublicCheck, PublicCheckResult)
+
+    def check(session, *_):  # type: ignore[no-untyped-def]
+        changed = [o for o in session.dirty if isinstance(o, guarded) and session.is_modified(o)]
+        assert not changed, f"an insert-only row was changed: {changed}"
+
+    event.listen(Session, "before_flush", check)
+    yield
+    event.remove(Session, "before_flush", check)
+
+
 @dataclass
 class World:
     api: Api

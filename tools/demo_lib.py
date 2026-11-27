@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import ssl
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -49,8 +50,13 @@ def signed_in(user: str, base: str = BASE) -> httpx.Client:
     r = c.post("/api/auth/login", json={"username": user, "password": password})
     if r.status_code != 200:
         raise SystemExit(f"sign-in of {user} failed at the password step ({r.status_code})")
-    code = pyotp.TOTP(secret).now()
+    totp = pyotp.TOTP(secret)
+    code = totp.now()
     r = c.post("/api/auth/mfa", json={"code": code})
+    if r.status_code == 401:
+        # A code is accepted once: this account signed in a moment ago with the same code. Wait for the next one.
+        time.sleep(31 - time.time() % 30)
+        r = c.post("/api/auth/mfa", json={"code": totp.now()})
     if r.status_code != 200:
         raise SystemExit(f"sign-in of {user} failed at the code step ({r.status_code})")
     return c
@@ -68,3 +74,23 @@ def post(c: httpx.Client, path: str, **kw: Any) -> Any:
     if r.status_code not in (200, 201, 202):
         raise SystemExit(f"POST {path} answered {r.status_code}: {r.text[:300]}")
     return r.json()
+
+
+def make_demo_case(io: httpx.Client, title: str, pdf: bytes, name: str, members: dict[str, str]) -> tuple[str, str, str]:
+    """A new demo case made by the IO: the given members, one FIR uploaded and read. Adds data, changes and deletes
+    nothing that exists. Returns (case id, document id, reading job id) once the reading is done."""
+    case = post(io, "/api/cases", json={"title": title})
+    for user, role in members.items():
+        post(io, f"/api/cases/{case['id']}/members", json={"user_id": user, "role": role})
+    up = post(io, f"/api/cases/{case['id']}/documents", data={"doc_type": "FIR", "title": title},
+              files={"file": (name, pdf, "application/pdf")})
+    doc_id = up["document_id"]
+    job = post(io, f"/api/documents/{doc_id}/versions/1/ocr")["job_id"]
+    for _ in range(120):
+        st = get(io, f"/api/ocr-jobs/{job}")["status"]
+        if st in ("done", "low_quality_input"):
+            return case["id"], doc_id, job
+        if st == "failed":
+            raise SystemExit("the reading of the demo document failed")
+        time.sleep(3)
+    raise SystemExit("the reading of the demo document did not finish in 6 minutes")
