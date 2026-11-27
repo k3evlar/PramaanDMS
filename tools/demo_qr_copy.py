@@ -79,14 +79,14 @@ def photos(pdf: bytes, edit: dict[int, np.ndarray] | None = None) -> list[bytes]
     return [phone((edit or {}).get(i, render(pdf, i))) for i in range(n_pages(pdf))]
 
 
-def public_check(base: str, shots: list[bytes]) -> dict[str, Any]:
+def public_check(base: str, shots: list[bytes], media: str = "image/jpeg", name: str = "photo") -> dict[str, Any]:
     """What a visitor does: no sign-in, no cookie. Sends the photos and waits for the one fixed answer."""
     v = lib.plain(base)
-    sent = v.post("/api/public/checks", files=[("files", (f"photo{i}.jpg", s, "image/jpeg")) for i, s in enumerate(shots)])
+    sent = v.post("/api/public/checks", files=[("files", (f"{name}{i}.{'pdf' if 'pdf' in media else 'jpg'}", s, media)) for i, s in enumerate(shots)])
     if sent.status_code != 202:
         return {"http": sent.status_code, **sent.json()}
     token = sent.json()["token"]
-    for _ in range(100):
+    for _ in range(300):  # up to 15 minutes: the first check after a start loads the models
         time.sleep(3)
         a = v.get(f"/api/public/checks/{token}").json()
         if a.get("status") == "done":
@@ -116,9 +116,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"1. issued {copy_id} by the Supervisor; PDF {len(pdf)} bytes, {n_pages(pdf)} pages, QR text {len(payload)} characters, "
           f"QR version {qr.qr_version(payload)}")
 
-    # an untouched copy, photographed: must match
+    # an untouched copy: the PDF as issued (a file, nothing printed), then a phone-like photo of every page. A photo can
+    # come back as "take a clearer photo" when a number in the text is not read with enough confidence: that is the
+    # Legal Hash saying it could not verify, not a QR problem, and it is reported as it is.
+    a = public_check(base, [pdf], media="application/pdf", name="copy.pdf")
+    print(f"2a. untouched copy, the issued PDF itself -> {a.get('outcome')}: {a.get('message')}")
     a = public_check(base, photos(pdf))
-    print(f"2. untouched copy, phone-like photos -> {a.get('outcome')}: {a.get('message')}")
+    print(f"2b. untouched copy, phone-like photos -> {a.get('outcome')}: {a.get('message')}")
 
     fields = lib.get(sho, f"/api/ocr-jobs/{job['job_id']}/fields")["fields"]
     field = next(f for name in PEN_FIELDS for f in fields if f["field"] == name)
