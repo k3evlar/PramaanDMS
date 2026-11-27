@@ -134,8 +134,8 @@ Read from the installed package metadata in the worker image on 24 October 2026.
 | pypdfium2 | BSD-3-Clause OR Apache-2.0 (PyPI only) | yes | PDF rendering and text extraction | Chosen | https://pypi.org/pypi/pypdfium2/json |
 | PDFium | BSD-3-Clause | yes | Bundled in pypdfium2 | Chosen | https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE |
 | segno 1.6.6 | BSD-3-Clause | yes | QR generation (D61); in `requirements.txt` from Phase 16 for the authenticator setup QR code; also writes the QR of a QR-sealed copy (Phase 23, D187) | Chosen | https://github.com/heuer/segno/blob/master/LICENSE |
-| pyzbar | MIT | yes | QR reading (D61) | Not used since D187: the QR is read with OpenCV, which is already in the worker image | https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/LICENSE.txt |
-| ZBar | LGPL-2.1 | yes (copyleft conditions) | Shared library loaded unmodified by pyzbar | Not used since D187 (no pyzbar) | https://github.com/mchehab/zbar/blob/master/LICENSE.md |
+| pyzbar | MIT | yes | QR reading (D61) | Rejected: not used since D187, the QR is read with OpenCV, which is already in the worker image | https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/LICENSE.txt |
+| ZBar | LGPL-2.1 | yes (copyleft conditions) | Shared library loaded unmodified by pyzbar | Rejected: not used since D187, there is no pyzbar so no ZBar | https://github.com/mchehab/zbar/blob/master/LICENSE.md |
 | python-qrcode | BSD-3-Clause (PyPI also shows an "Other/Proprietary" classifier) | yes, minor doubt | n/a | Alternative: segno avoids the doubt | https://raw.githubusercontent.com/lincolnloop/python-qrcode/main/LICENSE |
 | PyMuPDF | AGPL-3.0 or Artifex commercial | yes (copyleft conditions) | n/a | Rejected: AGPL for an in-process library; pypdfium2 does the same job | https://github.com/pymupdf/PyMuPDF/blob/main/COPYING |
 

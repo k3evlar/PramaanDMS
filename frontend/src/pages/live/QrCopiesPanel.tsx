@@ -63,7 +63,7 @@ export const QrCopiesPanel: React.FC<{ documentId: string; versionNo: number; ro
 
       {(canIssue || canAsk) && (
         <div className="mb-4">
-          <label htmlFor="qr-reason" className="block text-body-sm text-text-secondary mb-1">Reason (at least 5 characters)</label>
+          <label htmlFor="qr-reason" className="block text-body-sm text-text-secondary mb-1">Why this copy is needed (at least 5 characters)</label>
           <input id="qr-reason" className="h-9 w-full max-w-xl rounded-md border border-border bg-surface px-2 text-body-md" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
           <div className="mt-2">
             {canIssue && (

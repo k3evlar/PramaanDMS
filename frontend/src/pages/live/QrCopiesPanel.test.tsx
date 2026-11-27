@@ -50,7 +50,7 @@ describe('QR-sealed copies panel', () => {
     expect(await screen.findByText('QC-ABCD-EFGH')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Issue a QR-sealed copy/ })).toBeDisabled(); // a reason is needed first
     expect(screen.queryByRole('button', { name: /Ask a Supervisor/ })).toBeNull();
-    await user.type(screen.getByLabelText(/Reason/), 'For the court file');
+    await user.type(screen.getByLabelText(/Why this copy/), 'For the court file');
     await user.click(screen.getByRole('button', { name: /Issue a QR-sealed copy/ }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url === '/api/documents/d-1/versions/1/qr-copies')).toBe(true));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ reason: 'For the court file' });
@@ -64,7 +64,7 @@ describe('QR-sealed copies panel', () => {
     show('IO');
     await screen.findByText('QC-ABCD-EFGH');
     expect(screen.queryByRole('button', { name: /Issue a QR-sealed copy/ })).toBeNull();
-    await user.type(screen.getByLabelText(/Reason/), 'Court needs it');
+    await user.type(screen.getByLabelText(/Why this copy/), 'Court needs it');
     await user.click(screen.getByRole('button', { name: /Ask a Supervisor/ }));
     await waitFor(() => expect(calls.some((c) => c.url === '/api/documents/d-1/versions/1/qr-copy-requests' && c.method === 'POST')).toBe(true));
     expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
