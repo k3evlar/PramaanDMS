@@ -1,0 +1,30 @@
+{
+  "source": "docs/RESULTS.md section 5 (the full Legal Hash, F+N+V, at the chosen thresholds, D132)",
+  "sample": "501 validation copies made from the synthetic dataset",
+  "statement": "Measured on the validation sample with simulated captures. These are not final test results.",
+  "replaced_by": "Phase 27 replaces this file with the numbers of the locked test run.",
+  "overall": {
+    "tampered_caught": {"rate": 0.846, "count": 274, "of": 324},
+    "major_caught": {"rate": 0.864, "count": 228, "of": 264},
+    "minor_caught": {"rate": 0.767, "count": 46, "of": 60},
+    "false_alarm_on_equivalent": {"rate": 0.109, "count": 17, "of": 156},
+    "inconclusive_on_equivalent": {"rate": 0.372, "count": 58, "of": 156}
+  },
+  "per_capture": {
+    "digital": {
+      "tampered_caught": {"rate": 0.824, "count": 89, "of": 108},
+      "false_alarm_on_equivalent": {"rate": 0.062, "count": 3, "of": 48},
+      "inconclusive_on_equivalent": {"rate": 0.271, "count": null, "of": null}
+    },
+    "scan": {
+      "tampered_caught": {"rate": 0.833, "count": 90, "of": 108},
+      "false_alarm_on_equivalent": {"rate": 0.111, "count": 6, "of": 54},
+      "inconclusive_on_equivalent": {"rate": 0.370, "count": null, "of": null}
+    },
+    "photo": {
+      "tampered_caught": {"rate": 0.880, "count": 95, "of": 108},
+      "false_alarm_on_equivalent": {"rate": 0.148, "count": 8, "of": 54},
+      "inconclusive_on_equivalent": {"rate": 0.463, "count": null, "of": null}
+    }
+  }
+}

@@ -5,7 +5,7 @@
 -r requirements.txt
 # OCR packages of the worker image, so tests and pip-audit cover them (Phase 6).
 -r requirements-worker.txt
-reportlab==5.0.1
+# reportlab is in requirements.txt since Phase 26 (reports are drawn in the API image).
 opencv-python-headless==5.0.0.93
 numpy==2.5.4
 # Baselines (Phase 11): ssdeep in pure Python and pHash, so their tests run in CI. Transitive:

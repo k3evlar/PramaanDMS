@@ -68,12 +68,13 @@ def world(request: pytest.FixtureRequest) -> dict[str, Any]:
                              json={"reason": "Copy for the court file"}).json()["id"]
     copy_id = api.client.post(f"/documents/{doc}/versions/1/qr-copies", headers=sho,
                               json={"reason": "Copy for the court file"}).json()["copy_id"]
+    ver_report = api.client.post(f"/verifications/{ver}/report", headers=io).json()["report_id"]
     req = api.client.post("/approvals", headers=api.as_user("adm.req", "ADMIN"),
                           json={"action": "role.grant", "target": "tgt.user", "params": {"role": "SUPERVISOR"},
                                 "reason": "Acting SHO for the night shift"}).json()["id"]
     return {"api": api, "pdf": pdf, "ids": {"case_id": case_id, "document_id": doc, "version_no": "1", "page_no": "1",
                                             "job_id": job, "verification_id": ver, "username": "tgt.user",
-                                            "request_id": req, "qr_request_id": qr_req, "copy_id": copy_id, "event_id": "1",
+                                            "request_id": req, "qr_request_id": qr_req, "copy_id": copy_id, "event_id": "1", "report_id": ver_report,
                                             "token": "tok-" + "a" * 40,
                                             "session_id": "00000000-0000-4000-8000-000000000001"}, "other_case": other_case}
 

@@ -150,6 +150,9 @@ class Settings(BaseSettings):
     integrity_recheck_enabled: bool = False
     integrity_recheck_batch: int = Field(25, ge=1, le=1000)
     integrity_recheck_hours: float = Field(24.0, ge=0, le=720)
+    # Reports (Phase 26): one person may make this many new reports (forensic or Section 63) in an hour. Asking for a
+    # report that exists already does not count. Over the limit the answer is 429.
+    reports_per_hour: int = Field(30, ge=1, le=10000)
     # Two-person approvals (Phase 17): a request must be decided and carried out within this time.
     approval_hours: int = Field(24, ge=1, le=168)
 

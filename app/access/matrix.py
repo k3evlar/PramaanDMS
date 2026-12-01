@@ -136,6 +136,29 @@ ROWS: tuple[Row, ...] = (
     Row("GET", "/documents/{document_id}/tamper-window/proofs/{event_id}", "role", READ | {"AUDITOR"},
         "Transparency log proof of one event in a window",
         "Same readers. Leaf data and hashes of a custody event of the document or its case. The read is a custody event"),
+    # signed reports and Section 63 drafts (Phase 26, D199 to D201)
+    Row("POST", "/verifications/{verification_id}/report", "case", READ, "Make the signed forensic report of one check",
+        "One per check (FR-36). Members with a read role of the case. The stored original must pass its hash and seal "
+        "check first. Hourly limit per person (429). Document content in the PDF. A custody event"),
+    Row("POST", "/documents/{document_id}/versions/{version_no}/section-63-draft", "case", UPLOAD,
+        "Make the Section 63 draft of one version", "One per version (FR-37). IO and Supervisor members only. Only facts the "
+        "system holds; every declaration and signature is blank. Same check and limit as the report. A custody event"),
+    Row("GET", "/reports", "role", READ, "Reports of my cases",
+        "Only cases the caller is a member of, and only the kinds their role may read. Metadata only"),
+    Row("GET", "/documents/{document_id}/reports", "case", READ, "Reports of one document",
+        "Section 63 drafts are listed for IO and Supervisor only. Metadata only"),
+    Row("GET", "/reports/{report_id}", "case", READ, "A report's manifest and signature",
+        "Metadata, SHA-256 of the PDF and the signature, for the offline tool. A Section 63 draft: IO and Supervisor only"),
+    Row("GET", "/reports/{report_id}/download", "case", READ, "Download the PDF of a report",
+        "Members with a read role of the case; a Section 63 draft: IO and Supervisor only. Document content. A custody event"),
+    Row("GET", "/reports/{report_id}/verify", "case", READ, "The server's check of a report's PDF and signature",
+        "Recomputes the PDF hash from storage and checks the signature. No content"),
+    # dashboard reads (Phase 26, D204)
+    Row("GET", "/documents", "role", READ, "Latest uploads in my cases", "Only cases the caller is a member of. Metadata only"),
+    Row("GET", "/verifications", "role", READ, "Latest checks in my cases",
+        "Only cases the caller is a member of. Verdict and title, never values"),
+    Row("GET", "/qr-copy-requests", "role", frozenset({"IO", "SUPERVISOR"}), "QR-sealed copy requests still waiting",
+        "Only cases the caller is a member of. Requester, reason, document title"),
     # custody log (Phase 17)
     Row("GET", "/custody/events", "role", frozenset({"AUDITOR"}), "Search the custody log",
         "IDs, hashes and metadata only, never content"),
@@ -173,6 +196,9 @@ FIELD_RULES: tuple[tuple[str, str], ...] = (
      "The public keys that check seals are public."),
     ("Custody timeline of one document", "IO, Supervisor and Court Clerk members of the case, and Auditors. "
      "Event metadata only: types, labels, user names, times, addresses, reasons, IDs, hashes. Never content."),
+    ("Reports (forensic PDF, Section 63 draft)", "Forensic report: IO, Supervisor and Court Clerk members of the case. "
+     "Section 63 draft: IO and Supervisor members only. A report holds document content (values of changes), so it "
+     "is marked Restricted. Every generation and download is a custody event. Auditors and Admins are refused."),
     ("QR-sealed copies (the PDF)", "IO, Supervisor and Court Clerk members of the case. Only a Supervisor of the case "
      "issues one; an IO can ask. Every request, decline, issue and download is a custody event."),
     ("Public check page", "Anyone, without signing in. The answer is one fixed message and the copy ID printed on "

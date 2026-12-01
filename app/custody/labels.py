@@ -72,6 +72,9 @@ LABELS: dict[str, str] = {
     "tamper_window.viewed": "Tamper window viewed",
     "integrity.rechecked": "Stored original re-checked (periodic)",
     "verify.completed": "Check of a copy finished",
+    "report.generated": "Signed report or Section 63 draft made",
+    "report.downloaded": "Report or Section 63 draft downloaded",
+    "report.refused": "Report refused (stored original failed its check, or limit reached)",
 }
 
 

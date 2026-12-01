@@ -27,3 +27,6 @@ argon2-cffi==25.1.0
 argon2-cffi-bindings==26.1.0
 pyotp==2.10.0
 segno==1.6.6
+# Signed PDF reports (Phase 26, D198): draws the forensic report and the Section 63 draft. Needs charset-normalizer.
+reportlab==5.0.1
+charset-normalizer==3.5.2

@@ -51,7 +51,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 24: a tamper window was read; the worker re-checked stored originals
                "tamper_window.viewed", "integrity.rechecked",
                # Phase 24: the worker finished a staff verify (its time is a checkpoint)
-               "verify.completed")
+               "verify.completed",
+               # Phase 26: a signed report or Section 63 draft was made, downloaded, or refused
+               "report.generated", "report.downloaded", "report.refused")
 
 
 class CustodyEvent(Base):

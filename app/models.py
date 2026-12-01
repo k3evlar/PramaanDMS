@@ -11,9 +11,10 @@ from .evidence.models import Document, DocumentVersion, Fingerprint, StorageObje
 from .investigate.models import IntegrityCheckpoint
 from .legalhash.models import FieldMap, OcrResult, ProcessingJob
 from .ledger.models import LedgerAlert, LedgerLeaf, LedgerState, TreeHead
+from .reports.models import Report
 from .seal.models import Seal, SealTimestamp
 from .verify.copies_models import PublicCheck, PublicCheckResult, QrCopy, QrCopyDecision, QrCopyRequest
 from .verify.models import Candidate, CandidateFieldMap
 
 __all__ = ["ApprovalRequest", "ArchiveRecord", "LegalHold", "LegalHoldRelease", "AuthSession", "BackupCode", "Base", "Candidate", "CandidateFieldMap", "Case", "CaseMember", "CustodyEvent", "Document", "KeyUsage", "ObjectKey",
-           "DocumentVersion", "FieldMap", "Fingerprint", "IntegrityCheckpoint", "LedgerAlert", "LedgerLeaf", "LedgerState", "OcrResult", "ProcessingJob", "PublicCheck", "PublicCheckResult", "QrCopy", "QrCopyDecision", "QrCopyRequest", "Seal", "SealTimestamp", "StorageObject", "TreeHead", "User", "Verdict"]
+           "DocumentVersion", "FieldMap", "Fingerprint", "IntegrityCheckpoint", "LedgerAlert", "LedgerLeaf", "LedgerState", "OcrResult", "ProcessingJob", "PublicCheck", "PublicCheckResult", "QrCopy", "QrCopyDecision", "QrCopyRequest", "Report", "Seal", "SealTimestamp", "StorageObject", "TreeHead", "User", "Verdict"]
