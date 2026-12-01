@@ -130,7 +130,7 @@ Read from the installed package metadata in the worker image on 24 October 2026.
 | Component | Licence (SPDX) | Commercial use | How we use it | Status | Source |
 |---|---|---|---|---|---|
 | ReportLab (open source) 5.0.1 | BSD (PyPI only) | yes | PDF drawing (dataset generator; since Phase 26 the forensic report and the Section 63 draft, D198; in `requirements.txt` for the API image) | Chosen | https://pypi.org/pypi/reportlab/json |
-| WeasyPrint | BSD-3-Clause | yes | HTML to PDF reports | Not used: needs Pango system libraries in the API image; reports are drawn with ReportLab instead (D198) | https://github.com/Kozea/WeasyPrint/blob/main/LICENSE |
+| WeasyPrint | BSD-3-Clause | yes | HTML to PDF reports | Alternative, not used: needs Pango system libraries in the API image; reports are drawn with ReportLab instead (D198) | https://github.com/Kozea/WeasyPrint/blob/main/LICENSE |
 | pypdfium2 | BSD-3-Clause OR Apache-2.0 (PyPI only) | yes | PDF rendering and text extraction | Chosen | https://pypi.org/pypi/pypdfium2/json |
 | PDFium | BSD-3-Clause | yes | Bundled in pypdfium2 | Chosen | https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE |
 | segno 1.6.6 | BSD-3-Clause | yes | QR generation (D61); in `requirements.txt` from Phase 16 for the authenticator setup QR code; also writes the QR of a QR-sealed copy (Phase 23, D187) | Chosen | https://github.com/heuer/segno/blob/master/LICENSE |
