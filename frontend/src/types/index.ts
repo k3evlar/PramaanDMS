@@ -1,10 +1,15 @@
 export type Role = 'IO' | 'SHO' | 'COURT_CLERK' | 'FORENSIC_ANALYST' | 'AUDITOR';
 
+/** The backend's own roles. The screen roles above have no Admin: an Admin acts as an Auditor on screen. */
+export type BackendRoleName = 'IO' | 'SUPERVISOR' | 'CLERK' | 'AUDITOR' | 'ADMIN';
+
 export interface UserSession {
   id: string;
   name: string;
   badgeId: string;
   role: Role;
+  /** Live mode: the account's real role, set at sign-in. Absent in demo mode (use BACKEND_ROLE). */
+  backendRole?: BackendRoleName;
   roleTitle: string;
   station: string;
   department: string;

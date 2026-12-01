@@ -9,7 +9,8 @@ import type { Role } from './types';
 import { LIVE } from './api/mode';
 import { BACKEND_ROLE } from './api/http';
 import { READ_ROLES } from './api/live';
-import { DemoNotice } from './pages/live/DemoNotice';
+import { LiveRoleGuard } from './components/layout/LiveRoleGuard';
+import type { BackendRoleName } from './types';
 
 // Route-level code splitting: each page loads on first visit.
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
@@ -33,12 +34,23 @@ const LiveDocumentPage = page(() => import('./pages/live/LiveDocumentPage'), 'Li
 const LiveVerifyPage = page(() => import('./pages/live/LiveVerifyPage'), 'LiveVerifyPage');
 const PublicCheckPage = page(() => import('./pages/public/PublicCheckPage'), 'PublicCheckPage');
 const LiveVerificationPage = page(() => import('./pages/live/LiveVerificationPage'), 'LiveVerificationPage');
+const LiveDashboardPage = page(() => import('./pages/live/LiveDashboardPage'), 'LiveDashboardPage');
+const LiveApprovalsPage = page(() => import('./pages/live/LiveApprovalsPage'), 'LiveApprovalsPage');
+const LiveAdminPage = page(() => import('./pages/live/LiveAdminPage'), 'LiveAdminPage');
+const LiveAuditPage = page(() => import('./pages/live/LiveAuditPage'), 'LiveAuditPage');
+const LiveSettingsPage = page(() => import('./pages/live/LiveSettingsPage'), 'LiveSettingsPage');
+const LiveReportsPage = page(() => import('./pages/live/LiveReportsPage'), 'LiveReportsPage');
+const LiveToolsPage = page(() => import('./pages/live/LiveToolsPage'), 'LiveToolsPage');
 
 const guard = (allow: (role: Role) => boolean, element: React.ReactNode) => <RoleGuard allow={allow}>{element}</RoleGuard>;
 const needs = (permission: Permission) => (role: Role) => hasPermission(role, permission);
 
-// In live mode (the Docker build) a screen the backend does not serve yet says so.
-const demo = (path: string, element: React.ReactNode) => (LIVE ? <DemoNotice path={path}>{element}</DemoNotice> : element);
+// Live mode (the Docker build): every screen is served by the backend. The guard reads the account's real backend
+// role, which can be ADMIN; the server still decides what the account may read.
+const liveGuard = (allow: (role: BackendRoleName) => boolean, element: React.ReactNode) => (
+  <LiveRoleGuard allow={allow}>{element}</LiveRoleGuard>
+);
+const isRole = (...roles: BackendRoleName[]) => (role: BackendRoleName) => roles.includes(role);
 // Who may open a live screen is decided by the backend's case membership; the app only hides
 // what a role can never use.
 const anyMemberRole = () => true;
@@ -46,29 +58,37 @@ const anyMemberRole = () => true;
 const canVerifyLive = (role: Role) => READ_ROLES.includes(BACKEND_ROLE[role]);
 
 const appRoutes: RouteObject[] = [
-  { index: true, element: <Navigate to={LIVE ? '/cases' : '/dashboard'} replace /> },
-  { path: 'dashboard', element: demo('/dashboard', <DashboardPage />) },
+  { index: true, element: <Navigate to="/dashboard" replace /> },
   ...(LIVE
     ? [
+        { path: 'dashboard', element: <LiveDashboardPage /> },
         { path: 'cases', element: guard(anyMemberRole, <LiveCasesPage />) },
         { path: 'cases/:caseId', element: guard(anyMemberRole, <LiveCaseDetailPage />) },
         { path: 'upload', element: guard(needs('upload'), <LiveUploadPage />) },
         { path: 'documents/:documentId', element: guard(anyMemberRole, <LiveDocumentPage />) },
         { path: 'verify', element: guard(canVerifyLive, <LiveVerifyPage />) },
         { path: 'verify/:verificationId', element: guard(canVerifyLive, <LiveVerificationPage />) },
+        { path: 'audit', element: liveGuard(isRole('AUDITOR'), <LiveAuditPage />) },
+        { path: 'approvals', element: liveGuard(isRole('IO', 'SUPERVISOR', 'ADMIN'), <LiveApprovalsPage />) },
+        { path: 'access-requests', element: <Navigate to="/approvals" replace /> },
+        { path: 'admin', element: liveGuard(isRole('ADMIN'), <LiveAdminPage />) },
+        { path: 'investigation-tools', element: liveGuard((r) => READ_ROLES.includes(r), <LiveToolsPage />) },
+        { path: 'reports', element: liveGuard((r) => READ_ROLES.includes(r), <LiveReportsPage />) },
+        { path: 'settings', element: <LiveSettingsPage /> },
       ]
     : [
+        { path: 'dashboard', element: <DashboardPage /> },
         { path: 'cases', element: guard(needs('cases'), <CasesPage />) },
         { path: 'cases/:caseId', element: guard(needs('cases'), <CaseDetailPage />) },
         { path: 'upload', element: guard(needs('upload'), <UploadPage />) },
         { path: 'verify', element: guard(needs('verify'), <VerifyPage />) },
         { path: 'verify/:verificationId', element: guard(needs('view_verifications'), <VerificationResultPage />) },
+        { path: 'audit', element: guard(needs('audit'), <AuditPage />) },
+        { path: 'access-requests', element: guard(canSeeAccessRequests, <AccessRequestsPage />) },
+        { path: 'investigation-tools', element: guard(needs('tools'), <InvestigationToolsPage />) },
+        { path: 'reports', element: guard(needs('reports'), <ReportsPage />) },
+        { path: 'settings', element: <SettingsPage /> },
       ]),
-  { path: 'audit', element: guard(needs('audit'), demo('/audit', <AuditPage />)) },
-  { path: 'access-requests', element: guard(canSeeAccessRequests, demo('/access-requests', <AccessRequestsPage />)) },
-  { path: 'investigation-tools', element: guard(needs('tools'), demo('/investigation-tools', <InvestigationToolsPage />)) },
-  { path: 'reports', element: guard(needs('reports'), demo('/reports', <ReportsPage />)) },
-  { path: 'settings', element: demo('/settings', <SettingsPage />) },
 ];
 
 // Dev builds only: the import sits inside the DEV branch so production bundles omit it.

@@ -24,6 +24,7 @@ from ..auth.api import now
 from ..deps import client_ip, session_factory
 from ..errors import AccessDenied
 from . import holds
+from ..ledger.models import LedgerLeaf
 from .events import record
 from .models import CustodyEvent
 from .timeline import timeline
@@ -70,9 +71,14 @@ def search_events(request: Request, actor: ActorDep, sf: SessionsDep,
                                       "document_id": document_id, "since": since, "until": until}.items() if v}
     with sf() as s, s.begin():
         rows = list(s.scalars(q.order_by(CustodyEvent.id).offset(offset).limit(limit + 1)))
+        shown = rows[:limit]
+        # Phase 26: the place of each event in the transparency log (None: not yet in the log), so the Auditor
+        # screen can ask for the proof of one event.
+        leaves = dict(s.execute(select(LedgerLeaf.custody_event_id, LedgerLeaf.leaf_index).where(
+            LedgerLeaf.custody_event_id.in_([e.id for e in shown]))).all()) if shown else {}
         record(s, "custody.searched", actor, client_ip=client_ip(request),
-               details={"filters": filters, "returned": min(len(rows), limit), "offset": offset})
-        return {"events": [event_out(e) for e in rows[:limit]], "more": len(rows) > limit}
+               details={"filters": filters, "returned": len(shown), "offset": offset})
+        return {"events": [{**event_out(e), "log_index": leaves.get(e.id)} for e in shown], "more": len(rows) > limit}
 
 
 # -- per-document routes (Phase 21) ------------------------------------------------------------

@@ -1,6 +1,7 @@
 """Account administration for the Admin role (Phase 17). nginx serves it under /api/admin/.
 
     GET  /admin/users                       accounts, with status (never password data)
+    GET  /admin/health                      service health (the body of /health; nginx hides /health)
     POST /admin/users/{username}/disable    ends every session of the account (ASVS V7.4.2)
     POST /admin/users/{username}/enable
     POST /admin/users/{username}/unlock
@@ -70,6 +71,17 @@ def list_users(request: Request, actor: ActorDep, sf: SessionsDep) -> list[dict[
         users = list(s.scalars(select(User).order_by(User.username)))
         record(s, "admin.users_listed", actor, client_ip=client_ip(request), details={"count": len(users)})
         return [user_out(u) for u in users]
+
+
+@router.get("/health")
+async def service_health(request: Request, actor: ActorDep) -> dict[str, Any]:
+    """The same body as GET /health, for the Admin screen (Phase 26, D207). nginx does not serve /health to browsers
+    (ASVS V13.4.5), so the screen reads it here. Names and status of services only; always 200."""
+    require_admin(actor)
+    from ..health import run_checks
+
+    ok, body = await run_checks(request.app.state.settings, request.app.state.checks)
+    return {"ok": ok, **body}
 
 
 @router.post("/users/{username}/disable")

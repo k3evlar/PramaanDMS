@@ -164,6 +164,8 @@ ROWS: tuple[Row, ...] = (
         "IDs, hashes and metadata only, never content"),
     # account administration (Phase 17)
     Row("GET", "/admin/users", "role", frozenset({"ADMIN"}), "List accounts", "No password or second-factor data"),
+    Row("GET", "/admin/health", "role", frozenset({"ADMIN"}), "Service health for the Admin screen",
+        "The body of GET /health: names, status and timings of services only. nginx does not serve /health to browsers"),
     Row("POST", "/admin/users/{username}/disable", "role", frozenset({"ADMIN"}), "Disable an account",
         "Ends its sessions; not on own account"),
     Row("POST", "/admin/users/{username}/enable", "role", frozenset({"ADMIN"}), "Enable an account",

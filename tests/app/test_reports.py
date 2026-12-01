@@ -525,3 +525,19 @@ def test_open_qr_requests_are_listed_for_io_and_supervisor_until_decided(world: 
     assert api.client.get("/qr-copy-requests", headers=api.as_user(*OUTSIDER)).json() == []
     api.client.post(f"/qr-copy-requests/{r.json()['id']}/decline", headers=api.as_user(*SHO), json={"note": "later"})
     assert api.client.get("/qr-copy-requests", headers=api.as_user(*SHO)).json() == []
+
+
+def test_the_admin_reads_service_health_and_nobody_else_does(world: World) -> None:
+    api = world.api
+    api.account(*ADMIN)
+    r = api.client.get("/admin/health", headers=api.as_user(*ADMIN))
+    assert r.status_code == 200 and r.json()["status"] == "ok" and r.json()["ok"] is True and "version" in r.json()
+    for user in (IO, SHO, CLERK, AUDITOR):
+        assert api.client.get("/admin/health", headers=api.as_user(*user)).status_code == 403
+
+
+def test_custody_search_gives_the_log_index_or_none(world: World) -> None:
+    api = world.api
+    api.account(*AUDITOR)
+    out = api.client.get("/custody/events?limit=5", headers=api.as_user(*AUDITOR)).json()
+    assert out["events"] and all("log_index" in e and e["log_index"] is None for e in out["events"])  # nothing sequenced yet

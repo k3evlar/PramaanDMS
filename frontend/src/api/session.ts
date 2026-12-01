@@ -1,8 +1,8 @@
-import type { Role, UserSession } from '../types';
+import type { BackendRoleName, Role, UserSession } from '../types';
 import { PRESET_USERS, useSessionStore } from '../store/sessionStore';
 import { ApiError, getDb, latency } from './client';
 import { LIVE } from './mode';
-import { http } from './http';
+import { BACKEND_ROLE, http } from './http';
 
 // ---- demo mode: a role picker, no real authentication -----------------------------------
 
@@ -49,9 +49,13 @@ const UI_ROLE: Record<string, Role> = {
 /** The signed-in account as the screens show it: the demo profile when the user name matches one. */
 export function toUserSession(me: Me): UserSession {
   const role = UI_ROLE[me.role] ?? 'AUDITOR';
+  const backendRole = (me.role in UI_ROLE ? me.role : 'AUDITOR') as BackendRoleName;
   const preset = Object.values(PRESET_USERS).find((u) => u.id === me.user_id);
-  if (preset && preset.role === role) return { ...preset, name: me.display_name };
-  return { ...PRESET_USERS[role], id: me.user_id, name: me.display_name, badgeId: me.user_id };
+  if (preset && preset.role === role && me.role !== 'ADMIN') return { ...preset, name: me.display_name, backendRole };
+  const base = { ...PRESET_USERS[role], id: me.user_id, name: me.display_name, badgeId: me.user_id, backendRole };
+  return me.role === 'ADMIN'
+    ? { ...base, roleTitle: 'Admin', station: 'System administration', department: 'Accounts and service health' }
+    : base;
 }
 
 export type NextStep = 'mfa' | 'enrol';
@@ -167,6 +171,12 @@ export async function signOut(everywhere = false): Promise<void> {
     }
   }
   useSessionStore.getState().signOut();
+}
+
+/** The signed-in account's backend role (live mode: the real one, which can be ADMIN). */
+export function useBackendRole(): BackendRoleName {
+  const user = useSessionStore((s) => s.currentUser);
+  return user.backendRole ?? BACKEND_ROLE[user.role];
 }
 
 /** Reactive read of the current session for components. */

@@ -31,6 +31,8 @@ import { ErrorState } from '../../components/ui/ErrorState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { toast } from '../../components/ui/Toast';
 import { BoxedPage, type PageBox } from './BoxedPage';
+import { ForensicReportButton, ReportRow } from './ReportParts';
+import { listDocumentReports } from '../../api/staff';
 
 const POLL_MS = 2000;
 
@@ -219,9 +221,33 @@ export const LiveVerificationPage: React.FC = () => {
       {!data.verdict ? (
         <Pending data={data} />
       ) : (
-        <Result data={data} verdict={data.verdict} />
+        <>
+          <Result data={data} verdict={data.verdict} />
+          {canRun && <ReportBox verificationId={data.verification_id} documentId={data.document_id} />}
+        </>
       )}
     </>
+  );
+};
+
+/** The signed forensic report of this check: make it once, then download it and check its signature. */
+const ReportBox: React.FC<{ verificationId: string; documentId: string }> = ({ verificationId, documentId }) => {
+  const reports = useApi(() => listDocumentReports(documentId), [documentId]);
+  const mine = (reports.data ?? []).find((r) => r.kind === 'forensic' && r.verification_id === verificationId);
+  return (
+    <section aria-labelledby="report-title" className="bg-surface border border-border rounded-lg p-4 mb-6">
+      <h2 id="report-title" className="text-headline-md text-navy mb-1">Forensic report</h2>
+      <p className="text-body-sm text-text-secondary mb-2">
+        A signed PDF of this result: the verdict, each change, the custody history, hashes, times, tool versions and the known error rates. It holds case content, so it is marked Restricted. It supports officer review and is not a legal finding.
+      </p>
+      {reports.error ? (
+        <p className="text-body-md text-text-secondary">The reports could not be loaded: {errorMessage(reports.error)}</p>
+      ) : mine ? (
+        <ul><ReportRow report={mine} /></ul>
+      ) : (
+        <ForensicReportButton verificationId={verificationId} onMade={reports.reload} />
+      )}
+    </section>
   );
 };
 

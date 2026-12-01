@@ -24,7 +24,7 @@ import {
   type LiveJob,
   type OcrResult,
 } from '../../api/live';
-import { BACKEND_ROLE } from '../../api/http';
+import { backendRoleOf } from '../../api/http';
 import { useSession } from '../../api/session';
 import { errorMessage, isForbidden, isNotFound, useApi } from '../../api/useApi';
 import { formatBytes, formatDateTimeIST } from '../../lib/format';
@@ -39,6 +39,8 @@ import { toast } from '../../components/ui/Toast';
 import { BoxedPage, type PageBox } from './BoxedPage';
 import { CustodyPanel, StatusBadges } from './CustodyPanel';
 import { QrCopiesPanel } from './QrCopiesPanel';
+import { ForensicReportButton, ReportRow, Section63Button } from './ReportParts';
+import { listDocumentReports, type ReportItem } from '../../api/staff';
 import { TamperWindowPanel } from './TamperWindowPanel';
 
 /** Fields read with a word confidence below this are marked for a person to check. */
@@ -63,7 +65,10 @@ export const LiveDocumentPage: React.FC = () => {
   const versions = doc.data?.versions ?? [];
   const version = versions.find((v) => v.version_no === versionNo) ?? versions[versions.length - 1];
   const job = jobs.data?.find((j) => j.version_no === version?.version_no);
-  const canRun = UPLOAD_ROLES.includes(BACKEND_ROLE[user.role]);
+  const role = backendRoleOf(user);
+  const canRun = UPLOAD_ROLES.includes(role);
+  const canRead = READ_ROLES.includes(role);
+  const reports = useApi(() => (canRead ? listDocumentReports(documentId) : Promise.resolve([] as ReportItem[])), [documentId, canRead]);
 
   // Ask again every 2 s while the job is waiting or running.
   const reloadJobs = jobs.reload;
@@ -150,15 +155,20 @@ export const LiveDocumentPage: React.FC = () => {
         </dl>
       </section>
 
-      <CustodyPanel doc={d} role={BACKEND_ROLE[user.role]} onChanged={doc.reload} />
+      <CustodyPanel doc={d} role={role} onChanged={doc.reload} />
 
       <SealStatus documentId={d.id} versionNo={version.version_no} />
 
-      <QrCopiesPanel documentId={d.id} versionNo={version.version_no} role={BACKEND_ROLE[user.role]} />
+      <QrCopiesPanel documentId={d.id} versionNo={version.version_no} role={role} />
 
-      <TamperWindowSection documentId={d.id} role={BACKEND_ROLE[user.role]} />
+      <TamperWindowSection documentId={d.id} role={role} />
 
-      <Verifications documentId={d.id} canVerify={READ_ROLES.includes(BACKEND_ROLE[user.role])} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')} />
+      <Verifications documentId={d.id} canVerify={canRead} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')}
+        reports={reports.data ?? []} onReport={reports.reload} />
+
+      {canRead && (
+        <ReportsSection documentId={d.id} versionNo={version.version_no} canDraft={UPLOAD_ROLES.includes(role)} reports={reports} />
+      )}
 
       {jobs.error ? (
         <ErrorState title="Could not load the reading status" message={errorMessage(jobs.error)} onRetry={jobs.reload} />
@@ -241,7 +251,7 @@ const SealStatus: React.FC<{ documentId: string; versionNo: number }> = ({ docum
 };
 
 /** Copies checked against this document (Phases 8 and 9), newest first. */
-const Verifications: React.FC<{ documentId: string; canVerify: boolean; canStart: boolean }> = ({ documentId, canVerify, canStart }) => {
+const Verifications: React.FC<{ documentId: string; canVerify: boolean; canStart: boolean; reports: ReportItem[]; onReport: () => void }> = ({ documentId, canVerify, canStart, reports, onReport }) => {
   const rows = useApi(() => (canVerify ? listVerifications(documentId) : Promise.resolve([])), [documentId, canVerify]);
   if (!canVerify) return null;
   return (
@@ -263,14 +273,58 @@ const Verifications: React.FC<{ documentId: string; canVerify: boolean; canStart
       ) : (
         <ul className="divide-y divide-border">
           {(rows.data ?? []).map((r) => (
-            <li key={r.verification_id}>
-              <Link to={`/verify/${r.verification_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 min-h-11 hover:bg-canvas">
+            <li key={r.verification_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <Link to={`/verify/${r.verification_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 min-h-11 hover:bg-canvas flex-1 min-w-0">
                 <time dateTime={r.created_at} className="font-mono text-code-md">{formatDateTimeIST(r.created_at)}</time>
                 <span className="text-body-md text-text">{r.verdict ? `${r.verdict}${r.severity && r.severity !== 'None' ? ` (${r.severity})` : ''}` : 'Not finished'}</span>
                 <span className="text-body-sm text-text-secondary">v{r.version_no} · {r.created_by}</span>
               </Link>
+              {r.verdict && (
+                <ForensicReportButton
+                  verificationId={r.verification_id}
+                  existing={reports.find((x) => x.kind === 'forensic' && x.verification_id === r.verification_id)}
+                  onMade={onReport}
+                />
+              )}
             </li>
           ))}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+const ReportsSection: React.FC<{ documentId: string; versionNo: number; canDraft: boolean; reports: { data: ReportItem[] | undefined; error: Error | null; loading: boolean; reload: () => void } }> = ({
+  documentId,
+  versionNo,
+  canDraft,
+  reports,
+}) => {
+  const list = reports.data ?? [];
+  return (
+    <section aria-labelledby="reports-title" className="bg-surface border border-border rounded-lg p-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 id="reports-title" className="text-headline-md text-navy">Reports</h2>
+        {canDraft && (
+          <Section63Button
+            documentId={documentId}
+            versionNo={versionNo}
+            existing={list.find((r) => r.kind === 'section63' && r.version_no === versionNo)}
+            onMade={reports.reload}
+          />
+        )}
+      </div>
+      <p className="text-body-sm text-text-secondary mb-2">
+        Each report is signed and stored write-once. A report holds case content, so it is marked Restricted. It supports officer review and is not a legal finding.
+        {canDraft ? ' The Section 63 draft is a draft for officer review: the declarations and signatures stay blank.' : ''}
+      </p>
+      {reports.error ? (
+        <ErrorState title="Could not load the reports" message={errorMessage(reports.error)} onRetry={reports.reload} />
+      ) : list.length === 0 ? (
+        <p className="text-body-md text-text-secondary">{reports.loading ? 'Loading.' : 'No report has been made for this document yet. Use "Forensic report" next to a checked copy.'}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {list.map((r) => <ReportRow key={r.report_id} report={r} />)}
         </ul>
       )}
     </section>

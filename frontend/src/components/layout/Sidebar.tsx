@@ -11,15 +11,15 @@ import {
   BarChart3,
   Settings,
   ShieldCheck,
+  Users,
   Component,
   X,
 } from 'lucide-react';
 import { useSessionStore, hasPermission, canSeeAccessRequests, type Permission } from '../../store/sessionStore';
-import type { Role } from '../../types';
+import type { BackendRoleName, Role } from '../../types';
 import { LIVE } from '../../api/mode';
-import { BACKEND_ROLE } from '../../api/http';
+import { backendRoleOf } from '../../api/http';
 import { READ_ROLES } from '../../api/live';
-import { DEMO_SCREENS } from '../../pages/live/DemoNotice';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -30,23 +30,29 @@ interface NavItemDef {
   label: string;
   path: string;
   icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
-  visible: (role: Role) => boolean;
+  /** Demo mode reads the screen role; live mode reads the account's real backend role (it can be ADMIN). */
+  visible: (role: Role, backend: BackendRoleName) => boolean;
 }
 
 const can = (permission: Permission) => (role: Role) => hasPermission(role, permission);
 
 const NAV_ITEMS: NavItemDef[] = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, visible: () => true },
-  // Live mode: every role may open its cases; the server shows each user only the cases they are in.
-  { label: 'Cases', path: '/cases', icon: FolderArchive, visible: LIVE ? () => true : can('cases') },
-  // Live mode: an upload is stored write-once; signing and timestamping ("sealing") is Phase 19.
-  { label: LIVE ? 'Upload' : 'Upload & Seal', path: '/upload', icon: UploadCloud, visible: can('upload') },
-  // Live mode: verifying needs a backend role that may read documents (not Auditor).
-  { label: 'Verify Document', path: '/verify', icon: Fingerprint, visible: LIVE ? (r) => READ_ROLES.includes(BACKEND_ROLE[r]) : can('verify') },
-  { label: 'Audit Log', path: '/audit', icon: ScrollText, visible: can('audit') },
-  { label: 'Investigation Tools', path: '/investigation-tools', icon: Wrench, visible: can('tools') },
-  { label: 'Access Requests', path: '/access-requests', icon: KeyRound, visible: canSeeAccessRequests },
-  { label: 'Reports', path: '/reports', icon: BarChart3, visible: can('reports') },
+  // Live mode: every role except Admin may open its cases; the server shows each user only the cases they are in.
+  { label: 'Cases', path: '/cases', icon: FolderArchive, visible: LIVE ? (_r, b) => b !== 'ADMIN' : (r) => can('cases')(r) },
+  { label: LIVE ? 'Upload' : 'Upload & Seal', path: '/upload', icon: UploadCloud, visible: (r) => can('upload')(r) },
+  // Live mode: verifying needs a backend role that may read documents (not Auditor or Admin).
+  { label: 'Verify Document', path: '/verify', icon: Fingerprint, visible: LIVE ? (_r, b) => READ_ROLES.includes(b) : (r) => can('verify')(r) },
+  { label: 'Audit Log', path: '/audit', icon: ScrollText, visible: LIVE ? (_r, b) => b === 'AUDITOR' : (r) => can('audit')(r) },
+  { label: 'Investigation Tools', path: '/investigation-tools', icon: Wrench, visible: LIVE ? (_r, b) => READ_ROLES.includes(b) : (r) => can('tools')(r) },
+  {
+    label: LIVE ? 'Approvals' : 'Access Requests',
+    path: LIVE ? '/approvals' : '/access-requests',
+    icon: KeyRound,
+    visible: LIVE ? (_r, b) => b === 'IO' || b === 'SUPERVISOR' || b === 'ADMIN' : (r) => canSeeAccessRequests(r),
+  },
+  { label: 'Accounts', path: '/admin', icon: Users, visible: (_r, b) => LIVE && b === 'ADMIN' },
+  { label: 'Reports', path: '/reports', icon: BarChart3, visible: LIVE ? (_r, b) => READ_ROLES.includes(b) : (r) => can('reports')(r) },
   { label: 'Settings', path: '/settings', icon: Settings, visible: () => true },
   { label: 'Component Gallery', path: '/dev/components', icon: Component, visible: () => import.meta.env.DEV },
 ];
@@ -57,8 +63,9 @@ const NAV_ITEMS: NavItemDef[] = [
  */
 export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) => {
   const role = useSessionStore((s) => s.currentUser.role);
+  const backend = useSessionStore((s) => backendRoleOf(s.currentUser));
   const roleTitle = useSessionStore((s) => s.currentUser.roleTitle);
-  const items = NAV_ITEMS.filter((item) => item.visible(role));
+  const items = NAV_ITEMS.filter((item) => item.visible(role, backend));
   const drawerRef = useRef<HTMLDivElement>(null);
 
   // Drawer: focus the first link, trap Tab, close on Escape.
@@ -101,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
               <NavLink
                 to={item.path}
                 onClick={onCloseMobile}
-                aria-label={variant === 'rail' ? item.label + (LIVE && item.path in DEMO_SCREENS ? ' (demo data)' : '') : undefined}
+                aria-label={variant === 'rail' ? item.label : undefined}
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-md transition-colors text-body-md ${
                     variant === 'rail' ? 'justify-center h-10 w-12 mx-auto' : 'px-3 py-2'
@@ -112,9 +119,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
                   <>
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-surface' : 'text-text-secondary'}`} aria-hidden="true" />
                     {variant === 'full' && <span className="truncate">{item.label}</span>}
-                    {variant === 'full' && LIVE && item.path in DEMO_SCREENS && (
-                      <span className={`ml-auto text-body-sm ${isActive ? 'text-surface' : 'text-text-muted'}`}>Demo</span>
-                    )}
                   </>
                 )}
               </NavLink>
