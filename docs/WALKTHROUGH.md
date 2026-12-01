@@ -75,6 +75,18 @@ Five demo accounts, one per role. User names and passwords are in `data/demo_acc
 | Tamper window | When a change is found, shows the time between the last check that found the document unchanged and the first that found it changed. Lists who acted in that time, each event with its log proof. | Document page, Tamper window |
 | Periodic re-check | Every hour the worker re-checks stored originals against their seals, which adds more checks to narrow the window. | Worker log, document timeline |
 
+### Reports and screens (new in Phase 26)
+
+| Feature | What it does | Where to see it |
+|---|---|---|
+| Forensic report | A signed PDF of one check: verdict, each change with old and new value, could-not-verify list, hashes, seal and time-stamp, custody history, tool versions, known error rates. Marked Restricted. | Document page, next to a checked copy; Reports |
+| Section 63 draft | A PDF of the facts the system stores for one version, with the hash report. Every page says "DRAFT FOR OFFICER REVIEW. NOT A CERTIFICATE." The declarations and signatures are blank lines. IO and Supervisor only. | Document page, Reports section |
+| Check a report | The server recomputes the PDF hash and checks the signature. Anyone with the PDF, its JSON and the public keys can check it offline with `tools/verify_report.py`. One changed byte fails. | Reports; the command line |
+| Role dashboards | Each role sees its own real data: IO, Supervisor, Court Clerk, Auditor, Admin. | Dashboard |
+| Approvals | Ask, approve, reject, withdraw, carry out, with expiry. Nobody approves their own request. | Approvals |
+| Accounts | The Admin unlocks, disables, enables and asks for role changes. A role change does not change case membership. | Accounts |
+| Audit log screen | The Auditor filters custody events, reads tree heads and alerts, runs a check, and checks the proof of one entry in the browser. | Audit log |
+
 ### Hardening
 
 HTTPS with security headers and a content security policy. Rate limits on sign-in and the public check. Logs hide secrets. No caching of sensitive pages. A list of the 5,000 most common passwords is refused. Details: `docs/THREAT_MODEL.md` and `docs/ASVS_CHECKLIST.md`.
@@ -102,7 +114,6 @@ HTTPS with security headers and a content security policy. Rate limits on sign-i
 
 | Phase | What it adds |
 |---|---|
-| 26 | Signed forensic PDF report, Section 63 draft certificate (marked draft for officer review), role dashboards, phone layout polish |
 | 25 | Backdating checks: new laws cited in an old document, dates in an impossible order, document date against the seal time |
 | 27 | Final test-set results, attacks on the AI, the attack demo, ZAP scan |
 | 28 | Paper draft, project report, user guide, demo data, backup and restore test, clean install |

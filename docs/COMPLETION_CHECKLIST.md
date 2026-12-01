@@ -138,15 +138,15 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 26: Reports and UI polish [C]
 
-- [ ] Signed forensic PDF report: verdict, changes, custody, hashes, times, versions, error rates
-- [ ] BSA section 63 certificate as "Draft for officer review", filled with hash values. The Schedule format is already confirmed (`docs/LEGAL_TEXT_CHECK.md`)
-- [ ] Role dashboards: IO, Supervisor (approvals, flags, QR copies), Clerk, Auditor (log and proofs), Admin (users, health)
-- [ ] Approvals screen (owner choice in Phase 17) and Admin screens
-- [ ] Explain in the UI that a role change needs re-adding to cases
-- [ ] Polish: phone layout, empty, error and loading states. Move the Settings page out of "Demo"
-- [ ] Exit: report and section 63 draft generate and verify
-- [ ] Exit: every role completes its main task in the UI
-- [ ] Exit: the demo looks clean on laptop and phone
+- [x] Signed forensic PDF report: verdict, changes, custody, hashes, times, versions, error rates (`app/reports/`, D198 to D203; the error rates are from the validation sample and Phase 27 replaces them)
+- [x] BSA section 63 certificate as "Draft for officer review", filled with hash values. The Schedule format is already confirmed (`docs/LEGAL_TEXT_CHECK.md`). Only the confirmed headings are used; every declaration and signature is blank. TODO: verify the full Schedule text before any use beyond a demo (D203)
+- [x] Role dashboards: IO, Supervisor (approvals, flags, QR copies), Clerk, Auditor (log and proofs), Admin (users, health)
+- [x] Approvals screen (owner choice in Phase 17) and Admin screens
+- [x] Explain in the UI that a role change needs re-adding to cases
+- [x] Polish: phone layout, empty, error and loading states. Settings moved out of "Demo": no screen of the live build shows demo data. Checked at 1280 px and at 390 px in headless Chrome (an emulated phone)
+- [x] Exit: report and section 63 draft generate and verify (route, offline tool, failing tamper test)
+- [x] Exit: every role completes its main task in the UI (one Vitest test per role, and the real stack run)
+- [ ] Exit: the demo looks clean on laptop and phone. Done on a laptop-sized and an emulated phone window; a real phone is the owner's [T]. [C, alt] emulated phone until then
 
 **Gate M5:**
 - [ ] The full 5-minute demo flow from `BUILD_PLAN.md` runs end to end

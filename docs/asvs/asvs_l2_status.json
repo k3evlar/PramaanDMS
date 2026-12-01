@@ -438,9 +438,10 @@
       "note": "The only outbound call is to the configured TSA address (a setting, never user input); a user-supplied URL is never fetched."
     },
     "V1.3.7": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "26",
-      "note": "Report templates are fixed files; data is passed as variables only."
+      "ref": "app/reports/render.py",
+      "note": "Reports are drawn by fixed code (ReportLab). No template is built from user input: every value is escaped and passed as data, and a character the PDF font cannot draw becomes a code point (D198, D209)."
     },
     "V1.3.8": {
       "status": "Not applicable",

@@ -1,0 +1,31 @@
+{
+ "report_id": "RP-D5XG-UYV9",
+ "kind": "section63",
+ "document_id": "6a4b3017-86e4-4f5c-b007-3608be35b680",
+ "version_no": 1,
+ "verification_id": null,
+ "pdf_sha256": "94f5cbf7d78d5b7513bb6b798f86df32f31945a4a8e4e230c8f4d5763b9b929d",
+ "generated_by": "USR-IO-4491",
+ "generated_at": "2026-12-01T18:21:23.886901Z",
+ "key": {
+  "name": "pramaan-seal",
+  "version": 2
+ },
+ "manifest": {
+  "kind": "section63",
+  "schema": "pramaan.report-manifest.v1",
+  "key_name": "pramaan-seal",
+  "report_id": "RP-D5XG-UYV9",
+  "pdf_sha256": "94f5cbf7d78d5b7513bb6b798f86df32f31945a4a8e4e230c8f4d5763b9b929d",
+  "version_no": 1,
+  "code_commit": "unknown",
+  "document_id": "6a4b3017-86e4-4f5c-b007-3608be35b680",
+  "key_version": 2,
+  "generated_at": "2026-12-01T18:21:23.886901+00:00",
+  "generated_by": "USR-IO-4491",
+  "verification_id": null
+ },
+ "signature": "3KT3N0Lnc4S0fQ0E7JA0JbwQb07NHPkjGyggicPqc82+C8qyRHOW4PBRtAITUFEtC6+pWNNhZHegvtMDHXmlCA==",
+ "algorithm": "Ed25519",
+ "signed_message_domain": "pramaan-report-v1"
+}

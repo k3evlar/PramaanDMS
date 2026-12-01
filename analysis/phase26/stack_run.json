@@ -1,0 +1,70 @@
+{
+ "verdicts": {
+  "edited": "Tampered",
+  "redrawn": "Equivalent"
+ },
+ "reports": [
+  {
+   "report": "RP-LW7V-98XP",
+   "what": "forensic, Tampered",
+   "bytes": 15954,
+   "server_ok": true,
+   "offline_ok": true
+  },
+  {
+   "report": "RP-A6C3-CXTM",
+   "what": "forensic, Equivalent",
+   "bytes": 15544,
+   "server_ok": true,
+   "offline_ok": true
+  },
+  {
+   "report": "RP-D5XG-UYV9",
+   "what": "section 63 draft",
+   "bytes": 7414,
+   "server_ok": true,
+   "offline_ok": true
+  }
+ ],
+ "changed_byte": {
+  "exit": 1,
+  "message": "FAILED: the PDF does not match the SHA-256 in the manifest"
+ },
+ "refused": [
+  {
+   "who": "Auditor, forensic report",
+   "status": 403,
+   "error": "role_not_allowed"
+  },
+  {
+   "who": "Admin, forensic report",
+   "status": 403,
+   "error": "not_a_member"
+  },
+  {
+   "who": "Auditor, Section 63 draft",
+   "status": 403,
+   "error": "role_not_allowed"
+  },
+  {
+   "who": "Admin, Section 63 draft",
+   "status": 403,
+   "error": "not_a_member"
+  },
+  {
+   "who": "Court Clerk, Section 63 draft",
+   "status": 403,
+   "error": "role_not_allowed"
+  },
+  {
+   "who": "Court Clerk, reads the draft",
+   "status": 403,
+   "error": "role_not_allowed"
+  }
+ ],
+ "access_denied_events_seen_by_auditor": 7,
+ "report_events": [
+  "report.downloaded",
+  "report.generated"
+ ]
+}

@@ -393,6 +393,21 @@ Needs a case with a sealed, read document and a QR-sealed copy that a check foun
 6. **Who may read.** An Auditor can read any window (`GET /api/documents/<id>/tamper-window`). An Admin, or an IO of another case, gets 403, and the refusal is in the custody log. Every read is a custody event "Tamper window viewed".
 7. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_tamper_window.py tests/app/test_access_matrix.py`. Front end: `Set-Location 'C:\ANSH\Work\Projects\Pramaan\frontend'; npx vitest run src/pages/live/TamperWindowPanel.test.tsx`.
 
+## 11i. Reports and the role screens (Phase 26)
+
+Needs the stack up and a case with a read document and a checked copy. Or run the demo script, which does it all in a new case: `.venv\Scripts\python tools\demo_reports.py` (about 10 minutes, mostly reading and checking). It saves the PDFs, the JSON of each report and the public keys under `analysis\phase26\`.
+
+1. **Forensic report.** As the IO, Supervisor or Court Clerk of the case, open a document and press "Forensic report" next to a checked copy (or open the result page and press it there). The PDF has the verdict, each change with the old and new value, the could-not-verify list, the hashes of the original and the copy, the seal and the time-stamp (with "local test TSA, not a trusted authority"), the custody history, tool and model versions, thresholds, the known error rates and the limits paragraph. Every page says "Restricted: contains case content", the report ID and "Page n of N". Asking for the same report again opens the first one.
+2. **Section 63 draft.** As the IO or Supervisor, press "Section 63 draft" on the version. Every page has "DRAFT FOR OFFICER REVIEW. NOT A CERTIFICATE." The last page is the "Hash report". Every declaration, name, designation, signature and place is a blank line. A Court Clerk has no such button, and gets 403 from the route.
+3. **Check a report on the server.** Press "Check signature" on the report row. It says the stored PDF matches the signed manifest.
+4. **Check a report offline.** Download the PDF. As the same user, in the browser console save `fetch('/api/reports/<id>').then(r => r.json())` as `r.json`, and `fetch('/api/seal/public-keys').then(r => r.json())` as `keys.json`. Run `.venv\Scripts\python tools\verify_report.py --pdf r.pdf --report r.json --public-keys keys.json`. It prints "signature OK ... OK". Change one byte of the PDF and run it again: "FAILED: the PDF does not match the SHA-256 in the manifest".
+5. **Who is refused.** An Auditor or an Admin gets 403 from `POST /api/verifications/<id>/report` and from the Section 63 route, and the Auditor sees `access.denied` in the custody log. An IO of another case gets 403 `not_a_member`.
+6. **Original check.** If the stored original no longer matches its seal, no report is made (409 `original_check_failed`) and the custody log has `report.refused`. The tests do this with a changed stored byte.
+7. **Limit.** After `PRAMAAN_REPORTS_PER_HOUR` new reports in an hour (default 30) the answer is 429 "You have made too many reports in the last hour. Try again later."
+8. **Screens.** Sign in as each role and open the dashboard: IO (my cases, recent uploads and checks), Supervisor (approvals waiting, QR copy requests with Issue and Decline, recent Tampered checks), Court Clerk (check a copy, recent checks), Auditor (tree head, alerts), Admin (accounts, service health). Nothing says "Demo data". Approvals: you cannot approve your own request, and the screen says why. Accounts (Admin): unlock, disable, enable, ask for a role change; the screen says a role change does not change case membership. Audit log (Auditor): filter events, "Run a check", "Check one entry" (the proof is checked in the browser). Settings: change password, end another session, renew backup codes.
+9. **Phone and laptop.** `.venv\Scripts\python tools\ui_check.py` opens every screen as each role in headless Chrome at 1280 px and at 390 px (an emulated phone), over HTTPS with the real CSP, and reports sideways scroll, CSP violations and script errors. Screenshots go to `analysis\phase26\`. A real phone is still to be tried by a person.
+10. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_reports.py tests/app/test_access_matrix.py`. Front end, from an upper-case `C:\` path: `Set-Location 'C:\ANSH\Work\Projects\Pramaan\frontend'; npx vitest run src/pages/live/phase26.screens.test.tsx src/pages/live/phase26.roles.test.tsx`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
@@ -448,5 +463,4 @@ These re-run the experiments behind `docs/RESULTS.md`. They take from minutes to
 
 These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
 - backdating checks (25);
-- reports, dashboards and the approvals screen (26);
 - final evaluation and the attack demo (27).
