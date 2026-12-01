@@ -31,7 +31,7 @@ Update this at the end of every phase.
 | 23 | QR-sealed copy | Done except the real phone (pending owner) | 2026-11-27 | Exit criteria met on the real stack with a simulated print and phone photo: a pen edit of the FIR number gave "A critical field was changed." on the public page and the Court Clerk saw `fir_number`; a forged QR gave "This QR code is not valid."; a replayed QR gave the critical-change message. The real phone run is the owner's. Public checks are rate-limited (nginx and app) and logged with a keyed address hash; photos are deleted when the check ends (D187 to D193) |
 | 24 | Tamper window | Done | 2026-11-27 | Both exit criteria met on the real stack and in a scripted test: three demo users, two QR-sealed copies, good and bad checks gave the right window (from the last good public check to the first bad one) and the right people; every event in the window had a log proof that checked out (3 of 3 on the stack). Checkpoints at every staff verify, public check, copy issue and download, plus an hourly bounded re-check of stored originals (D194 to D197) |
 | 25 | Backdating checks | Not started | | |
-| 26 | Reports and UI polish | Not started | | |
+| 26 | Reports and UI polish | Done except the real phone (pending owner) | 2026-12-01 | Signed forensic report and Section 63 draft generate and verify on the real stack (server route and offline tool; one changed byte fails). Every role completes its main task in a scripted UI test, and all 62 role and page views (1280 px and an emulated 390 px phone) opened with no sideways scroll, no CSP violation and no script error. No screen of the live build shows demo data. The real phone run is the owner's (D198 to D210) |
 | 27 | Evaluation and security testing | Not started | | |
 | 28 | Wrap up | Not started | | |
 | S | Contradiction check (stretch) | Not started | | |
@@ -1385,3 +1385,47 @@ Known issues and limits:
 - Times are the server's clock; the window is as trustworthy as the log and the clock. The default TSA is a local test TSA (Phase 19).
 
 Test results for Phase 24 (2026-11-27): one full CI run from PowerShell: 8 of 9 steps passed (frontend tests 107 of 107, frontend build, Bandit, Semgrep, pip-audit, npm audit, gitleaks, ASVS check) and pytest had 1,893 passed, 21 skipped, 1 failed. The failure was a flaky assertion in `tests/app/test_qr_copy.py` (it looked for "77" in a body that holds a random request ID); the assertion was changed to look for the file name and the test passed 3 of 3 times afterwards. The full CI was not run again, by the owner's request to save time; the other 1,893 tests passed in that run.
+
+### Phase 26: Reports and UI polish (2026-12-01, done except the real phone, which is pending the owner)
+
+Branch `phase-26` (from `phase-24`; local, not pushed). Design from the architect (D198 to D204); extra decisions D205 to D210. Built by the primary builder.
+
+| Step | What was built | How to run or check |
+|---|---|---|
+| 1 Branch | `phase-26` from `phase-24`; the untracked `data/cca.docx`, `docs/cca.zip`, `docs/cca/`, `start.cmd`, `start.ps1` were never added | `git log --oneline` |
+| 2 Backend | Migration 0018 `reports` (insert-only for the app role); `app/reports/` (`sign.py` manifest and domain-separated Ed25519 signature, `render.py` ReportLab forensic report and Section 63 draft, `service.py`, `api.py`, `error_rates.json`); live check before a report, custody events `report.generated`, `report.downloaded`, `report.refused`, checkpoint kind `export`; hourly limit `PRAMAAN_REPORTS_PER_HOUR`; `tools/verify_report.py`; 10 new routes in the access matrix, plus `GET /admin/health`; `log_index` on the custody search | `tests/app/test_reports.py` (52 tests), `tests/app/test_access_matrix.py` |
+| 3 Frontend | Live dashboards for the 5 roles, Approvals, Accounts, Audit log (with an in-browser inclusion proof check, `src/lib/merkle.ts`), Settings (sessions, backup codes), Reports, Investigation tools, report buttons on the document and result pages, `LiveRoleGuard` and the real backend role in the session; `DemoNotice` removed | `frontend/src/pages/live/phase26.screens.test.tsx` (35 tests), `phase26.roles.test.tsx` (5 tests, one per role) |
+| 4 Docs | D198 to D210, access matrix, threat model T56, ASVS V1.3.7 Done, testing guide 11i, README, walkthrough, completion checklist | `python tools/access_matrix.py --check`, `python tools/asvs_checklist.py --check` |
+| 5 Real stack | `tools/demo_reports.py` and `tools/ui_check.py` (+ `ui_check.mjs`); screenshots and the saved reports in `analysis/phase26/` | `python tools/demo_reports.py`, `python tools/ui_check.py` |
+
+New library: ReportLab 5.0.1 moved into `requirements.txt` (with `charset-normalizer` 3.5.2). New setting: `PRAMAAN_REPORTS_PER_HOUR` (30). New custody event types: `report.generated`, `report.downloaded`, `report.refused`. Docker Desktop was started for this phase; the stack was brought up with plain `docker build` images and `docker compose up -d --wait`. No volume or secret was touched.
+
+Real stack (migration 0018 applied; `python tools/demo_reports.py` made a new demo case and worked only through the API as the demo users):
+
+| Step | Result |
+|---|---|
+| IO uploads FIR-0012 (2 pages) and waits for the reading; an edited copy and a re-drawn copy are sent as page images | edited copy: Tampered (Major); re-drawn copy: Equivalent |
+| Forensic report of each check (IO and Court Clerk) and Section 63 draft (IO) | `RP-LW7V-98XP` 15,954 bytes (6 pages), `RP-A6C3-CXTM` 15,544 bytes, `RP-D5XG-UYV9` 7,414 bytes (3 pages); asking again for the first answered 200 with the same ID |
+| `GET /reports/{id}/verify` for each | 3 of 3 `ok` (PDF hash and signature) |
+| `tools/verify_report.py` for each, with the PDF, the JSON of `GET /reports/{id}` and `GET /seal/public-keys` | 3 of 3 exit 0 ("signature OK ... OK") |
+| One byte of `RP-LW7V-98XP.pdf` changed | exit 1: "FAILED: the PDF does not match the SHA-256 in the manifest" |
+| Auditor and Admin ask for a forensic report and for a Section 63 draft; the Court Clerk asks for the draft and reads it | 6 of 6 refused with 403; the Auditor reads 7 `access.denied` events about them in the custody log |
+| Custody events of the reports | `report.generated`, `report.downloaded` |
+| `python tools/ui_check.py` logic: every page each role can reach, in headless Chrome over HTTPS with the enforced CSP, at 1280 px and at 390 px (emulated phone) | 62 views, 0 with sideways scroll, 0 CSP violations, 0 script errors, 0 "demo data" notices (`analysis/phase26/ui_check.json`); 18 screenshots in `analysis/phase26/` |
+
+Exit criteria: **report and Section 63 draft generate and verify**: met (route, offline tool, failing byte test, on the stack and in `tests/app/test_reports.py`). **Every role completes its main task in the UI**: met in the 5 role tests (IO uploads, checks a copy and makes the report; Supervisor issues a requested QR-sealed copy and approves; Clerk checks a copy and downloads the report; Auditor reads the log and checks a proof; Admin unlocks a user and asks for a role change) and by opening every screen on the stack. **The demo looks clean on laptop and phone**: met for a 1280 px window and an emulated 390 px phone; a real phone is the owner's.
+
+Test results for Phase 26: __CI__
+
+Known issues and limits:
+- The forensic report is built from the stored verdict record. A "narrative wording" or stamp change shows its boxes only (the record holds no text for them, by design), as on the screen.
+- The error rates in each report are the validation-sample numbers from `docs/RESULTS.md` section 5 with the sentence that they are not final test results. Phase 27 replaces them.
+- The PDF font cannot draw Indian scripts: such characters print as `[U+XXXX]` (D209).
+- The Section 63 draft uses only the confirmed headings. `TODO: verify` the full Schedule text before any use beyond a demo (D203).
+- The signing key of reports is the seal key `pramaan-seal`. The default TSA is still the local test TSA, and the report says so.
+- The inclusion proof on the Audit screen is checked in the browser for the Merkle path only. The tree head signature is checked with `tools/verify_ledger.py` (D210).
+- The headless run uses a stored session and a placeholder user for the first paint, so the Clerk, Auditor and Admin dashboards first drew the IO dashboard for a moment and got a few 403 answers (recorded as `access.denied`). A real sign-in sets the user before the first paint. The 403 lists are in `analysis/phase26/ui_check.json` (`api_errors`).
+- The dashboards read at most the newest 8 to 50 rows. There is no paging on the dashboard lists.
+- Backdating checks (Phase 25) are still to be built; the Investigation tools screen says so.
+- `tools/ui_check.py` needs Chrome or Edge and Node 22 or newer.
+

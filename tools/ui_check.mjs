@@ -29,6 +29,8 @@ const proc = spawn(chrome, [
 async function target() {
   for (let i = 0; i < 60; i++) {
     try {
+      // Chrome's own debugging port on this machine (loopback, never a network address).
+      // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
       const page = list.find((t) => t.type === 'page');
       if (page) return page.webSocketDebuggerUrl;
