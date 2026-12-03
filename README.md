@@ -85,6 +85,10 @@ Each document page has a "Date checks" panel for case members with a read role (
 - **Window.** On the document page, "Tamper window" shows, when a check found a change, the time between the last check that found nothing changed and the first that did, the people who acted in that time, and each event with its transparency log proof. A copy has its own window. API: `GET /api/documents/<id>/tamper-window[?copy_id=...]`.
 - **Demo.** `python tools/demo_tamper_window.py` makes a new demo case on the running stack, has the three demo users act, issues two copies, runs good and bad checks and prints the windows and the proof check. `docs/TESTING_GUIDE.md` section 11h.
 
+## Final results and the attack demo (Phase 27)
+
+`docs/RESULTS.md` sections 7 to 9 hold the one test run of the full Legal Hash at the frozen thresholds (on software-made scans and phone photos; no real captures were measured), the adversarial tests and the ZAP scans. On the test sample 0.873 of changed copies were caught and 0.301 of honest copies raised a false alarm, against 0.846 and 0.109 on val: the false alarm rate is worse on new documents, and the section says where. `python tools/attack_demo.py` runs five attacks on the live stack (a database edit, a stored file change, an Admin opening evidence, a model swap, a forged QR) and shows each one caught; steps are in `docs/ATTACK_DEMO.md`. `python tools/phase27_eval.py run` repeats the whole evaluation.
+
 ## Develop and test
 
 ```

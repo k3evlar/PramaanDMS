@@ -105,6 +105,7 @@ HTTPS with security headers and a content security policy. Rate limits on sign-i
 ## 5. Known limits today
 
 - **Photos can be Inconclusive.** On the validation set about 37% of copies were Inconclusive, mostly photos. This is by design: when a field cannot be read clearly, the answer is "can't be sure", not Tampered.
+- **False alarms on new documents.** On the final test run (software-made scans and photos, not real ones), about 30 in 100 honest copies were called Tampered and about 24 in 100 more came back Inconclusive; about 13 in 100 changed copies were not reported as changed. On val the false alarm rate was 11 in 100. A Tampered verdict is a message for an officer to look at, not a finding. Numbers and causes: `docs/RESULTS.md` section 7.
 - **Photo of an unchanged QR-sealed copy.** On the stack, phone-like photos of an unchanged copy gave "We could not check this copy" instead of a match. The PDF of the copy matches. Under review.
 - **Staff verify of a QR-sealed copy** reads the QR block as a new stamp and says Tampered. The public check covers the QR block first; the staff check does not yet. Under review.
 - **First check after a start is slow.** The worker loads the models on first use: about 100 seconds for a staff verify, about 3.5 minutes for a public check.
@@ -114,5 +115,4 @@ HTTPS with security headers and a content security policy. Rate limits on sign-i
 
 | Phase | What it adds |
 |---|---|
-| 27 | Final test-set results, attacks on the AI, the attack demo, ZAP scan |
 | 28 | Paper draft, project report, user guide, demo data, backup and restore test, clean install |

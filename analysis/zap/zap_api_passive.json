@@ -1,0 +1,1135 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Thu, 3 Dec 2026 17:00:46",
+	"created": "2026-12-03T17:00:46.302637310Z",
+	"insights":[
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "3"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "96"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "57"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "42"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "80"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://host.docker.internal:8443",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "6"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "https://host.docker.internal:8443",
+			"@host": "host.docker.internal",
+			"@port": "8443",
+			"@ssl": "true",
+			"alerts": [ 
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-1",
+					"alert": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Resource-Policy header is an opt-in header designed to counter side-channels attacks like Spectre. Resource should be specifically set as shareable amongst different origins.</p>",
+					"instances":[ 
+						{
+							"id": "41",
+							"uri": "https://host.docker.internal:8443/api/health/live",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/health\/live",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "96",
+							"uri": "https://host.docker.internal:8443/api/ledger/public-keys",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/public-keys",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "94",
+							"uri": "https://host.docker.internal:8443/api/seal/public-keys",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/seal\/public-keys",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Resource-Policy header appropriately, and that it sets the Cross-Origin-Resource-Policy header to 'same-origin' for all web pages.</p><p>'same-site' is considered as less secured and should be avoided.</p><p>If resources must be shared, set the header to 'cross-origin'.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Resource-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-resource-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "100001",
+					"alertRef": "100001",
+					"alert": "Unexpected Content-Type was returned",
+					"name": "Unexpected Content-Type was returned",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A Content-Type of text/html was returned by the server.</p><p>This is not one of the types expected to be returned by an API.</p><p>Raised by the 'Alert on Unexpected Content Types' script</p>",
+					"instances":[ 
+						{
+							"id": "1",
+							"uri": "https://host.docker.internal:8443/api/health",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "5"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 401 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "81",
+							"uri": "https://host.docker.internal:8443/api/admin/health",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/admin\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "80",
+							"uri": "https://host.docker.internal:8443/api/admin/users",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/admin\/users",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "86",
+							"uri": "https://host.docker.internal:8443/api/approvals?status=",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals (status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "88",
+							"uri": "https://host.docker.internal:8443/api/approvals/request_id",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals\/request_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "https://host.docker.internal:8443/api/auth/me",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/me",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "https://host.docker.internal:8443/api/auth/sessions",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/sessions",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "https://host.docker.internal:8443/api/cases",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/cases",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "https://host.docker.internal:8443/api/cases/case_id/documents",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/cases\/case_id\/documents",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "https://host.docker.internal:8443/api/cases/case_id/members",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/cases\/case_id\/members",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "77",
+							"uri": "https://host.docker.internal:8443/api/custody/events?event_type=&actor=&case_id=&document_id=&since=&until=&limit=100&offset=0",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/custody\/events (actor,case_id,document_id,event_type,limit,offset,since,until)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "66",
+							"uri": "https://host.docker.internal:8443/api/documents?limit=20",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents (limit)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "78",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/custody?limit=500&offset=0",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/custody (limit,offset)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/ocr-jobs",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/ocr-jobs",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "53",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/qr-copies",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/qr-copies",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "49",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/qr-copy-requests",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/qr-copy-requests",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "62",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/reports",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/reports",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/tamper-window?copy_id=",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/tamper-window (copy_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "58",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/tamper-window/proofs/10",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/tamper-window\/proofs\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "43",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/verifications",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/verifications",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/pages/10",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/pages\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "69",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/seal",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/seal",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "https://host.docker.internal:8443/api/health",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "75",
+							"uri": "https://host.docker.internal:8443/api/ledger/alerts?limit=100",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/alerts (limit)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "72",
+							"uri": "https://host.docker.internal:8443/api/ledger/entries?start=0&end=",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/entries (end,start)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "74",
+							"uri": "https://host.docker.internal:8443/api/ledger/proof/consistency?first=10&second=10",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/proof\/consistency (first,second)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "73",
+							"uri": "https://host.docker.internal:8443/api/ledger/proof/inclusion?index=10&size=",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/proof\/inclusion (index,size)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "70",
+							"uri": "https://host.docker.internal:8443/api/ledger/tree-head",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/tree-head",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "71",
+							"uri": "https://host.docker.internal:8443/api/ledger/tree-heads?limit=100&offset=0",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/tree-heads (limit,offset)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "https://host.docker.internal:8443/api/ocr-jobs/job_id",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ocr-jobs\/job_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "35",
+							"uri": "https://host.docker.internal:8443/api/ocr-jobs/job_id/fields",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ocr-jobs\/job_id\/fields",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "https://host.docker.internal:8443/api/ocr-jobs/job_id/result",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ocr-jobs\/job_id\/result",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "56",
+							"uri": "https://host.docker.internal:8443/api/public/checks/token",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/public\/checks\/token",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "54",
+							"uri": "https://host.docker.internal:8443/api/qr-copies/copy_id/download",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/qr-copies\/copy_id\/download",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "68",
+							"uri": "https://host.docker.internal:8443/api/qr-copy-requests?limit=50",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/qr-copy-requests (limit)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "61",
+							"uri": "https://host.docker.internal:8443/api/reports?limit=100",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/reports (limit)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "63",
+							"uri": "https://host.docker.internal:8443/api/reports/report_id",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/reports\/report_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "64",
+							"uri": "https://host.docker.internal:8443/api/reports/report_id/download",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/reports\/report_id\/download",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "65",
+							"uri": "https://host.docker.internal:8443/api/reports/report_id/verify",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/reports\/report_id\/verify",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "67",
+							"uri": "https://host.docker.internal:8443/api/verifications?limit=20&verdict=",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/verifications (limit,verdict)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "44",
+							"uri": "https://host.docker.internal:8443/api/verifications/verification_id",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/verifications\/verification_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "47",
+							"uri": "https://host.docker.internal:8443/api/verifications/verification_id/pages/10",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/verifications\/verification_id\/pages\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "46",
+							"uri": "https://host.docker.internal:8443/api/verifications/verification_id/values",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/verifications\/verification_id\/values",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "82",
+							"uri": "https://host.docker.internal:8443/api/admin/users/username/disable",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/admin\/users\/username\/disable",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "83",
+							"uri": "https://host.docker.internal:8443/api/admin/users/username/enable",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/admin\/users\/username\/enable",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "85",
+							"uri": "https://host.docker.internal:8443/api/admin/users/username/role",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/admin\/users\/username\/role ()({role})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "84",
+							"uri": "https://host.docker.internal:8443/api/admin/users/username/unlock",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/admin\/users\/username\/unlock",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "87",
+							"uri": "https://host.docker.internal:8443/api/approvals",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals ()({action,target,reason,params:{John Doe},case_id})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "89",
+							"uri": "https://host.docker.internal:8443/api/approvals/request_id/approve",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals\/request_id\/approve ()({note})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "91",
+							"uri": "https://host.docker.internal:8443/api/approvals/request_id/cancel",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals\/request_id\/cancel",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "92",
+							"uri": "https://host.docker.internal:8443/api/approvals/request_id/execute",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals\/request_id\/execute",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "90",
+							"uri": "https://host.docker.internal:8443/api/approvals/request_id/reject",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/approvals\/request_id\/reject ()({note})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "https://host.docker.internal:8443/api/auth/backup-codes",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/backup-codes ()({code})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "https://host.docker.internal:8443/api/auth/enrol/confirm",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/enrol\/confirm ()({code})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "https://host.docker.internal:8443/api/auth/enrol/start",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/enrol\/start",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "https://host.docker.internal:8443/api/auth/login",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/login ()({username,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "https://host.docker.internal:8443/api/auth/logout",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/logout",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "https://host.docker.internal:8443/api/auth/logout-all",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/logout-all",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "https://host.docker.internal:8443/api/auth/mfa",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/mfa ()({code})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "https://host.docker.internal:8443/api/auth/password",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/password ()({current_password,new_password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "https://host.docker.internal:8443/api/auth/sessions/session_id/end",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/sessions\/session_id\/end ()({current_password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "https://host.docker.internal:8443/api/cases",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/cases ()({title})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "https://host.docker.internal:8443/api/cases/case_id/documents",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/cases\/case_id\/documents ()(multipart:file,doc_type,title)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "https://host.docker.internal:8443/api/cases/case_id/members",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/cases\/case_id\/members ()({user_id,role})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "79",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/legal-hold",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/legal-hold ()({reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions ()(multipart:file,reason)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/ocr",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/ocr",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "52",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/qr-copies",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/qr-copies ()({reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "48",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/qr-copy-requests",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/qr-copy-requests ()({reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "60",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/section-63-draft",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/section-63-draft",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "42",
+							"uri": "https://host.docker.internal:8443/api/documents/document_id/versions/10/verify",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/documents\/document_id\/versions\/10\/verify ()(multipart:files,redacted)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "76",
+							"uri": "https://host.docker.internal:8443/api/ledger/check",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/check",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "55",
+							"uri": "https://host.docker.internal:8443/api/public/checks",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/public\/checks ()(multipart:files)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "51",
+							"uri": "https://host.docker.internal:8443/api/qr-copy-requests/qr_request_id/decline",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/qr-copy-requests\/qr_request_id\/decline ()({note})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "50",
+							"uri": "https://host.docker.internal:8443/api/qr-copy-requests/qr_request_id/issue",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/qr-copy-requests\/qr_request_id\/issue ()({reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "59",
+							"uri": "https://host.docker.internal:8443/api/verifications/verification_id/report",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/verifications\/verification_id\/report",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "45",
+							"uri": "https://host.docker.internal:8443/api/verifications/verification_id/rerun",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/verifications\/verification_id\/rerun",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						}
+					],
+					"count": "77",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "103"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "31",
+							"uri": "https://host.docker.internal:8443/api/auth/login",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/login ()({username,password})",
+							"method": "POST",
+							"param": "username",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=username\nuserValue=John Doe\npasswordParam=password"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=username</p><p>userValue=John Doe</p><p>passwordParam=password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "6"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "30",
+							"uri": "https://host.docker.internal:8443/api/auth/sessions",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/sessions",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "29",
+							"uri": "https://host.docker.internal:8443/api/auth/enrol/confirm",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/enrol\/confirm ()({code})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "33",
+							"uri": "https://host.docker.internal:8443/api/auth/enrol/start",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/enrol\/start",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "34",
+							"uri": "https://host.docker.internal:8443/api/auth/logout-all",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/logout-all",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "27",
+							"uri": "https://host.docker.internal:8443/api/auth/password",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/auth\/password ()({current_password,new_password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "17"
+				},
+				{
+					"pluginid": "10015",
+					"alertRef": "10015",
+					"alert": "Re-examine Cache-control Directives",
+					"name": "Re-examine Cache-control Directives",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.</p>",
+					"instances":[ 
+						{
+							"id": "32",
+							"uri": "https://host.docker.internal:8443/api/health/live",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/health\/live",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "95",
+							"uri": "https://host.docker.internal:8443/api/ledger/public-keys",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/ledger\/public-keys",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "93",
+							"uri": "https://host.docker.internal:8443/api/seal/public-keys",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/seal\/public-keys",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".</p>",
+					"otherinfo": "",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching</p><p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control</p><p>https://grayduck.mn/2021/09/13/cache-control-recommendations/</p>",
+					"cweid": "525",
+					"wascid": "13",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-3",
+					"alert": "Storable and Cacheable Content",
+					"name": "Storable and Cacheable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are storable by caching components such as proxy servers, and may be retrieved directly from the cache, rather than from the origin server by the caching servers, in response to similar requests from other users. If the response data is sensitive, personal or user-specific, this may result in sensitive information being leaked. In some cases, this may even result in a user gaining complete control of the session of another user, depending on the configuration of the caching components in use in their environment. This is primarily an issue where \"shared\" caching servers such as \"proxy\" caches are configured on the local network. This configuration is typically found in corporate or educational environments, for instance.</p>",
+					"instances":[ 
+						{
+							"id": "37",
+							"uri": "https://host.docker.internal:8443/api/health",
+							"nodeName": "https:\/\/host.docker.internal:8443\/api\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Validate that the response does not contain sensitive, personal or user-specific information. If it does, consider the use of the following HTTP response headers, to limit, or prevent the content being stored and retrieved from the cache by another user:</p><p>Cache-Control: no-cache, no-store, must-revalidate, private</p><p>Pragma: no-cache</p><p>Expires: 0</p><p>This configuration directs both HTTP 1.0 and HTTP 1.1 compliant caching servers to not store the response, and to not retrieve the response (without validation) from the cache, in response to a similar request.</p>",
+					"otherinfo": "<p>In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234.</p>",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "5"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

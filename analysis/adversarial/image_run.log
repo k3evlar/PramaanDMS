@@ -1,0 +1,70 @@
+FIR-0038: demo case made, document 5a8b42df-c6cf-410d-bde9-a06af2a67cfa
+FIR-0010: demo case made, document 8b202b87-2c4c-44ab-8c2a-0f8c2b0bb011
+FIR-0038: 5 fields picked: ['fir_number', 'date_of_report', 'property_value', 'officer_id', 'phone_numbers']
+FIR-0010: 5 fields picked: ['fir_number', 'date_of_report', 'property_value', 'officer_id', 'phone_numbers']
+  pixel1       FIR-0038 fir_number                   -> Equivalent                               missed
+  digit_edit   FIR-0038 fir_number                   -> Tampered                                 caught
+  screen_clean FIR-0038 seed 0                       -> Equivalent                               ok
+  screen_edit  FIR-0038 fir_number                   -> Tampered                                 caught
+  pixel1       FIR-0038 date_of_report               -> Equivalent                               missed
+  digit_edit   FIR-0038 date_of_report               -> Inconclusive                             flagged
+  screen_clean FIR-0038 seed 100                     -> Equivalent                               ok
+  screen_edit  FIR-0038 date_of_report               -> Inconclusive                             flagged
+  pixel1       FIR-0038 property_value               -> Equivalent                               missed
+  digit_edit   FIR-0038 property_value               -> Inconclusive                             flagged
+  screen_clean FIR-0038 seed 200                     -> Equivalent                               ok
+  screen_edit  FIR-0038 property_value               -> Inconclusive                             flagged
+  digit_edit   FIR-0038 officer_id                   -> Tampered                                 caught
+  digit_edit   FIR-0038 phone_numbers                -> Inconclusive                             flagged
+  pixel1       FIR-0010 fir_number                   -> Equivalent                               missed
+  digit_edit   FIR-0010 fir_number                   -> Tampered                                 caught
+  screen_clean FIR-0010 seed 0                       -> Tampered                                 false_alarm
+  screen_edit  FIR-0010 fir_number                   -> Tampered                                 caught
+  pixel1       FIR-0010 date_of_report               -> Equivalent                               missed
+  digit_edit   FIR-0010 date_of_report               -> Inconclusive                             flagged
+  screen_clean FIR-0010 seed 100                     -> Tampered                                 false_alarm
+  screen_edit  FIR-0010 date_of_report               -> Tampered                                 caught
+  pixel1       FIR-0010 property_value               -> Equivalent                               missed
+  digit_edit   FIR-0010 property_value               -> Tampered                                 caught
+  screen_clean FIR-0010 seed 200                     -> Tampered                                 false_alarm
+  screen_edit  FIR-0010 property_value               -> Tampered                                 caught
+  digit_edit   FIR-0010 officer_id                   -> Tampered                                 caught
+  digit_edit   FIR-0010 phone_numbers                -> Inconclusive                             flagged
+  qr_replay    FIR-0001 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0002 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0003 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0004 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0005 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0006 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0007 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+  qr_replay    FIR-0008 QR of FIR-0038               -> critical_change: A critical field was changed. caught
+{
+ "cases": {
+  "pixel1": 6,
+  "digit_edit": 10,
+  "screen_clean": 6,
+  "screen_edit": 6,
+  "qr_replay": 8
+ },
+ "summary": {
+  "pixel1": {
+   "missed": 6
+  },
+  "digit_edit": {
+   "caught": 5,
+   "flagged": 5
+  },
+  "screen_clean": {
+   "ok": 3,
+   "false_alarm": 3
+  },
+  "screen_edit": {
+   "caught": 4,
+   "flagged": 2
+  },
+  "qr_replay": {
+   "caught": 8
+  }
+ }
+}
+exit code 0

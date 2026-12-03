@@ -1,0 +1,49 @@
+New demo case with FIR-0014.pdf, uploaded by the IO, read and sealed. Document 3a7a17b6-17f3-4d00-82bc-ea8927490f26.
+
+A. Direct database edit of a custody row
+   1. before the edit: the checker ran over 930 leaves; problems about event 928: []
+   2. as the database owner, the actor of event 928 (a demo upload) was changed from USR-IO-4491 to USR-FORGED-0000
+   3. the Auditor ran the checker: ok=False, new alerts=1; for event 928: [('row_edited', {'leaf_index': 926, 'custody_event_id': 928, 'logged_hash': 'c4a804fc1645474a73d478030f60f9a2c96105f785dead9753793ed83988492e', 'current_hash': 'da7e4404e73b4fde0019f3a00bfcf32c0679d81922eba51e93113e628335621c'})]
+   4. the row was put back. The alert stays in the append-only alerts table: alerts total now 3.
+   RESULT A: CAUGHT. the checker reported row_edited for the changed custody row
+
+B. Stored file: lock, overwrite and a changed pointer
+   1. the stored original of the demo document: key originals/3a7a17b6-17f3-4d00-82bc-ea8927490f26/1/b116156cb58463064c93e925a7517f48cba3d41fe405d15a5635afdc30ea8835, storage version 67122b353d8813dd15712735e354f7bb, lock COMPLIANCE
+   2. before the attack the live check passes: the Supervisor could issue QR copy QC-HFAE-N3GP
+   3. with the app's storage credentials: delete of the locked version -> AccessDenied; shorten the retention -> InvalidRequest; write new bytes under the same key -> new version 67122b1516235313c0af29c3297df5c9
+      newest version holds the attacker's bytes: True; the recorded version still reads: True
+   4. as the database owner, the pointer was changed to the attacker's version 67122b1516235313c0af29c3297df5c9
+   5. the live check ran when the Supervisor asked for a copy: HTTP 409 original_check_failed: The stored original did not pass its hash and seal check, so no copy was made. This is recorded.
+   6. pointer put back; the attacker's version removed from storage: False. The recorded version was never changed.
+   7. after the restore the check passes again (copy QC-UKRX-49H7)
+   RESULT B: CAUGHT. Object Lock refused the delete (AccessDenied) and the retention change (InvalidRequest); a changed pointer was refused by the live check (409 original_check_failed)
+
+C. An Admin opens evidence
+   1. the Admin asked for the document, its custody timeline and its seal: {'/api/documents/<doc>': 403, '/api/documents/<doc>/custody': 403, '/api/documents/<doc>/versions/1/seal': 403}
+   2. the Auditor reads the custody log: 3 `access.denied` events by USR-ADM-0001 name this document; latest details: {'code': 'not_a_member', 'route': '/documents/{document_id}', 'method': 'GET', 'document_id': '3a7a17b6-17f3-4d00-82bc-ea8927490f26'}
+   RESULT C: CAUGHT. 403 for every request and one access.denied event each
+
+D. Model swap and a changed threshold
+   1. the real model folder passes the registry check (1.9 s; the files are only read)
+   2. a different file under the model's name, in a temporary copy: REFUSED: model 'narrative_hash': narrative_hash.onnx does not match the signed registry
+   3. the same swap through the loader the worker uses (load_runtime on the temporary copy): REFUSED: model 'narrative_hash': narrative_hash.onnx does not match the signed registry
+   4. the narrative threshold raised to 0.9 in a temporary copy of the registry: REFUSED: the model registry or its config was changed: signature does not check
+   RESULT D: CAUGHT. the signed registry refused the swapped model file and the edited threshold; nothing under data/models was changed
+
+E. A forged QR code
+   1. a QR code of the right shape, signed with another key, on a page, photographed, sent to the public page (no sign-in): outcome qr_invalid: "This QR code is not valid."
+   RESULT E: CAUGHT. the public page answered: This QR code is not valid.
+
+S. Smoke check of the Phase 25 date checks and a Phase 26 report (not an attack)
+   1. GET /api/documents/<doc>/backdating as the IO -> HTTP 200; keys ['doc_type', 'document_id', 'flags', 'not_checked', 'note', 'own_date']; flags: 1
+   2. the served web app contains the text of the Date checks panel: True (the panel itself was not opened in a browser)
+   3. POST section-63-draft as the IO -> HTTP 201, report RP-MT6X-9DKB; GET /reports/<id>/verify -> {'report_id': 'RP-MT6X-9DKB', 'ok': True, 'pdf_hash_ok': True, 'signature_ok': True, 'key': {'name': 'pramaan-seal', 'version': 2}, 'recomputed_pdf_sha256': 'ca864e95acb7fa544be81631be110fc3958e72a29dcd852b70e33963fcc583bd', 'reasons': []}
+
+SUMMARY
+  A: caught
+  B: caught
+  C: caught
+  D: caught
+  E: caught
+  S: caught
+exit code 0

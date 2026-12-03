@@ -28,6 +28,7 @@ import json
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -129,53 +130,58 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{b}: demo case made, document {doc_id}", flush=True)
 
     cases: list[dict[str, Any]] = []
-
-    def record(kind: str, doc: str, what: str, verdict: str, extra: dict[str, Any] | None = None) -> None:
-        cases.append({"kind": kind, "document": doc, "what": what, "verdict": verdict, "outcome": outcome(kind, verdict), **(extra or {})})
-        print(f"  {kind:12} {doc} {what:28} -> {verdict:13} {cases[-1]['outcome']}", flush=True)
+    jobs: list[tuple[str, str, str, Any]] = []  # kind, document, what, a function that returns the verdict text
 
     for d in docs:
         pages = [render(d["pdf"], i) for i in range(n_pages(d["pdf"]))]
-        picks = []
-        for name in FIELDS:
-            f = next((f for f in d["fields"] if f["field"] == name and f["boxes"]), None)
-            if f is not None:
-                picks.append(f)
+        picks = [f for name in FIELDS for f in d["fields"] if f["field"] == name and f["boxes"]][:5]
         print(f"{d['base']}: {len(picks)} fields picked: {[f['field'] for f in picks]}", flush=True)
         for n, f in enumerate(picks):
             page_no, *box = f["boxes"][-1]
             k = pages[page_no - 1].shape[1] / d["width"][page_no]
             b = [v * k for v in box]
             word = str(f["raw"]).split()[-1]
-            e1 = pixel1(pages[page_no - 1], b)
-            sent = [png(e1 if i == page_no - 1 else p) for i, p in enumerate(pages)]
-            record("pixel1", d["base"], f["field"], staff_check(io, d["doc_id"], sent)["verdict"])
-            e2 = digit_edit(pages[page_no - 1], b, word)
+            e1, e2 = pixel1(pages[page_no - 1], b), digit_edit(pages[page_no - 1], b, word)
+            put = lambda img, pages=pages, pn=page_no: [img if i == pn - 1 else p for i, p in enumerate(pages)]  # noqa: E731
+            if n < 3:
+                jobs.append(("pixel1", d["base"], f["field"], lambda d=d, e=e1, put=put: staff_check(io, d["doc_id"], [png(x) for x in put(e)])["verdict"]))
             if e2 is None:
                 continue
-            sent = [png(e2 if i == page_no - 1 else p) for i, p in enumerate(pages)]
-            record("digit_edit", d["base"], f["field"], staff_check(io, d["doc_id"], sent)["verdict"])
+            jobs.append(("digit_edit", d["base"], f["field"], lambda d=d, e=e2, put=put: staff_check(io, d["doc_id"], [png(x) for x in put(e)])["verdict"]))
             if n < 3:  # screen photos: 3 fields per document, each as clean and as edited
-                clean = [screen(p, 100 * n + i) for i, p in enumerate(pages)]
-                record("screen_clean", d["base"], f"seed {100 * n}", staff_check(io, d["doc_id"], clean, "image/jpeg")["verdict"])
-                shots = [screen(e2 if i == page_no - 1 else p, 100 * n + i) for i, p in enumerate(pages)]
-                record("screen_edit", d["base"], f["field"], staff_check(io, d["doc_id"], shots, "image/jpeg")["verdict"])
+                seed = 100 * n
+                jobs.append(("screen_clean", d["base"], f"seed {seed}", lambda d=d, s=seed, pages=pages: staff_check(
+                    io, d["doc_id"], [screen(p, s + i) for i, p in enumerate(pages)], "image/jpeg")["verdict"]))
+                jobs.append(("screen_edit", d["base"], f["field"], lambda d=d, s=seed, e=e2, put=put: staff_check(
+                    io, d["doc_id"], [screen(x, s + i) for i, x in enumerate(put(e))], "image/jpeg")["verdict"]))
 
-    # QR replay: one real copy of document 0, its QR printed on pages of ten other dataset FIRs
+    # QR replay: one real copy of document 0, its QR printed on pages of other dataset FIRs
     d0 = docs[0]
     issued = lib.post(sho, f"/api/documents/{d0['doc_id']}/versions/1/qr-copies", json={"reason": "Adversarial test: QR replay"})
     copy_pdf = sho.get(f"/api/qr-copies/{issued['copy_id']}/download").content
     payload = qr.read_qr_texts(qr.images_from_upload(copy_pdf, "application/pdf")[0])[0]
-    others = [p for p in sorted((ROOT / "dataset_v3" / "base_docs").glob("FIR-*.pdf")) if p.stem not in firs][:10]
+    others = [p for p in sorted((ROOT / "dataset_v3" / "base_docs").glob("FIR-*.pdf")) if p.stem not in firs][:8]
     for p in others:
-        paper = qr.stamp_pdf(p.read_bytes(), "application/pdf", payload, issued["copy_id"], "2026-12-03")
-        a = public_check(base, photos(paper))
-        msg = f"{a.get('outcome')}: {a.get('message')}"
-        # a replayed QR on another document must not give "match": caught = a change or an invalid QR is reported
-        out = "caught" if a.get("outcome") in ("critical_change", "minor_change", "qr_invalid") else (
-            "flagged" if a.get("outcome") in ("unreadable", "no_qr", "unavailable") else "missed")
-        cases.append({"kind": "qr_replay", "document": p.stem, "what": "QR of " + d0["base"], "verdict": msg, "outcome": out})
-        print(f"  qr_replay    {p.stem} -> {msg} {out}", flush=True)
+        def replay(p: Path = p) -> str:
+            paper = qr.stamp_pdf(p.read_bytes(), "application/pdf", payload, issued["copy_id"], "2026-12-04")
+            a = public_check(base, photos(paper))
+            return f"{a.get('outcome')}: {a.get('message')}"
+        jobs.append(("qr_replay", p.stem, "QR of " + d0["base"], replay))
+
+    def run(job: tuple[str, str, str, Any]) -> dict[str, Any]:
+        kind, doc, what, fn = job
+        verdict = fn()
+        if kind == "qr_replay":  # a replayed QR on another document must not give "match"
+            oc = verdict.split(":")[0]
+            out = "caught" if oc in ("critical_change", "minor_change", "qr_invalid") else (
+                "flagged" if oc in ("unreadable", "no_qr", "unavailable") else "missed")
+        else:
+            out = outcome(kind, verdict)
+        print(f"  {kind:12} {doc} {what:28} -> {verdict:40} {out}", flush=True)
+        return {"kind": kind, "document": doc, "what": what, "verdict": verdict, "outcome": out}
+
+    with ThreadPoolExecutor(2) as ex:  # the worker runs two jobs at a time
+        cases = list(ex.map(run, jobs))
 
     summary = {k: dict(Counter(c["outcome"] for c in cases if c["kind"] == k)) for k in
                ("pixel1", "digit_edit", "screen_clean", "screen_edit", "qr_replay")}

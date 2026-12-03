@@ -674,3 +674,52 @@ These are the numbers behind the "Known error rates" box in the forensic report.
 - On re-photographed copies (simulated phone photo), about 14 in 100 changed copies were not reported as changed (15 of 110), and about 43 in 100 honest copies raised a false alarm (23 of 54).
 - Over all captures, about 13 in 100 changed copies were not reported as changed (42 of 330), about 25 in 100 changed copies with a small wording change were missed (12 of 48), and about 30 in 100 honest copies raised a false alarm (47 of 156). Another 24 in 100 honest copies came back "Inconclusive" (37 of 156): the system said it could not be sure.
 - A false alarm is a message for an officer to look at the copy. It is not a finding that someone changed it. The verdict is advice for officer review.
+
+## 8. Adversarial tests (Phase 27)
+
+Small scripted tests, each run once. Outcome words: **caught** (Tampered; on the public page a critical or minor change or "This QR code is not valid."), **flagged** (Inconclusive, or a warning flag on the copy, or the public page asks for a clearer photo) and **missed** (reported as unchanged with no flag). The documents are val documents: the 6 val documents for the text cases and the 2 val FIRs for the image cases. The QR replay used 8 other dataset FIRs (the first 8 by file name that are not those 2) only as the paper the QR is printed on. Test documents were not used for the changed copies, so the test run stays a single use. No setting was changed after seeing these results.
+
+| Kind of attack | Cases | Caught | Flagged | Missed | Notes |
+|---|---|---|---|---|---|
+| Homoglyph in a critical field (a look-alike letter from another script replaces one letter or digit of the value) | 30 | 12 | 18 | 0 | Name and place fields (district, police station): Tampered (12 of 12). Number and date fields (FIR number, dates, phone number, charge sheet number): Inconclusive (18 of 18), because the value no longer reads as a number or date. Every case carried the `homoglyph` flag. |
+| Zero-width character inside a critical value | 30 | 0 | 30 | 0 | All 30 stayed Equivalent, each with the flag `zero_width_removed`. By design the character is removed before the comparison, because a zero-width character cannot be seen on a page. Whether a flag alone is enough for an officer is a policy question. |
+| One dark pixel next to a critical value on the page image | 6 | 0 | 0 | 6 | Not reported, by design. One pixel changes no character, so the content is the same. A pixel mark that does not change what a reader reads is outside what the Legal Hash compares. |
+| One digit of a critical value painted over with another digit (a tiny edit of the page image) | 10 | 5 | 5 | 0 | Caught for the FIR number (2 of 2), the officer ID (2 of 2) and one property value; both dates, one property value and both phone numbers came back Inconclusive (the edited number was not read with enough confidence). None passed as unchanged. |
+| Screen re-photo, UNCHANGED page (moire, glare, perspective, blur, noise; simulated) | 6 | 0 (3 ok) | 0 | 0 | The right answer is Equivalent. Document FIR-0038: 3 of 3 Equivalent. Document FIR-0010: 3 of 3 Tampered, which are **false alarms**. |
+| Screen re-photo of a page with the digit edit (simulated) | 6 | 4 | 2 | 0 | Caught for the FIR number (2), one date and one property value; Inconclusive for one date and one property value. |
+| QR replay: the real QR of one sealed copy on a page of a different FIR, photographed (phone-like) and sent to the public page | 8 | 8 | 0 | 0 | All 8 gave "A critical field was changed." The public page compares the content with the sealed record named in the QR, not only the QR signature. |
+
+**Commands.** `python analysis/adversarial/text_attacks.py` (results `analysis/adversarial/results_text.json`; the run used the stored OCR of the 6 val documents' digital originals, the field tagger and the narrative model, and compared each edited copy with its own original; an unedited pair gave Equivalent in all 60 controls). `python analysis/adversarial/image_attacks.py` (results `analysis/adversarial/results_image.json`, log `image_run.log`; two new demo cases made from the two val FIRs on the real stack, staff checks through `POST /documents/<id>/versions/1/verify`, public checks through `POST /public/checks`). A first run of the image script that sent one check at a time was stopped after 5 cases because it was too slow; it was started again with two checks at a time (the worker runs two jobs). Its first 5 cases gave the same results as the full run.
+
+**What the numbers say.** They are small counts on 2 FIRs (and 8 FIRs as QR paper). They show how the rules behave on the attacks named in the Phase 27 plan, not a rate.
+- A change to a value is never reported as unchanged in these cases, except for the two kinds that do not change what a reader sees (one pixel, a zero-width character). The zero-width case is flagged. The one-pixel case is not.
+- The screen re-photo is **simulated** by software (a moire pattern, a glare patch, then the same phone-like capture used elsewhere). Nobody photographed a real screen. Half of the unchanged screen photos raised a false alarm, which matches the high false alarm rate on photo copies in section 7.
+- The text-level cases edit the OCR words, not an image. They test the normalization rules, not the OCR engine.
+
+## 9. OWASP ZAP scans (Phase 27)
+
+Run on 2026-12-04 with the official Docker image `zaproxy/zap-stable` (ZAP 2.17.1, Apache-2.0, dev and test only) against the running stack at `https://127.0.0.1:8443` (from the container as `host.docker.internal:8443`; ZAP accepts the self-signed certificate). The stack was built from the frozen code plus the Phase 27 files. Reports are in `analysis/zap/`.
+
+```
+docker run --rm --add-host=host.docker.internal:host-gateway -v "<repo>\analysis\zap:/zap/wrk:rw" zaproxy/zap-stable zap-baseline.py -t https://host.docker.internal:8443 -r zap_baseline.html -J zap_baseline.json -w zap_baseline.md -I
+# openapi.json made inside the api container: create_app().openapi(), with the server set to https://host.docker.internal:8443/api
+docker run --rm --add-host=host.docker.internal:host-gateway -v "<repo>\analysis\zap:/zap/wrk:rw" zaproxy/zap-stable zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -S -r zap_api_passive.html -J zap_api_passive.json -w zap_api_passive.md -I
+```
+
+| Scan | What it covers | High | Medium | Low | Informational | Rules passed |
+|---|---|---|---|---|---|---|
+| Baseline (passive) of the web app | The spider found 8 URLs of the single-page app. No sign-in. | 0 | 0 | 2 | 4 | 63 |
+| API scan, safe mode (passive only), from the OpenAPI file | 76 paths, 80 endpoints, no sign-in; 96 percent of the answers were 4xx (every staff route refused the call) | 0 | 0 | 2 | 5 | 119 |
+
+**Findings and what was done.** No High and no Medium finding, so nothing had to be fixed.
+
+| Finding | Risk | Where | Decision |
+|---|---|---|---|
+| Cross-Origin-Embedder-Policy header missing | Low | web app, 3 URLs | Not fixed. This header is for pages that need cross-origin isolation. The app embeds nothing from another origin. |
+| Cross-Origin-Resource-Policy header missing | Low | web app and 3 API URLs (health, public keys) | Not fixed. One line in `frontend/nginx.conf` would add `same-origin`. It was left for Phase 28 (a change to the web server needs a rebuild and a re-check of the app). The public key routes are meant to be read by anyone. |
+| Unexpected Content-Type returned | Low | `GET /api/health` (a path from the scan that is not a route; 404) | Not fixed. A 404 page. |
+| Suspicious comments in a script, cache-control and storable content, "modern web application", client error responses, authentication request identified | Informational | various | Not fixed. No action needed; the cache notes are for public, static files. |
+
+**What this does not cover.** No sign-in was used, so the pages and routes behind the login were not crawled and no active (attack) scan was run. An authenticated active scan needs the sign-in code flow in ZAP and would send attack payloads at the demo data. It was not done. The routes behind the sign-in are covered by the access matrix tests, the Semgrep and Bandit runs in CI, and the attack demo (`docs/ATTACK_DEMO.md`).
+
+**Static and dependency scans in CI (the freeze run, 2026-12-03 to 04).** Python tests 2039 passed and 21 skipped; ASVS checklist check, frontend build, Semgrep, pip-audit, npm audit (6 moderate, all in the TypeScript lint tool chain, dev only) and gitleaks passed; Bandit flagged only the new Phase 27 scripts (SQL text and a container path, both fixed with a reasoned note) and passed on a re-run of that step alone. The frontend tests had 5 timeouts of 5 s under load; see PROGRESS.md.

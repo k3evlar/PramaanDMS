@@ -7,7 +7,7 @@
     "1",
     "2"
   ],
-  "status_date": "2026-11-25",
+  "status_date": "2026-12-04",
   "sections": {
     "V1.1": {
       "status": "Planned",
@@ -376,24 +376,27 @@
   },
   "items": {
     "V1.2.1": {
-      "status": "Planned",
-      "phase": "9",
-      "note": "React escapes output; templates autoescape."
+      "status": "Done",
+      "phase": "22",
+      "ref": "docs/THREAT_MODEL.md",
+      "note": "React escapes output and no raw HTML is rendered; the Content-Security-Policy in frontend/nginx.conf blocks inline script (threat T54). The ZAP passive scans of 2026-12-04 (analysis/zap/) found no cross-site scripting pattern."
     },
     "V1.2.2": {
       "status": "Planned",
-      "phase": "9",
-      "note": "URLs built from server IDs only; only https links allowed."
+      "phase": "28",
+      "note": "URLs built from server IDs only; only https links allowed. Not verified in Phase 27; to be checked in Phase 28."
     },
     "V1.2.3": {
-      "status": "Planned",
-      "phase": "9",
-      "note": "JSON produced by the framework serializer only."
+      "status": "Done",
+      "phase": "5",
+      "ref": "analysis/zap/zap_api_passive.json",
+      "note": "All API JSON is made by the FastAPI serializer; no hand-built JSON strings. The ZAP API scan saw JSON content types on 98 percent of the endpoints (analysis/zap/)."
     },
     "V1.2.5": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "6",
-      "note": "OCR and scanning are called as libraries or over sockets; no shell commands with user input."
+      "ref": "app/legalhash/ocr.py",
+      "note": "The one subprocess call (Tesseract) uses an argument list with no shell and no user-controlled argument; the image goes in on standard input. Bandit and Semgrep pass in CI (docs/RESULTS.md section 9 for the scan run)."
     },
     "V1.2.6": {
       "status": "Not applicable",
@@ -452,9 +455,10 @@
       "note": "No memcache."
     },
     "V1.3.10": {
-      "status": "Planned",
+      "status": "Done",
       "phase": "3",
-      "note": "No user-controlled format strings; logging uses parameters."
+      "ref": "tools/ci.py",
+      "note": "Log messages use fixed text and keyword data, not user-controlled format strings (tests/app/test_hardening.py checks that logs hold no secrets or document text). Semgrep p/python passes in CI. Not checked by hand line by line."
     },
     "V1.3.11": {
       "status": "Not applicable",
@@ -491,9 +495,8 @@
       "note": "Every state-changing action (create case, add member, upload, add version) is POST; GET routes change no evidence."
     },
     "V3.5.4": {
-      "status": "Planned",
-      "phase": "23",
-      "note": "The public verify page is served from its own hostname, separate from the staff application."
+      "status": "Accepted gap",
+      "note": "The demo serves the public verify page and the staff app from one hostname (127.0.0.1:8443). The public page is a separate route with no session, and cookies are SameSite and HttpOnly, but it is not a separate origin. A real deployment should put it on its own hostname."
     },
     "V3.5.5": {
       "status": "Not applicable",
@@ -586,9 +589,10 @@
       "note": "Every API response carries `Cache-Control: no-store` (set in the request middleware unless a route sets it itself). Page previews are `no-store` too. Test: `tests/app/test_hardening.py`."
     },
     "V14.2.3": {
-      "status": "Planned",
-      "phase": "9",
-      "note": "No third-party trackers, analytics or CDNs in the UI."
+      "status": "Done",
+      "phase": "22",
+      "ref": "frontend/nginx.conf",
+      "note": "No third-party host in the UI; the Content-Security-Policy allows the own origin only. The ZAP baseline scan saw only same-origin files."
     },
     "V14.3.2": {
       "status": "Done",
@@ -598,8 +602,8 @@
     },
     "V14.3.3": {
       "status": "Planned",
-      "phase": "9",
-      "note": "Nothing sensitive in localStorage, sessionStorage or IndexedDB."
+      "phase": "28",
+      "note": "Nothing sensitive in localStorage, sessionStorage or IndexedDB. Not verified in Phase 27; to be checked in Phase 28."
     },
     "V15.1.1": {
       "status": "Done",
@@ -625,9 +629,10 @@
       "note": "The demo image contains no tests, sample code or development endpoints."
     },
     "V15.3.1": {
-      "status": "Planned",
-      "phase": "8",
-      "note": "Response models return only required fields; the public page returns one message only."
+      "status": "Done",
+      "phase": "23",
+      "ref": "docs/THREAT_MODEL.md",
+      "note": "Response models return named fields. The public page returns one fixed message per outcome; a test walks every public route and outcome (threat T31, tests/app/test_qr_copy.py)."
     },
     "V15.3.2": {
       "status": "Done",
@@ -643,8 +648,8 @@
     },
     "V15.3.6": {
       "status": "Planned",
-      "phase": "9",
-      "note": "Map and Set used for user-keyed data in the UI."
+      "phase": "28",
+      "note": "Map and Set used for user-keyed data in the UI. Not verified in Phase 27; to be checked in Phase 28."
     },
     "V15.3.7": {
       "status": "Done",
@@ -654,8 +659,8 @@
     },
     "V16.2.2": {
       "status": "Planned",
-      "phase": "3",
-      "note": "UTC timestamps; NTP sync to NIC or NPL (CERT-In direction, REQUIREMENTS.md NFR-10)."
+      "phase": "28",
+      "note": "UTC timestamps; NTP sync to NIC or NPL (CERT-In direction, REQUIREMENTS.md NFR-10). Not verified in Phase 27; to be checked in Phase 28."
     },
     "V16.2.4": {
       "status": "Done",
@@ -705,8 +710,8 @@
     },
     "V16.5.3": {
       "status": "Planned",
-      "phase": "8",
-      "note": "Fail closed: an error during verification gives no verdict, never Equivalent."
+      "phase": "28",
+      "note": "Fail closed: an error during verification gives no verdict, never Equivalent. Not verified in Phase 27; to be checked in Phase 28."
     },
     "V1.5.2": {
       "status": "Done",

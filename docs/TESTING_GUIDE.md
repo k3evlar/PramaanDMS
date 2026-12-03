@@ -418,6 +418,15 @@ Needs the stack up and a document whose fields have been read. Not run in Phase 
 4. The forensic report has a "Date checks" section.
 5. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_backdating.py tests/app/test_access_matrix.py tests/app/test_reports.py`. Front end, from an upper-case `C:\` path: `npx vitest run src/pages/live/BackdatingPanel.test.tsx`.
 
+## 11k. Final evaluation and the attack demo (Phase 27)
+
+The test results are in `docs/RESULTS.md` sections 7 to 9. The one command that made them is `python tools/phase27_eval.py run` (hours; it needs Docker, `.venv-eval` and the OCR images). `python tools/phase27_eval.py tables` only rewrites the tables from the saved result files.
+
+1. **Attack demo.** The stack is up. `.venv\Scripts\python tools\attack_demo.py` makes a new demo case and runs the five attacks and a smoke check. Every step prints what it did. The summary at the end lists A to E and S as "caught". Steps and expected results: `docs/ATTACK_DEMO.md`. One attack: `--only a`.
+2. **Adversarial tests.** `python analysis/adversarial/text_attacks.py` (homoglyphs and zero-width characters, on the host, a few minutes) and `python analysis/adversarial/image_attacks.py` (needs the stack; about an hour). Results: `docs/RESULTS.md` section 8.
+3. **ZAP.** `docs/RESULTS.md` section 9 has the two commands (a baseline scan of the web app and a passive scan of the API from the OpenAPI file). Reports are in `analysis/zap/`.
+4. **Automated.** `.venv\Scripts\python -m pytest -q tests/ml/test_phase27_eval.py tests/app/test_reports.py tests/docs`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
@@ -472,4 +481,4 @@ These re-run the experiments behind `docs/RESULTS.md`. They take from minutes to
 ## 15. Not built yet
 
 These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
-- final evaluation and the attack demo (27).
+- the paper draft, project report, user guide, backup and restore test (28).

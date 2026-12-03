@@ -1,0 +1,283 @@
+{
+ "cases": {
+  "pixel1": 6,
+  "digit_edit": 10,
+  "screen_clean": 6,
+  "screen_edit": 6,
+  "qr_replay": 8
+ },
+ "summary": {
+  "pixel1": {
+   "missed": 6
+  },
+  "digit_edit": {
+   "caught": 5,
+   "flagged": 5
+  },
+  "screen_clean": {
+   "ok": 3,
+   "false_alarm": 3
+  },
+  "screen_edit": {
+   "caught": 4,
+   "flagged": 2
+  },
+  "qr_replay": {
+   "caught": 8
+  }
+ },
+ "detail": [
+  {
+   "kind": "pixel1",
+   "document": "FIR-0038",
+   "what": "fir_number",
+   "verdict": "Equivalent",
+   "outcome": "missed"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0038",
+   "what": "fir_number",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "screen_clean",
+   "document": "FIR-0038",
+   "what": "seed 0",
+   "verdict": "Equivalent",
+   "outcome": "ok"
+  },
+  {
+   "kind": "screen_edit",
+   "document": "FIR-0038",
+   "what": "fir_number",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "pixel1",
+   "document": "FIR-0038",
+   "what": "date_of_report",
+   "verdict": "Equivalent",
+   "outcome": "missed"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0038",
+   "what": "date_of_report",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "screen_clean",
+   "document": "FIR-0038",
+   "what": "seed 100",
+   "verdict": "Equivalent",
+   "outcome": "ok"
+  },
+  {
+   "kind": "screen_edit",
+   "document": "FIR-0038",
+   "what": "date_of_report",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "pixel1",
+   "document": "FIR-0038",
+   "what": "property_value",
+   "verdict": "Equivalent",
+   "outcome": "missed"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0038",
+   "what": "property_value",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "screen_clean",
+   "document": "FIR-0038",
+   "what": "seed 200",
+   "verdict": "Equivalent",
+   "outcome": "ok"
+  },
+  {
+   "kind": "screen_edit",
+   "document": "FIR-0038",
+   "what": "property_value",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0038",
+   "what": "officer_id",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0038",
+   "what": "phone_numbers",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "pixel1",
+   "document": "FIR-0010",
+   "what": "fir_number",
+   "verdict": "Equivalent",
+   "outcome": "missed"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0010",
+   "what": "fir_number",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "screen_clean",
+   "document": "FIR-0010",
+   "what": "seed 0",
+   "verdict": "Tampered",
+   "outcome": "false_alarm"
+  },
+  {
+   "kind": "screen_edit",
+   "document": "FIR-0010",
+   "what": "fir_number",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "pixel1",
+   "document": "FIR-0010",
+   "what": "date_of_report",
+   "verdict": "Equivalent",
+   "outcome": "missed"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0010",
+   "what": "date_of_report",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "screen_clean",
+   "document": "FIR-0010",
+   "what": "seed 100",
+   "verdict": "Tampered",
+   "outcome": "false_alarm"
+  },
+  {
+   "kind": "screen_edit",
+   "document": "FIR-0010",
+   "what": "date_of_report",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "pixel1",
+   "document": "FIR-0010",
+   "what": "property_value",
+   "verdict": "Equivalent",
+   "outcome": "missed"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0010",
+   "what": "property_value",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "screen_clean",
+   "document": "FIR-0010",
+   "what": "seed 200",
+   "verdict": "Tampered",
+   "outcome": "false_alarm"
+  },
+  {
+   "kind": "screen_edit",
+   "document": "FIR-0010",
+   "what": "property_value",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0010",
+   "what": "officer_id",
+   "verdict": "Tampered",
+   "outcome": "caught"
+  },
+  {
+   "kind": "digit_edit",
+   "document": "FIR-0010",
+   "what": "phone_numbers",
+   "verdict": "Inconclusive",
+   "outcome": "flagged"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0001",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0002",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0003",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0004",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0005",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0006",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0007",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  },
+  {
+   "kind": "qr_replay",
+   "document": "FIR-0008",
+   "what": "QR of FIR-0038",
+   "verdict": "critical_change: A critical field was changed.",
+   "outcome": "caught"
+  }
+ ]
+}
