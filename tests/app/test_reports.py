@@ -141,12 +141,12 @@ def test_a_tampered_report_holds_the_verdict_changes_hashes_and_versions(world: 
     assert "FIR number" in text and "0142/2026" in text and "0143/2026" in text  # field, old value, new value
     assert rec["original"]["sha256"] in text and ver["candidate_sha256"] in text
     assert "Pramaan DMS 0.3.0, build unknown" in text  # the test settings carry no build commit
-    assert "Measured on the validation sample with simulated captures. These are not final test results." in text
+    assert "with simulated captures (scan and phone photo made by software). No real scans or real phone photos were measured." in text
     assert "This report supports officer review. It is not a legal finding." in text
     assert " IST (" in text and " UTC on " in text
     assert "min_conf" in text and "verify_rules" in text  # thresholds and versions from the stored record
     assert "Made by io.sharma" in text
-    assert "0.846 (274 of 324)" in text  # the error rates file
+    assert "0.873 (288 of 330)" in text  # the error rates file (Phase 27 test run)
     lowered = text.lower()
     assert not [b for b in BANNED if b in lowered]
 
@@ -476,16 +476,17 @@ def test_the_migration_takes_update_and_delete_away_from_the_app_role() -> None:
     assert "REVOKE UPDATE, DELETE, TRUNCATE ON reports FROM pramaan_app" in text
 
 
-def test_error_rates_come_from_results_md_section_5() -> None:
+def test_error_rates_come_from_results_md_section_7() -> None:
+    """Phase 27: the report prints the numbers of the one test run, which are in RESULTS.md section 7 (the headline table)."""
     er = json.loads((ROOT / "app" / "reports" / "error_rates.json").read_text(encoding="utf-8"))
     results = (ROOT / "docs" / "RESULTS.md").read_text(encoding="utf-8")
-    assert "5. The full Legal Hash" in results
-    for key, text in (("tampered_caught", "0.846 (274 of 324)"), ("major_caught", "0.864 (228 of 264)"),
-                      ("minor_caught", "0.767 (46 of 60)"), ("false_alarm_on_equivalent", "0.109 (17 of 156)"),
-                      ("inconclusive_on_equivalent", "0.372 (58 of 156)")):
+    section = results[results.index("## 7. Final test results (Phase 27)"):]
+    for key, text in (("tampered_caught", "0.873 (288 of 330"), ("major_caught", "0.894 (252 of 282"),
+                      ("minor_caught", "0.750 (36 of 48"), ("false_alarm_on_equivalent", "0.301 (47 of 156"),
+                      ("inconclusive_on_equivalent", "0.237 (37 of 156")):
         o = er["overall"][key]
-        assert f"{o['rate']:.3f} ({o['count']} of {o['of']})" == text and text in results
-    assert er["statement"] == "Measured on the validation sample with simulated captures. These are not final test results."
+        assert f"{o['rate']:.3f} ({o['count']} of {o['of']}" == text and text in section
+    assert "simulated captures" in er["statement"] and "No real scans" in er["statement"]
 
 
 # ---- the dashboard reads ----------------------------------------------------------------------------------------

@@ -1,0 +1,23 @@
+sha256: 504 copies in 27.7 s, 0 without a fingerprint -> C:\ANSH\Work\Projects\Pramaan\analysis\baselines\scores\test_sample\sha256.jsonl
+ppdeep: 504 copies in 339.4 s, 0 without a fingerprint -> C:\ANSH\Work\Projects\Pramaan\analysis\baselines\scores\test_sample\ppdeep.jsonl
+phash: 504 copies in 43.8 s, 0 without a fingerprint -> C:\ANSH\Work\Projects\Pramaan\analysis\baselines\scores\test_sample\phash.jsonl
+ocr_diff: 504 copies in 0.4 s, 0 without a fingerprint -> C:\ANSH\Work\Projects\Pramaan\analysis\baselines\scores\test_sample\ocr_diff.jsonl
+[transformers] The tokenizer you are loading from 'C:\ANSH\Work\Projects\Pramaan\data\models\muril-base-cased@afd9f36c7923' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 8660.97it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: C:\ANSH\Work\Projects\Pramaan\data\models\muril-base-cased@afd9f36c7923
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.decoder.bias               | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (623 > 512). Running this sequence through the model will result in indexing errors
+embed_cosine: 504 copies in 969.6 s, 0 without a fingerprint -> C:\ANSH\Work\Projects\Pramaan\analysis\baselines\scores\test_sample\embed_cosine.jsonl

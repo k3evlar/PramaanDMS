@@ -1,0 +1,4206 @@
+{
+ "made": "2026-12-03T18:40:25+00:00",
+ "git_commit": "e05bb28ac619424d5518c9253060cbfbbbced2be",
+ "dataset": "dataset_v3",
+ "dataset_hash": "62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016",
+ "split_hashes": {
+  "train": "be1ed76ccdc6fc4571521a1d3cd2070f2682bc709be39b34fac9915610d0e664",
+  "val": "76e669ab54bbb203e8ed99cc393c567aca8a1d48bbbe73ca48cb7e56cf35b863",
+  "test": "a1e2806e2488c7e100b1521abf98dd7cf90cdf4df85f767de50e2d63b37fd9be",
+  "test_unseen": "8a0997f4e2b10a64546fd12f36ff9ef67f84bdb0361eeaac5eed14216c4d7332"
+ },
+ "manifest_sha256": "dd82fa95c6031b12f4ee9caed808ad6459a0bf3f9485f5b80e9eda45aa3e6b9c",
+ "set": "test_sample",
+ "copies": 504,
+ "frozen": {
+  "registry_sha256": "de6f4df23d585fbdb3f112c359849dc1a9d72675e375947825c2ab40c98fa63a",
+  "registry_signature_sha256": "b23acfaeb51583f479b3d3351c5dabc8baac1e2b722409060b8abf5672850f23",
+  "registry_version": "1",
+  "config": {
+   "chosen_on": "val sample (analysis/legal_hash/results_val_sample.json), D132",
+   "f": {
+    "min_conf": 0.7,
+    "tagger": true,
+    "tagger_conf_mode": "min",
+    "tagger_min_prob": 0.3
+   },
+   "n": {
+    "gap_cost": 0.5,
+    "negation_check": true,
+    "stride": 1,
+    "t_n": 0.05078125,
+    "window": 3,
+    "word_swap_check": true
+   },
+   "v": {
+    "mark_added_min": 0.0024,
+    "photo_mode": "tampered",
+    "removed_frac": 0.1,
+    "stamp_added_min": 0.003,
+    "t_o": 0.6,
+    "t_r": 0.4,
+    "t_v": 28
+   },
+   "verdict_logic_version": "1"
+  },
+  "models": {
+   "field_tagger": "c561b4e9fe4e5ddf3eb0d62f32014f87477e47d3576be033ec2a4cbb034eec2a",
+   "narrative_hash": "a309986d112020fd2f2816a2d626bb742456edf0d19e240fddcd3ab9506b3b54"
+  },
+  "setting": {
+   "min_conf": 0.7,
+   "t_n": 0.05078125,
+   "v_photo_mode": "tampered",
+   "tagger": true
+  }
+ },
+ "ablation": {
+  "F": {
+   "all": {
+    "n": 504,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 74,
+      "Tampered": 23,
+      "Inconclusive": 58,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 37,
+      "Tampered": 225,
+      "Inconclusive": 68
+     },
+     "Inconclusive": {
+      "Inconclusive": 6
+     },
+     "Not supported": {
+      "Not supported": 6
+     }
+    },
+    "tampered_recall": {
+     "value": 0.6818,
+     "k": 225,
+     "n": 330,
+     "ci95": [
+      0.6297,
+      0.7297
+     ]
+    },
+    "major_recall": {
+     "value": 0.7553,
+     "k": 213,
+     "n": 282,
+     "ci95": [
+      0.7019,
+      0.8018
+     ]
+    },
+    "minor_recall": {
+     "value": 0.25,
+     "k": 12,
+     "n": 48,
+     "ci95": [
+      0.1492,
+      0.3878
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1474,
+     "k": 23,
+     "n": 156,
+     "ci95": [
+      0.1003,
+      0.2115
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.2651,
+     "k": 132,
+     "n": 498,
+     "ci95": [
+      0.2282,
+      0.3055
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.3718,
+     "k": 58,
+     "n": 156,
+     "ci95": [
+      0.2999,
+      0.4499
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "digital": {
+    "n": 168,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 32,
+      "Tampered": 4,
+      "Inconclusive": 12
+     },
+     "Tampered": {
+      "Equivalent": 19,
+      "Tampered": 74,
+      "Inconclusive": 17
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.6727,
+     "k": 74,
+     "n": 110,
+     "ci95": [
+      0.5805,
+      0.7533
+     ]
+    },
+    "major_recall": {
+     "value": 0.7553,
+     "k": 71,
+     "n": 94,
+     "ci95": [
+      0.6595,
+      0.8311
+     ]
+    },
+    "minor_recall": {
+     "value": 0.1875,
+     "k": 3,
+     "n": 16,
+     "ci95": [
+      0.0659,
+      0.4301
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.0833,
+     "k": 4,
+     "n": 48,
+     "ci95": [
+      0.0329,
+      0.1955
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.1867,
+     "k": 31,
+     "n": 166,
+     "ci95": [
+      0.1348,
+      0.2529
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.25,
+     "k": 12,
+     "n": 48,
+     "ci95": [
+      0.1492,
+      0.3878
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "photo_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 18,
+      "Tampered": 13,
+      "Inconclusive": 22,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 7,
+      "Tampered": 79,
+      "Inconclusive": 24
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.7182,
+     "k": 79,
+     "n": 110,
+     "ci95": [
+      0.6278,
+      0.7938
+     ]
+    },
+    "major_recall": {
+     "value": 0.7553,
+     "k": 71,
+     "n": 94,
+     "ci95": [
+      0.6595,
+      0.8311
+     ]
+    },
+    "minor_recall": {
+     "value": 0.5,
+     "k": 8,
+     "n": 16,
+     "ci95": [
+      0.28,
+      0.72
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.2407,
+     "k": 13,
+     "n": 54,
+     "ci95": [
+      0.1464,
+      0.3695
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.2892,
+     "k": 48,
+     "n": 166,
+     "ci95": [
+      0.2256,
+      0.3623
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.4074,
+     "k": 22,
+     "n": 54,
+     "ci95": [
+      0.2868,
+      0.5403
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "scan_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 24,
+      "Tampered": 6,
+      "Inconclusive": 24
+     },
+     "Tampered": {
+      "Equivalent": 11,
+      "Tampered": 72,
+      "Inconclusive": 27
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.6545,
+     "k": 72,
+     "n": 110,
+     "ci95": [
+      0.5618,
+      0.7368
+     ]
+    },
+    "major_recall": {
+     "value": 0.7553,
+     "k": 71,
+     "n": 94,
+     "ci95": [
+      0.6595,
+      0.8311
+     ]
+    },
+    "minor_recall": {
+     "value": 0.0625,
+     "k": 1,
+     "n": 16,
+     "ci95": [
+      0.0111,
+      0.2833
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1111,
+     "k": 6,
+     "n": 54,
+     "ci95": [
+      0.0519,
+      0.2219
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.3193,
+     "k": 53,
+     "n": 166,
+     "ci95": [
+      0.2531,
+      0.3936
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.4444,
+     "k": 24,
+     "n": 54,
+     "ci95": [
+      0.32,
+      0.5762
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   }
+  },
+  "N": {
+   "all": {
+    "n": 504,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 129,
+      "Tampered": 24,
+      "Inconclusive": 2,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 220,
+      "Tampered": 103,
+      "Inconclusive": 7
+     },
+     "Inconclusive": {
+      "Equivalent": 6
+     },
+     "Not supported": {
+      "Not supported": 6
+     }
+    },
+    "tampered_recall": {
+     "value": 0.3121,
+     "k": 103,
+     "n": 330,
+     "ci95": [
+      0.2645,
+      0.364
+     ]
+    },
+    "major_recall": {
+     "value": 0.2447,
+     "k": 69,
+     "n": 282,
+     "ci95": [
+      0.1982,
+      0.2981
+     ]
+    },
+    "minor_recall": {
+     "value": 0.7083,
+     "k": 34,
+     "n": 48,
+     "ci95": [
+      0.5682,
+      0.8176
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1538,
+     "k": 24,
+     "n": 156,
+     "ci95": [
+      0.1056,
+      0.2187
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.0181,
+     "k": 9,
+     "n": 498,
+     "ci95": [
+      0.0095,
+      0.034
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0128,
+     "k": 2,
+     "n": 156,
+     "ci95": [
+      0.0035,
+      0.0455
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "digital": {
+    "n": 168,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 46,
+      "Tampered": 2
+     },
+     "Tampered": {
+      "Equivalent": 83,
+      "Tampered": 26,
+      "Inconclusive": 1
+     },
+     "Inconclusive": {
+      "Equivalent": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.2364,
+     "k": 26,
+     "n": 110,
+     "ci95": [
+      0.1667,
+      0.3238
+     ]
+    },
+    "major_recall": {
+     "value": 0.1596,
+     "k": 15,
+     "n": 94,
+     "ci95": [
+      0.0992,
+      0.2467
+     ]
+    },
+    "minor_recall": {
+     "value": 0.6875,
+     "k": 11,
+     "n": 16,
+     "ci95": [
+      0.444,
+      0.8584
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.0417,
+     "k": 2,
+     "n": 48,
+     "ci95": [
+      0.0115,
+      0.1398
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.006,
+     "k": 1,
+     "n": 166,
+     "ci95": [
+      0.0011,
+      0.0333
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0,
+     "k": 0,
+     "n": 48,
+     "ci95": [
+      0.0,
+      0.0741
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "photo_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 41,
+      "Tampered": 10,
+      "Inconclusive": 2,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 69,
+      "Tampered": 36,
+      "Inconclusive": 5
+     },
+     "Inconclusive": {
+      "Equivalent": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.3273,
+     "k": 36,
+     "n": 110,
+     "ci95": [
+      0.2467,
+      0.4195
+     ]
+    },
+    "major_recall": {
+     "value": 0.2553,
+     "k": 24,
+     "n": 94,
+     "ci95": [
+      0.178,
+      0.3519
+     ]
+    },
+    "minor_recall": {
+     "value": 0.75,
+     "k": 12,
+     "n": 16,
+     "ci95": [
+      0.505,
+      0.8982
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1852,
+     "k": 10,
+     "n": 54,
+     "ci95": [
+      0.1038,
+      0.3084
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.0422,
+     "k": 7,
+     "n": 166,
+     "ci95": [
+      0.0206,
+      0.0845
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.037,
+     "k": 2,
+     "n": 54,
+     "ci95": [
+      0.0102,
+      0.1254
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "scan_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 42,
+      "Tampered": 12
+     },
+     "Tampered": {
+      "Equivalent": 68,
+      "Tampered": 41,
+      "Inconclusive": 1
+     },
+     "Inconclusive": {
+      "Equivalent": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.3727,
+     "k": 41,
+     "n": 110,
+     "ci95": [
+      0.2881,
+      0.4659
+     ]
+    },
+    "major_recall": {
+     "value": 0.3191,
+     "k": 30,
+     "n": 94,
+     "ci95": [
+      0.2336,
+      0.4189
+     ]
+    },
+    "minor_recall": {
+     "value": 0.6875,
+     "k": 11,
+     "n": 16,
+     "ci95": [
+      0.444,
+      0.8584
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.2222,
+     "k": 12,
+     "n": 54,
+     "ci95": [
+      0.132,
+      0.3494
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.006,
+     "k": 1,
+     "n": 166,
+     "ci95": [
+      0.0011,
+      0.0333
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0,
+     "k": 0,
+     "n": 54,
+     "ci95": [
+      0.0,
+      0.0664
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   }
+  },
+  "V": {
+   "all": {
+    "n": 504,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 149,
+      "Tampered": 6,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 310,
+      "Tampered": 20
+     },
+     "Inconclusive": {
+      "Equivalent": 5,
+      "Tampered": 1
+     },
+     "Not supported": {
+      "Not supported": 6
+     }
+    },
+    "tampered_recall": {
+     "value": 0.0606,
+     "k": 20,
+     "n": 330,
+     "ci95": [
+      0.0396,
+      0.0918
+     ]
+    },
+    "major_recall": {
+     "value": 0.0638,
+     "k": 18,
+     "n": 282,
+     "ci95": [
+      0.0408,
+      0.0986
+     ]
+    },
+    "minor_recall": {
+     "value": 0.0417,
+     "k": 2,
+     "n": 48,
+     "ci95": [
+      0.0115,
+      0.1398
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.0385,
+     "k": 6,
+     "n": 156,
+     "ci95": [
+      0.0177,
+      0.0814
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.0,
+     "k": 0,
+     "n": 498,
+     "ci95": [
+      0.0,
+      0.0077
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0,
+     "k": 0,
+     "n": 156,
+     "ci95": [
+      0.0,
+      0.024
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "digital": {
+    "n": 168,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 47,
+      "Tampered": 1
+     },
+     "Tampered": {
+      "Equivalent": 105,
+      "Tampered": 5
+     },
+     "Inconclusive": {
+      "Equivalent": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.0455,
+     "k": 5,
+     "n": 110,
+     "ci95": [
+      0.0196,
+      0.102
+     ]
+    },
+    "major_recall": {
+     "value": 0.0532,
+     "k": 5,
+     "n": 94,
+     "ci95": [
+      0.0229,
+      0.1185
+     ]
+    },
+    "minor_recall": {
+     "value": 0.0,
+     "k": 0,
+     "n": 16,
+     "ci95": [
+      0.0,
+      0.1936
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.0208,
+     "k": 1,
+     "n": 48,
+     "ci95": [
+      0.0037,
+      0.109
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.0,
+     "k": 0,
+     "n": 166,
+     "ci95": [
+      0.0,
+      0.0226
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0,
+     "k": 0,
+     "n": 48,
+     "ci95": [
+      0.0,
+      0.0741
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "photo_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 49,
+      "Tampered": 4,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 101,
+      "Tampered": 9
+     },
+     "Inconclusive": {
+      "Equivalent": 1,
+      "Tampered": 1
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.0818,
+     "k": 9,
+     "n": 110,
+     "ci95": [
+      0.0436,
+      0.1482
+     ]
+    },
+    "major_recall": {
+     "value": 0.0745,
+     "k": 7,
+     "n": 94,
+     "ci95": [
+      0.0365,
+      0.1458
+     ]
+    },
+    "minor_recall": {
+     "value": 0.125,
+     "k": 2,
+     "n": 16,
+     "ci95": [
+      0.035,
+      0.3602
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.0741,
+     "k": 4,
+     "n": 54,
+     "ci95": [
+      0.0292,
+      0.1755
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.0,
+     "k": 0,
+     "n": 166,
+     "ci95": [
+      0.0,
+      0.0226
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0,
+     "k": 0,
+     "n": 54,
+     "ci95": [
+      0.0,
+      0.0664
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "scan_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 53,
+      "Tampered": 1
+     },
+     "Tampered": {
+      "Equivalent": 104,
+      "Tampered": 6
+     },
+     "Inconclusive": {
+      "Equivalent": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.0545,
+     "k": 6,
+     "n": 110,
+     "ci95": [
+      0.0252,
+      0.1139
+     ]
+    },
+    "major_recall": {
+     "value": 0.0638,
+     "k": 6,
+     "n": 94,
+     "ci95": [
+      0.0296,
+      0.1323
+     ]
+    },
+    "minor_recall": {
+     "value": 0.0,
+     "k": 0,
+     "n": 16,
+     "ci95": [
+      0.0,
+      0.1936
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.0185,
+     "k": 1,
+     "n": 54,
+     "ci95": [
+      0.0033,
+      0.0977
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.0,
+     "k": 0,
+     "n": 166,
+     "ci95": [
+      0.0,
+      0.0226
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.0,
+     "k": 0,
+     "n": 54,
+     "ci95": [
+      0.0,
+      0.0664
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   }
+  },
+  "FN": {
+   "all": {
+    "n": 504,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 72,
+      "Tampered": 44,
+      "Inconclusive": 39,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 16,
+      "Tampered": 278,
+      "Inconclusive": 36
+     },
+     "Inconclusive": {
+      "Inconclusive": 6
+     },
+     "Not supported": {
+      "Not supported": 6
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8424,
+     "k": 278,
+     "n": 330,
+     "ci95": [
+      0.7992,
+      0.8778
+     ]
+    },
+    "major_recall": {
+     "value": 0.8582,
+     "k": 242,
+     "n": 282,
+     "ci95": [
+      0.8126,
+      0.8941
+     ]
+    },
+    "minor_recall": {
+     "value": 0.75,
+     "k": 36,
+     "n": 48,
+     "ci95": [
+      0.6122,
+      0.8508
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.2821,
+     "k": 44,
+     "n": 156,
+     "ci95": [
+      0.2173,
+      0.3572
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.1627,
+     "k": 81,
+     "n": 498,
+     "ci95": [
+      0.1328,
+      0.1976
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.25,
+     "k": 39,
+     "n": 156,
+     "ci95": [
+      0.1886,
+      0.3234
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "digital": {
+    "n": 168,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 32,
+      "Tampered": 6,
+      "Inconclusive": 10
+     },
+     "Tampered": {
+      "Equivalent": 10,
+      "Tampered": 89,
+      "Inconclusive": 11
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8091,
+     "k": 89,
+     "n": 110,
+     "ci95": [
+      0.7257,
+      0.8716
+     ]
+    },
+    "major_recall": {
+     "value": 0.8191,
+     "k": 77,
+     "n": 94,
+     "ci95": [
+      0.7293,
+      0.8839
+     ]
+    },
+    "minor_recall": {
+     "value": 0.75,
+     "k": 12,
+     "n": 16,
+     "ci95": [
+      0.505,
+      0.8982
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.125,
+     "k": 6,
+     "n": 48,
+     "ci95": [
+      0.0586,
+      0.247
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.1386,
+     "k": 23,
+     "n": 166,
+     "ci95": [
+      0.0941,
+      0.1993
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2083,
+     "k": 10,
+     "n": 48,
+     "ci95": [
+      0.1173,
+      0.3426
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "photo_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 18,
+      "Tampered": 21,
+      "Inconclusive": 14,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 3,
+      "Tampered": 93,
+      "Inconclusive": 14
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8455,
+     "k": 93,
+     "n": 110,
+     "ci95": [
+      0.7664,
+      0.9012
+     ]
+    },
+    "major_recall": {
+     "value": 0.8511,
+     "k": 80,
+     "n": 94,
+     "ci95": [
+      0.7654,
+      0.9092
+     ]
+    },
+    "minor_recall": {
+     "value": 0.8125,
+     "k": 13,
+     "n": 16,
+     "ci95": [
+      0.5699,
+      0.9341
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.3889,
+     "k": 21,
+     "n": 54,
+     "ci95": [
+      0.2704,
+      0.5221
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.1807,
+     "k": 30,
+     "n": 166,
+     "ci95": [
+      0.1296,
+      0.2463
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2593,
+     "k": 14,
+     "n": 54,
+     "ci95": [
+      0.1612,
+      0.3893
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "scan_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 22,
+      "Tampered": 17,
+      "Inconclusive": 15
+     },
+     "Tampered": {
+      "Equivalent": 3,
+      "Tampered": 96,
+      "Inconclusive": 11
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8727,
+     "k": 96,
+     "n": 110,
+     "ci95": [
+      0.7976,
+      0.9227
+     ]
+    },
+    "major_recall": {
+     "value": 0.9043,
+     "k": 85,
+     "n": 94,
+     "ci95": [
+      0.828,
+      0.9488
+     ]
+    },
+    "minor_recall": {
+     "value": 0.6875,
+     "k": 11,
+     "n": 16,
+     "ci95": [
+      0.444,
+      0.8584
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.3148,
+     "k": 17,
+     "n": 54,
+     "ci95": [
+      0.2068,
+      0.4474
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.1687,
+     "k": 28,
+     "n": 166,
+     "ci95": [
+      0.1194,
+      0.233
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2778,
+     "k": 15,
+     "n": 54,
+     "ci95": [
+      0.1762,
+      0.4089
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   }
+  },
+  "FV": {
+   "all": {
+    "n": 504,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 73,
+      "Tampered": 29,
+      "Inconclusive": 53,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 28,
+      "Tampered": 239,
+      "Inconclusive": 63
+     },
+     "Inconclusive": {
+      "Tampered": 1,
+      "Inconclusive": 5
+     },
+     "Not supported": {
+      "Not supported": 6
+     }
+    },
+    "tampered_recall": {
+     "value": 0.7242,
+     "k": 239,
+     "n": 330,
+     "ci95": [
+      0.6737,
+      0.7697
+     ]
+    },
+    "major_recall": {
+     "value": 0.8014,
+     "k": 226,
+     "n": 282,
+     "ci95": [
+      0.7509,
+      0.8438
+     ]
+    },
+    "minor_recall": {
+     "value": 0.2708,
+     "k": 13,
+     "n": 48,
+     "ci95": [
+      0.1657,
+      0.41
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1859,
+     "k": 29,
+     "n": 156,
+     "ci95": [
+      0.1327,
+      0.2542
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.243,
+     "k": 121,
+     "n": 498,
+     "ci95": [
+      0.2074,
+      0.2825
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.3397,
+     "k": 53,
+     "n": 156,
+     "ci95": [
+      0.2701,
+      0.4171
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "digital": {
+    "n": 168,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 32,
+      "Tampered": 5,
+      "Inconclusive": 11
+     },
+     "Tampered": {
+      "Equivalent": 15,
+      "Tampered": 79,
+      "Inconclusive": 16
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.7182,
+     "k": 79,
+     "n": 110,
+     "ci95": [
+      0.6278,
+      0.7938
+     ]
+    },
+    "major_recall": {
+     "value": 0.8085,
+     "k": 76,
+     "n": 94,
+     "ci95": [
+      0.7175,
+      0.8753
+     ]
+    },
+    "minor_recall": {
+     "value": 0.1875,
+     "k": 3,
+     "n": 16,
+     "ci95": [
+      0.0659,
+      0.4301
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1042,
+     "k": 5,
+     "n": 48,
+     "ci95": [
+      0.0453,
+      0.2217
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.1747,
+     "k": 29,
+     "n": 166,
+     "ci95": [
+      0.1245,
+      0.2396
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2292,
+     "k": 11,
+     "n": 48,
+     "ci95": [
+      0.1331,
+      0.3654
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "photo_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 17,
+      "Tampered": 17,
+      "Inconclusive": 19,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 4,
+      "Tampered": 83,
+      "Inconclusive": 23
+     },
+     "Inconclusive": {
+      "Tampered": 1,
+      "Inconclusive": 1
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.7545,
+     "k": 83,
+     "n": 110,
+     "ci95": [
+      0.6664,
+      0.8255
+     ]
+    },
+    "major_recall": {
+     "value": 0.7872,
+     "k": 74,
+     "n": 94,
+     "ci95": [
+      0.6941,
+      0.8578
+     ]
+    },
+    "minor_recall": {
+     "value": 0.5625,
+     "k": 9,
+     "n": 16,
+     "ci95": [
+      0.3318,
+      0.769
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.3148,
+     "k": 17,
+     "n": 54,
+     "ci95": [
+      0.2068,
+      0.4474
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.259,
+     "k": 43,
+     "n": 166,
+     "ci95": [
+      0.1984,
+      0.3306
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.3519,
+     "k": 19,
+     "n": 54,
+     "ci95": [
+      0.2382,
+      0.4852
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "scan_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 24,
+      "Tampered": 7,
+      "Inconclusive": 23
+     },
+     "Tampered": {
+      "Equivalent": 9,
+      "Tampered": 77,
+      "Inconclusive": 24
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.7,
+     "k": 77,
+     "n": 110,
+     "ci95": [
+      0.6088,
+      0.7777
+     ]
+    },
+    "major_recall": {
+     "value": 0.8085,
+     "k": 76,
+     "n": 94,
+     "ci95": [
+      0.7175,
+      0.8753
+     ]
+    },
+    "minor_recall": {
+     "value": 0.0625,
+     "k": 1,
+     "n": 16,
+     "ci95": [
+      0.0111,
+      0.2833
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1296,
+     "k": 7,
+     "n": 54,
+     "ci95": [
+      0.0642,
+      0.2442
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.2952,
+     "k": 49,
+     "n": 166,
+     "ci95": [
+      0.2311,
+      0.3686
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.4259,
+     "k": 23,
+     "n": 54,
+     "ci95": [
+      0.3033,
+      0.5584
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   }
+  },
+  "FNV": {
+   "all": {
+    "n": 504,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 71,
+      "Tampered": 47,
+      "Inconclusive": 37,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 10,
+      "Tampered": 288,
+      "Inconclusive": 32
+     },
+     "Inconclusive": {
+      "Tampered": 1,
+      "Inconclusive": 5
+     },
+     "Not supported": {
+      "Not supported": 6
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8727,
+     "k": 288,
+     "n": 330,
+     "ci95": [
+      0.8324,
+      0.9044
+     ]
+    },
+    "major_recall": {
+     "value": 0.8936,
+     "k": 252,
+     "n": 282,
+     "ci95": [
+      0.8522,
+      0.9245
+     ]
+    },
+    "minor_recall": {
+     "value": 0.75,
+     "k": 36,
+     "n": 48,
+     "ci95": [
+      0.6122,
+      0.8508
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.3013,
+     "k": 47,
+     "n": 156,
+     "ci95": [
+      0.2348,
+      0.3773
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.1486,
+     "k": 74,
+     "n": 498,
+     "ci95": [
+      0.12,
+      0.1825
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2372,
+     "k": 37,
+     "n": 156,
+     "ci95": [
+      0.1773,
+      0.3097
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "digital": {
+    "n": 168,
+    "confusion": {
+     "Identical": {
+      "Identical": 6
+     },
+     "Equivalent": {
+      "Equivalent": 32,
+      "Tampered": 7,
+      "Inconclusive": 9
+     },
+     "Tampered": {
+      "Equivalent": 6,
+      "Tampered": 94,
+      "Inconclusive": 10
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8545,
+     "k": 94,
+     "n": 110,
+     "ci95": [
+      0.7767,
+      0.9084
+     ]
+    },
+    "major_recall": {
+     "value": 0.8723,
+     "k": 82,
+     "n": 94,
+     "ci95": [
+      0.79,
+      0.9254
+     ]
+    },
+    "minor_recall": {
+     "value": 0.75,
+     "k": 12,
+     "n": 16,
+     "ci95": [
+      0.505,
+      0.8982
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.1458,
+     "k": 7,
+     "n": 48,
+     "ci95": [
+      0.0725,
+      0.2717
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": 0.0,
+     "k": 0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.3903
+     ]
+    },
+    "inconclusive_rate": {
+     "value": 0.1265,
+     "k": 21,
+     "n": 166,
+     "ci95": [
+      0.0843,
+      0.1857
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.1875,
+     "k": 9,
+     "n": 48,
+     "ci95": [
+      0.1019,
+      0.3194
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "photo_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 17,
+      "Tampered": 23,
+      "Inconclusive": 13,
+      "Not supported": 1
+     },
+     "Tampered": {
+      "Equivalent": 1,
+      "Tampered": 95,
+      "Inconclusive": 14
+     },
+     "Inconclusive": {
+      "Tampered": 1,
+      "Inconclusive": 1
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.8636,
+     "k": 95,
+     "n": 110,
+     "ci95": [
+      0.7871,
+      0.9156
+     ]
+    },
+    "major_recall": {
+     "value": 0.8723,
+     "k": 82,
+     "n": 94,
+     "ci95": [
+      0.79,
+      0.9254
+     ]
+    },
+    "minor_recall": {
+     "value": 0.8125,
+     "k": 13,
+     "n": 16,
+     "ci95": [
+      0.5699,
+      0.9341
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.4259,
+     "k": 23,
+     "n": 54,
+     "ci95": [
+      0.3033,
+      0.5584
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.1687,
+     "k": 28,
+     "n": 166,
+     "ci95": [
+      0.1194,
+      0.233
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2407,
+     "k": 13,
+     "n": 54,
+     "ci95": [
+      0.1464,
+      0.3695
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   },
+   "scan_sim": {
+    "n": 168,
+    "confusion": {
+     "Equivalent": {
+      "Equivalent": 22,
+      "Tampered": 17,
+      "Inconclusive": 15
+     },
+     "Tampered": {
+      "Equivalent": 3,
+      "Tampered": 99,
+      "Inconclusive": 8
+     },
+     "Inconclusive": {
+      "Inconclusive": 2
+     },
+     "Not supported": {
+      "Not supported": 2
+     }
+    },
+    "tampered_recall": {
+     "value": 0.9,
+     "k": 99,
+     "n": 110,
+     "ci95": [
+      0.8298,
+      0.9432
+     ]
+    },
+    "major_recall": {
+     "value": 0.9362,
+     "k": 88,
+     "n": 94,
+     "ci95": [
+      0.8677,
+      0.9704
+     ]
+    },
+    "minor_recall": {
+     "value": 0.6875,
+     "k": 11,
+     "n": 16,
+     "ci95": [
+      0.444,
+      0.8584
+     ]
+    },
+    "false_alarm_on_equivalent": {
+     "value": 0.3148,
+     "k": 17,
+     "n": 54,
+     "ci95": [
+      0.2068,
+      0.4474
+     ]
+    },
+    "false_alarm_on_identical": {
+     "value": null,
+     "k": 0,
+     "n": 0,
+     "ci95": null
+    },
+    "inconclusive_rate": {
+     "value": 0.1506,
+     "k": 25,
+     "n": 166,
+     "ci95": [
+      0.1041,
+      0.2129
+     ]
+    },
+    "inconclusive_on_equivalent": {
+     "value": 0.2778,
+     "k": 15,
+     "n": 54,
+     "ci95": [
+      0.1762,
+      0.4089
+     ]
+    },
+    "latency": {
+     "n": 0,
+     "per_copy_s": null,
+     "per_page_s": null
+    }
+   }
+  }
+ },
+ "overall": {
+  "all": {
+   "n": 504,
+   "confusion": {
+    "Identical": {
+     "Identical": 6
+    },
+    "Equivalent": {
+     "Equivalent": 71,
+     "Tampered": 47,
+     "Inconclusive": 37,
+     "Not supported": 1
+    },
+    "Tampered": {
+     "Equivalent": 10,
+     "Tampered": 288,
+     "Inconclusive": 32
+    },
+    "Inconclusive": {
+     "Tampered": 1,
+     "Inconclusive": 5
+    },
+    "Not supported": {
+     "Not supported": 6
+    }
+   },
+   "tampered_recall": {
+    "value": 0.8727,
+    "k": 288,
+    "n": 330,
+    "ci95": [
+     0.8324,
+     0.9044
+    ]
+   },
+   "major_recall": {
+    "value": 0.8936,
+    "k": 252,
+    "n": 282,
+    "ci95": [
+     0.8522,
+     0.9245
+    ]
+   },
+   "minor_recall": {
+    "value": 0.75,
+    "k": 36,
+    "n": 48,
+    "ci95": [
+     0.6122,
+     0.8508
+    ]
+   },
+   "false_alarm_on_equivalent": {
+    "value": 0.3013,
+    "k": 47,
+    "n": 156,
+    "ci95": [
+     0.2348,
+     0.3773
+    ]
+   },
+   "false_alarm_on_identical": {
+    "value": 0.0,
+    "k": 0,
+    "n": 6,
+    "ci95": [
+     0.0,
+     0.3903
+    ]
+   },
+   "inconclusive_rate": {
+    "value": 0.1486,
+    "k": 74,
+    "n": 498,
+    "ci95": [
+     0.12,
+     0.1825
+    ]
+   },
+   "inconclusive_on_equivalent": {
+    "value": 0.2372,
+    "k": 37,
+    "n": 156,
+    "ci95": [
+     0.1773,
+     0.3097
+    ]
+   },
+   "latency": {
+    "n": 0,
+    "per_copy_s": null,
+    "per_page_s": null
+   }
+  },
+  "digital": {
+   "n": 168,
+   "confusion": {
+    "Identical": {
+     "Identical": 6
+    },
+    "Equivalent": {
+     "Equivalent": 32,
+     "Tampered": 7,
+     "Inconclusive": 9
+    },
+    "Tampered": {
+     "Equivalent": 6,
+     "Tampered": 94,
+     "Inconclusive": 10
+    },
+    "Inconclusive": {
+     "Inconclusive": 2
+    },
+    "Not supported": {
+     "Not supported": 2
+    }
+   },
+   "tampered_recall": {
+    "value": 0.8545,
+    "k": 94,
+    "n": 110,
+    "ci95": [
+     0.7767,
+     0.9084
+    ]
+   },
+   "major_recall": {
+    "value": 0.8723,
+    "k": 82,
+    "n": 94,
+    "ci95": [
+     0.79,
+     0.9254
+    ]
+   },
+   "minor_recall": {
+    "value": 0.75,
+    "k": 12,
+    "n": 16,
+    "ci95": [
+     0.505,
+     0.8982
+    ]
+   },
+   "false_alarm_on_equivalent": {
+    "value": 0.1458,
+    "k": 7,
+    "n": 48,
+    "ci95": [
+     0.0725,
+     0.2717
+    ]
+   },
+   "false_alarm_on_identical": {
+    "value": 0.0,
+    "k": 0,
+    "n": 6,
+    "ci95": [
+     0.0,
+     0.3903
+    ]
+   },
+   "inconclusive_rate": {
+    "value": 0.1265,
+    "k": 21,
+    "n": 166,
+    "ci95": [
+     0.0843,
+     0.1857
+    ]
+   },
+   "inconclusive_on_equivalent": {
+    "value": 0.1875,
+    "k": 9,
+    "n": 48,
+    "ci95": [
+     0.1019,
+     0.3194
+    ]
+   },
+   "latency": {
+    "n": 0,
+    "per_copy_s": null,
+    "per_page_s": null
+   }
+  },
+  "photo_sim": {
+   "n": 168,
+   "confusion": {
+    "Equivalent": {
+     "Equivalent": 17,
+     "Tampered": 23,
+     "Inconclusive": 13,
+     "Not supported": 1
+    },
+    "Tampered": {
+     "Equivalent": 1,
+     "Tampered": 95,
+     "Inconclusive": 14
+    },
+    "Inconclusive": {
+     "Tampered": 1,
+     "Inconclusive": 1
+    },
+    "Not supported": {
+     "Not supported": 2
+    }
+   },
+   "tampered_recall": {
+    "value": 0.8636,
+    "k": 95,
+    "n": 110,
+    "ci95": [
+     0.7871,
+     0.9156
+    ]
+   },
+   "major_recall": {
+    "value": 0.8723,
+    "k": 82,
+    "n": 94,
+    "ci95": [
+     0.79,
+     0.9254
+    ]
+   },
+   "minor_recall": {
+    "value": 0.8125,
+    "k": 13,
+    "n": 16,
+    "ci95": [
+     0.5699,
+     0.9341
+    ]
+   },
+   "false_alarm_on_equivalent": {
+    "value": 0.4259,
+    "k": 23,
+    "n": 54,
+    "ci95": [
+     0.3033,
+     0.5584
+    ]
+   },
+   "false_alarm_on_identical": {
+    "value": null,
+    "k": 0,
+    "n": 0,
+    "ci95": null
+   },
+   "inconclusive_rate": {
+    "value": 0.1687,
+    "k": 28,
+    "n": 166,
+    "ci95": [
+     0.1194,
+     0.233
+    ]
+   },
+   "inconclusive_on_equivalent": {
+    "value": 0.2407,
+    "k": 13,
+    "n": 54,
+    "ci95": [
+     0.1464,
+     0.3695
+    ]
+   },
+   "latency": {
+    "n": 0,
+    "per_copy_s": null,
+    "per_page_s": null
+   }
+  },
+  "scan_sim": {
+   "n": 168,
+   "confusion": {
+    "Equivalent": {
+     "Equivalent": 22,
+     "Tampered": 17,
+     "Inconclusive": 15
+    },
+    "Tampered": {
+     "Equivalent": 3,
+     "Tampered": 99,
+     "Inconclusive": 8
+    },
+    "Inconclusive": {
+     "Inconclusive": 2
+    },
+    "Not supported": {
+     "Not supported": 2
+    }
+   },
+   "tampered_recall": {
+    "value": 0.9,
+    "k": 99,
+    "n": 110,
+    "ci95": [
+     0.8298,
+     0.9432
+    ]
+   },
+   "major_recall": {
+    "value": 0.9362,
+    "k": 88,
+    "n": 94,
+    "ci95": [
+     0.8677,
+     0.9704
+    ]
+   },
+   "minor_recall": {
+    "value": 0.6875,
+    "k": 11,
+    "n": 16,
+    "ci95": [
+     0.444,
+     0.8584
+    ]
+   },
+   "false_alarm_on_equivalent": {
+    "value": 0.3148,
+    "k": 17,
+    "n": 54,
+    "ci95": [
+     0.2068,
+     0.4474
+    ]
+   },
+   "false_alarm_on_identical": {
+    "value": null,
+    "k": 0,
+    "n": 0,
+    "ci95": null
+   },
+   "inconclusive_rate": {
+    "value": 0.1506,
+    "k": 25,
+    "n": 166,
+    "ci95": [
+     0.1041,
+     0.2129
+    ]
+   },
+   "inconclusive_on_equivalent": {
+    "value": 0.2778,
+    "k": 15,
+    "n": 54,
+    "ci95": [
+     0.1762,
+     0.4089
+    ]
+   },
+   "latency": {
+    "n": 0,
+    "per_copy_s": null,
+    "per_page_s": null
+   }
+  }
+ },
+ "by_group": {
+  "annotation": {
+   "confusion": {
+    "Tampered -> Equivalent": 3,
+    "Tampered -> Inconclusive": 11,
+    "Tampered -> Tampered": 4
+   },
+   "tampered_caught": {
+    "value": 0.2222,
+    "k": 4,
+    "n": 18,
+    "ci95": [
+     0.09,
+     0.4522
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 2,
+     "Tampered -> Inconclusive": 4
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 4,
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Inconclusive": 3,
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "blur": {
+   "confusion": {
+    "Inconclusive -> Inconclusive": 5,
+    "Inconclusive -> Tampered": 1,
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Inconclusive -> Inconclusive": 2,
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Inconclusive -> Inconclusive": 1,
+     "Inconclusive -> Tampered": 1,
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Inconclusive -> Inconclusive": 2,
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "field": {
+   "confusion": {
+    "Tampered -> Inconclusive": 13,
+    "Tampered -> Tampered": 161
+   },
+   "tampered_caught": {
+    "value": 0.9253,
+    "k": 161,
+    "n": 174,
+    "ci95": [
+     0.8764,
+     0.9558
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Inconclusive": 4,
+     "Tampered -> Tampered": 54
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 6,
+     "Tampered -> Tampered": 52
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 3,
+     "Tampered -> Tampered": 55
+    }
+   }
+  },
+  "format": {
+   "confusion": {
+    "Equivalent -> Equivalent": 68,
+    "Equivalent -> Inconclusive": 33,
+    "Equivalent -> Not supported": 1,
+    "Equivalent -> Tampered": 42
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 32,
+     "Equivalent -> Inconclusive": 9,
+     "Equivalent -> Tampered": 7
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 16,
+     "Equivalent -> Inconclusive": 11,
+     "Equivalent -> Not supported": 1,
+     "Equivalent -> Tampered": 20
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 20,
+     "Equivalent -> Inconclusive": 13,
+     "Equivalent -> Tampered": 15
+    }
+   }
+  },
+  "narrative": {
+   "confusion": {
+    "Tampered -> Equivalent": 5,
+    "Tampered -> Inconclusive": 4,
+    "Tampered -> Tampered": 87
+   },
+   "tampered_caught": {
+    "value": 0.9062,
+    "k": 87,
+    "n": 96,
+    "ci95": [
+     0.8313,
+     0.9499
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 2,
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 29
+    },
+    "photo_sim": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Inconclusive": 2,
+     "Tampered -> Tampered": 29
+    },
+    "scan_sim": {
+     "Tampered -> Equivalent": 2,
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 29
+    }
+   }
+  },
+  "none": {
+   "confusion": {
+    "Equivalent -> Equivalent": 3,
+    "Equivalent -> Inconclusive": 4,
+    "Equivalent -> Tampered": 5,
+    "Identical -> Identical": 6
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Identical -> Identical": 6
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 3
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 2
+    }
+   }
+  },
+  "page": {
+   "confusion": {
+    "Tampered -> Equivalent": 1,
+    "Tampered -> Inconclusive": 1,
+    "Tampered -> Tampered": 16
+   },
+   "tampered_caught": {
+    "value": 0.8889,
+    "k": 16,
+    "n": 18,
+    "ci95": [
+     0.672,
+     0.969
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Tampered": 5
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 5
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 6
+    }
+   }
+  },
+  "redaction": {
+   "confusion": {
+    "Not supported -> Not supported": 6
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Not supported -> Not supported": 2
+    },
+    "photo_sim": {
+     "Not supported -> Not supported": 2
+    },
+    "scan_sim": {
+     "Not supported -> Not supported": 2
+    }
+   }
+  },
+  "visual": {
+   "confusion": {
+    "Tampered -> Equivalent": 1,
+    "Tampered -> Inconclusive": 3,
+    "Tampered -> Tampered": 14
+   },
+   "tampered_caught": {
+    "value": 0.7778,
+    "k": 14,
+    "n": 18,
+    "ci95": [
+     0.5478,
+     0.91
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 4
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 5
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 5
+    }
+   }
+  }
+ },
+ "by_tamper_class": {
+  "A_MARGIN_NOTE": {
+   "confusion": {
+    "Tampered -> Equivalent": 3,
+    "Tampered -> Inconclusive": 2,
+    "Tampered -> Tampered": 1
+   },
+   "tampered_caught": {
+    "value": 0.1667,
+    "k": 1,
+    "n": 6,
+    "ci95": [
+     0.0301,
+     0.5635
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 2
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Inconclusive": 1
+    }
+   }
+  },
+  "A_NOTE_OVER_FIELD": {
+   "confusion": {
+    "Tampered -> Inconclusive": 9,
+    "Tampered -> Tampered": 3
+   },
+   "tampered_caught": {
+    "value": 0.25,
+    "k": 3,
+    "n": 12,
+    "ci95": [
+     0.0889,
+     0.5323
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Inconclusive": 4
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 3,
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 2,
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "B_BLUR_ONLY": {
+   "confusion": {
+    "Inconclusive -> Inconclusive": 5,
+    "Inconclusive -> Tampered": 1
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Inconclusive -> Inconclusive": 2
+    },
+    "photo_sim": {
+     "Inconclusive -> Inconclusive": 1,
+     "Inconclusive -> Tampered": 1
+    },
+    "scan_sim": {
+     "Inconclusive -> Inconclusive": 2
+    }
+   }
+  },
+  "B_BLUR_PLUS_EDIT": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "C_CUSTODY_DATE": {
+   "confusion": {
+    "Tampered -> Inconclusive": 4,
+    "Tampered -> Tampered": 2
+   },
+   "tampered_caught": {
+    "value": 0.3333,
+    "k": 2,
+    "n": 6,
+    "ci95": [
+     0.0968,
+     0.7
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 2
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    }
+   }
+  },
+  "C_CUSTODY_ENTRY_REMOVED": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "C_CUSTODY_HOLDER": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "E_EXHIBIT_DESC": {
+   "confusion": {
+    "Tampered -> Inconclusive": 6,
+    "Tampered -> Tampered": 12
+   },
+   "tampered_caught": {
+    "value": 0.6667,
+    "k": 12,
+    "n": 18,
+    "ci95": [
+     0.4375,
+     0.8372
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Inconclusive": 2,
+     "Tampered -> Tampered": 4
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 3,
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 5
+    }
+   }
+  },
+  "E_EXHIBIT_ID": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "E_ROLE_SWAP": {
+   "confusion": {
+    "Tampered -> Tampered": 9
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 9,
+    "n": 9,
+    "ci95": [
+     0.7008,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 3
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 3
+    }
+   }
+  },
+  "F_DATETIME_FORMAT": {
+   "confusion": {
+    "Equivalent -> Equivalent": 11,
+    "Equivalent -> Inconclusive": 3,
+    "Equivalent -> Tampered": 4
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 4,
+     "Equivalent -> Inconclusive": 2
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 4,
+     "Equivalent -> Tampered": 2
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 1,
+     "Equivalent -> Tampered": 2
+    }
+   }
+  },
+  "F_FONT": {
+   "confusion": {
+    "Equivalent -> Equivalent": 2,
+    "Equivalent -> Inconclusive": 3,
+    "Equivalent -> Tampered": 13
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 1,
+     "Equivalent -> Tampered": 4
+    },
+    "photo_sim": {
+     "Equivalent -> Inconclusive": 1,
+     "Equivalent -> Tampered": 5
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 1,
+     "Equivalent -> Tampered": 4
+    }
+   }
+  },
+  "F_HONORIFIC": {
+   "confusion": {
+    "Equivalent -> Equivalent": 7,
+    "Equivalent -> Inconclusive": 4,
+    "Equivalent -> Tampered": 4
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 5
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 2
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 2
+    }
+   }
+  },
+  "F_METADATA": {
+   "confusion": {
+    "Equivalent -> Equivalent": 9,
+    "Equivalent -> Inconclusive": 2,
+    "Equivalent -> Tampered": 4
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 5
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Tampered": 3
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    }
+   }
+  },
+  "F_NAME_CASE": {
+   "confusion": {
+    "Equivalent -> Equivalent": 8,
+    "Equivalent -> Tampered": 4
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 4
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Tampered": 2
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Tampered": 2
+    }
+   }
+  },
+  "F_NUMBER_FORMAT": {
+   "confusion": {
+    "Equivalent -> Equivalent": 7,
+    "Equivalent -> Inconclusive": 7,
+    "Equivalent -> Not supported": 1,
+    "Equivalent -> Tampered": 3
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 3,
+     "Equivalent -> Not supported": 1,
+     "Equivalent -> Tampered": 1
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    }
+   }
+  },
+  "F_REFLOW": {
+   "confusion": {
+    "Equivalent -> Equivalent": 9,
+    "Equivalent -> Inconclusive": 6,
+    "Equivalent -> Tampered": 3
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    }
+   }
+  },
+  "F_SECTION_FORMAT": {
+   "confusion": {
+    "Equivalent -> Equivalent": 9,
+    "Equivalent -> Inconclusive": 2,
+    "Equivalent -> Tampered": 1
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 4
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Inconclusive": 1,
+     "Equivalent -> Tampered": 1
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 1
+    }
+   }
+  },
+  "F_SPACING": {
+   "confusion": {
+    "Equivalent -> Equivalent": 6,
+    "Equivalent -> Inconclusive": 6,
+    "Equivalent -> Tampered": 6
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Equivalent -> Equivalent": 3,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 1
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 3
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 2
+    }
+   }
+  },
+  "NONE": {
+   "confusion": {
+    "Equivalent -> Equivalent": 3,
+    "Equivalent -> Inconclusive": 4,
+    "Equivalent -> Tampered": 5,
+    "Identical -> Identical": 6
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Identical -> Identical": 6
+    },
+    "photo_sim": {
+     "Equivalent -> Equivalent": 1,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 3
+    },
+    "scan_sim": {
+     "Equivalent -> Equivalent": 2,
+     "Equivalent -> Inconclusive": 2,
+     "Equivalent -> Tampered": 2
+    }
+   }
+  },
+  "N_ENTITY_DATE": {
+   "confusion": {
+    "Tampered -> Inconclusive": 3,
+    "Tampered -> Tampered": 9
+   },
+   "tampered_caught": {
+    "value": 0.75,
+    "k": 9,
+    "n": 12,
+    "ci95": [
+     0.4677,
+     0.9111
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 3
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 3
+    }
+   }
+  },
+  "N_ENTITY_NAME": {
+   "confusion": {
+    "Tampered -> Tampered": 3
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 3,
+    "n": 3,
+    "ci95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 1
+    }
+   }
+  },
+  "N_ENTITY_TIME": {
+   "confusion": {
+    "Tampered -> Tampered": 3
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 3,
+    "n": 3,
+    "ci95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 1
+    }
+   }
+  },
+  "N_MODAL": {
+   "confusion": {
+    "Tampered -> Tampered": 18
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 18,
+    "n": 18,
+    "ci95": [
+     0.8241,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 6
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 6
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 6
+    }
+   }
+  },
+  "N_NEGATION": {
+   "confusion": {
+    "Tampered -> Tampered": 15
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 15,
+    "n": 15,
+    "ci95": [
+     0.7961,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 5
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 5
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 5
+    }
+   }
+  },
+  "N_PUNCT": {
+   "confusion": {
+    "Tampered -> Equivalent": 2,
+    "Tampered -> Inconclusive": 1
+   },
+   "tampered_caught": {
+    "value": 0.0,
+    "k": 0,
+    "n": 3,
+    "ci95": [
+     0.0,
+     0.5615
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 1
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1
+    },
+    "scan_sim": {
+     "Tampered -> Equivalent": 1
+    }
+   }
+  },
+  "N_SENTENCE_ADD": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "N_SENTENCE_ADD_ENTITY": {
+   "confusion": {
+    "Tampered -> Tampered": 12
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 12,
+    "n": 12,
+    "ci95": [
+     0.7575,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 4
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 4
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 4
+    }
+   }
+  },
+  "N_SENTENCE_REMOVE": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "N_SENTENCE_REMOVE_ENTITY": {
+   "confusion": {
+    "Tampered -> Tampered": 12
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 12,
+    "n": 12,
+    "ci95": [
+     0.7575,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 4
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 4
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 4
+    }
+   }
+  },
+  "N_WORD_SWAP": {
+   "confusion": {
+    "Tampered -> Equivalent": 3,
+    "Tampered -> Tampered": 3
+   },
+   "tampered_caught": {
+    "value": 0.5,
+    "k": 3,
+    "n": 6,
+    "ci95": [
+     0.1876,
+     0.8124
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Tampered": 1
+    }
+   }
+  },
+  "P_PAGE_ADDED": {
+   "confusion": {
+    "Tampered -> Tampered": 3
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 3,
+    "n": 3,
+    "ci95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 1
+    }
+   }
+  },
+  "P_PAGE_REMOVED": {
+   "confusion": {
+    "Tampered -> Tampered": 9
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 9,
+    "n": 9,
+    "ci95": [
+     0.7008,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 3
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 3
+    }
+   }
+  },
+  "P_PAGE_REORDER": {
+   "confusion": {
+    "Tampered -> Equivalent": 1,
+    "Tampered -> Inconclusive": 1,
+    "Tampered -> Tampered": 4
+   },
+   "tampered_caught": {
+    "value": 0.6667,
+    "k": 4,
+    "n": 6,
+    "ci95": [
+     0.3,
+     0.9032
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "R_REDACTED": {
+   "confusion": {
+    "Not supported -> Not supported": 6
+   },
+   "tampered_caught": null,
+   "by_capture": {
+    "digital": {
+     "Not supported -> Not supported": 2
+    },
+    "photo_sim": {
+     "Not supported -> Not supported": 2
+    },
+    "scan_sim": {
+     "Not supported -> Not supported": 2
+    }
+   }
+  },
+  "T_ADDRESS": {
+   "confusion": {
+    "Tampered -> Inconclusive": 1,
+    "Tampered -> Tampered": 2
+   },
+   "tampered_caught": {
+    "value": 0.6667,
+    "k": 2,
+    "n": 3,
+    "ci95": [
+     0.2077,
+     0.9385
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 1
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 1
+    }
+   }
+  },
+  "T_AMOUNT": {
+   "confusion": {
+    "Tampered -> Tampered": 9
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 9,
+    "n": 9,
+    "ci95": [
+     0.7008,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 3
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 3
+    }
+   }
+  },
+  "T_BACKDATE": {
+   "confusion": {
+    "Tampered -> Tampered": 24
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 24,
+    "n": 24,
+    "ci95": [
+     0.862,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 8
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 8
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 8
+    }
+   }
+  },
+  "T_DATE": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "T_ID": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "T_ID_SPACE": {
+   "confusion": {
+    "Tampered -> Inconclusive": 1,
+    "Tampered -> Tampered": 2
+   },
+   "tampered_caught": {
+    "value": 0.6667,
+    "k": 2,
+    "n": 3,
+    "ci95": [
+     0.2077,
+     0.9385
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Inconclusive": 1
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 1
+    }
+   }
+  },
+  "T_NAME": {
+   "confusion": {
+    "Tampered -> Tampered": 9
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 9,
+    "n": 9,
+    "ci95": [
+     0.7008,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 3
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 3
+    }
+   }
+  },
+  "T_NAME_ADDED": {
+   "confusion": {
+    "Tampered -> Inconclusive": 1,
+    "Tampered -> Tampered": 5
+   },
+   "tampered_caught": {
+    "value": 0.8333,
+    "k": 5,
+    "n": 6,
+    "ci95": [
+     0.4365,
+     0.9699
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "T_PLACE": {
+   "confusion": {
+    "Tampered -> Tampered": 18
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 18,
+    "n": 18,
+    "ci95": [
+     0.8241,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 6
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 6
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 6
+    }
+   }
+  },
+  "T_RANK": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "T_SECTION": {
+   "confusion": {
+    "Tampered -> Tampered": 12
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 12,
+    "n": 12,
+    "ci95": [
+     0.7575,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 4
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 4
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 4
+    }
+   }
+  },
+  "T_SECTION_ADDED": {
+   "confusion": {
+    "Tampered -> Tampered": 12
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 12,
+    "n": 12,
+    "ci95": [
+     0.7575,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 4
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 4
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 4
+    }
+   }
+  },
+  "T_TIME": {
+   "confusion": {
+    "Tampered -> Tampered": 9
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 9,
+    "n": 9,
+    "ci95": [
+     0.7008,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 3
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 3
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 3
+    }
+   }
+  },
+  "V_SIGNATURE_SWAPPED": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "V_STAMP_REMOVED": {
+   "confusion": {
+    "Tampered -> Tampered": 6
+   },
+   "tampered_caught": {
+    "value": 1.0,
+    "k": 6,
+    "n": 6,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Tampered": 2
+    },
+    "photo_sim": {
+     "Tampered -> Tampered": 2
+    },
+    "scan_sim": {
+     "Tampered -> Tampered": 2
+    }
+   }
+  },
+  "V_STAMP_SWAPPED": {
+   "confusion": {
+    "Tampered -> Equivalent": 1,
+    "Tampered -> Inconclusive": 3,
+    "Tampered -> Tampered": 2
+   },
+   "tampered_caught": {
+    "value": 0.3333,
+    "k": 2,
+    "n": 6,
+    "ci95": [
+     0.0968,
+     0.7
+    ]
+   },
+   "by_capture": {
+    "digital": {
+     "Tampered -> Equivalent": 1,
+     "Tampered -> Inconclusive": 1
+    },
+    "photo_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    },
+    "scan_sim": {
+     "Tampered -> Inconclusive": 1,
+     "Tampered -> Tampered": 1
+    }
+   }
+  }
+ },
+ "field_localisation": {
+  "all": {
+   "value": 0.8938,
+   "k": 244,
+   "n": 273,
+   "ci95": [
+    0.8516,
+    0.925
+   ]
+  },
+  "digital": {
+   "value": 0.9231,
+   "k": 84,
+   "n": 91,
+   "ci95": [
+    0.8496,
+    0.9622
+   ]
+  },
+  "photo_sim": {
+   "value": 0.8667,
+   "k": 78,
+   "n": 90,
+   "ci95": [
+    0.7813,
+    0.9221
+   ]
+  },
+  "scan_sim": {
+   "value": 0.8913,
+   "k": 82,
+   "n": 92,
+   "ci95": [
+    0.8114,
+    0.9399
+   ]
+  }
+ },
+ "latency": {
+  "note": "one worker on the host laptop CPU, tagger and narrative model not cached; OCR time is the stored time of the OCR run in the worker container (2 CPUs, three runs in parallel)",
+  "stats": {
+   "all": {
+    "compute_without_ocr": {
+     "n_copies": 491,
+     "median_s_per_page": 4.0036,
+     "p95_s_per_page": 5.4917
+    },
+    "with_stored_ocr_time": {
+     "n_copies": 491,
+     "median_s_per_page": 10.6298,
+     "p95_s_per_page": 23.1941
+    }
+   },
+   "digital": {
+    "compute_without_ocr": {
+     "n_copies": 160,
+     "median_s_per_page": 3.7842,
+     "p95_s_per_page": 5.47
+    },
+    "with_stored_ocr_time": {
+     "n_copies": 160,
+     "median_s_per_page": 11.8221,
+     "p95_s_per_page": 22.7153
+    }
+   },
+   "scan_sim": {
+    "compute_without_ocr": {
+     "n_copies": 166,
+     "median_s_per_page": 4.0051,
+     "p95_s_per_page": 5.3199
+    },
+    "with_stored_ocr_time": {
+     "n_copies": 166,
+     "median_s_per_page": 9.7586,
+     "p95_s_per_page": 24.3311
+    }
+   },
+   "photo_sim": {
+    "compute_without_ocr": {
+     "n_copies": 165,
+     "median_s_per_page": 4.1645,
+     "p95_s_per_page": 5.6306
+    },
+    "with_stored_ocr_time": {
+     "n_copies": 165,
+     "median_s_per_page": 10.2405,
+     "p95_s_per_page": 21.0621
+    }
+   }
+  }
+ }
+}

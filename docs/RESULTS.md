@@ -488,3 +488,189 @@ What it does not show:
 - For T3 the charge sheet's own printed date of report stood in for the FIR's date (the app reads the FIR document of the case). T3 is therefore measured against a stand-in.
 - S1 was not measured: dataset files have no seal or time-stamp.
 - This is a false flag rate only. The true flag rate (how many real backdated documents are caught) was not measured, and there is no labelled set of backdated documents.
+
+## 7. Final test results (Phase 27)
+
+The one run on the held-out test split, at the frozen code, models and thresholds. Nothing was tuned on test.
+
+<!-- final:meta:start -->
+Frozen commit of the run: `e05bb28ac619424d5518c9253060cbfbbbced2be`. Dataset `dataset_v3`, dataset hash `62e59a668b8333ded9e8583d20ae8ce36e7c792b8c8787694a2efcc850f45016`, test split hash `a1e2806e2488c7e100b1521abf98dd7cf90cdf4df85f767de50e2d63b37fd9be`. Signed registry file SHA-256 `de6f4df23d585fbdb3f112c359849dc1a9d72675e375947825c2ab40c98fa63a`. Settings from the signed registry: {"min_conf": 0.7, "t_n": 0.05078125, "v_photo_mode": "tampered", "tagger": true}. Result files: `analysis/legal_hash/final_test_sample.json`, `analysis/legal_hash/final_val_sample.json`, `analysis/baselines/results/baselines_test_sample.json`. Made 2026-12-03T18:40:25+00:00.
+<!-- final:meta:end -->
+
+### 7.1 What was run
+
+- **Copies.** The test sample: 6 test base documents (2 FIRs, 2 charge sheets, 2 witness statements), made with the same method as the val sample (`analysis/verify/make_sample.py --split test`). Every version of each base, every page, in 3 captures (digital PDF, simulated scan, simulated phone photo). Repeated versions are left out (D112). The sample files are `analysis/verify/sample_test.json` and `analysis/verify/sample_val.json`.
+- **Captures are simulated.** The real capture set was cut (0 of 400 real captures exist, D218). Every "scan" and "photo" number in this document is a software-made capture, not a real scan or a real phone photo. They say how the system does on that kind of simulated input, and nothing more.
+- **System.** The full Legal Hash, F (fields and narrative entities, with the field tagger), N (narrative wording) and V (stamps and signatures), combined by `app/legalhash/verdict.py`, with the thresholds read from the signed registry `app/legalhash/model_registry.json` (min_conf 0.7, t_n 0.05078125, visual change on a photo is Tampered, tagger on). The script checks the registry signature and every model file hash before it runs.
+- **Stored OCR.** The same OCR engine and settings as the val sample (PP-OCRv5 mobile, cleaned input, max side 2000), run in the worker image.
+- **Labels** are the dataset labels (`dataset_v3/labels_eclass.csv`). "Tampered" copies are the ones labelled Tampered. "Equivalent" copies are honest copies (format changes only). A false alarm is an Equivalent copy reported as Tampered.
+- **Val numbers in the tables** come from the same script on the val sample (`analysis/legal_hash/final_val_sample.json`). They were chosen on, so they are best-case. The test column is the honest one.
+
+### 7.2 Headline
+
+<!-- final:headline:start -->
+| Measure (F+N+V, all captures) | Val sample | Test sample |
+|---|---|---|
+| Tampered caught | 0.846 (274 of 324; 95% CI 0.80 to 0.88) | 0.873 (288 of 330; 95% CI 0.83 to 0.90) |
+| Major caught | 0.864 (228 of 264; 95% CI 0.82 to 0.90) | 0.894 (252 of 282; 95% CI 0.85 to 0.92) |
+| Minor caught | 0.767 (46 of 60; 95% CI 0.65 to 0.86) | 0.750 (36 of 48; 95% CI 0.61 to 0.85) |
+| False alarm on Equivalent | 0.109 (17 of 156; 95% CI 0.07 to 0.17) | 0.301 (47 of 156; 95% CI 0.23 to 0.38) |
+| Inconclusive on Equivalent | 0.372 (58 of 156; 95% CI 0.30 to 0.45) | 0.237 (37 of 156; 95% CI 0.18 to 0.31) |
+| Inconclusive on every copy | 0.199 (98 of 492; 95% CI 0.17 to 0.24) | 0.149 (74 of 498; 95% CI 0.12 to 0.18) |
+<!-- final:headline:end -->
+
+### 7.3 Per capture (all simulated for scan and photo)
+
+<!-- final:capture:start -->
+| Capture | Set | Tampered caught | Major | Minor | False alarm on Equivalent | Inconclusive on Equivalent |
+|---|---|---|---|---|---|---|
+| all | val | 0.846 (274/324) | 0.864 (228/264) | 0.767 (46/60) | 0.109 (17/156) | 0.372 (58/156) |
+| all | test | 0.873 (288/330) | 0.894 (252/282) | 0.750 (36/48) | 0.301 (47/156) | 0.237 (37/156) |
+| digital | val | 0.824 (89/108) | 0.852 (75/88) | 0.700 (14/20) | 0.062 (3/48) | 0.271 (13/48) |
+| digital | test | 0.855 (94/110) | 0.872 (82/94) | 0.750 (12/16) | 0.146 (7/48) | 0.188 (9/48) |
+| scan (simulated) | val | 0.833 (90/108) | 0.841 (74/88) | 0.800 (16/20) | 0.111 (6/54) | 0.370 (20/54) |
+| scan (simulated) | test | 0.900 (99/110) | 0.936 (88/94) | 0.688 (11/16) | 0.315 (17/54) | 0.278 (15/54) |
+| photo (simulated) | val | 0.880 (95/108) | 0.898 (79/88) | 0.800 (16/20) | 0.148 (8/54) | 0.463 (25/54) |
+| photo (simulated) | test | 0.864 (95/110) | 0.872 (82/94) | 0.812 (13/16) | 0.426 (23/54) | 0.241 (13/54) |
+<!-- final:capture:end -->
+
+### 7.4 Ablation on test (the same frozen thresholds, parts switched off)
+
+<!-- final:ablation:start -->
+| Parts | Set | Tampered caught | Major | Minor | False alarm on Equivalent | Inconclusive on Equivalent |
+|---|---|---|---|---|---|---|
+| F | val | 0.617 (200/324) | 0.724 (191/264) | 0.150 (9/60) | 0.077 (12/156) | 0.385 (60/156) |
+| F | test | 0.682 (225/330) | 0.755 (213/282) | 0.250 (12/48) | 0.147 (23/156) | 0.372 (58/156) |
+| N | val | 0.256 (83/324) | 0.155 (41/264) | 0.700 (42/60) | 0.013 (2/156) | 0.019 (3/156) |
+| N | test | 0.312 (103/330) | 0.245 (69/282) | 0.708 (34/48) | 0.154 (24/156) | 0.013 (2/156) |
+| V | val | 0.077 (25/324) | 0.091 (24/264) | 0.017 (1/60) | 0.026 (4/156) | 0.000 (0/156) |
+| V | test | 0.061 (20/330) | 0.064 (18/282) | 0.042 (2/48) | 0.038 (6/156) | 0.000 (0/156) |
+| F+N | val | 0.790 (256/324) | 0.795 (210/264) | 0.767 (46/60) | 0.083 (13/156) | 0.378 (59/156) |
+| F+N | test | 0.842 (278/330) | 0.858 (242/282) | 0.750 (36/48) | 0.282 (44/156) | 0.250 (39/156) |
+| F+V | val | 0.682 (221/324) | 0.799 (211/264) | 0.167 (10/60) | 0.103 (16/156) | 0.378 (59/156) |
+| F+V | test | 0.724 (239/330) | 0.801 (226/282) | 0.271 (13/48) | 0.186 (29/156) | 0.340 (53/156) |
+| F+N+V | val | 0.846 (274/324) | 0.864 (228/264) | 0.767 (46/60) | 0.109 (17/156) | 0.372 (58/156) |
+| F+N+V | test | 0.873 (288/330) | 0.894 (252/282) | 0.750 (36/48) | 0.301 (47/156) | 0.237 (37/156) |
+<!-- final:ablation:end -->
+
+### 7.5 By kind of change
+
+The dataset group of each version. "narrative", "field" and "visual" are changed copies; "format" are honest copies; "none" is the untouched original.
+
+<!-- final:group:start -->
+| Kind of change (dataset group) | Set | Copies by label and verdict, all captures | Tampered caught: digital | scan (simulated) | photo (simulated) |
+|---|---|---|---|---|---|
+| annotation | val | Tampered -> Equivalent 7, Tampered -> Inconclusive 8, Tampered -> Tampered 9 | 2 of 8 | 3 of 8 | 4 of 8 |
+| annotation | test | Tampered -> Equivalent 3, Tampered -> Inconclusive 11, Tampered -> Tampered 4 | 0 of 6 | 2 of 6 | 2 of 6 |
+| blur | val | Inconclusive -> Inconclusive 5, Inconclusive -> Tampered 1, Tampered -> Tampered 3 | 1 of 1 | 1 of 1 | 1 of 1 |
+| blur | test | Inconclusive -> Inconclusive 5, Inconclusive -> Tampered 1, Tampered -> Tampered 6 | 2 of 2 | 2 of 2 | 2 of 2 |
+| field | val | Tampered -> Inconclusive 21, Tampered -> Tampered 132 | 43 of 51 | 43 of 51 | 46 of 51 |
+| field | test | Tampered -> Inconclusive 13, Tampered -> Tampered 161 | 54 of 58 | 55 of 58 | 52 of 58 |
+| format | val | Equivalent -> Equivalent 75, Equivalent -> Inconclusive 53, Equivalent -> Tampered 16 | - | - | - |
+| format | test | Equivalent -> Equivalent 68, Equivalent -> Inconclusive 33, Equivalent -> Not supported 1, Equivalent -> Tampered 42 | - | - | - |
+| narrative | val | Tampered -> Equivalent 4, Tampered -> Inconclusive 5, Tampered -> Tampered 105 | 34 of 38 | 36 of 38 | 35 of 38 |
+| narrative | test | Tampered -> Equivalent 5, Tampered -> Inconclusive 4, Tampered -> Tampered 87 | 29 of 32 | 29 of 32 | 29 of 32 |
+| none | val | Equivalent -> Equivalent 6, Equivalent -> Inconclusive 5, Equivalent -> Tampered 1, Identical -> Identical 6 | - | - | - |
+| none | test | Equivalent -> Equivalent 3, Equivalent -> Inconclusive 4, Equivalent -> Tampered 5, Identical -> Identical 6 | - | - | - |
+| page | val | Tampered -> Equivalent 4, Tampered -> Inconclusive 1, Tampered -> Tampered 13 | 5 of 6 | 3 of 6 | 5 of 6 |
+| page | test | Tampered -> Equivalent 1, Tampered -> Inconclusive 1, Tampered -> Tampered 16 | 5 of 6 | 6 of 6 | 5 of 6 |
+| redaction | val | Not supported -> Not supported 9 | - | - | - |
+| redaction | test | Not supported -> Not supported 6 | - | - | - |
+| visual | val | Tampered -> Tampered 12 | 4 of 4 | 4 of 4 | 4 of 4 |
+| visual | test | Tampered -> Equivalent 1, Tampered -> Inconclusive 3, Tampered -> Tampered 14 | 4 of 6 | 5 of 6 | 5 of 6 |
+<!-- final:group:end -->
+
+### 7.6 Field-level localisation
+
+Of the labelled changed fields of each copy that was called Tampered, the share that appear in the change list (field changes only, the same measure as verify v1 in `docs/VERIFY_RESULTS.md`).
+
+<!-- final:localisation:start -->
+| Capture | Val sample | Test sample |
+|---|---|---|
+| all | 0.915 (216/236) | 0.894 (244/273) |
+| digital | 0.911 (72/79) | 0.923 (84/91) |
+| scan (simulated) | 0.924 (73/79) | 0.891 (82/92) |
+| photo (simulated) | 0.910 (71/78) | 0.867 (78/90) |
+<!-- final:localisation:end -->
+
+### 7.7 Latency (test sample, one worker, this laptop's CPU)
+
+Time to check one candidate copy against the stored original, per page, on this laptop (Intel Core i5-12450H, no GPU, one worker, nothing cached). It counts the candidate side of the field tagger, field extraction, the narrative model, the comparison and the visual measure. The narrative bits of the original are computed too, so this is a little more than the real system, which stores them. The OCR time is the stored time of the OCR run in the worker container (2 CPUs, three runs in parallel), so it is higher than a single OCR job on an idle machine. Copies decided by the file hash or the redaction check are not counted.
+
+<!-- final:latency:start -->
+| Capture | Copies timed | Median s per page, no OCR | 95th percentile | Median s per page with stored OCR time | 95th percentile |
+|---|---|---|---|---|---|
+| all | 491 | 4.00 | 5.49 | 10.63 | 23.19 |
+| digital | 160 | 3.78 | 5.47 | 11.82 | 22.72 |
+| scan (simulated) | 166 | 4.01 | 5.32 | 9.76 | 24.33 |
+| photo (simulated) | 165 | 4.16 | 5.63 | 10.24 | 21.06 |
+<!-- final:latency:end -->
+
+### 7.8 Baselines on the same test sample
+
+All six baselines on the same copies, at the thresholds chosen on val (balanced, `evaluate --tune val_sample --eval test_sample`). SHA-256 needs no threshold.
+
+<!-- final:baselines:start -->
+| Method | Set | Threshold (val, balanced) | Tampered caught | Major | Minor | False alarm on Equivalent | Inconclusive |
+|---|---|---|---|---|---|---|---|
+| sha256 | val | - | 1.000 (324/324) | 1.000 (264/264) | 1.000 (60/60) | 1.000 (156/156) | 0.000 (0/492) |
+| sha256 | test | - | 1.000 (330/330) | 1.000 (282/282) | 1.000 (48/48) | 1.000 (156/156) | 0.000 (0/498) |
+| ssdeep | val | 100 | 0.000 (0/324) | 0.000 (0/264) | 0.000 (0/60) | 0.000 (0/156) | 0.000 (0/492) |
+| ssdeep | test | 100 | 0.000 (0/330) | 0.000 (0/282) | 0.000 (0/48) | 0.000 (0/156) | 0.000 (0/498) |
+| tlsh | val | 901 | 0.469 (152/324) | 0.481 (127/264) | 0.417 (25/60) | 0.423 (66/156) | 0.000 (0/492) |
+| tlsh | test | 901 | 0.458 (151/330) | 0.447 (126/282) | 0.521 (25/48) | 0.359 (56/156) | 0.000 (0/498) |
+| phash | val | 30 | 0.213 (69/324) | 0.220 (58/264) | 0.183 (11/60) | 0.147 (23/156) | 0.000 (0/492) |
+| phash | test | 30 | 0.188 (62/330) | 0.199 (56/282) | 0.125 (6/48) | 0.154 (24/156) | 0.000 (0/498) |
+| ocr_diff | val | 0.0172 | 0.559 (181/324) | 0.549 (145/264) | 0.600 (36/60) | 0.468 (73/156) | 0.000 (0/492) |
+| ocr_diff | test | 0.0172 | 0.461 (152/330) | 0.472 (133/282) | 0.396 (19/48) | 0.449 (70/156) | 0.000 (0/498) |
+| embed_cosine | val | 1.11e-16 | 0.997 (323/324) | 0.996 (263/264) | 1.000 (60/60) | 0.968 (151/156) | 0.000 (0/492) |
+| embed_cosine | test | 1.11e-16 | 0.994 (328/330) | 0.993 (280/282) | 1.000 (48/48) | 0.949 (148/156) | 0.000 (0/498) |
+<!-- final:baselines:end -->
+
+Per capture, test sample:
+
+<!-- final:baselines_capture:start -->
+| Method | Capture | Tampered caught | False alarm on Equivalent |
+|---|---|---|---|
+| sha256 | digital | 1.000 (110/110) | 1.000 (48/48) |
+| sha256 | scan (simulated) | 1.000 (110/110) | 1.000 (54/54) |
+| sha256 | photo (simulated) | 1.000 (110/110) | 1.000 (54/54) |
+| ssdeep | digital | 0.000 (0/110) | 0.000 (0/48) |
+| ssdeep | scan (simulated) | 0.000 (0/110) | 0.000 (0/54) |
+| ssdeep | photo (simulated) | 0.000 (0/110) | 0.000 (0/54) |
+| tlsh | digital | 0.009 (1/110) | 0.000 (0/48) |
+| tlsh | scan (simulated) | 0.645 (71/110) | 0.407 (22/54) |
+| tlsh | photo (simulated) | 0.718 (79/110) | 0.630 (34/54) |
+| phash | digital | 0.036 (4/110) | 0.000 (0/48) |
+| phash | scan (simulated) | 0.036 (4/110) | 0.000 (0/54) |
+| phash | photo (simulated) | 0.491 (54/110) | 0.444 (24/54) |
+| ocr_diff | digital | 0.209 (23/110) | 0.250 (12/48) |
+| ocr_diff | scan (simulated) | 0.491 (54/110) | 0.444 (24/54) |
+| ocr_diff | photo (simulated) | 0.682 (75/110) | 0.630 (34/54) |
+| embed_cosine | digital | 0.982 (108/110) | 0.875 (42/48) |
+| embed_cosine | scan (simulated) | 1.000 (110/110) | 0.963 (52/54) |
+| embed_cosine | photo (simulated) | 1.000 (110/110) | 1.000 (54/54) |
+<!-- final:baselines_capture:end -->
+
+### 7.9 What the test run shows
+
+- **Tampered copies caught: about the same as val.** 0.873 on test (288 of 330) against 0.846 on val (274 of 324). The two 95% intervals overlap (0.83 to 0.90 and 0.80 to 0.88). Minor wording changes: 0.750 (36 of 48) against 0.767 (46 of 60).
+- **False alarms on honest copies are much worse on test.** 0.301 (47 of 156) against 0.109 (17 of 156). The intervals do not overlap (0.23 to 0.38 against 0.07 to 0.17). This is a real gap, not noise. The thresholds were chosen on 6 val documents and do not carry over to 6 other documents.
+- **Where it is worse.** Scan and photo copies: 0.315 and 0.426 on test against 0.111 and 0.148 on val. Digital copies: 0.146 against 0.062. By kind of honest change (`by_tamper_class` in `analysis/legal_hash/final_test_sample.json`): font changes 13 of 18 flagged (val 4 of 15), spacing changes 6 of 18 (val 1 of 15), and the untouched original in a scan or photo capture 5 of 12 (val 1 of 12). The ablation (7.4) shows two causes: F alone went from 0.077 to 0.147, and N alone from 0.013 to 0.154. V alone stayed small (0.026 to 0.038). So the narrative threshold t_n (13 of 256 bits), which gave 2 false alarms on val, gave 24 on test.
+- **Not analysed.** Which test documents or templates cause most of the extra false alarms, and how much is OCR noise on the simulated captures, was not looked at. Nothing was re-tuned on test. A second run on test after re-tuning would no longer be a test run.
+- **Inconclusive on honest copies is lower on test** (0.237 against 0.372). Some of that is probably the same effect: a copy that read confidently and differed was called Tampered where it was Inconclusive on val. This was not checked copy by copy.
+- **Localisation.** Of the labelled changed fields in copies called Tampered, 0.894 (244 of 273) were in the change list on test, 0.915 on val.
+- **Redaction check.** Test: 27 of 30 redacted copies found, 1 false alarm on 498 other copies. Val: 28 of 30, 0 of 492 (`analysis/verify/redaction_*.json`).
+- **Latency.** About 4.0 s per page (95th percentile 5.5 s) for the Legal Hash itself on one CPU worker, and about 10.6 s per page (95th percentile 23 s) with the stored OCR time. This is slow for a large case; the first run after a start also loads the models. The narrative model on the original side is counted here but is stored in the real system.
+- **Baselines.** The Legal Hash catches more changed copies than every baseline except two that flag nearly every copy: SHA-256 (1.000 caught, 1.000 false alarm, it only says "same bytes or not") and the MuRIL embedding at its val threshold (0.994 caught, 0.949 false alarm). The best of the others, TLSH and OCR word diff, catch 0.458 and 0.461 with false alarms of 0.359 and 0.449. ssdeep says nothing is changed (0 caught, 0 false alarm) at its val threshold. The Legal Hash's 0.301 false alarm is lower than TLSH, OCR diff, SHA-256 and the embedding, and higher than pHash (0.154, which catches only 0.188) and ssdeep.
+- **Latency of the baselines on test** was not reported: their scoring ran while other jobs were using the CPU (OCR, redaction checks), so the numbers would not be comparable with the val ones. The Legal Hash timing was run alone.
+
+### 7.10 Known error rates in plain language
+
+These are the numbers behind the "Known error rates" box in the forensic report. They are from software-made scans and phone photos of synthetic documents, not from real ones. On other kinds of paper, light or phone they can be better or worse.
+
+- On the digital PDF copies in the test, about 15 in 100 changed copies were not reported as changed (16 of 110), and about 15 in 100 honest copies raised a false alarm (7 of 48).
+- On printed and re-photographed test copies (simulated scan), about 10 in 100 changed copies were not reported as changed (11 of 110), and about 31 in 100 honest copies raised a false alarm (17 of 54).
+- On re-photographed copies (simulated phone photo), about 14 in 100 changed copies were not reported as changed (15 of 110), and about 43 in 100 honest copies raised a false alarm (23 of 54).
+- Over all captures, about 13 in 100 changed copies were not reported as changed (42 of 330), about 25 in 100 changed copies with a small wording change were missed (12 of 48), and about 30 in 100 honest copies raised a false alarm (47 of 156). Another 24 in 100 honest copies came back "Inconclusive" (37 of 156): the system said it could not be sure.
+- A false alarm is a message for an officer to look at the copy. It is not a finding that someone changed it. The verdict is advice for officer review.

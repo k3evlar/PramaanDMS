@@ -1,0 +1,27 @@
+{
+ "cases": {
+  "homoglyph": 30,
+  "zero_width": 30
+ },
+ "summary": {
+  "homoglyph": {
+   "caught": 12,
+   "flagged": 18
+  },
+  "zero_width": {
+   "flagged": 30
+  }
+ },
+ "control_verdict_unedited_pair": {
+  "Equivalent": 60
+ },
+ "verdicts": {
+  "homoglyph": {
+   "Tampered": 12,
+   "Inconclusive": 18
+  },
+  "zero_width": {
+   "Equivalent": 30
+  }
+ }
+}

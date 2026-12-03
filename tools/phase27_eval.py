@@ -203,7 +203,7 @@ def baselines(val_b: dict[str, Any], test_b: dict[str, Any]) -> str:
                 rows.append(f"| {name} | {sname} | not run | | | | | |")
                 continue
             ops = e["operating_points"]
-            op = ops.get("balanced", ops["exact"])
+            op = ops["balanced"] if "balanced" in ops else ops["exact"]
             m = op["metrics"]["all"]
             t = op["threshold"]
             rows.append(f"| {name} | {sname} | {'-' if t is None else format(t, '.3g')} | {short(m['tampered_recall'])} | "
@@ -219,7 +219,7 @@ def baselines_capture(test_b: dict[str, Any]) -> str:
         if e is None:
             continue
         ops = e["operating_points"]
-        m = ops.get("balanced", ops["exact"])["metrics"]
+        m = (ops["balanced"] if "balanced" in ops else ops["exact"])["metrics"]
         for cap in ("digital", "scan_sim", "photo_sim"):
             rows.append(f"| {name} | {CAP_NAME[cap]} | {short(m[cap]['tampered_recall'])} | {short(m[cap]['false_alarm_on_equivalent'])} |")
     return "\n".join(rows)
