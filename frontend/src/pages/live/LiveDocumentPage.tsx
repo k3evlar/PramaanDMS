@@ -42,6 +42,7 @@ import { QrCopiesPanel } from './QrCopiesPanel';
 import { ForensicReportButton, ReportRow, Section63Button } from './ReportParts';
 import { listDocumentReports, type ReportItem } from '../../api/staff';
 import { TamperWindowPanel } from './TamperWindowPanel';
+import { BackdatingPanel } from './BackdatingPanel';
 
 /** Fields read with a word confidence below this are marked for a person to check. */
 const LOW_CONFIDENCE = 0.9;
@@ -162,6 +163,8 @@ export const LiveDocumentPage: React.FC = () => {
       <QrCopiesPanel documentId={d.id} versionNo={version.version_no} role={role} />
 
       <TamperWindowSection documentId={d.id} role={role} />
+
+      {READ_ROLES.includes(role) && <BackdatingPanel documentId={d.id} versionNo={version.version_no} />}
 
       <Verifications documentId={d.id} canVerify={canRead} canStart={Boolean(job && isFinished(job.status) && job.status !== 'failed')}
         reports={reports.data ?? []} onReport={reports.reload} />

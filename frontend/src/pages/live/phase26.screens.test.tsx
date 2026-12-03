@@ -432,12 +432,12 @@ describe('Reports', () => {
 });
 
 describe('Investigation tools', () => {
-  it('links each document to its tamper window and says backdating checks arrive in Phase 25', async () => {
+  it('links each document to its tamper window and points to the Date checks panel', async () => {
     signInAs('IO');
     fake.routes['GET /api/documents?limit=50'] = () => ({ body: DOCS });
     at('/investigation-tools', <LiveToolsPage />);
     expect(await screen.findByRole('link', { name: /FIR 142\/2026/ })).toHaveAttribute('href', '/documents/d1');
-    expect(screen.getByText(/arrive in Phase 25/)).toBeInTheDocument();
+    expect(screen.getByText(/Date checks panel/)).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/demo/i);
   });
 });

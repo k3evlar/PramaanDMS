@@ -42,7 +42,7 @@ export const LiveToolsPage: React.FC = () => {
       <p role="note" className="flex gap-2 items-start bg-canvas border border-border rounded-lg p-3 mb-6 text-body-md">
         <Info className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
         <span>
-          Backdating checks (dates that do not fit the law or the case timeline) are not built yet. They arrive in Phase 25. Until then no flag of that kind is shown anywhere.
+          Date checks (dates that do not fit the law, the case timeline or the seal time) are on each document's page, in the Date checks panel. They are advice for the officer and never change a verdict.
         </span>
       </p>
     </>

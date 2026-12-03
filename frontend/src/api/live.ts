@@ -527,3 +527,18 @@ export const getTamperWindow = (documentId: string, copyId?: string) =>
   http<TamperWindow>(`/documents/${documentId}/tamper-window${copyId ? `?copy_id=${encodeURIComponent(copyId)}` : ''}`);
 export const checkLogProof = (documentId: string, eventId: number) =>
   http<LogProofAnswer>(`/documents/${documentId}/tamper-window/proofs/${eventId}`);
+
+// ---- date checks (Phase 25) ----------------------------------------------------------------------------------
+export interface BackdatingFlag { rule: string; severity: 'high' | 'low'; message: string; fields: string[] }
+export interface BackdatingSkip { rule: string; reason: string }
+export interface Backdating {
+  document_id: string;
+  version_no: number;
+  status: 'checked' | 'no_field_map';
+  flags: BackdatingFlag[];
+  not_checked: BackdatingSkip[];
+  note: string;
+  message?: string;
+}
+export const getBackdating = (documentId: string, versionNo?: number) =>
+  http<Backdating>(`/documents/${documentId}/backdating${versionNo ? `?version_no=${versionNo}` : ''}`);

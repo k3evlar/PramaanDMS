@@ -391,6 +391,21 @@ def render_forensic(f: dict[str, Any]) -> bytes:
                        "report was made are listed."
                        + (" The list stops at the first 500 events." if f.get("custody_truncated") else ""), SMALL))
 
+    bd = f.get("backdating")
+    if bd is not None:
+        story.append(p("Date checks", H2))
+        if bd.get("status") != "checked":
+            story.append(p("The fields of this version were not extracted, so no date check was made."))
+        else:
+            if bd["flags"]:
+                story.append(grid(["Rule", "Severity", "What was found"],
+                                  [[x["rule"], x["severity"], x["message"]] for x in bd["flags"]], [16 * mm, 20 * mm, 139 * mm]))
+            else:
+                story.append(p("No date problems found."))
+            if bd["not_checked"]:
+                story.append(p("Could not check: " + "; ".join(f"{x['rule']} ({x['reason']})" for x in bd["not_checked"]), SMALL))
+        story.append(p("These checks are advice for the officer. They do not change the verdict.", SMALL))
+
     story.append(p("Tool and model versions, and thresholds", H2))
     ver = flatten(rec.get("versions", {}))
     thr = flatten(rec.get("thresholds", {}), "thresholds")

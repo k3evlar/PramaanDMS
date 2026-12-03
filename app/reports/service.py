@@ -41,7 +41,7 @@ from ..custody.models import CustodyEvent
 from ..errors import ApiError
 from ..evidence.models import Document, DocumentVersion, StorageObject, Verdict
 from ..evidence.storage import ObjectExists, ObjectStore, StorageError, StoredObject, b64
-from ..investigate import checkpoints
+from ..investigate import backdating, checkpoints
 from ..ledger.models import LedgerLeaf
 from ..seal.live import EQUIVALENT, INCONCLUSIVE, LiveResult, live_check
 from ..seal.service import describe_seal
@@ -292,6 +292,7 @@ def _forensic_facts(sf: sessionmaker[Session], ks: KeyService, settings: Setting
                 values = change_values(first.record, omap.record, cmap.record)
         custody, truncated = _custody_for(s, doc.id)
         seal = describe_seal(s, ks, settings, v)
+        dates = backdating.backdating_for(s, doc, v, settings.backdating_max_days)
         return {"generated_at": now, "generated_by": actor.user_id, "code_commit": settings.build_commit,
                 "app_version": APP_VERSION, "case_number": case.case_number, "case_title": case.title,
                 "doc": {"id": str(doc.id), "type": doc.doc_type, "title": doc.title, "version_no": v.version_no,
@@ -300,7 +301,7 @@ def _forensic_facts(sf: sessionmaker[Session], ks: KeyService, settings: Setting
                                  "candidate_sha256": cand.sha256, "page_count": cand.page_count,
                                  "declared_redacted": cand.declared_redacted, "verdict": first.verdict,
                                  "severity": first.severity, "record": first.record, "values": values},
-                "seal": seal, "custody": custody, "custody_truncated": truncated}
+                "seal": seal, "custody": custody, "custody_truncated": truncated, "backdating": dates}
 
 
 def make_section63(sf: sessionmaker[Session], store: ObjectStore, ks: KeyService | None, settings: Settings,
