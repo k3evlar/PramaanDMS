@@ -1,0 +1,809 @@
+{
+ "cases": {
+  "homoglyph": 30,
+  "zero_width": 30
+ },
+ "summary": {
+  "homoglyph": {
+   "caught": 12,
+   "flagged": 18
+  },
+  "zero_width": {
+   "flagged": 30
+  }
+ },
+ "control_verdict_unedited_pair": {
+  "Equivalent": 60
+ },
+ "verdicts": {
+  "homoglyph": {
+   "Tampered": 12,
+   "Inconclusive": 18
+  },
+  "zero_width": {
+   "Equivalent": 30
+  }
+ },
+ "detail": [
+  {
+   "doc": "CS-0028",
+   "field": "district",
+   "kind": "homoglyph",
+   "word": "Navgarh",
+   "edited": "N\\u0430vgarh",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "district",
+   "kind": "zero_width",
+   "word": "Navgarh",
+   "edited": "Nav\\u200bgarh",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "police_station",
+   "kind": "homoglyph",
+   "word": "Lake",
+   "edited": "L\\u0430ke",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "police_station",
+   "kind": "zero_width",
+   "word": "Lake",
+   "edited": "La\\u200bke",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "fir_number",
+   "kind": "homoglyph",
+   "word": "0130/2025",
+   "edited": "\\u041e130/2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "fir_number",
+   "kind": "zero_width",
+   "word": "0130/2025",
+   "edited": "0130\\u200b/2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "date_of_report",
+   "kind": "homoglyph",
+   "word": "17.11.2025",
+   "edited": "\\u04c07.11.2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "date_of_report",
+   "kind": "zero_width",
+   "word": "17.11.2025",
+   "edited": "17.11\\u200b.2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "charge_sheet_number",
+   "kind": "homoglyph",
+   "word": "8/2026",
+   "edited": "8/2\\u041e26",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0028",
+   "field": "charge_sheet_number",
+   "kind": "zero_width",
+   "word": "8/2026",
+   "edited": "8/2\\u200b026",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "district",
+   "kind": "homoglyph",
+   "word": "Kesarpur",
+   "edited": "\\u041aesarpur",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "district",
+   "kind": "zero_width",
+   "word": "Kesarpur",
+   "edited": "Kesa\\u200brpur",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "police_station",
+   "kind": "homoglyph",
+   "word": "Lake",
+   "edited": "L\\u0430ke",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "police_station",
+   "kind": "zero_width",
+   "word": "Lake",
+   "edited": "La\\u200bke",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "fir_number",
+   "kind": "homoglyph",
+   "word": "0801/2024",
+   "edited": "\\u041e801/2024",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "fir_number",
+   "kind": "zero_width",
+   "word": "0801/2024",
+   "edited": "0801\\u200b/2024",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "date_of_report",
+   "kind": "homoglyph",
+   "word": "14.08.2024",
+   "edited": "\\u04c04.08.2024",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "date_of_report",
+   "kind": "zero_width",
+   "word": "14.08.2024",
+   "edited": "14.08\\u200b.2024",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "charge_sheet_number",
+   "kind": "homoglyph",
+   "word": "77/2024",
+   "edited": "77/2\\u041e24",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "CS-0048",
+   "field": "charge_sheet_number",
+   "kind": "zero_width",
+   "word": "77/2024",
+   "edited": "77/\\u200b2024",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "district",
+   "kind": "homoglyph",
+   "word": "Navgarh",
+   "edited": "N\\u0430vgarh",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "district",
+   "kind": "zero_width",
+   "word": "Navgarh",
+   "edited": "Nav\\u200bgarh",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "police_station",
+   "kind": "homoglyph",
+   "word": "Industrial",
+   "edited": "\\u0399ndustrial",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "police_station",
+   "kind": "zero_width",
+   "word": "Industrial",
+   "edited": "Indus\\u200btrial",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "fir_number",
+   "kind": "homoglyph",
+   "word": "172/2025",
+   "edited": "\\u04c072/2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "fir_number",
+   "kind": "zero_width",
+   "word": "172/2025",
+   "edited": "172/\\u200b2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "date_of_incident",
+   "kind": "homoglyph",
+   "word": "04.11.2025",
+   "edited": "\\u041e4.11.2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "date_of_incident",
+   "kind": "zero_width",
+   "word": "04.11.2025",
+   "edited": "04.11\\u200b.2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "date_of_report",
+   "kind": "homoglyph",
+   "word": "04.11.2025",
+   "edited": "\\u041e4.11.2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0010",
+   "field": "date_of_report",
+   "kind": "zero_width",
+   "word": "04.11.2025",
+   "edited": "04.11\\u200b.2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "district",
+   "kind": "homoglyph",
+   "word": "Rajkhet",
+   "edited": "R\\u0430jkhet",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "district",
+   "kind": "zero_width",
+   "word": "Rajkhet",
+   "edited": "Raj\\u200bkhet",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "police_station",
+   "kind": "homoglyph",
+   "word": "Kotwali",
+   "edited": "\\u041aotwali",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "police_station",
+   "kind": "zero_width",
+   "word": "Kotwali",
+   "edited": "Kot\\u200bwali",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "fir_number",
+   "kind": "homoglyph",
+   "word": "0153/2025",
+   "edited": "\\u041e153/2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "fir_number",
+   "kind": "zero_width",
+   "word": "0153/2025",
+   "edited": "0153\\u200b/2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "date_of_incident",
+   "kind": "homoglyph",
+   "word": "07-10-2025",
+   "edited": "\\u041e7-10-2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "date_of_incident",
+   "kind": "zero_width",
+   "word": "07-10-2025",
+   "edited": "07-10\\u200b-2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "date_of_report",
+   "kind": "homoglyph",
+   "word": "08-10-2025",
+   "edited": "\\u041e8-10-2025",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "FIR-0038",
+   "field": "date_of_report",
+   "kind": "zero_width",
+   "word": "08-10-2025",
+   "edited": "08-10\\u200b-2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "fir_number",
+   "kind": "homoglyph",
+   "word": "0450/2026",
+   "edited": "\\u041e450/2026",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "fir_number",
+   "kind": "zero_width",
+   "word": "0450/2026",
+   "edited": "0450\\u200b/2026",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "police_station",
+   "kind": "homoglyph",
+   "word": "Cantonment",
+   "edited": "\\u0421antonment",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "police_station",
+   "kind": "zero_width",
+   "word": "Cantonment",
+   "edited": "Canto\\u200bnment",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "district",
+   "kind": "homoglyph",
+   "word": "Chandoli",
+   "edited": "\\u0421handoli",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "district",
+   "kind": "zero_width",
+   "word": "Chandoli",
+   "edited": "Chan\\u200bdoli",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "date_of_statement",
+   "kind": "homoglyph",
+   "word": "28/06/2026",
+   "edited": "28/\\u041e6/2026",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "date_of_statement",
+   "kind": "zero_width",
+   "word": "28/06/2026",
+   "edited": "28/06\\u200b/2026",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "phone_numbers",
+   "kind": "homoglyph",
+   "word": "1006478864",
+   "edited": "\\u04c0006478864",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0040",
+   "field": "phone_numbers",
+   "kind": "zero_width",
+   "word": "1006478864",
+   "edited": "10064\\u200b78864",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "fir_number",
+   "kind": "homoglyph",
+   "word": "858/2025",
+   "edited": "858/2\\u041e25",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "fir_number",
+   "kind": "zero_width",
+   "word": "858/2025",
+   "edited": "858/\\u200b2025",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "police_station",
+   "kind": "homoglyph",
+   "word": "Lake",
+   "edited": "L\\u0430ke",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "police_station",
+   "kind": "zero_width",
+   "word": "Lake",
+   "edited": "La\\u200bke",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "district",
+   "kind": "homoglyph",
+   "word": "Kesarpur",
+   "edited": "\\u041aesarpur",
+   "verdict": "Tampered",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "caught",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "district",
+   "kind": "zero_width",
+   "word": "Kesarpur",
+   "edited": "Kesa\\u200brpur",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "date_of_statement",
+   "kind": "homoglyph",
+   "word": "05.01.2026",
+   "edited": "\\u041e5.01.2026",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "date_of_statement",
+   "kind": "zero_width",
+   "word": "05.01.2026",
+   "edited": "05.01\\u200b.2026",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "phone_numbers",
+   "kind": "homoglyph",
+   "word": "+91",
+   "edited": "+9\\u04c0",
+   "verdict": "Inconclusive",
+   "flags": [
+    "homoglyph"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  },
+  {
+   "doc": "STM-0052",
+   "field": "phone_numbers",
+   "kind": "zero_width",
+   "word": "+91",
+   "edited": "+\\u200b91",
+   "verdict": "Equivalent",
+   "flags": [
+    "zero_width_removed"
+   ],
+   "outcome": "flagged",
+   "control_verdict": "Equivalent"
+  }
+ ]
+}

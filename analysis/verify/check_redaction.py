@@ -30,7 +30,19 @@ HERE = Path(__file__).parent
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", required=True)
+    ap.add_argument("--shard", default="0/1", help="K/N: do every N-th page starting at K; writes redaction_<split>.part<K>.json "
+                    "(merge with --merge N). Pages are independent, so shards can run in parallel containers.")
+    ap.add_argument("--merge", type=int, default=0, help="N: merge redaction_<split>.part0..N-1.json into redaction_<split>.json")
     a = ap.parse_args()
+    if a.merge:
+        out: dict[str, dict] = {}
+        for k in range(a.merge):
+            for sid, rec in json.loads((HERE / f"redaction_{a.split}.part{k}.json").read_text(encoding="utf-8")).items():
+                out.setdefault(sid, {**rec, "pages": {}})["pages"].update(rec["pages"])
+        (HERE / f"redaction_{a.split}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+        print("merged", len(out), "copies")
+        return
+    shard, nshards = (int(x) for x in a.shard.split("/"))
     items = json.loads((HERE / f"sample_{a.split}.json").read_text(encoding="utf-8"))["items"]
     seen = {(it["sample_id"], it["page"]) for it in items}
     for v in json.loads((DATA / "labels.json").read_text(encoding="utf-8"))["versions"]:
@@ -52,6 +64,8 @@ def main() -> None:
     cfg, osd = PreprocessConfig(), TesseractEngine()
     out: dict[str, dict] = {}
     for i, it in enumerate(items):
+        if i % nshards != shard:
+            continue
         rgb, orient, _, _ = load_page(DATA, it)
         clean = preprocess(rgb, exif_orientation=orient, config=cfg,
                            orientation_classifier=lambda g: osd.orientation(g, cfg.min_orientation_confidence))
@@ -61,7 +75,8 @@ def main() -> None:
         rec["pages"][str(it["page"])] = len(boxes)
         if i % 100 == 0:
             print(i, len(items), flush=True)
-    (HERE / f"redaction_{a.split}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    name = f"redaction_{a.split}.json" if nshards == 1 else f"redaction_{a.split}.part{shard}.json"
+    (HERE / name).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     pos = [r for r in out.values() if r["tamper_class"] == "R_REDACTED"]
     neg = [r for r in out.values() if r["tamper_class"] != "R_REDACTED"]
     hit = lambda r: any(n > 0 for n in r["pages"].values())  # noqa: E731

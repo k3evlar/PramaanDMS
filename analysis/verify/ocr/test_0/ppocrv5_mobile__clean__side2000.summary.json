@@ -1,0 +1,9 @@
+{
+ "run": "ppocrv5_mobile__clean__side2000",
+ "engine": "ppocrv5_mobile",
+ "mode": "clean",
+ "group": "test_0",
+ "peak_rss_mb": 794.7,
+ "load_s": 1.83,
+ "wall_s": 2433.7
+}
