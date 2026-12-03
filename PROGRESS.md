@@ -30,7 +30,7 @@ Update this at the end of every phase.
 | 22 | App hardening | Done | 2026-11-27 | All 3 exit criteria met on the real stack: HTTPS on 8443 with the security headers and an enforced CSP (zero violations on 7 live screens in headless Chrome); EICAR built in memory was refused with `virus_found` and is in the encrypted `pramaan-quarantine` bucket; scanners in CI clean. Rate limits, per-address client address, PDF decompression guard, log scrubbing, session list and Clear-Site-Data built (D168 to D178). Limits: hops inside Docker stay plain HTTP (D169); the session list has no screen yet |
 | 23 | QR-sealed copy | Done except the real phone (pending owner) | 2026-11-27 | Exit criteria met on the real stack with a simulated print and phone photo: a pen edit of the FIR number gave "A critical field was changed." on the public page and the Court Clerk saw `fir_number`; a forged QR gave "This QR code is not valid."; a replayed QR gave the critical-change message. The real phone run is the owner's. Public checks are rate-limited (nginx and app) and logged with a keyed address hash; photos are deleted when the check ends (D187 to D193) |
 | 24 | Tamper window | Done | 2026-11-27 | Both exit criteria met on the real stack and in a scripted test: three demo users, two QR-sealed copies, good and bad checks gave the right window (from the last good public check to the first bad one) and the right people; every event in the window had a log proof that checked out (3 of 3 on the stack). Checkpoints at every staff verify, public check, copy issue and download, plus an hourly bounded re-check of stored originals (D194 to D197) |
-| 25 | Backdating checks | Not started | | |
+| 25 | Backdating checks | Done (unit tests and a dataset run; full CI and the real stack not run in this phase) | 2026-12-03 | Rules L1, L2, T1 to T4 and S1 with positive and negative tests (13 tests). False flag rate on 230 clean base documents: 0 of 230, which says little for L1 and L2 (dates all after July 2024) and T2 was not measurable. Panel on the document page, forensic report section, access matrix row (D211 to D217) |
 | 26 | Reports and UI polish | Done except the real phone (pending owner) | 2026-12-01 | Signed forensic report and Section 63 draft generate and verify on the real stack (server route and offline tool; one changed byte fails). Every role completes its main task in a scripted UI test, and all 62 role and page views (1280 px and an emulated 390 px phone) opened with no sideways scroll, no CSP violation and no script error. No screen of the live build shows demo data. The real phone run is the owner's (D198 to D210) |
 | 27 | Evaluation and security testing | Not started | | |
 | 28 | Wrap up | Not started | | |
@@ -1426,6 +1426,23 @@ Known issues and limits:
 - The inclusion proof on the Audit screen is checked in the browser for the Merkle path only. The tree head signature is checked with `tools/verify_ledger.py` (D210).
 - The headless run uses a stored session and a placeholder user for the first paint, so the Clerk, Auditor and Admin dashboards first drew the IO dashboard for a moment and got a few 403 answers (recorded as `access.denied`). A real sign-in sets the user before the first paint. The 403 lists are in `analysis/phase26/ui_check.json` (`api_errors`).
 - The dashboards read at most the newest 8 to 50 rows. There is no paging on the dashboard lists.
-- Backdating checks (Phase 25) are still to be built; the Investigation tools screen says so.
+- Backdating checks were added later in Phase 25 (see its entry).
 - `tools/ui_check.py` needs Chrome or Edge and Node 22 or newer.
 
+### Phase 25: Backdating checks (2026-12-03, done; full CI and the real stack were not run)
+
+By the owner's choice for this phase the full CI and the real stack (Docker) were not run. Only the tests named below were run. Nothing was tried against a live stack, so the panel, the route on the real database and the report section are covered by unit tests and the access matrix tests only.
+
+Built: `app/investigate/backdating.py` (rules L1, L2, T1, T2, T3, T4, S1), `app/investigate/law_dates.json` (BNS, BNSS, BSA start dates with sources, from the Gazette notifications read from archived copies; `TODO: verify` against a live download and for any later start of BNS 106(2)), route `GET /documents/{id}/backdating` (read roles, custody event `backdating.viewed`, access matrix row), `PRAMAAN_BACKDATING_MAX_DAYS`, the Date checks panel on the document page, the Investigation tools text, and a Date checks section in the forensic report. Computed on read, no migration. Decisions D211 to D217.
+
+How to run: open a document as an IO, Supervisor or Clerk; `docs/TESTING_GUIDE.md` section 11j.
+
+Tests run: `tests/app/test_backdating.py` (13 passed), `tests/app/test_access_matrix.py` (every role and the other-case check for the new route passed; 447 passed with the backdating file), `tests/app/test_reports.py` (65 passed with the backdating file), front end `BackdatingPanel.test.tsx`, `TamperWindowPanel.test.tsx` and the live page tests (`phase26.screens`, `phase26.roles`, `live`, `verify`) all passed. `tests/docs` (359 passed).
+
+False flag rate: 0 of 230 clean base documents (`analysis/backdating/false_flags.py`, `docs/RESULTS.md` section 6). It does not show much for L1 and L2 (all dates after July 2024, only BNS cited). T2 could not be measured (no statement matches a base FIR). T3 used the charge sheet's own printed date of report. S1 was not measured. The rate of real backdated documents caught was not measured.
+
+Known issues and limits:
+- Only the 3 templates' fields are read. A date field the reader did not find is "could not check", not a flag.
+- If a case holds more than one FIR, T2 and T3 compare with the earliest FIR date.
+- L2 does not cover the Indian Evidence Act (not parsed by `normalize.py`).
+- The law start dates are from archived copies, not a live download (`TODO: verify`).

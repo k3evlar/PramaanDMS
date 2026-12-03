@@ -128,13 +128,13 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 25: Backdating checks [C] (built after Phase 26)
 
-- [ ] Law anachronism rule: dated before 1 July 2024 but citing BNS, BNSS or BSA
-- [ ] Timeline sanity: report before incident, statement before FIR, charge sheet before FIR
-- [ ] Claimed date compared with the RFC 3161 sealing time
-- [ ] One plain sentence per flag
-- [ ] The 1 July 2024 start date from an official source. It is not in the Act's text (`docs/LEGAL_TEXT_CHECK.md`). [C, alt]: archived copy of gazette notification S.O. 850(E); [T] confirms
-- [ ] Exit: positive and negative tests for every rule
-- [ ] Exit: false flag rate on clean samples recorded
+- [x] Law anachronism rule: dated before 1 July 2024 but citing BNS, BNSS or BSA
+- [x] Timeline sanity: report before incident, statement before FIR, charge sheet before FIR
+- [x] Claimed date compared with the RFC 3161 sealing time
+- [x] One plain sentence per flag
+- [x] The 1 July 2024 start date from an official source. It is not in the Act's text (`docs/LEGAL_TEXT_CHECK.md`). [C, alt]: archived copy of gazette notification S.O. 850(E); [T] confirms (archived copy read and recorded in `docs/LEGAL_TEXT_CHECK.md`; the person's confirmation and a check against a live download are still open, TODO: verify)
+- [x] Exit: positive and negative tests for every rule
+- [x] Exit: false flag rate on clean samples recorded (0 of 230; what it does not show is in `docs/RESULTS.md` section 6)
 
 ### Phase 26: Reports and UI polish [C]
 

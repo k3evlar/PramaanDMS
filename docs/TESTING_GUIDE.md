@@ -408,6 +408,16 @@ Needs the stack up and a case with a read document and a checked copy. Or run th
 9. **Phone and laptop.** `.venv\Scripts\python tools\ui_check.py` opens every screen as each role in headless Chrome at 1280 px and at 390 px (an emulated phone), over HTTPS with the real CSP, and reports sideways scroll, CSP violations and script errors. Screenshots go to `analysis\phase26\`. A real phone is still to be tried by a person.
 10. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_reports.py tests/app/test_access_matrix.py`. Front end, from an upper-case `C:\` path: `Set-Location 'C:\ANSH\Work\Projects\Pramaan\frontend'; npx vitest run src/pages/live/phase26.screens.test.tsx src/pages/live/phase26.roles.test.tsx`.
 
+## 11j. Date checks (Phase 25)
+
+Needs the stack up and a document whose fields have been read. Not run in Phase 25 (no stack was started by the owner's choice); the steps are for the owner.
+
+1. As the IO, Supervisor or Court Clerk of the case, open a document. The "Date checks" panel lists flags, or says "No date problems found", and lists the checks it could not make.
+2. Upload a FIR whose dates are wrong on purpose: for example a date of incident one day after the date of report. After the text is read, the panel shows rule T1 in plain words.
+3. An IO of another case, an Auditor and an Admin get 403 from `GET /api/documents/<id>/backdating`. The custody log shows `backdating.viewed` for each read.
+4. The forensic report has a "Date checks" section.
+5. **Automated:** `.venv\Scripts\python -m pytest -q tests/app/test_backdating.py tests/app/test_access_matrix.py tests/app/test_reports.py`. Front end, from an upper-case `C:\` path: `npx vitest run src/pages/live/BackdatingPanel.test.tsx`.
+
 ## 12. Web app (Phases 9, 16)
 
 **Automated tests:** 81 tests covering the screens, the live sign-in steps and the reset flow. Run them from an **upper-case `C:\` path**; a lowercase `c:\` breaks vitest on this machine:
@@ -462,5 +472,4 @@ These re-run the experiments behind `docs/RESULTS.md`. They take from minutes to
 ## 15. Not built yet
 
 These have nothing to test until their phases (`docs/COMPLETION_CHECKLIST.md`):
-- backdating checks (25);
 - final evaluation and the attack demo (27).

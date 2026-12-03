@@ -114,6 +114,5 @@ HTTPS with security headers and a content security policy. Rate limits on sign-i
 
 | Phase | What it adds |
 |---|---|
-| 25 | Backdating checks: new laws cited in an old document, dates in an impossible order, document date against the seal time |
 | 27 | Final test-set results, attacks on the AI, the attack demo, ZAP scan |
 | 28 | Paper draft, project report, user guide, demo data, backup and restore test, clean install |

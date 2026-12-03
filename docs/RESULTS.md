@@ -467,3 +467,24 @@ called a change.
 
 Files: `analysis/legal_hash/results_val_sample.json`, `analysis/legal_hash/v_measures_val_sample.jsonl`.
 Commands: `python -m ml.eval.legal_hash.run measure-v`, `python -m ml.eval.legal_hash.run evaluate`.
+
+## 6. Backdating checks: false flag rate on clean samples (Phase 25)
+
+Command: `python analysis/backdating/false_flags.py` (run once, on 2026-12-03).
+
+Input: the 230 untouched base documents of `dataset_v3/base_docs` (92 FIR, 69 statements, 69 charge sheets). The text layer of each PDF stands in for a perfect reader (`analysis/fields/textlayer.py`), so this measures the rules, not OCR.
+
+| Measure | Result |
+|---|---|
+| Documents with at least one flag | 0 of 230 (rate 0.000) |
+| Flags by rule | none |
+| Could not check (no usable input) | L1 and L2: 69 (statements cite no law sections); T2: 69 (statements); S1: 230 (no seal on a dataset file) |
+
+What this shows: on documents that were generated without any date errors, the rules L1, L2, T1, T3 and T4 raised no false flag, and the extraction fed them usable dates.
+
+What it does not show:
+- All document dates are between 2024-07-07 and 2026-08-29, and the only act cited is BNS (301 section values). So L1 and L2 never had a case near their line, and 0 flags says little about them. Their behaviour is shown by the crafted unit tests only.
+- T2 was not measured. No statement or charge sheet in this dataset shares a FIR number, police station and district with a base FIR, so a statement has no FIR date to compare with.
+- For T3 the charge sheet's own printed date of report stood in for the FIR's date (the app reads the FIR document of the case). T3 is therefore measured against a stand-in.
+- S1 was not measured: dataset files have no seal or time-stamp.
+- This is a false flag rate only. The true flag rate (how many real backdated documents are caught) was not measured, and there is no labelled set of backdated documents.

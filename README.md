@@ -75,6 +75,10 @@ Services: `frontend` (React, served by unprivileged nginx: HTTPS on 8443, plain 
 - **Limit.** `PRAMAAN_REPORTS_PER_HOUR` (default 30) new reports for each person in an hour; over it the answer is 429.
 - **Demo.** `python tools/demo_reports.py` makes a new demo case on the running stack, makes a forensic report of a Tampered and of an Equivalent check and a Section 63 draft, checks each on the server and offline, changes one byte, and shows that an Auditor and an Admin are refused. `docs/TESTING_GUIDE.md` section 11i.
 
+## Date checks (Phase 25)
+
+Each document page has a "Date checks" panel for case members with a read role (IO, Supervisor, Court Clerk). It compares the dates the reader found in the document with the law start dates (BNS, BNSS and BSA from 1 July 2024, from the Gazette notifications, `app/investigate/law_dates.json`), the FIR of the same case and the seal time. Rules: L1 and L2 (law and date), T1 to T4 (timeline), S1 (document date against the seal time). A value that is missing or read with low confidence gives no flag and is listed as "could not check". Flags are advice for the officer, never change a verdict and never reach the public page. `GET /api/documents/<id>/backdating`; reading is a custody event. `PRAMAAN_BACKDATING_MAX_DAYS` (default 365) sets the "dated long before it was received" flag.
+
 ## Tamper window (Phase 24)
 
 - **Checkpoints.** Every staff check, public check, QR-sealed copy issue and download, and a re-check of the stored original every hour (`PRAMAAN_INTEGRITY_RECHECK_ENABLED`, `..._BATCH`, `..._HOURS`) is recorded with its result.

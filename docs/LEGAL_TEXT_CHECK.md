@@ -46,6 +46,20 @@ Not checked here: the commencement date (1 July 2024, notification S.O. 850(E)).
 - **Section 63(1)** opens: "Notwithstanding anything contained in this Adhiniyam, any information contained in an electronic record which is printed on paper, stored, recorded or copied in optical or magnetic media or semiconductor memory ...". This confirms section 63 is the admissibility of electronic records.
 - **The Schedule's certificate forms** ask for the record's "HASH value/s", obtained through one of these algorithms: "SHA1: SHA256: MD5: Other". This supports the project's statement that the certificate includes hash values (SECURITY_FORENSICS.md Part A). The project still generates only **drafts** for officer review.
 
+## Commencement of BNS, BNSS and BSA (Phase 25)
+
+Checked on 2026-12-01 from the Gazette of India Extraordinary notifications, all dated 23 February 2024. They were read from Internet Archive byte copies of the MHA PDFs (captures of 2025-05-03). Used by the backdating rules (`app/investigate/law_dates.json`, D213).
+
+| Act | Notification | Start | Exception | File SHA-256 | Source |
+|---|---|---|---|---|---|
+| Bharatiya Nyaya Sanhita, 2023 | S.O. 850(E) | 1 July 2024 | "except the provision of sub-section (2) of section 106" | `dfcd5df23fb711f2996959b13ee6ff6bd32ed38be1e1f2d1c820cbba86e2a8c9` | [archive copy](https://web.archive.org/web/20250503155052id_/https://www.mha.gov.in/sites/default/files/BhartiyaNyayaSanhita_24022024.pdf) |
+| Bharatiya Nagarik Suraksha Sanhita, 2023 | S.O. 848(E) | 1 July 2024 | "the provisions of the entry relating to section 106(2) of the Bharatiya Nyaya Sanhita, 2023, in the First Schedule" | `0db8a86a0cf41fbf5ee304ee84b8b145da0bd523af510baf351d79d051ef657d` | [archive copy](https://web.archive.org/web/20250503155053id_/https://www.mha.gov.in/sites/default/files/BharatiyaNagarikSurakshaSanhita_24022024.pdf) |
+| Bharatiya Sakshya Adhiniyam, 2023 | S.O. 849(E) | 1 July 2024 | none | `fde9e9722eb4c01375525c2a30442903371913f4199b8cef1d031535d88228e7` | [archive copy](https://web.archive.org/web/20250503155047id_/https://www.mha.gov.in/sites/default/files/BharatiyaSakshyaAdhiniyam_24022024.pdf) |
+
+The BNS notification reads: "the Central Government hereby appoints the 1st day of July, 2024 as the date on which the provisions of the said Sanhita, except the provision of sub-section (2) of section 106, shall come into force."
+
+`TODO: verify`: these were not compared with a live official download. Whether BNS 106(2) was brought into force later was not searched.
+
 ## What is still open
 
 - **A person's confirmation.** The sign-off lines in `docs/CITATION_CHECK.md` stay blank until a team member opens these files.
