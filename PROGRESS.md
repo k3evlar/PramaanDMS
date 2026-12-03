@@ -32,7 +32,7 @@ Update this at the end of every phase.
 | 24 | Tamper window | Done | 2026-11-27 | Both exit criteria met on the real stack and in a scripted test: three demo users, two QR-sealed copies, good and bad checks gave the right window (from the last good public check to the first bad one) and the right people; every event in the window had a log proof that checked out (3 of 3 on the stack). Checkpoints at every staff verify, public check, copy issue and download, plus an hourly bounded re-check of stored originals (D194 to D197) |
 | 25 | Backdating checks | Done (unit tests and a dataset run; full CI and the real stack not run in this phase) | 2026-12-03 | Rules L1, L2, T1 to T4 and S1 with positive and negative tests (13 tests). False flag rate on 230 clean base documents: 0 of 230, which says little for L1 and L2 (dates all after July 2024) and T2 was not measurable. Panel on the document page, forensic report section, access matrix row (D211 to D217) |
 | 26 | Reports and UI polish | Done except the real phone (pending owner) | 2026-12-01 | Signed forensic report and Section 63 draft generate and verify on the real stack (server route and offline tool; one changed byte fails). Every role completes its main task in a scripted UI test, and all 62 role and page views (1280 px and an emulated 390 px phone) opened with no sideways scroll, no CSP violation and no script error. No screen of the live build shows demo data. The real phone run is the owner's (D198 to D210) |
-| 27 | Evaluation and security testing | Not started | | |
+| 27 | Evaluation and security testing | Done (real captures cut; false alarms worse on test) | 2026-12-04 | Test sample run once at the signed thresholds (commit `e05bb28`): 0.873 of changed copies caught (288 of 330), 0.301 false alarm on honest copies (47 of 156), against val 0.846 and 0.109; all scan and photo numbers are simulated captures. Ablation, 6 baselines, per capture and kind of change, localisation and latency in `docs/RESULTS.md` section 7. Adversarial tests (section 8), attack demo A to E all caught on the real stack, ZAP 0 High (section 9) (D218 to D227) |
 | 28 | Wrap up | Not started | | |
 | S | Contradiction check (stretch) | Not started | | |
 
@@ -1446,3 +1446,43 @@ Known issues and limits:
 - If a case holds more than one FIR, T2 and T3 compare with the earliest FIR date.
 - L2 does not cover the Indian Evidence Act (not parsed by `normalize.py`).
 - The law start dates are from archived copies, not a live download (`TODO: verify`).
+
+### Phase 27: Evaluation and security testing (2026-12-04, done; real captures cut, false alarms worse on test)
+
+**Freeze.** Frozen commit `e05bb28ac619424d5518c9253060cbfbbbced2be` on branch `phase-27` (D219). Models and thresholds are the ones in the signed `app/legalhash/model_registry.json` (min_conf 0.7, t_n 0.05078125, a visual change on a photo is Tampered, tagger on); the script checks the signature and every model file hash first. Nothing was tuned on test. The test sample was run once; no rerun was needed.
+
+**Freeze CI run** (Phases 25 and 26 had skipped one; run once on 2026-12-03 and 04 from `C:\ANSH\...`): Python tests 2039 passed, 21 skipped; ASVS check, frontend build, Semgrep, pip-audit, npm audit and gitleaks passed. Bandit failed only on my new Phase 27 scripts (SQL text in `tools/attack_demo.py`, a container path in `tools/phase27_eval.py`); fixed with reasoned notes and re-run alone: pass. Frontend tests: 5 timeouts (5 s) in 4 files while three OCR jobs, a long evaluation and two CI runs shared the CPU (I had started one CI run twice by mistake); the 4 files re-run alone: 18 of 18 passed. No test was changed for this. Not re-run as a whole (owner's instruction).
+
+**Real capture set: cut** (D218). 0 of 400 real captures exist. Every scan and photo number says "simulated". The owner may add a small real set later; `LIMITATIONS.md` comes in Phase 28.
+
+**Test results** (`docs/RESULTS.md` section 7; one command: `python tools/phase27_eval.py run`, then `tables`). The test sample is 6 test bases, 168 versions, 504 copies, 1002 pages (OCR 504 pages in the worker image, 3 containers; redaction check of 1050 pages in 3 containers; visual measures, one worker).
+
+| Measure (F+N+V) | Val | Test |
+|---|---|---|
+| Tampered caught | 0.846 (274 of 324) | 0.873 (288 of 330) |
+| Major / Minor caught | 0.864 / 0.767 | 0.894 / 0.750 |
+| False alarm on Equivalent | 0.109 (17 of 156) | 0.301 (47 of 156) |
+| Inconclusive on Equivalent | 0.372 | 0.237 |
+| False alarm, digital / scan / photo | 0.062 / 0.111 / 0.148 | 0.146 / 0.315 / 0.426 |
+| Field localisation | 0.915 | 0.894 |
+
+Latency (test, one worker, this laptop's CPU, candidate side): median 4.0 s per page, 95th percentile 5.5 s; with the stored OCR time 10.6 s and 23 s. Ablation on test (caught / false alarm): F 0.682 / 0.147, N 0.312 / 0.154, V 0.061 / 0.038, F+N 0.842 / 0.282, F+V 0.724 / 0.186, F+N+V 0.873 / 0.301. Baselines on test at the val balanced thresholds (caught / false alarm): SHA-256 1.000 / 1.000, ssdeep 0 / 0, TLSH 0.458 / 0.359, pHash 0.188 / 0.154, OCR diff 0.461 / 0.449, MuRIL cosine 0.994 / 0.949. Where test is worse than val: false alarms, in scan and photo copies, font and spacing changes, and in both F and N; the cause per document was not analysed (D223). The report's error rates file now holds the test numbers (D224).
+
+**Adversarial tests** (`docs/RESULTS.md` section 8): homoglyph in a critical field 30 cases, 12 caught (names, places), 18 flagged Inconclusive (numbers, dates), 0 missed. Zero-width character 30 cases: all Equivalent with the flag `zero_width_removed`. One dark pixel 6 cases: 6 not reported (changes no character). Digit edit on the page image 10 cases: 5 caught, 5 Inconclusive, 0 missed. Simulated screen photo of an unchanged page 6 cases: 3 Equivalent, 3 false alarms (all on one FIR); with a digit edit 6 cases: 4 caught, 2 Inconclusive. QR replay 8 of 8 caught on the public page.
+
+**Attack demo** (`tools/attack_demo.py`, `docs/ATTACK_DEMO.md`, `analysis/attack_demo/run_output.txt`): A direct database edit of a custody row: the checker reported `row_edited`. B stored file: Object Lock refused the delete (AccessDenied) and a retention change; new bytes under the same key were allowed (a newer version; the locked one unchanged) and a changed pointer was refused by the live check (409 `original_check_failed`). C Admin opens evidence: 403 three times and three `access.denied` events. D model swap and a changed threshold: refused by the signed registry (temporary copy; `data/models` untouched). E forged QR: "This QR code is not valid." All caught. Smoke check on the live stack: the Phase 25 date checks route answered 200 with one low S1 flag (the dataset FIR is dated 2024, sealed 2026), the served web app has the Date checks text (the panel was not opened in a browser), and a Phase 26 Section 63 draft was made and passed the server check. Docker Desktop and the stack were started by me for this phase (after Docker restarted the API and worker crash-looped until `docker compose up -d --wait` unsealed OpenBao again); images were rebuilt with plain `docker build` (worker, api, frontend).
+
+**ZAP** (`docs/RESULTS.md` section 9, `analysis/zap/`): baseline scan of the web app and a passive API scan from the OpenAPI file, both without sign-in: 0 High, 0 Medium, 2 Low each (COEP and CORP headers missing; an unexpected content type on a 404). Nothing fixed (no High). No authenticated scan and no active scan. ASVS: 6 items completed (V1.2.1, V1.2.3, V1.2.5, V1.3.10, V14.2.3, V15.3.1), V3.5.4 moved to Accepted gap (public page on the same hostname), 6 left Planned for Phase 28; `docs/ASVS_CHECKLIST.md` regenerated. The doc test that lists allowed phases for Done items was extended.
+
+**Tests run at the end:** `tests/ml/test_phase27_eval.py` (3 passed), `tests/app/test_reports.py` (52 passed), `tests/docs` (passed), the 4 frontend files above. New code tests: the test-set gate, the error rates file made from a result, the error rates file loader. The evaluation runs and the attack demo are their own evidence.
+
+**How to run:** `python tools/phase27_eval.py run` (hours), `python tools/phase27_eval.py tables`, `python tools/attack_demo.py`, `python analysis/adversarial/text_attacks.py`, `python analysis/adversarial/image_attacks.py`.
+
+**Not done / known issues:**
+- `test_unseen` was not run (D220). No real captures. No authenticated or active ZAP scan.
+- Baseline latency on test was not reported (shared CPU). The text of the Date checks panel was found in the served files but the panel was not opened in a browser.
+- False alarms on honest copies are about 30 in 100 on new documents (simulated captures); the cause per document was not analysed and no re-tuning was done.
+- A stray, unlocked "attacker" object version remains in the demo bucket under the key of the demo case (storage refused to delete it); alerts from the attack demo (`row_edited`) stay in the append-only alerts table. Both are demo data of the cases made by the script.
+- `docs/ATTACK_DEMO.md` B: the hourly re-check was not run in the demo.
+- The ZAP Low findings (COEP, CORP) are left for Phase 28.
+- The latency covers a narrative model run on the original side as well, which the real system stores.

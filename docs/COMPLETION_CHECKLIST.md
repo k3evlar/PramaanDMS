@@ -138,7 +138,7 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 26: Reports and UI polish [C]
 
-- [x] Signed forensic PDF report: verdict, changes, custody, hashes, times, versions, error rates (`app/reports/`, D198 to D203; the error rates are from the validation sample and Phase 27 replaces them)
+- [x] Signed forensic PDF report: verdict, changes, custody, hashes, times, versions, error rates (`app/reports/`, D198 to D203; the error rates are the Phase 27 test numbers, D224)
 - [x] BSA section 63 certificate as "Draft for officer review", filled with hash values. The Schedule format is already confirmed (`docs/LEGAL_TEXT_CHECK.md`). Only the confirmed headings are used; every declaration and signature is blank. TODO: verify the full Schedule text before any use beyond a demo (D203)
 - [x] Role dashboards: IO, Supervisor (approvals, flags, QR copies), Clerk, Auditor (log and proofs), Admin (users, health)
 - [x] Approvals screen (owner choice in Phase 17) and Admin screens
@@ -155,21 +155,21 @@ These come from the "Open items" list in `BUILD_PLAN.md`. They set dates and for
 
 ### Phase 27: Evaluation and security testing [C]
 
-- [ ] Freeze code, models and thresholds; record the commit
-- [ ] First and only run on the locked test split, per tamper type and capture condition, with latency
-- [ ] All 6 baselines re-run on the same commit; ablation F, N, F+N, F+N+V on test
-- [ ] Real capture set, or the "simulated capture only" statement if item 1.6 is cut
-- [ ] Adversarial tests: homoglyphs, zero-width characters, single-pixel digit edits, screen re-photo, QR replay
-- [ ] Attack demo, each caught and shown:
-  - [ ] direct database edit
-  - [ ] stored file swap
-  - [ ] Admin opens evidence (already blocked and logged in Phase 17)
-  - [ ] model swap (already refused in Phase 15)
-  - [ ] forged QR
-- [ ] OWASP ZAP scan: high findings fixed; final ASVS checklist
-- [ ] Known error rates written in plain language
-- [ ] Exit: every results table comes from a real run, with the command that made it
-- [ ] Exit: `docs/ATTACK_DEMO.md` runs end to end
+- [x] Freeze code, models and thresholds; record the commit (`e05bb28`, D219; the thresholds are the signed val ones)
+- [x] First and only run on the locked test split, per tamper type and capture condition, with latency (`docs/RESULTS.md` section 7). The result is worse than val on false alarms (0.301 against 0.109); it is reported as it is
+- [x] All 6 baselines re-run on the same commit; ablation F, N, V, F+N, F+V, F+N+V on test (baseline latency on test was not reported, D222)
+- [x] Real capture set, or the "simulated capture only" statement if item 1.6 is cut. Cut (D218): every scan and photo number is labelled "simulated"
+- [x] Adversarial tests: homoglyphs, zero-width characters, single-pixel digit edits, screen re-photo, QR replay (`docs/RESULTS.md` section 8; the screen photo is simulated; a one-pixel mark is not reported, and half of the unchanged simulated screen photos raised a false alarm)
+- [x] Attack demo, each caught and shown (`tools/attack_demo.py`, `docs/ATTACK_DEMO.md`, run output in `analysis/attack_demo/run_output.txt`):
+  - [x] direct database edit
+  - [x] stored file swap (Object Lock refuses the delete; a changed pointer is caught by the live check; a new version under the same key is allowed)
+  - [x] Admin opens evidence (already blocked and logged in Phase 17)
+  - [x] model swap (already refused in Phase 15)
+  - [x] forged QR
+- [x] OWASP ZAP scan: no High finding, so nothing to fix; two Low findings listed and not fixed. [ ] The final ASVS checklist: 6 items stay Planned for Phase 28 (V1.2.2, V14.3.3, V15.2.3, V15.3.6, V16.2.2, V16.5.3). Only a passive baseline and a passive API scan without sign-in were run
+- [x] Known error rates written in plain language (`docs/RESULTS.md` 7.10)
+- [x] Exit: every results table comes from a real run, with the command that made it
+- [x] Exit: `docs/ATTACK_DEMO.md` runs end to end (run on 2026-12-04, A to E and the smoke check all caught)
 - [ ] Exit: results reproduce with one command
 
 ### Phase 28: Wrap up
