@@ -136,6 +136,10 @@ ROWS: tuple[Row, ...] = (
     Row("GET", "/documents/{document_id}/tamper-window/proofs/{event_id}", "role", READ | {"AUDITOR"},
         "Transparency log proof of one event in a window",
         "Same readers. Leaf data and hashes of a custody event of the document or its case. The read is a custody event"),
+    # backdating checks (Phase 25)
+    Row("GET", "/documents/{document_id}/backdating", "case", READ, "Date checks (backdating flags) of a document version",
+        "Members with a read role of the case. Advice flags with field names and dates, never a verdict. Never on the "
+        "public page. The read is a custody event"),
     # signed reports and Section 63 drafts (Phase 26, D199 to D201)
     Row("POST", "/verifications/{verification_id}/report", "case", READ, "Make the signed forensic report of one check",
         "One per check (FR-36). Members with a read role of the case. The stored original must pass its hash and seal "

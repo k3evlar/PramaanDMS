@@ -53,7 +53,9 @@ EVENT_TYPES = ("case.created", "case.member_added", "document.uploaded", "docume
                # Phase 24: the worker finished a staff verify (its time is a checkpoint)
                "verify.completed",
                # Phase 26: a signed report or Section 63 draft was made, downloaded, or refused
-               "report.generated", "report.downloaded", "report.refused")
+               "report.generated", "report.downloaded", "report.refused",
+               # Phase 25: date checks (backdating flags) of a document were read
+               "backdating.viewed")
 
 
 class CustodyEvent(Base):

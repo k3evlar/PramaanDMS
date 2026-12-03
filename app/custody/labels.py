@@ -70,6 +70,7 @@ LABELS: dict[str, str] = {
     "qr_copy.downloaded": "QR-sealed copy downloaded",
     "public.verified": "Copy checked on the public page",
     "tamper_window.viewed": "Tamper window viewed",
+    "backdating.viewed": "Date checks viewed",
     "integrity.rechecked": "Stored original re-checked (periodic)",
     "verify.completed": "Check of a copy finished",
     "report.generated": "Signed report or Section 63 draft made",

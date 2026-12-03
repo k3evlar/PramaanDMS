@@ -2,6 +2,7 @@
 
 GET /documents/{document_id}/tamper-window?copy_id=QC-XXXX-XXXX
 GET /documents/{document_id}/tamper-window/proofs/{event_id}
+GET /documents/{document_id}/backdating?version_no=N   (Phase 25, case members with a read role)
 
 The window is open to the people who may read the document's custody timeline: IO, Supervisor and Court Clerk members of
 the case, and Auditors (app/investigate/tamper_window.py). The proof route gives an inclusion proof for one custody event in
@@ -34,7 +35,7 @@ from ..ledger.export import head_out
 from ..ledger.merkle import leaf_hash, verify_inclusion
 from ..ledger.models import LedgerLeaf, TreeHead
 from ..verify.qr import COPY_ID_RE
-from . import tamper_window
+from . import backdating, tamper_window
 
 router = APIRouter(tags=["investigate"])
 SessionsDep = Annotated[sessionmaker[Session], Depends(session_factory)]
@@ -101,3 +102,10 @@ def get_proof(document_id: uuid.UUID, event_id: int, request: Request, actor: Re
                details={"proof_for_event": event_id, "ok": out["verified"]["ok"]})  # type: ignore[index]
         return out
 
+
+
+@router.get("/documents/{document_id}/backdating")
+def get_backdating(document_id: uuid.UUID, request: Request, actor: Annotated[Actor, Depends(current_actor)], sf: SessionsDep,
+                   version_no: Annotated[int | None, Query(ge=1)] = None) -> dict[str, Any]:
+    """Date checks of one version (the latest by default). Case members with a read role only (Phase 25)."""
+    return backdating.read(sf, actor, document_id, version_no, request.app.state.settings.backdating_max_days, client_ip(request))

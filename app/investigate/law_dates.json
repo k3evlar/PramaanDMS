@@ -1,0 +1,22 @@
+{
+  "new_laws_start": "2024-07-01",
+  "new_acts": ["BNS", "BNSS", "BSA"],
+  "exception": "BNS:106(2)",
+  "checked_on": "2026-12-01",
+  "notifications": [
+    {"act": "BNS", "title": "Bharatiya Nyaya Sanhita, 2023", "notification": "S.O. 850(E)", "gazette_date": "2024-02-23",
+     "start": "2024-07-01", "except": "sub-section (2) of section 106",
+     "sha256": "dfcd5df23fb711f2996959b13ee6ff6bd32ed38be1e1f2d1c820cbba86e2a8c9",
+     "url": "https://web.archive.org/web/20250503155052id_/https://www.mha.gov.in/sites/default/files/BhartiyaNyayaSanhita_24022024.pdf"},
+    {"act": "BNSS", "title": "Bharatiya Nagarik Suraksha Sanhita, 2023", "notification": "S.O. 848(E)", "gazette_date": "2024-02-23",
+     "start": "2024-07-01", "except": "the entry relating to section 106(2) of the Bharatiya Nyaya Sanhita, 2023, in the First Schedule",
+     "sha256": "0db8a86a0cf41fbf5ee304ee84b8b145da0bd523af510baf351d79d051ef657d",
+     "url": "https://web.archive.org/web/20250503155053id_/https://www.mha.gov.in/sites/default/files/BharatiyaNagarikSurakshaSanhita_24022024.pdf"},
+    {"act": "BSA", "title": "Bharatiya Sakshya Adhiniyam, 2023", "notification": "S.O. 849(E)", "gazette_date": "2024-02-23",
+     "start": "2024-07-01", "except": null,
+     "sha256": "fde9e9722eb4c01375525c2a30442903371913f4199b8cef1d031535d88228e7",
+     "url": "https://web.archive.org/web/20250503155047id_/https://www.mha.gov.in/sites/default/files/BharatiyaSakshyaAdhiniyam_24022024.pdf"}
+  ],
+  "source": "Gazette of India Extraordinary, read from Internet Archive byte copies of the MHA PDFs (captures of 2025-05-03).",
+  "todo_verify": "Not compared with a live official download. Whether BNS 106(2) was brought into force later was not searched."
+}

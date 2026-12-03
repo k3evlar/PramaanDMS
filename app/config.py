@@ -153,6 +153,8 @@ class Settings(BaseSettings):
     # Reports (Phase 26): one person may make this many new reports (forensic or Section 63) in an hour. Asking for a
     # report that exists already does not count. Over the limit the answer is 429.
     reports_per_hour: int = Field(30, ge=1, le=10000)
+    # Backdating checks (Phase 25): a document dated more than this many days before it was sealed gets a low flag.
+    backdating_max_days: int = Field(365, ge=1, le=36500)
     # Two-person approvals (Phase 17): a request must be decided and carried out within this time.
     approval_hours: int = Field(24, ge=1, le=168)
 
