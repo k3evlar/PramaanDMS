@@ -196,7 +196,7 @@ def attack_c(aud: Any, doc_id: str) -> None:
         codes[path.replace(doc_id, "<doc>")] = r.status_code
     say(f"   1. the Admin asked for the document, its custody timeline and its seal: {codes}")
     time.sleep(2)
-    ev = lib.get(aud, "/api/custody/events?event_type=access.denied&limit=50")
+    ev = lib.get(aud, "/api/custody/events?event_type=access.denied&limit=500")
     items = ev["events"] if isinstance(ev, dict) and "events" in ev else ev
     mine = [e for e in items if e.get("actor_id") == ADMIN and doc_id in json.dumps(e.get("details", {}))]
     say(f"   2. the Auditor reads the custody log: {len(mine)} `access.denied` events by {ADMIN} name this document; latest "

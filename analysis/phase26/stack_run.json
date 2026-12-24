@@ -5,23 +5,23 @@
  },
  "reports": [
   {
-   "report": "RP-LW7V-98XP",
+   "report": "RP-64N2-HBC4",
    "what": "forensic, Tampered",
-   "bytes": 15954,
+   "bytes": 11983,
    "server_ok": true,
    "offline_ok": true
   },
   {
-   "report": "RP-A6C3-CXTM",
+   "report": "RP-N8JU-CF4Z",
    "what": "forensic, Equivalent",
-   "bytes": 15544,
+   "bytes": 11608,
    "server_ok": true,
    "offline_ok": true
   },
   {
-   "report": "RP-D5XG-UYV9",
+   "report": "RP-57HC-YPNR",
    "what": "section 63 draft",
-   "bytes": 7414,
+   "bytes": 7394,
    "server_ok": true,
    "offline_ok": true
   }
@@ -62,7 +62,7 @@
    "error": "role_not_allowed"
   }
  ],
- "access_denied_events_seen_by_auditor": 7,
+ "access_denied_events_seen_by_auditor": 18,
  "report_events": [
   "report.downloaded",
   "report.generated"

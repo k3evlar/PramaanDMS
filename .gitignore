@@ -62,3 +62,14 @@ data/demo_accounts.txt
 
 # Daily signed tree head exports of the transparency log (Phase 20): copies are kept by the Auditor
 data/sth_exports/
+
+# Local browser profile, generated reports, and large media/archives
+analysis/phase26/.chrome-profile/
+Forensic-reports/
+PramaanDMS_Report_Formatted.docx
+data/cca.docx
+docs/cca.zip
+docs/cca/*.docx
+docs/cca/*.pdf
+docs/report/*.pdf
+presentation/voice.mp3

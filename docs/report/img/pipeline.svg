@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .box{fill:#eef2ff;stroke:#1e3a8a;stroke-width:1.5}
+      .in{fill:#fff7ed;stroke:#b45309;stroke-width:1.5}
+      .f{fill:#dbeafe;stroke:#1e3a8a;stroke-width:1.5}
+      .n{fill:#dcfce7;stroke:#166534;stroke-width:1.5}
+      .v{fill:#fce7f3;stroke:#9d174d;stroke-width:1.5}
+      .out{fill:#0f2a5f;stroke:#0f2a5f}
+      .exit{fill:#f1f5f9;stroke:#64748b;stroke-width:1.2;stroke-dasharray:4 3}
+      .t{font-size:13px;fill:#0f172a;font-weight:600}
+      .s{font-size:11px;fill:#334155}
+      .w{font-size:13px;fill:#ffffff;font-weight:600}
+      .ws{font-size:11px;fill:#e2e8f0}
+      .l{stroke:#334155;stroke-width:1.5;fill:none;marker-end:url(#a)}
+      .d{stroke:#64748b;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#a)}
+    </style>
+  </defs>
+
+  <!-- row 1 -->
+  <rect class="in" x="10" y="40" width="110" height="58" rx="8"/>
+  <text class="t" x="65" y="64" text-anchor="middle">Copy</text>
+  <text class="s" x="65" y="82" text-anchor="middle">PDF, scan, photo</text>
+
+  <rect class="box" x="150" y="40" width="120" height="58" rx="8"/>
+  <text class="t" x="210" y="64" text-anchor="middle">1. S: SHA-256</text>
+  <text class="s" x="210" y="82" text-anchor="middle">exact bytes</text>
+
+  <rect class="box" x="300" y="40" width="120" height="58" rx="8"/>
+  <text class="t" x="360" y="64" text-anchor="middle">2. Clean</text>
+  <text class="s" x="360" y="82" text-anchor="middle">deskew, denoise</text>
+
+  <rect class="box" x="450" y="40" width="120" height="58" rx="8"/>
+  <text class="t" x="510" y="64" text-anchor="middle">3. OCR</text>
+  <text class="s" x="510" y="82" text-anchor="middle">words, boxes, conf.</text>
+
+  <rect class="box" x="600" y="40" width="130" height="58" rx="8"/>
+  <text class="t" x="665" y="64" text-anchor="middle">4. Redaction</text>
+  <text class="s" x="665" y="82" text-anchor="middle">blacked-out areas?</text>
+
+  <rect class="box" x="760" y="40" width="190" height="58" rx="8"/>
+  <text class="t" x="855" y="64" text-anchor="middle">5-6. Fields + normalize</text>
+  <text class="s" x="855" y="82" text-anchor="middle">rules, tagger, canonical form</text>
+
+  <path class="l" d="M120,69 L148,69"/>
+  <path class="l" d="M270,69 L298,69"/>
+  <path class="l" d="M420,69 L448,69"/>
+  <path class="l" d="M570,69 L598,69"/>
+  <path class="l" d="M730,69 L758,69"/>
+
+  <!-- exits -->
+  <rect class="exit" x="150" y="128" width="120" height="34" rx="6"/>
+  <text class="s" x="210" y="150" text-anchor="middle">same? Identical</text>
+  <path class="d" d="M210,98 L210,126"/>
+  <rect class="exit" x="600" y="128" width="130" height="34" rx="6"/>
+  <text class="s" x="665" y="150" text-anchor="middle">yes? Not supported</text>
+  <path class="d" d="M665,98 L665,126"/>
+
+  <!-- three parts -->
+  <path class="l" d="M855,98 L855,190 L170,190 L170,214"/>
+  <path class="l" d="M480,190 L480,214"/>
+  <path class="l" d="M790,190 L790,214"/>
+
+  <rect class="f" x="40" y="216" width="260" height="96" rx="10"/>
+  <text class="t" x="170" y="240" text-anchor="middle">7. F: fact check</text>
+  <text class="s" x="170" y="260" text-anchor="middle">31 critical fields + narrative entities</text>
+  <text class="s" x="170" y="277" text-anchor="middle">HMAC-SHA-256(key, field : value)</text>
+  <text class="s" x="170" y="294" text-anchor="middle">one digit changed = a change</text>
+
+  <rect class="n" x="350" y="216" width="260" height="96" rx="10"/>
+  <text class="t" x="480" y="240" text-anchor="middle">8. N: story check</text>
+  <text class="s" x="480" y="260" text-anchor="middle">MuRIL, triplet-trained, 256 bits</text>
+  <text class="s" x="480" y="277" text-anchor="middle">per 3-sentence window, &gt;13 bits = change</text>
+  <text class="s" x="480" y="294" text-anchor="middle">+ negation rule + word-swap rule</text>
+
+  <rect class="v" x="660" y="216" width="260" height="96" rx="10"/>
+  <text class="t" x="790" y="240" text-anchor="middle">9. V: stamp check</text>
+  <text class="s" x="790" y="260" text-anchor="middle">find ink regions, align (ORB, RANSAC)</text>
+  <text class="s" x="790" y="277" text-anchor="middle">perceptual hash, ink, overlap, ring</text>
+  <text class="s" x="790" y="294" text-anchor="middle">removed, added or swapped</text>
+
+  <path class="l" d="M170,312 L170,340 L470,340 L470,356"/>
+  <path class="l" d="M480,312 L480,356"/>
+  <path class="l" d="M790,312 L790,340 L490,340 L490,356"/>
+
+  <!-- compare and verdict -->
+  <rect class="box" x="300" y="358" width="360" height="40" rx="8"/>
+  <text class="t" x="480" y="383" text-anchor="middle">10. Compare with the stored, sealed fingerprint</text>
+  <path class="l" d="M480,398 L480,414"/>
+
+  <rect class="out" x="60" y="416" width="840" height="46" rx="10"/>
+  <text class="w" x="480" y="436" text-anchor="middle">Verdict: Identical | Equivalent | Tampered (Major or Minor) | Inconclusive</text>
+  <text class="ws" x="480" y="453" text-anchor="middle">plus the change list: field, original value, copy value, page and box; and the "could not verify" list</text>
+</svg>

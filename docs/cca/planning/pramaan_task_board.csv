@@ -1,0 +1,34 @@
+Title,Description,Owner,Priority,Due date,Status,Milestone
+"P1 Scope, tampering definition, literature","Scope, tampering definition, field list, literature, research gap. Open: Sign the citation check",[FILL Frontend],Medium,2026-12-06,Review,M1 Foundation ready
+"P2 Threat model, requirements, licences","STRIDE table, requirements, licence table, ASVS checklist",[FILL Security],Medium,2026-10-16,Done,M1 Foundation ready
+P3 Project setup,"Repository layout, Docker Compose, API and UI skeleton, CI",Anas (confirm),Medium,2026-10-24,Done,M1 Foundation ready
+P4 FIR-Tamper dataset,"Generators, templates, tamper and trap cases, labels, fixed splits. Open: Human re-check of 10% of labels",[FILL ML],Medium,2026-12-06,Review,M2 Working demo
+P5 Evidence intake,"Upload checks, SHA-256, write-once storage, custody event",Anas (confirm),Medium,2026-10-24,Done,M2 Working demo
+P6 OCR pipeline,"Image clean-up, OCR benchmark, background OCR job",[FILL ML],Medium,2026-10-25,Done,M2 Working demo
+P7 Fact check (field fingerprint),"Field extraction, normalisation, HMAC fingerprints",[FILL ML],Medium,2026-10-25,Done,M2 Working demo
+P8 Verify v1,"Verify API, four verdicts, change list, re-run",Anas (confirm),Medium,2026-11-02,Done,M2 Working demo
+P9 Basic UI (working demo),"Cases, upload, document, verify and change screens. Open: Verify on a real phone and record",[FILL Frontend],High,2026-12-06,Review,M2 Working demo
+P10 Real capture set and augmentation,"Augmentation pipeline, capture tools, real photos. Open: Take real photos or record the cut",[FILL ML],High,2026-12-06,Review,M3 Legal Hash complete
+P11 Baselines,Six existing methods with shared metrics,[FILL ML],Medium,2026-11-10,Done,M3 Legal Hash complete
+P12 Narrative hash model,"Training pairs, encoder, binary hash, negation check",[FILL ML],Medium,2026-11-12,Done,M3 Legal Hash complete
+P13 Smarter field extraction,Token tagger combined with rules,[FILL ML],Medium,2026-11-12,Done,M3 Legal Hash complete
+P14 Stamp and signature check,"Region detection, alignment, region hashes",[FILL ML],Medium,2026-11-12,Done,M3 Legal Hash complete
+P15 Final verdict and model integrity,"Combined logic, thresholds, signed model registry",[FILL ML],Medium,2026-11-12,Done,M3 Legal Hash complete
+P16 Authentication,"Argon2id, TOTP, lockout, sessions. Open: Second team member review",[FILL Security],High,2026-12-06,Review,M4 Secure core
+P17 Access control and insider controls,"Roles, case access, two-person rule, access matrix",[FILL Security],Medium,2026-11-13,Done,M4 Secure core
+P18 Encryption and keys,"OpenBao, envelope encryption, key rotation",[FILL Security],Medium,2026-11-25,Done,M4 Secure core
+P19 Sealing,"Ed25519 seals, RFC 3161 time-stamps",[FILL Security],Medium,2026-11-26,Done,M4 Secure core
+P20 Transparency log,"Merkle log, signed tree heads, proofs, checker, export",[FILL Security],Medium,2026-11-27,Done,M4 Secure core
+"P21 Custody, legal hold, archive","Custody timeline, legal hold, archive, no delete",[FILL Security],Medium,2026-11-27,Done,M4 Secure core
+P22 App hardening,"TLS, headers, rate limits, virus scan, safe logs",[FILL Security],Medium,2026-11-27,Done,M4 Secure core
+P23 QR-sealed copy,"Issue copy with signed QR, public check page. Open: Run on a real phone with a printout",Anas (confirm),High,2026-12-06,Review,M5 Feature complete
+P24 Tamper window,"Checkpoints, window finder, log proofs",Anas (confirm),Medium,2026-11-27,Done,M5 Feature complete
+P25 Backdating checks,"Law date, timeline and time-stamp rules",[FILL Frontend],Medium,2027-02-15,Backlog,M5 Feature complete
+P26 Reports and UI polish,"Signed forensic report, Section 63 draft, dashboards",[FILL Frontend],High,2027-01-31,To Do,M5 Feature complete
+P27 Evaluation and security testing,"Test-set results, adversarial tests, attack demo, ZAP scan",[FILL ML],High,2027-03-31,Backlog,M6 Submission ready
+P28 Wrap up,"Paper, report, user guide, backup and restore, clean install",Anas (confirm),High,2027-04-30,Backlog,M6 Submission ready
+T1 Push all branches to GitHub,Make the repository current and shared,Anas (confirm),High,2026-12-06,To Do,CCA
+T2 Set up the project board,"Import tasks, assign owners, take screenshot",[FILL Frontend],High,2026-12-06,To Do,CCA
+T3 Back up keys,"OpenBao volume and unseal key, kept apart",[FILL Security],High,2026-12-06,To Do,M4 Secure core
+T4 Add team names to README,CCA workflow step 3,[FILL Frontend],Medium,2026-12-06,To Do,CCA
+T5 CCA report and slides,"Fill placeholders, review, export PDF, make slides",All members,High,2026-12-06,In Progress,CCA
